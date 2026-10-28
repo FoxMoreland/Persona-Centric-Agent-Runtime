@@ -1,0 +1,13 @@
+{
+  "archived_on": "2026-10-29",
+  "source_path": "docs/pcar_project_plan_zh.md",
+  "source_commit": "b6045f48ac23aac985ece14ec543eb7e35ff363b",
+  "version": "1.0",
+  "bytes": 46406,
+  "sha256": "d2a3863d081738e4020d12be50fa539ad74e4062e42ccc33c84139b920d04596",
+  "reason": "Preserve original user guidance before unattended-companion-first revision; new revision requires user review before commit/push.",
+  "original_length": 46404,
+  "original_digest_private": true,
+  "revision": "public-privacy-1",
+  "revision_note": "Original bytes and receipt kept separately. This checksum identifies only the public copy."
+}
