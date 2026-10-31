@@ -1,0 +1,22 @@
+{
+  "archive_version": "1.2",
+  "archived_at": "2026-10-31",
+  "head": "48fd0fc86e7137a237c731198bbb9f896a1fc256",
+  "source": "docs/pcar_project_plan_zh.md",
+  "sha256": "521fbb5f8865d9dbbf193258ded86f768da154aef3311a57046b7bad747b676f",
+  "byte_count": 55850,
+  "includes_uncommitted_progress_alignment": true,
+  "report": {
+    "filename": "PCAR-Persona-Disposition-研究报告.html",
+    "sha256": "b648cfffdacd39f622b245d0623e3748f311d76c3637f251605eee7e137ec898",
+    "evidence_head": "1fd8bd7",
+    "evidence_date": "2026-10-30",
+    "role": "research_input_not_runtime_instructions"
+  },
+  "reason": "User approved planning 1.3: static Disposition before unattended companion implementation",
+  "immutable": true,
+  "original_length": 55848,
+  "original_digest_private": true,
+  "revision": "public-privacy-1",
+  "revision_note": "Original bytes and receipt kept separately. This checksum identifies only the public copy."
+}
