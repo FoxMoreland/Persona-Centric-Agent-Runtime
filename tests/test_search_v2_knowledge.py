@@ -21,7 +21,10 @@ BODY = '# 701\n\n701 712'
 
 
 class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
-    reopen = fixture.SingleRetrieval.reopen
+    def reopen(self):
+        if not getattr(self.providers,'retrieval_spec',None):
+            self.providers.retrieval_spec={'phases':{'translate':{'system':''}}}
+        fixture.SingleRetrieval.reopen(self)
     submit = fixture.SingleRetrieval.submit
     consent = fixture.SingleRetrieval.consent
     grant = fixture.SingleRetrieval.grant
@@ -139,13 +142,11 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
     async def test_direct_material_reaches_writer_without_review_models(self):
         self.providers.no_message_review = True
 
-        async def review_forbidden(*args, **kwargs):
-            self.fail("Retrieval review must not run")
-
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire), \
-                patch('persona_runtime.single_retrieval.assess',side_effect=review_forbidden), \
-                patch('persona_runtime.retrieval_egress.review',side_effect=review_forbidden), \
-                patch('persona_runtime.reply_provenance.check',side_effect=review_forbidden):
+        from persona_runtime import reply_provenance, retrieval_egress, single_retrieval
+        self.assertFalse(hasattr(reply_provenance,'check'))
+        self.assertFalse(hasattr(retrieval_egress,'review'))
+        self.assertFalse(hasattr(single_retrieval,'assess'))
+        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.completed()
 
         with self.store.connection() as db:

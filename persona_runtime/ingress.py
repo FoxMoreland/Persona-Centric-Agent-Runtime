@@ -410,6 +410,9 @@ class IngressService:
         allowed={'channel','text','request_id','persona_id','session_id','bot','sender','platform_message_id','platform_time','reference','public_task','lookup_span','long_requested','desktop_presentation','expected_input_policy'}
         if not isinstance(value,dict) or set(value)-allowed:raise RuntimeErrorBase('unknown_ingress_field')
         channel=value.get('channel','desktop');text=value.get('text');rid=value.get('request_id')
+        provider=self.engine.private_reply.ordinary.providers
+        if getattr(provider,'check_channel',None):
+            provider.check_channel(channel)
         require_text(text,'text');require_text(rid,'request_id')
         if 'desktop_presentation' in value:
             from .tk_notice import CONTRACT
@@ -465,6 +468,7 @@ class IngressService:
             from .models import ROLEPLAY
             from .roleplay import TURN_MODE, admit as admit_roleplay
             roleplay = person['spec'].get("chat_mode") == ROLEPLAY
+            self.engine.require_direct_persona(channel,pid,roleplay)
             if roleplay:
                 admit_roleplay(self.store.paths, channel, cfg["model"],
                                public_lookup=any(key in value for key in ("public_task", "lookup_span")))
@@ -502,6 +506,8 @@ class IngressService:
                 full_local=full_local_required(self.store.paths)
                 if full_local and not full_local_ready(self.store.paths,cfg,pid,sid):
                     raise RuntimeErrorBase('qq_full_local_route_not_ready')
+                if self.engine.requires_direct_route and (not configured(self.store.paths,cfg,pid) or pro_test(self.store.paths,cfg,pid,sid)):
+                    raise RuntimeErrorBase('direct_qq_binding_required')
                 if configured(self.store.paths,cfg,pid):
                     if roleplay or 'reference' in value:
                         raise RuntimeErrorBase('qq_native_reply_not_ready')
@@ -523,11 +529,11 @@ class IngressService:
                             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
                         policy['context']['qq_pro_test'] = True
                     else:
-                        from .private_reply_entry import ORDINARY, PRIVATE_ROUTES, selected
+                        from .private_reply_entry import RESEARCH, PRIVATE_ROUTES, selected
                         if (selected(conn,cfg['instance_id'],pid) not in PRIVATE_ROUTES
                                 or not self.engine.private_reply.ordinary.providers):
                             raise RuntimeErrorBase('qq_native_reply_not_ready')
-                        policy.update(private_reply_instance=cfg['instance_id'], private_reply_route=ORDINARY)
+                        policy.update(private_reply_instance=cfg['instance_id'], private_reply_route=RESEARCH)
                     if (milliseconds := fixed_window(conn,sid)) is not None:
                         policy.update(mode='natural_batch',schema_version=4,quiet_ms=milliseconds,max_wait_ms=milliseconds,
                                       fixed_window_ms=milliseconds)

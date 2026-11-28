@@ -272,20 +272,8 @@ def inspect_turn(db, instance, pid, tid, *, live=None):
     external = external_handoff(db,tid)
     excluded = excluded_sources(db, tid)
     ids = set(json.loads(commit['fact_ids']))
-    if 'items' in work:
-        from . import single_retrieval
-        assessment=single_retrieval.saved(db,tid,'readback')
-        if not assessment:
-            return []
-        ids.intersection_update(i for row in assessment['items'] for i,_ in row['facts'])
-    if not baseline:
-        ids.intersection_update(revision['facts'])
-    if request_hash:=work.get('research_request'):
-        assessment=research_contract.coverage(db,tid,'readback')
-        if (not assessment or assessment['request']!=request_hash
-                or assessment['outcome'] not in ('complete','partial')):
-            return []
-        ids.intersection_update(w['id'] for w in assessment['witnesses'])
+    if not baseline or not external:
+        return []
     rows = db.execute("""SELECT d.*,f.id AS fact_id,f.spec_json FROM local_knowledge_documents d
         JOIN local_knowledge_facts f ON f.document_id=d.id WHERE d.scope='session' AND d.persona_id=?
         AND d.session_id=? AND f.withdrawn=0 AND f.id IN (SELECT value FROM json_each(?))""",

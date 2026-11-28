@@ -15,7 +15,7 @@ from .character import validate_character
 from .models import CATEGORIES, PersonaSpec, RuntimeErrorBase
 
 
-FORMAT = 'pcar_character_v2'
+FORMAT = 'pcar_character_sessions_06'
 SUFFIX = '.pcarpack'
 MAX_PACK = 64 * 1024**2
 MAX_DATA = 256 * 1024**2

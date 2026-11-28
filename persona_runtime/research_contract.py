@@ -135,48 +135,6 @@ def restore_offer(db,tid,need,phase,passages,read):
     return restored
 
 
-async def assess(flow,turn,base,material,need,passages,phase,check):
-    """Apply the same bound assessment before search and on the local readback."""
-    tid=turn['id']
-    node='lookup.coverage.'+phase
-    candidates=[[f['id'],fingerprint(f)] for f in passages]
-    digest=fingerprint(need)
-    with flow.store.connection(write=True) as db:
-        check(db)
-        freeze(db,PREFIX+tid+'.'+phase+'.offer',{'request':digest,'candidates':candidates})
-        previous=coverage(db,tid,phase)
-    if previous:
-        if previous['request']!=digest or previous['candidates']!=candidates:
-            raise RuntimeErrorBase('private_reply_source_changed')
-        return previous
-    attempt=None
-    if passages:
-        packet=assessment_wire(need,turn,material,passages)
-        try:
-            answer=await flow.assess_coverage(tid,packet,base,material,check,node=node)
-        except RuntimeErrorBase as error:
-            if str(error)!='research_coverage_input_budget':
-                raise
-            result={'outcome':'unconfirmed','gap':'information','witnesses':[],'reason':'input_budget'}
-        else:
-            result=interpret(answer,need,passages)
-        with flow.store.connection() as db:
-            row=db.execute("""SELECT attempt_id FROM private_reply_nodes
-                WHERE turn_id=? AND node=? AND draft=0 AND state='received'""",(tid,node)).fetchone()
-            if not row and result['reason']!='input_budget':
-                raise RuntimeErrorBase('reply_decision_required')
-            attempt=row[0] if row else None
-    else:
-        result={'outcome':'insufficient','gap':'information','witnesses':[],'reason':'no_passages'}
-    record=result|{'request':digest,'candidates':candidates,'attempt':attempt}
-    with flow.store.connection(write=True) as db:
-        check(db)
-        freeze(db,PREFIX+tid+'.'+phase,record)
-        from .progress import record as activity
-        activity(db,tid,'research_assessed')
-    return record
-
-
 def selected_facts(record,passages):
     selected={item['id'] for item in record['witnesses']}
     return [f for f in passages if f['id'] in selected]

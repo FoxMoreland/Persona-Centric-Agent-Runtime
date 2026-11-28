@@ -2,7 +2,7 @@
 from .storage import execute_schema
 
 TABLES = ('session_privacy_events', 'private_reply_instances', 'private_reply_turns',
-          'private_reply_decisions', 'private_reply_attempts', 'private_reply_reviews')
+          'private_reply_decisions', 'private_reply_attempts')
 
 SCHEMA = """
 CREATE TABLE session_privacy_events (
@@ -37,10 +37,6 @@ CREATE TABLE private_reply_attempts (
        OR (state IN ('sending','unknown') AND body IS NULL AND detail IS NULL AND received_at IS NULL))
 );
 CREATE UNIQUE INDEX private_reply_single_repair ON private_reply_attempts(turn_id) WHERE draft=1;
-CREATE TABLE private_reply_reviews (
- attempt_id TEXT PRIMARY KEY REFERENCES private_reply_attempts(id),
- approved INTEGER NOT NULL CHECK(approved IN (0,1)), reason TEXT NOT NULL, receipt_id TEXT NOT NULL UNIQUE
-);
 """
 
 
@@ -52,7 +48,7 @@ def migrate(db):
             raise RuntimeErrorBase('private_reply_schema_incomplete')
     else:
         execute_schema(db, SCHEMA)
-    for table in ('session_privacy_events', 'private_reply_turns', 'private_reply_decisions', 'private_reply_reviews'):
+    for table in ('session_privacy_events', 'private_reply_turns', 'private_reply_decisions'):
         for action in ('UPDATE', 'DELETE'):
             execute_schema(db, f"""CREATE TRIGGER IF NOT EXISTS {table}_immutable_{action} BEFORE {action} ON {table}
                 BEGIN SELECT RAISE(ABORT,'immutable session evidence'); END;""")

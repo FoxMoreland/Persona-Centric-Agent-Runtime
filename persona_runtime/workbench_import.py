@@ -534,7 +534,7 @@ class WorkbenchData:
         data=read_package(path)
         if isinstance(data,dict) and "persona_spec" in data:
             from .character import validate_character
-            require(data.get("format")=="pcar_character_v1","角色包格式无效。")
+            require(data.get("format")=="pcar_character_06","角色包格式无效。")
             validate_character(data["character"])
             PersonaSpec.from_dict(data["persona_spec"])
             return data

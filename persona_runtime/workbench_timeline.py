@@ -201,13 +201,6 @@ def turn_card(db,row,store=None):
         from . import lookup_continuation, public_lookup, research_contract
         if progress:=research_contract.progress(db,turn):
             card['research_progress']=progress
-        if card['error_code']=='private_reply_review_rejected' and research_contract.active(db,tid):
-            latest=db.execute("""SELECT json_extract(a.usage_json,'$.lookup_attribution.error')
-                FROM private_reply_attempts a JOIN private_reply_reviews r ON r.attempt_id=a.id
-                WHERE a.turn_id=? AND a.phase='main' AND a.state='received' AND r.approved=0
-                ORDER BY a.draft DESC LIMIT 1""",(tid,)).fetchone()
-            if latest and latest[0]=='format':
-                card['error_code']='lookup_reply_format_invalid'
         if turn['status'] in ('queued','running') and research_contract.active(db,tid):
             from .call_limits import turn_scope
             wait=db.execute("""SELECT reason,next_epoch FROM model_call_waits
@@ -233,8 +226,7 @@ def turn_card(db,row,store=None):
                     card['lookup_proposal']=target['task']['question']
         if turn['status']=='completed' and turn['reply_event_id']:
             result=db.execute("""SELECT a.id,a.body,a.detail,d.contract_json FROM private_reply_attempts a
-                JOIN private_reply_decisions d ON d.id=a.decision_id JOIN private_reply_reviews v
-                ON v.attempt_id=a.id AND v.approved=1 JOIN expression_speech_units u ON u.source_id=a.id
+                JOIN private_reply_decisions d ON d.id=a.decision_id JOIN expression_speech_units u ON u.source_id=a.id
                 JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='complete'
                 WHERE a.turn_id=? AND a.phase='main'""",(tid,)).fetchone()
             if result:

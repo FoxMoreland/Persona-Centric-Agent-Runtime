@@ -217,8 +217,6 @@ def put_fact(db, document_id, *, subject, predicate, value, quote, start, end, a
     inserted=db.execute("""INSERT INTO local_knowledge_facts(id,document_id,previous_id,spec_json,entities,attributes,terms)
                   VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING""",
                (fact_id,document_id,previous_id,encoded(spec),entities,properties,terms))
-    if versioned and inserted.rowcount and evidence_state!='source_excerpt':
-        revisions.link_observation(db,fact_id,doc,spec)
     return fact_id
 
 
@@ -264,20 +262,6 @@ def _legacy(db, pid, claim_id):
     if not 0<=row['start_character']<row['end_character']<=len(row['body']):return None
     if row['body'][row['start_character']:row['end_character']]!=row['quote']:return None
     return row
-
-
-def admit_legacy(db, pid, claim_id, *, aliases=(), attributes=()):
-    from .knowledge_store import source_policy
-    row=_legacy(db,pid,claim_id)
-    if not row:raise RuntimeErrorBase('local_knowledge_legacy_ineligible')
-    acquired=datetime.fromtimestamp(row['fetched_epoch'],timezone.utc).isoformat()
-    expires=datetime.fromtimestamp((row['last_checked'] or row['fetched_epoch'])+
-        source_policy(db,row['source_id'])['freshness_seconds'],timezone.utc).isoformat()
-    doc=put_document(db,scope='persona',persona_id=pid,url=row['url'],title=row['title'],body=row['body'],
-        receipt=row['document_id'],source_kind='source_claim',acquired_at=acquired,published_at=row['upstream_at'])
-    return put_fact(db,doc,subject=row['subject'],predicate=row['predicate'],value=row['value'],quote=row['quote'],
-        start=row['start_character'],end=row['end_character'],valid_from=row['valid_from'],valid_until=row['valid_until'],
-        expires_at=expires,legacy_claim=claim_id,aliases=aliases,attributes=attributes)
 
 
 def _turn_source(db,pid,sid,turn_id,source_id,*,active_turn=None):
@@ -345,13 +329,8 @@ def _matches(text, choices):
     return None
 
 
-def search(db,pid,sid,consent,question,*,instance=None,now=None,after_commit=None,fact_id=None,versioned=False,intent_question=None,for_selection=False,alternatives=False):
-    """Legacy structured reader for previously bound turns. New workbench reads use semantic_knowledge."""
-    try:
-        return _search(db,pid,sid,consent,question,instance=instance,now=now,after_commit=after_commit,fact_id=fact_id,
-                       versioned=versioned,intent_question=intent_question,for_selection=for_selection,alternatives=alternatives)
-    except sqlite3.DatabaseError as exc:
-        raise storage_error(exc) from exc
+def search(db,pid,sid,consent,question,**options):
+    raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
 
 
 def storage_error(exc):
@@ -436,157 +415,3 @@ def compatible_launch_sites(facts):
     names=sorted({_norm(f['value']) for f in facts},key=len)
     return (len(scope)==1 and len(names)==2 and names[0].endswith('发射中心') and names[1].startswith(names[0])
             and names[1][len(names[0]):] in ('发射场','载人航天发射场'))
-
-def _search(db,pid,sid,consent,question,*,instance,now,after_commit,fact_id=None,versioned=False,intent_question=None,for_selection=False,alternatives=False):
-    """Only claim a hit when an in-scope entity, attribute and all requested qualifiers agree."""
-    if not enabled(db,pid):return 'disabled',[]
-    text=_norm(question)
-    urls=set()
-    if not local_only(text) and _REFRESH.search(text):
-        if not after_commit:return 'refresh_requested',[]
-        for link in re.findall(r'https?://[^\s，。；！？）)]+',question):
-            urls.add(public_url(link))
-            text=text.replace(_norm(link),' ')
-        text=re.sub(r'(?:重新|再去|实时|上网|联网|在线)\s*(?:再|重新)?(?:核实|核对|确认|查询|搜索|查一下|搜一下|查|搜)', ' ',text)
-    selector=_norm(intent_question or question)
-    if versioned:
-        links=re.findall(r'https?://[^\s，。；！？）)]+',intent_question or question)
-        urls={revisions.canonical_url(public_url(link)) for link in links}
-        selector=re.sub(r'https?://[^\s，。；！？）)]+',' ',selector)
-    historical=_AS_OF.search(selector if versioned else text)
-    today=_utc(now or timestamp())
-    when=today
-    if historical:
-        try:
-            when=datetime(*(int(x) for x in historical.groups()),tzinfo=timezone.utc).isoformat()
-        except ValueError:return 'insufficient',[]
-        text=_AS_OF.sub(' ',text,count=1)
-    text=_LOCAL_ONLY.sub(' ',text)
-    latest='最新' in text
-    text=re.sub('目前|当前|现在|最新',' ',text)
-    state=revisions.requested_state(selector) if versioned else None
-    wanted_versions=revisions.query_parts(selector)[0] if versioned else set()
-    if len(wanted_versions)>1:return 'insufficient',[]
-    words=_tokens(text)
-    if not words or len(words)>256:return 'insufficient',[]
-    expr=' OR '.join('"'+word+'"' for word in words)
-    revision=consent['revision'] if consent['enabled'] else 0
-    grant=_grant(db,instance,pid,sid,revision) if revision else None
-    sql="""SELECT f.id fact_id,f.previous_id,f.spec_json,d.id,d.scope,d.persona_id,d.session_id,d.consent_revision,d.grant_hash,
-        d.receipt,d.sha256,d.url,d.title,d.source_kind,
-        d.published_at,d.acquired_at FROM local_knowledge_fts
-        JOIN local_knowledge_facts f ON f.rowid=local_knowledge_fts.rowid
-        JOIN local_knowledge_documents d ON d.id=f.document_id WHERE local_knowledge_fts MATCH ? AND f.withdrawn=0
-        AND (d.scope='instance' OR (d.persona_id=? AND (d.scope='persona' OR
-        (d.session_id=? AND (d.consent_revision=0 OR (d.consent_revision=? AND d.grant_hash=?))))))
-        AND EXISTS (SELECT 1 FROM json_each(f.entities) WHERE instr(?,value)>0)
-        AND EXISTS (SELECT 1 FROM json_each(f.attributes) WHERE instr(?,value)>0)
-        ORDER BY rank,f.id"""
-    rows=db.execute(sql,(expr,pid,sid,revision,grant,text,text))
-    matches=[]
-    reason='miss'
-    from . import persona_world
-    check_withdrawals=instance and persona_world.has_withdrawals(db,instance,pid)
-    for row in rows:
-        if check_withdrawals and persona_world.withdrawn(db,instance,pid,row['url'],row['sha256']):
-            continue
-        spec=json.loads(row['spec_json'])
-        if versioned and spec.get('verification'):
-            row=dict(row)
-            check=spec['verification']
-            row.update(title=check['title'],published_at=check['published_at'],source_kind=check['source_kind'])
-        if urls and (revisions.canonical_url(row['url']) if versioned else row['url']) not in urls:continue
-        rest=_matches(text,[spec['subject'],*spec['aliases']])
-        if rest is None:continue
-        reason='insufficient'
-        rest=_matches(rest,[spec['predicate'],*spec['attributes']])
-        if rest is None:continue
-        conditions=spec['conditions']
-        if versioned:
-            versions,conditions=revisions.split_conditions(conditions)
-            if len(versions)>1:continue
-            _,rest=revisions.query_parts(rest)
-        for condition in conditions:
-            from .knowledge_study import source_description
-            if source_description(spec['state'],_norm(condition)):
-                rest=rest.replace(_norm(condition),' ')
-                continue
-            rest=revisions.match_condition(rest,condition) if versioned else _matches(rest,[condition])
-            if rest is None:break
-        if rest is None:continue
-        if spec['state']=='rumor' and not versioned:
-            rest=re.sub('爆料|传闻',' ',rest)
-        if re.search(r'\w',_FILLER.sub('',rest)):continue
-        if historical and not spec['valid_from'] and not versioned:continue
-        if latest and not versioned and not (spec['expires_at'] or spec['valid_until']):continue
-        if (row['acquired_at']>today or (spec['valid_from'] and when<spec['valid_from']) or
-                (not versioned and ((spec['valid_until'] and when>=spec['valid_until']) or (spec['expires_at'] and today>=spec['expires_at'])))):
-            reason='expired';continue
-        if versioned:
-            if spec.get('verified_at',row['acquired_at'])>today:continue
-            if historical and spec['state'] in ('rumor','announced') and (row['published_at'] or row['acquired_at'])>when:continue
-            start=spec['valid_from'] or row['published_at'] or row['acquired_at']
-            effective_state=spec['state'] if alternatives and not historical and not re.search('现在|当前|目前|最新|如今',selector) else state
-            if when<start or revisions.superseded(db,row['fact_id'],when,wanted_versions,effective_state):continue
-            row=dict(row)
-            effective=db.execute('SELECT value FROM knowledge_control WHERE key=?',('private.study.effective.'+row['fact_id'],)).fetchone()
-            row['effective_since']=json.loads(effective[0]) if effective else start if row['previous_id'] else None
-        if spec['legacy_claim']:
-            old=_legacy(db,pid,spec['legacy_claim'])
-            if not old or (old['document_id'],old['subject'],old['predicate'],old['value'],old['quote'],old['sha256'])!=(
-                    row['receipt'],spec['subject'],spec['predicate'],spec['value'],spec['quote'],row['sha256']):continue
-            if any((_utc(old[k]) if old[k] else None)!=spec[k] for k in ('valid_from','valid_until')):continue
-        if spec['turn_source']:
-            turn_id,source_id,signature=spec['turn_source']
-            source=_turn_source(db,pid,sid,turn_id,source_id)
-            if not source or fingerprint(source)!=signature:continue
-        fact={'id':row['fact_id'],'text':spec['quote'],'value':spec['value'],'subject':spec['subject'],'predicate':spec['predicate'],
-              'qualifications':spec['conditions'],'kind':spec['state'],'date':row['published_at'],'url':row['url'],
-              'title':row['title'],'source_ids':[row['id']],'source_kind':row['source_kind'],'verified_at':spec.get('verified_at',row['acquired_at']),
-              'valid_from':spec['valid_from'],'valid_until':spec['valid_until'],'span':[spec['start'],spec['end']]}
-        if spec['unit'] is not None:fact['unit']=spec['unit']
-        if 'witnesses' in spec:fact['witnesses']=spec['witnesses']
-        from_commit=bool(spec['turn_source'] and spec['turn_source'][0]==after_commit)
-        matches.append((_SCOPES[row['scope']],fact,from_commit,row,spec))
-    if not matches:return reason,[]
-    if for_selection and fact_id and versioned:
-        # An attribute is a search alias. Two different claims can legitimately share it.
-        # Compare revisions of the requested claim before deciding conflict or source priority.
-        target=next((spec for _,f,_,_,spec in matches if f['id']==fact_id),None)
-        if target is None:return 'insufficient',[]
-        family=revisions.subject_key(target)
-        matches=[item for item in matches if revisions.subject_key(item[4])==family]
-    best=min(item[0] for item in matches)
-    if versioned:
-        options=dict(when=when,today=today,historical=bool(historical),
-            archived_state=bool(state and re.search('原来|当时|之前|原先|此前|以前',selector)),
-            current_only=bool(re.search('现在|当前|目前|最新|如今',selector)),
-            state=state,versions=wanted_versions,alternatives=alternatives,question=selector)
-        for level in sorted({item[0] for item in matches}):
-            candidates=[(r,s,f) for priority,f,_,r,s in matches if priority==level]
-            outcome,items=revisions.project(candidates,after_commit=None,fact_id=None,**options)
-            if outcome=='insufficient':continue
-            if outcome=='hit' and (after_commit or fact_id):
-                return revisions.project(candidates,after_commit=after_commit,fact_id=fact_id,**options)
-            return outcome,items
-        return 'insufficient',[]
-    facts=[f for priority,f,_,_,_ in matches if priority==best]
-    order=None
-    if len({(_norm(f['subject']),_norm(f['predicate']),_norm(f['value']),f.get('unit'),tuple(f['qualifications']),f['kind']) for f in facts})!=1:
-        if not (compatible_dates(facts) or compatible_launch_sites(facts)):
-            from .knowledge_catalog import catalog_order
-            order=catalog_order(facts)
-            if order is None and not alternatives:return 'conflict',[]
-    if after_commit:
-        facts=[f for priority,f,fresh,_,_ in matches if priority==best and fresh]
-    if fact_id is not None:
-        facts=[f for f in facts if f['id']==fact_id]
-    if order is not None:
-        facts.sort(key=lambda f:order[f['id']])
-        if len(facts)>8:
-            # Fill the bounded result with distinct entries before repeat attestations.
-            first={}
-            for fact in facts:first.setdefault(order[fact['id']],fact['id'])
-            representatives=set(first.values())
-            facts.sort(key=lambda f:f['id'] not in representatives)
-    return ('hit',facts[:8]) if facts else ('insufficient',[])
