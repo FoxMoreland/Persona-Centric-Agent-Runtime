@@ -292,7 +292,8 @@ def _turn_source(db,pid,sid,turn_id,source_id,*,active_turn=None):
     return next((s for s in (data or {}).get('sources',[]) if s['id']==source_id),None)
 
 
-def turn_document(db,pid,sid,turn_id,source_id,*,instance=None,consent=None,active_turn=None,study_receipt=False,versioned=False):
+def turn_document(db,pid,sid,turn_id,source_id,*,instance=None,consent=None,active_turn=None,study_receipt=False,versioned=False,
+                  verification_receipt=None, verified_at=None):
     from .private_lookup import intent
     source=_turn_source(db,pid,sid,turn_id,source_id,active_turn=active_turn)
     if not source:raise RuntimeErrorBase('local_knowledge_legacy_ineligible')
@@ -318,11 +319,12 @@ def turn_document(db,pid,sid,turn_id,source_id,*,instance=None,consent=None,acti
         except RuntimeErrorBase:published=None
     from . import persona_world
     share_body=versioned and persona_world.public_body(db,instance,pid,turn_id,source)
+    acquired = verified_at or record[0]
     doc=put_document(db,scope='session',persona_id=pid,session_id=sid,consent_revision=revision,shared_body=share_body,
         instance=instance,reuse_content=study_receipt,versioned=versioned,
         url=source['url'],title=source['title'],body=source.get('content') or source.get('summary'),
-        published_at=published,acquired_at=record[0],source_kind=source['kind'],receipt=turn_id)
-    return doc,source,record[0],study_receipt
+        published_at=published,acquired_at=acquired,source_kind=source['kind'],receipt=verification_receipt or turn_id)
+    return doc,source,acquired,study_receipt
 
 
 def admit_turn_source(db,pid,sid,turn_id,source_id,*,instance=None,consent=None,active_turn=None,study_receipt=False,versioned=False,**fact):

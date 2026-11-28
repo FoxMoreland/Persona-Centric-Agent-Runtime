@@ -6,6 +6,13 @@ from .prompt_assembly import PromptBlock
 VERSION = 'desktop-post-search-v1'
 
 
+def v8_material_contract(retrieval):
+    if retrieval.get('executor') == 'deepseek-native-web-v1':
+        return True
+    return (retrieval.get('executor') == 'deepseek-external-search-fetch-v1'
+            and retrieval.get('presentation_contract') == VERSION)
+
+
 def completed_blocks(messages, details, result, turn):
     retrieval=result.get('retrieval',{})
     note=result.get('organized') or {}
@@ -13,7 +20,7 @@ def completed_blocks(messages, details, result, turn):
     blocks=assembly.get('blocks',[])
     if not (turn.get('channel')=='desktop' and not turn.get('_search_notice')
             and turn.get('id') and result.get('record_id')==turn['id']
-            and retrieval.get('executor')=='deepseek-native-web-v1'
+            and v8_material_contract(retrieval)
             and retrieval.get('search_outcome')=='completed' and retrieval.get('material_acquired')
             and note.get('notes') and note.get('task_id') in retrieval.get('task_ids',())
             and result.get('sources') and any(b['name']=='search_notice' and b['present'] for b in blocks)):

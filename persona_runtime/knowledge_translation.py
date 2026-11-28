@@ -49,7 +49,8 @@ def readable_excerpt(text,question,limit):
 
 def context(result,budget,*,scene_voice=False,completed_handoff=False):
     """Return reference text and the sources actually represented within budget."""
-    native=(result.get('retrieval',{}).get('executor')=='deepseek-native-web-v1')
+    from .knowledge_handoff import v8_material_contract
+    native=v8_material_contract(result.get('retrieval',{}))
     outcome=result.get('retrieval',{}).get('search_outcome')
     link=result.get('retrieval',{}).get('requested_link') or {}
     continuation=('\n本轮资料查找已结束，资料已经返回。现在结合上面的资料回应对方刚才的问题。\n'

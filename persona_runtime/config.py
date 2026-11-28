@@ -187,6 +187,8 @@ class ConfigStore:
         if type(interaction["qq_wait_seconds"]) is not int or not 5 <= interaction["qq_wait_seconds"] <= 120:
             raise RuntimeErrorBase("QQ wait notice interval must be 5 to 120 seconds")
         org = value["organization"]
+        if value.get('private_search_backend', 'native') not in ('native', 'external'):
+            raise RuntimeErrorBase('invalid_private_search_backend')
         research_account = value.get('private_research_account', 'main')
         if research_account not in ('main', 'organization', 'native_web'):
             raise RuntimeErrorBase('invalid_private_research_account')
@@ -269,7 +271,7 @@ class ConfigStore:
         value = self.load()
         allowed = {"call_limits","organization_parallel_tasks","service_port", "napcat_port", "astrbot_port", "onebot_port", "bot_qq", "owner_qq", "model", "interaction", "organization", "character_selector", "qq_backend", "snowluma_port", "private_research_account", "native_web_model"}
         allowed.add('lookup_target_model')
-        allowed.add('main_reply')
+        allowed.update(('main_reply', 'private_search_backend'))
         if not isinstance(changes, dict) or not set(changes) <= allowed:
             raise RuntimeErrorBase("Unknown configuration field")
         for key, change in changes.items():

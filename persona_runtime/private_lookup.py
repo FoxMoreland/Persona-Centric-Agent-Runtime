@@ -217,8 +217,12 @@ def edit_source(service,pid,source_id,state,expected_revision,operation_id,repla
         states=read(db,key,{})['data']
     states[source_id]={'state':state,'url':row[1],'policy_revision':expected_revision+1,
                        **({'replacement':replacement.strip()} if state=='corrected' else {})}
+    def after(db):
+        from .search_v2_knowledge import record_correction
+        record_correction(db,service.paths,pid,row[0],row[1])
     return service._update(key,states,expected_revision,operation_id,
-                           request=[source_id,state,expected_revision,replacement])
+                           request=[source_id,state,expected_revision,replacement],
+                           after_apply=after if state=='corrected' else None)
 
 
 def confirm(store,pid,sid,tid,expected,op,text=None):
@@ -660,7 +664,10 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
         if not research_contract.request(db,tid) or (base['phase']=='main'
                 and context.get('assessment')!=research_contract.handoff(db,tid)):
             raise RuntimeErrorBase('private_reply_source_changed')
-    if context.get('status')=='local_hit':
+    if plan and plan.get('direct_material') and context['phase']=='main':
+        if context.get('lookup_material')!=single_retrieval.direct_public_material(db,config,turn):
+            raise RuntimeErrorBase('private_reply_source_changed')
+    elif context.get('status')=='local_hit':
         local_lookup_route.validate_hit(db,turn,it,base['consent'],context)
     elif context['facts'] and not context.get('j5_receipt'):
         raise RuntimeErrorBase('private_lookup_scope_changed')

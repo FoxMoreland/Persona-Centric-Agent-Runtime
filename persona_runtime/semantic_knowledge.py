@@ -43,7 +43,7 @@ def organizer_labels(raw):
     return labels
 
 
-def store_sources(db, turn, base, data, task, labels=None, *, passages=None):
+def store_sources(db, turn, base, data, task, labels=None, *, passages=None, verification_receipt=None, verified_at=None):
     from .private_lookup import intent
     pid,sid,tid=turn['persona_id'],turn['session_id'],turn['id']
     acquisition=intent(db,tid)
@@ -59,8 +59,10 @@ def store_sources(db, turn, base, data, task, labels=None, *, passages=None):
         body=source.get('content') or source.get('summary') or ''
         if not body.strip():
             continue
+        receipt = verification_receipt(source) if callable(verification_receipt) else verification_receipt
         doc,original,at,_=library.turn_document(db,pid,sid,tid,source['id'],instance=base['instance'],
-            consent=base['consent'],active_turn=tid,versioned=True)
+            consent=base['consent'],active_turn=tid,versioned=True,
+            verification_receipt=receipt,verified_at=verified_at)
         if db.execute('SELECT 1 FROM knowledge_control WHERE key=?',('private.study.withdrawn_document.'+doc,)).fetchone():
             continue
         # Keep scoped claims authoritative where their permissions or effective period are narrower
@@ -83,7 +85,7 @@ def store_sources(db, turn, base, data, task, labels=None, *, passages=None):
                 ident=library.put_fact(db,doc,subject=source['title'][:128],predicate=kind,value=piece,
                     quote=piece,start=start,end=start+len(piece),attributes=(labels or {}).get(source['id'],[]),
                     evidence_state='source_excerpt',turn_source=binding,expires_at=expires,versioned=True,
-                    verification_receipt=tid)
+                    verification_receipt=receipt or tid)
                 ids.append(ident)
             if start+480>=len(body):
                 break

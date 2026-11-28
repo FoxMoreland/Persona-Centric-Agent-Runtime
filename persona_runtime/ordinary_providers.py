@@ -37,6 +37,7 @@ def _review_bytes(config, digest):
 class ReviewedPrivateChatProviders:
     """The invoking candidate must supply the hash of the exact author-reviewed bundle."""
     generation_route = None
+    no_message_review = True
     background_lookup = True
     def __init__(self,config,path,reviewed_sha256,*,writer=None,jev_factory=JevTransport,organizer=None,target_client=None):
         raw=Path(path).read_bytes()
@@ -544,6 +545,10 @@ class ReviewedPrivateChatProviders:
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
         return model
 
+    @property
+    def search_v2_enabled(self):
+        return bool(self.retrieval_spec and self.config.load().get('private_search_backend')=='external')
+
     def search_model(self):
         from .deepseek_native_contract import official_endpoint,private_research_model
         model=private_research_model(self.config)
@@ -618,11 +623,11 @@ class ReviewedPrivateChatProviders:
         if attributed:
             system=self.bundle['lookup_delivery_system']
             model=model|{'_json_output':True}
-        elif (not getattr(self,'provenance_version',None) and getattr(self,'lookup_target_version',None)==QUOTED_TARGET_VERSION
-                and packet.get('phase')=='main'
+        elif (not self.no_message_review and not getattr(self,'provenance_version',None)
+                and getattr(self,'lookup_target_version',None)==QUOTED_TARGET_VERSION and packet.get('phase')=='main'
                 and research.get('status') not in (None,'ordinary')):
             system+='\n'+self.bundle['lookup_delivery_system']
-            if not research.get('facts'):
+            if not research.get('facts') and not research.get('lookup_material'):
                 packet=dict(packet,dialogue=[],evidence=[])
         partwise=None
         items=(research.get('retrieval') or {}).get('items',[])

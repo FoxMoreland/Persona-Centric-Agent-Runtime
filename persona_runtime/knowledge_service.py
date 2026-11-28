@@ -41,7 +41,7 @@ class KnowledgeService:
     def __init__(self,store,retriever_factory=None):
         self.store=store;self.paths=store.paths;self.processing=None;self.maintenance=None;self.closed=threading.Event()
         self.backend=None;self.readers=0;self.lock=threading.RLock()
-    def _update(self,key,data,expected_revision,operation_id,*,request=None,apply=None):
+    def _update(self,key,data,expected_revision,operation_id,*,request=None,apply=None,after_apply=None):
         require_text(operation_id,'operation_id');token=fingerprint([key,expected_revision,data if request is None else request])
         with self.store.connection(write=True) as db:
             old=db.execute('SELECT value FROM knowledge_control WHERE key=?',('knowledge.operation.'+operation_id,)).fetchone()
@@ -55,6 +55,7 @@ class KnowledgeService:
             result={'revision':expected_revision+1,'data':data}
             for name,value in (('knowledge.'+key,result),('knowledge.operation.'+operation_id,{'hash':token,'result':result})):
                 db.execute('INSERT INTO knowledge_control VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(name,json.dumps(value,ensure_ascii=False)))
+            if after_apply:after_apply(db)
             return result
     def _receipt(self,key,expected_revision,operation_id,request):
         with self.store.connection() as db:row=db.execute('SELECT value FROM knowledge_control WHERE key=?',('knowledge.operation.'+operation_id,)).fetchone()

@@ -193,6 +193,8 @@ class OrdinaryReply:
                     selection['admitted_ids']=list(material['catalog'])
                     if getattr(self.providers,'retrieval_spec',None):
                         selection['single_retrieval_bundle']=self.providers.version
+                        if turn['channel']=='desktop' and getattr(self.providers,'search_v2_enabled',False):
+                            selection['private_search_backend']='external'
                         if getattr(self.providers,'background_lookup',False):
                             selection['background_lookup']=True
                         selection['retrieval_history_turns']=getattr(self.providers,'retrieval_history_turns',50)
@@ -423,15 +425,19 @@ class OrdinaryReply:
                 if explicit_long(db, initial['current'], conversation=True):
                     modes.append('long_detail')
         if research:
-            boundary.update(research={k:v for k,v in research.items() if k!='retained_read'},phase=base['phase'])
+            if getattr(self.providers,'no_message_review',False):
+                boundary.update(phase=base['phase'])
+            else:
+                boundary.update(research={k:v for k,v in research.items() if k!='retained_read'},phase=base['phase'])
             if base['phase']=='search_notice' or research['status']!='ordinary':
                 modes=['short_answer']
             if base['phase']=='main' and research['explicit_long']:
                 modes.append('long_detail')
         mode=await decide('J6.mode',boundary,tuple(modes))
-        coverage=await decide('J6.coverage',boundary,('all',*facts))
-        if coverage!='all':
-            facts=list(dict.fromkeys(required_facts+[coverage]))
+        if not getattr(self.providers,'no_message_review',False):
+            coverage=await decide('J6.coverage',boundary,('all',*facts))
+            if coverage!='all':
+                facts=list(dict.fromkeys(required_facts+[coverage]))
         ending=await decide('J6.ending',boundary,('stop','clarify') if action=='clarify' else ('stop',))
         if task=='closed' and ending=='clarify':
             raise RuntimeErrorBase('private_reply_decision_conflict')
@@ -468,7 +474,8 @@ class OrdinaryReply:
             root,now,live=self._snapshot(db,tid,base['phase'])
             if now!=base or material!=live:
                 raise RuntimeErrorBase('private_reply_decision_stale')
-            if research and base['phase']=='main' and getattr(self.providers,'provenance_version',None):
+            if (research and base['phase']=='main' and getattr(self.providers,'provenance_version',None)
+                    and not getattr(self.providers,'no_message_review',False)):
                 from .reply_provenance import scope
                 evidence_scope=scope(db,root,research)
                 if evidence_scope is not None:
@@ -479,7 +486,9 @@ class OrdinaryReply:
                 FROM private_reply_nodes WHERE turn_id=? AND state='received'""",(tid,))}
             receipts={node:saved.get(('J1' if node=='J1' and research else stage_node(base,node),r))
                       for node,r in iterations.items()}
-            expected={'J1','J2.action','J2.task','J2.stance','J3','J6.mode','J6.coverage','J6.ending'}
+            expected={'J1','J2.action','J2.task','J2.stance','J3','J6.mode','J6.ending'}
+            if not getattr(self.providers,'no_message_review',False):
+                expected.add('J6.coverage')
             if variations:
                 expected.add('J2.style')
             if set(receipts)!=expected or not all(receipts.values()):
@@ -646,7 +655,8 @@ class OrdinaryReply:
             issue=None
             receipt_id='publication/'+attempt['id']
             repair_observations=None
-            if constraints:
+            review_enabled=not getattr(self.providers,'no_message_review',False)
+            if constraints and review_enabled:
                 assessment=assess(attempt['body'],attempt['detail'],constraints,advisory=advisory)
                 failures=assessment['failed_constraints']
                 blocked=output_version!=FACT_REVIEW_VERSION and (
@@ -658,9 +668,9 @@ class OrdinaryReply:
                     repair_observations=assessment|{'required_fact_qualifiers':[
                         {k:fact[k] for k in ('id','date','record_source_dates','qualifications') if k in fact}
                         for fact in (research or {}).get('facts',[])]}
-            else:
+            elif review_enabled:
                 issue=self._legacy_format_issue(attempt,decision,phase,research)
-            if not issue and proof.get('provenance'):
+            if review_enabled and not issue and proof.get('provenance'):
                 from . import reply_provenance
                 verdict,receipt_id=await reply_provenance.check(self,turn,base,material,proof,attempt)
                 if verdict!='grounded':
@@ -670,7 +680,7 @@ class OrdinaryReply:
                         failure=reply_provenance.saved_failure(db,attempt['id'])
                     if failure:
                         repair_observations['cause']=failure
-            if not issue and research and phase=='main' and output_version!=FACT_REVIEW_VERSION:
+            if review_enabled and not issue and research and phase=='main' and output_version!=FACT_REVIEW_VERSION:
                 # The frozen older format requires a distinct post-lookup body.
                 from .private_lookup import notice
                 with self.store.connection() as db:
