@@ -226,7 +226,7 @@ def reference_history(db,turn,material):
     return origins
 
 
-def translation_input(db,turn,material,limit,*,event_refs=None):
+def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False):
     current=load_turn_input(db,dict(turn))
     packet={'as_of':turn['created_at'],'current':[],'history':[],'references':[]}
     events={} if event_refs is None else event_refs
@@ -243,7 +243,8 @@ def translation_input(db,turn,material,limit,*,event_refs=None):
                   (encoded(bound),)).fetchone():
         raise RuntimeErrorBase('private_reply_source_changed')
     packet['current']=[message(row) for row in current]
-    packet['references']=[message(material['catalog'][ref])|{'kind':'message'} for ref in material['references']]
+    if not public_only:
+        packet['references']=[message(material['catalog'][ref])|{'kind':'message'} for ref in material['references']]
     if len(encoded(packet))>limit:
         raise RuntimeErrorBase('retrieval_input_budget')
     cap=db.execute("""SELECT json_extract(source_json,'$.retrieval_history_turns'),
@@ -251,7 +252,7 @@ def translation_input(db,turn,material,limit,*,event_refs=None):
         FROM private_reply_source_sets WHERE turn_id=?""",(turn['id'],)).fetchone()
     history_limit=cap[0] if cap and cap[0] is not None else 50
     complete_history=bool(cap and cap[1])
-    if not history_limit:
+    if public_only or not history_limit:
         return packet
     history=db.execute("""SELECT t.id FROM turns t WHERE persona_id=? AND session_id=? AND channel='desktop'
         AND status='completed' AND cancelled_at IS NULL AND rowid<(SELECT rowid FROM turns WHERE id=?)
@@ -326,7 +327,8 @@ def translation(raw,packet):
 def check_context(db,turn,base,material,plan):
     if (not base['consent']['enabled'] or fingerprint(base['consent'])!=plan['consent']
             or not semantic.library.enabled(db,turn['persona_id'])
-            or fingerprint(translation_input(db,turn,material,plan['budget']))!=plan['context']):
+            or fingerprint(translation_input(db,turn,material,plan['budget'],
+                                             public_only=plan.get('public_only',False)))!=plan['context']):
         raise RuntimeErrorBase('private_lookup_scope_changed')
 
 
@@ -449,6 +451,13 @@ def fresh_readback_sources(db, turn):
     batch=saved(db,tid,'batch')
     if not batch:
         return {},{}
+    from .search_v2_knowledge import handoff as external_handoff
+    external=external_handoff(db,tid)
+    if external:
+        # One public task can cover several items. The same fresh candidate pool
+        # is checked for relevance separately by the existing per-item selector.
+        ids=set(json.loads(commit[0]))
+        return {item:ids for item in batch['items']},{}
     source_ids={}
     citations={}
     calls=db.execute("""SELECT i.item_id,i.step,c.result_json FROM retrieval_item_calls i
@@ -663,40 +672,80 @@ def exportable(db,turn,base,plan,items):
     return result
 
 
+async def collect_local(flow, turn, base, plan):
+    """Recall readable passages without asking a model to approve them."""
+    items = []
+    for query in plan['queries']:
+        with flow.store.connection() as db:
+            rows = semantic.materials(db,turn,base,query['text'])
+        ranked = await asyncio.to_thread(semantic.rank,flow.store.paths,query['text'],rows,limit=3) if rows else []
+        items.append({'id':query['id'], 'result':'available' if ranked else 'not_recalled',
+                      'facts':[[row['id'],fingerprint(row)] for row in ranked]})
+    return {'status':'recalled','items':items}
+
+
+def direct_public_material(db, config, turn):
+    """Pass receipt-bound retrieval output to the writer without a source verdict."""
+    from .private_lookup import evidence
+    from .search_v2_knowledge import read_brief
+    tid,pid,sid=turn['id'],turn['persona_id'],turn['session_id']
+    live=evidence(db,pid,sid,tid,active_turn=tid)
+    if not live or not live.get('sources'):
+        return None
+    brief=read_brief(db,config,pid,sid,tid)
+    compact={'notes':brief['text'][:6000] if brief else '', 'sources':[]}
+    for row in live['sources']:
+        text=row.get('content') or row.get('summary')
+        if not text:
+            continue
+        entry={key:row[key] for key in ('title','url','date','kind') if key in row}
+        entry['text']=text[:850]
+        proposed=compact['sources']+[entry]
+        if len(encoded(proposed))>6500:
+            break
+        compact['sources']=proposed
+    return compact
+
+
 async def decide(flow,turn,base,material,target,web_allowed):
     from . import private_lookup
     tid=turn['id']
     limit=budget(flow,'translate')
+    direct=bool(getattr(flow.providers,'no_message_review',False))
     with flow.store.connection() as db:
         if not base['consent']['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
         event_refs={}
-        packet=translation_input(db,turn,material,limit,event_refs=event_refs)
+        public_only=bool(direct and web_allowed and public_scope(flow,db,turn,base)['enabled']
+                         and not material['references'])
+        packet=translation_input(db,turn,material,limit,event_refs=event_refs,public_only=public_only)
     digest=fingerprint(packet)
     def check(db):
-        if fingerprint(translation_input(db,turn,material,limit))!=digest:
+        if fingerprint(translation_input(db,turn,material,limit,public_only=public_only))!=digest:
             raise RuntimeErrorBase('private_reply_source_changed')
     raw=await flow._decision(tid,0,'retrieval.translate',packet,(),base,material,structured='translate',check_evidence=check)
     plan=translation(raw,packet)|{'budget':limit,'context':digest,'current':packet['current'],
                                   'consent':fingerprint(base['consent'])}
-    if getattr(flow.providers,'egress_spec',None):
+    if direct:
+        plan.update(direct_material=True,public_only=public_only)
+    if getattr(flow.providers,'egress_spec',None) and not direct:
         anchor_refs={row['ref'] for row in plan['anchors']}
         plan['anchor_events']={str(ref):eid for eid,ref in event_refs.items() if ref in anchor_refs}
     with flow.store.connection(write=True) as db:
         check(db)
         freeze(db,tid,'plan',plan)
     if plan['status']=='ready':
-        result=await assess(flow,turn,base,material,plan,'local')
+        result=await collect_local(flow,turn,base,plan) if direct else await assess(flow,turn,base,material,plan,'local')
     else:
         result={'status':plan['status'],'items':[]}
     with flow.store.connection() as db:
-        gaps=[v['id'] for v in result['items'] if v['result'] in ('partial','missing')]
+        gaps=[v['id'] for v in result['items'] if direct or v['result'] in ('partial','missing')]
         scope=public_scope(flow,db,turn,base)
         allow_public=(web_allowed and scope['enabled'] and scope['protocol']==session_privacy.PUBLIC_QUESTION_SCOPE
                       and private_lookup.enabled(db,turn['persona_id']))
     allowed=[]
     if allow_public and gaps:
-        if getattr(flow.providers,'egress_spec',None):
+        if getattr(flow.providers,'egress_spec',None) and not direct:
             from . import retrieval_egress
             allowed=await retrieval_egress.review(flow,turn,base,material,plan,gaps,scope)
         else:
@@ -738,7 +787,7 @@ def check_item(flow,db,turn,base,item):
             or public_scope(flow,db,turn,base)!=batch['scope']):
         raise RuntimeErrorBase('private_lookup_scope_changed')
     check_context(db,root,base,material,plan)
-    if getattr(flow.providers,'egress_spec',None):
+    if getattr(flow.providers,'egress_spec',None) and not plan.get('direct_material'):
         from . import retrieval_egress
         retrieval_egress.validate(db,turn,base,plan,item,batch['scope'])
     elif item not in exportable(db,turn,base,plan,[item]):
@@ -767,7 +816,9 @@ def handoff(db,turn,base,plan,result):
     paper=db.execute('SELECT outcome FROM private_lookup_records WHERE turn_id=?',(tid,)).fetchone()
     items=[]
     states={}
-    if paper:
+    from .search_v2_knowledge import handoff as external_handoff
+    external=external_handoff(db,tid) if paper else None
+    if paper and not external:
         for row in db.execute("""SELECT i.item_id,c.state,c.result_json,i.step FROM retrieval_item_calls i
             JOIN private_lookup_calls c ON c.attempt_id=i.attempt_id WHERE i.turn_id=?""",(tid,)):
             data=json.loads(row[2] or '{}')
@@ -777,14 +828,23 @@ def handoff(db,turn,base,plan,result):
         state=next((r for r in result['items'] if r['id']==q['id']),None)
         receipts=states.get(q['id'],[])
         tool='not_dispatched'
-        if receipts:
+        if external and q['id'] in external['owner']['items']:
+            if paper['outcome']=='acquired':
+                tool='acquired'
+            elif any(r['kind'] in ('search','fetch') and r['state']=='empty' for r in external['calls']):
+                tool='empty'
+            elif external['accounting']['tools']['physical_or_unknown']:
+                tool='failed'
+        elif receipts:
             if any(s=='received' and has_sources for s,has_sources in receipts):
                 tool='acquired'
             elif any(s=='received' for s,v in receipts):
                 tool='empty'
             else:
                 tool='failed'
-        item={'id':q['id'],'question':q['text'],'result':state['result'] if state else result['status'],
+        item={'id':q['id'],'question':q['text'],
+              'result':('available' if plan.get('direct_material') and tool=='acquired'
+                        else state['result'] if state else result['status']),
               'facts':[i for i,_ in state['facts']] if state else [],'tool':tool}
         reason=saved(db,tid,f"item.{q['id']}.skip") or saved(db,tid,f"item.{q['id']}.fallback")
         if reason:
@@ -830,7 +890,8 @@ async def finish(flow,turn,base,material,context):
             task=json.loads(private_lookup.intent(db,tid)['query_json'])
             signature=fingerprint([plan,batch])
             knowledge_study._store_semantic(db,turn,base,task,signature,None,{})
-    if got:
+    direct=plan.get('direct_material',False)
+    if got and not direct:
         result=await assess(flow,turn,base,material,plan,'readback')
     with flow.store.connection(write=True) as db:
         check_context(db,turn,base,material,plan)
@@ -842,12 +903,28 @@ async def finish(flow,turn,base,material,context):
             if facts and persona_world.active(db,turn,base):
                 persona_world.index_turn(db,base['instance'],turn['persona_id'],tid)
         summary=handoff(db,turn,base,plan,result)
+        material=direct_public_material(db,flow.entry.config,turn) if direct and got else None
+    if direct:
+        return context|{'status':'material_available' if facts or material else 'insufficient',
+                        'facts':facts,'j5_receipt':None,'lookup_outcome':'studied' if got else summary['status'],
+                        'retrieval':summary,'lookup_material':material}
     return context|{'status':'local_hit' if facts else 'insufficient','facts':facts,'j5_receipt':None,
                     'lookup_outcome':'studied' if got else summary['status'],'retrieval':summary}
 
 
 async def acquire(flow,turn,base,items):
     from . import private_lookup as lookup
+    from .search_v2_knowledge import acquire_candidate, acquire_formal, bound as external_bound
+    candidate=getattr(flow.providers,'external_search_candidate',None)
+    if candidate is not None:
+        return await acquire_candidate(flow,turn,base,items,candidate)
+    with flow.store.connection() as db:
+        formal = db.execute("""SELECT 1 FROM private_reply_source_sets WHERE turn_id=?
+            AND json_extract(source_json,'$.private_search_backend')='external'""", (turn['id'],)).fetchone()
+        if not formal and external_bound(db,turn['id']):
+            raise RuntimeErrorBase('search_v2_candidate_required_for_resume')
+    if formal:
+        return await acquire_formal(flow,turn,base,items)
     received={}
     tid=turn['id']
     async def call(item,step,args=None):

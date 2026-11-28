@@ -195,6 +195,10 @@ def _source_signature(source):
 
 
 def _original_sources(db, tid, work):
+    from .search_v2_knowledge import public_source_receipts
+    external = public_source_receipts(db, tid, work)
+    if external is not None:
+        return external
     result = {}
     rows = db.execute("""SELECT step,attempt_id,result_json FROM private_lookup_calls WHERE turn_id=?
         AND state='received' AND step IN ('native','search','fetch') ORDER BY rowid""", (tid,))
@@ -248,6 +252,7 @@ def inspect_turn(db, instance, pid, tid, *, live=None):
     from .private_lookup import evidence
     from .lookup_target import excluded_sources
     from . import research_contract
+    from .search_v2_knowledge import handoff as external_handoff, verification_id
     work = _authority(db, instance, pid, tid, live)
     if not work:
         return []
@@ -264,6 +269,7 @@ def inspect_turn(db, instance, pid, tid, *, live=None):
     evidence_by_id = {s['id']:s for s in reading['sources']}
     accepted = public.saved(db, public.key(tid, 'admission')) or {}
     originals = _original_sources(db, tid, work)
+    external = external_handoff(db,tid)
     excluded = excluded_sources(db, tid)
     ids = set(json.loads(commit['fact_ids']))
     if 'items' in work:
@@ -311,7 +317,8 @@ def inspect_turn(db, instance, pid, tid, *, live=None):
         if (spec['subject'] != source['title'][:128] or spec['predicate'] != source['kind']
                 or spec['attributes'] or spec['conditions'] or spec['aliases']
                 or check.get('title') != source['title'] or check.get('source_kind') != source['kind']
-                or check.get('receipt') != tid or check.get('document') != doc['id']):
+                or check.get('receipt') != (verification_id(tid,key) if external else tid)
+                or check.get('document') != doc['id']):
             continue
         url = canonical_url(source['url'])
         body_bytes = body.encode()

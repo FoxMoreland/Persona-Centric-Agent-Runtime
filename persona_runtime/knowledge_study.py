@@ -711,13 +711,14 @@ def commit(flow,turn,base,state,result,*,step='organize'):
         record(db,tid,'knowledge_study_committed' if facts else 'knowledge_study_insufficient')
 
 
-def _store_semantic(db,turn,base,query,signature,attempt_id,result):
+def _store_semantic(db,turn,base,query,signature,attempt_id,result,*,verification_receipt=None):
     from .private_lookup import evidence
     from . import persona_world
     tid=turn['id']
     data=evidence(db,turn['persona_id'],turn['session_id'],tid,active_turn=tid)
     persona_world.register_baseline_acquisition(db,turn,base,signature)
-    ids=semantic.store_sources(db,turn,base,data,query,semantic.organizer_labels(result.get('raw')))
+    ids=semantic.store_sources(db,turn,base,data,query,semantic.organizer_labels(result.get('raw')),
+                               verification_receipt=verification_receipt)
     db.execute('INSERT INTO knowledge_study_commits VALUES(?,?,?,?,?,?,?)',
                (tid,attempt_id,signature,'committed' if ids else 'insufficient',encoded(ids),0,timestamp()))
     db.execute('INSERT OR IGNORE INTO knowledge_control VALUES(?,?)',('private.semantic.sources.'+tid,'true'))
