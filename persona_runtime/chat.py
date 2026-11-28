@@ -247,6 +247,9 @@ def recall(query, memories):
 class ChatEngine:
     def __init__(self, store, config, client=None, *, assist_admission=None, live_admission=None, dialogue_pipeline=None, generation_audit_sink=None, generation_executor=None, expression_runtime=None, dialogue_generation=None, private_reply_transport=None, private_chat_providers=None):
         self.store, self.config = store, config
+        from .ordinary_providers import ReviewedPrivateChatProviders
+        self.requires_direct_route = client is None and (private_chat_providers is None or
+                                                          isinstance(private_chat_providers,ReviewedPrivateChatProviders))
         self.generation_audit_sink = generation_audit_sink
         self.generation_executor = generation_executor
         self.dialogue_pipeline = dialogue_pipeline
@@ -425,7 +428,18 @@ class ChatEngine:
                 "AND NOT EXISTS (SELECT 1 FROM channel_sessions c WHERE c.session_id=s.id AND c.channel='qq') "
                 "ORDER BY s.created_at", (SESSION_TITLES, persona_id, LOCAL_USER_ID))]
 
+    def require_direct_persona(self, channel, persona_id, roleplay):
+        if not self.requires_direct_route:
+            return
+        provider=self.private_reply.ordinary.providers
+        if (roleplay or not provider or persona_id not in provider.bundle['scope']['personas']):
+            raise RuntimeErrorBase('direct_reply_assembly_required')
+        provider.check_channel(channel)
+
     async def submit(self, channel, text, request_id, session_id=None, *, test=False, origin=None, persona_id=None, test_reply_mode=None, public_task=None, lookup_span=None, long_requested=False):
+        provider=self.private_reply.ordinary.providers
+        if getattr(provider,"check_channel",None):
+            provider.check_channel(channel)
         from .local_repair import require_open
         require_open(self.store.paths)
         from .migration import ensure_cloud_ready
@@ -486,6 +500,10 @@ class ChatEngine:
             from .models import ROLEPLAY
             from .roleplay import TURN_MODE, admit as admit_roleplay
             roleplay = bool(person and person["spec"].get("chat_mode") == ROLEPLAY)
+            if not test:
+                self.require_direct_persona(channel,person['id'],roleplay)
+                if self.requires_direct_route and channel=='qq':
+                    raise RuntimeErrorBase('direct_qq_durable_ingress_required')
             if roleplay:
                 admit_roleplay(self.store.paths, channel, self.config.load()["model"],
                                public_lookup=public_task is not None or lookup_span is not None)

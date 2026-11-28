@@ -20,8 +20,6 @@ def main():
     public.add_argument('--scope',required=True,choices=('persona','instance'))
     public.add_argument('--persona')
     public.add_argument('material',type=Path)
-    legacy=commands.add_parser('admit-legacy')
-    legacy.add_argument('persona');legacy.add_argument('claim')
     turn=commands.add_parser('admit-turn')
     turn.add_argument('persona');turn.add_argument('session');turn.add_argument('turn')
     turn.add_argument('source');turn.add_argument('fact',type=Path)
@@ -42,8 +40,6 @@ def main():
                 raise RuntimeErrorBase('local_knowledge_invalid_document')
             doc=library.put_document(db,scope=args.scope,persona_id=args.persona,versioned=True,**material['document'])
             result=library.put_fact(db,doc,verification_receipt=material['document']['receipt'],versioned=True,**fact_fields(material['fact']))
-        elif args.command=='admit-legacy':
-            result=library.admit_legacy(db,args.persona,args.claim)
         elif args.command=='admit-turn':
             config=ConfigStore(paths);cfg=config.load()
             consent=session_privacy.current(db,config,cfg,args.persona,args.session,session_privacy.recipients(config,cfg))
@@ -60,8 +56,6 @@ def main():
             grant=session_privacy.current(db,config,cfg,args.persona,args.session,session_privacy.recipients(config,cfg))
             turn={'id':'','persona_id':args.persona,'session_id':args.session}
             base={'instance':cfg['instance_id'],'consent':grant}
-            if library.enabled(db,args.persona):
-                semantic.import_prior_sources(db,turn,base)
             candidates=semantic.materials(db,turn,base,args.question)
     if args.command=='query':
         facts=semantic.rank(paths,args.question,candidates)

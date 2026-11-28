@@ -436,7 +436,7 @@ window.pcarLive = (() => {
     }
   }
   function reviewCharacterPackage(pack){
-    const portable=pack.format==="pcar_character_v2";
+    const portable=pack.format==="pcar_character_sessions_06";
     const card=portable?pack.card:pack, operation=newId();
     const box=panel("核对角色卡 · "+card.persona_spec.name);
     const base=groupBox(box,"基础人设与语言风格",true);

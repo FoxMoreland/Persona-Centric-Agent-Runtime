@@ -2,7 +2,6 @@
 
 from contextlib import contextmanager
 import sqlite3
-from uuid import uuid4
 
 from .models import LOCAL_USER_ID, RuntimeErrorBase, timestamp
 from .paths import RuntimePaths
@@ -20,7 +19,7 @@ from .schema_m73 import SCHEMA13, TABLES13
 from .schema_disposition import TABLES19
 from .schema_observation import TABLES20
 
-SCHEMA_VERSION = 36
+SCHEMA_VERSION = 37
 M1_TABLES = ("users", "personas", "relationships", "sessions", "events", "memories", "settings")
 M2_TABLES = M1_TABLES + ("channel_sessions", "turns", "attempts", "deliveries")
 M3_TABLES = M2_TABLES + ("request_activity", "service_notices")
@@ -244,43 +243,6 @@ class Store:
         conn = self._connect(create=True)
         try:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
-            if 1 <= version < SCHEMA_VERSION:
-                tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-                if not set(M1_TABLES).issubset(tables):
-                    raise RuntimeErrorBase("M1 database schema is incomplete; migration refused")
-                prefix = "before-m72" if version == 11 else "before-m70" if version == 10 else "before-m63" if version == 9 else "before-m62" if version == 8 else "before-m61" if version == 7 else "before-m6" if version == 6 else ("before-m5" if version == 5 else ("before-m4" if version == 4 else ("before-m3" if version == 3 else "before-m2")))
-                prefix = 'before-m73' if version == 12 else prefix
-                prefix = 'before-m74' if version == 13 else prefix
-                prefix = 'before-m754r2' if version == 14 else prefix
-                prefix = 'before-persona-management' if version == 15 else prefix
-                prefix = 'before-rolling-chat' if version == 16 else prefix
-                prefix = 'before-observation' if version == 19 else prefix
-                prefix = 'before-memory-repair' if version == 20 else prefix
-                prefix = 'before-m8a' if version == 21 else prefix
-                prefix = 'before-m8d' if version == 22 else prefix
-                prefix = 'before-m8e' if version == 23 else prefix
-                prefix = 'before-m9a' if version == 24 else prefix
-                prefix = 'before-m9a3' if version == 25 else prefix
-                prefix = 'before-m9b-shadow' if version == 26 else prefix
-                prefix = 'before-recall-support' if version == 27 else prefix
-                prefix = 'before-recall-runtime' if version == 28 else prefix
-                prefix = 'before-expression-assets' if version == 29 else prefix
-                prefix = 'before-expression-runtime' if version == 30 else prefix
-                prefix = 'before-expression-utterance' if version == 31 else prefix
-                prefix = 'before-dialogue-generation' if version == 32 else prefix
-                prefix = 'before-private-reply' if version == 33 else prefix
-                prefix = 'before-local-knowledge' if version == 34 else prefix
-                prefix = 'before-knowledge-study' if version == 35 else prefix
-                prefix = 'before-disposition' if version in (17,18) else prefix
-                if version >= 23:
-                    from .character_embedding import private_directory
-                    private_directory(self.paths.home,self.paths.home/'backups')
-                backup = self.paths.home / "backups" / f"{prefix}-{uuid4()}.sqlite3"
-                target = sqlite3.connect(backup)
-                try:
-                    conn.backup(target)
-                finally:
-                    target.close()
             conn.execute("PRAGMA foreign_keys = OFF")
             conn.execute("PRAGMA legacy_alter_table = ON")
             conn.execute("BEGIN IMMEDIATE")
@@ -294,42 +256,6 @@ class Store:
                 execute_schema(conn, SCHEMA5)
                 conn.execute("INSERT INTO users VALUES (?, ?, ?)",
                              (LOCAL_USER_ID, "本地用户", timestamp()))
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 1 and set(M1_TABLES).issubset(tables):
-                execute_schema(conn, SCHEMA2)
-                execute_schema(conn, SCHEMA3)
-                execute_schema(conn, SCHEMA4)
-                execute_schema(conn, SCHEMA5)
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 2 and set(M2_TABLES).issubset(tables):
-                execute_schema(conn, SCHEMA3)
-                execute_schema(conn, SCHEMA4)
-                execute_schema(conn, SCHEMA5)
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 3 and set(M2_TABLES).issubset(tables):
-                execute_schema(conn, SCHEMA4)
-                execute_schema(conn, SCHEMA5)
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 4 and set(M3_TABLES).issubset(tables):
-                execute_schema(conn, SCHEMA5)
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 5 and set(M4_TABLES).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 6 and set(M5_TABLES).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 7 and set(M6_TABLES).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 8 and set(M6_TABLES + TABLES8).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 9 and set(M6_TABLES + TABLES8 + TABLES9).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 10 and set(M6_TABLES + TABLES8 + TABLES9 + TABLES10).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 11 and set(TABLES[:-len(TABLES12)-len(TABLES13)]).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif version == 12 and set(TABLES[:-len(TABLES13)]).issubset(tables):
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif 13 <= version < SCHEMA_VERSION and set(TABLES).issubset(tables):
                 conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             else:
                 self._check(conn)

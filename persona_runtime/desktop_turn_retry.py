@@ -45,8 +45,8 @@ def admission_scope(db, config, pid, sid):
     destinations = session_privacy.recipients(config,cfg)
     consent = session_privacy.current(db,config,cfg,pid,sid,destinations)
     public = session_privacy.public_scope(db,config,cfg['instance_id'],pid,sid,consent)
-    marker = config.paths.home / 'private/ordinary-reply/registration.json'
-    version = json.loads(marker.read_bytes()).get('reviewed_sha256') if marker.is_file() else None
+    marker = config.paths.home / 'private/direct-reply-06/registration.json'
+    version = json.loads(marker.read_bytes()).get('sha256') if marker.is_file() else None
     return fingerprint([cfg['instance_id'],pid,sid,consent,public,version])
 
 

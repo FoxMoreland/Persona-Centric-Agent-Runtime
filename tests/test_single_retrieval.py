@@ -52,8 +52,8 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         rank.start()
         self.addCleanup(rank.stop)
         instance=self.config.load()['instance_id']
-        atomic_json(self.config.paths.home/'private/ordinary-reply/registration.json',
-                    {'instance':instance,'single_retrieval':retrieval.VERSION})
+        atomic_json(self.config.paths.home/'private/direct-reply-06/registration.json',
+                    {'instance':instance,'format':'pcar-private-direct-06'})
         self.consent(True)
         self.grant()
         with self.store.connection(write=True) as db:
@@ -401,7 +401,7 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.answers={'701':'701 711','702':'702 712'}
         first=await self.cold()
         self.providers.retrieval_spec=None
-        atomic_json(self.config.paths.home/'private/ordinary-reply/registration.json',
+        atomic_json(self.config.paths.home/'private/direct-reply-06/registration.json',
                     {'instance':self.config.load()['instance_id']})
         self.reopen()
         self.assertEqual(len(private_lookup.details(self.store,self.pid,self.sid,first,'research')['sources']),2)

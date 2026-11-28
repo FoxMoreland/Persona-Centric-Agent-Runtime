@@ -144,6 +144,8 @@ class ManagedOrganization:
             (task['request_id'],task['id'],digest([payload,trigger]),trigger,timestamp()))
 
     def register(self,db,payload,request_id,automatic=0,trigger=None):
+        if 'automatic_memory' in payload and payload['automatic_memory'].get('stage')!='extract':
+            raise RuntimeErrorBase('pcar_legacy_memory_chain_incompatible')
         trigger=trigger or {0:'manual',1:'incremental',2:'daily'}.get(automatic)
         if trigger not in TRIGGERS:raise RuntimeErrorBase('organization_task_type_not_supported')
         old=self.lookup(db,payload,request_id,trigger)

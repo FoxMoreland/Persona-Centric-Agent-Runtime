@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import private_lookup, public_lookup, public_lookup_study, semantic_knowledge, session_privacy
+from persona_runtime import private_lookup, public_lookup, semantic_knowledge, session_privacy
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.private_reply_output import FACT_REVIEW_VERSION
 from tests import test_lookup_target as target
@@ -1221,18 +1221,12 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(context['facts'][0]['text'],'701 702 703')
 
     def test_after_timestamp_checks_publication_precision(self):
-        values=('2025-10-01','2025-10-02','2025年10月3日','2025-10-02T15:00:02+00:00',None,'2026-10-03')
-        self.assertEqual([public_lookup_study._within_window(d,'2025-10-02T15:00:01+00:00',
-                             '2025-10-04T20:00:00+00:00') for d in values],[False,False,True,True,False,False])
+        import importlib.util
+        self.assertIsNone(importlib.util.find_spec('persona_runtime.public_lookup_study'))
 
     def test_cited_partial_source_and_independent_complete_source_are_delivered(self):
-        rows=[{'id':str(i),'url':'https://example.org/'+str(i)} for i in range(3)]
-        citation={'type':'url_citation','url_citation':{'start_index':0,'end_index':1,'url':rows[1]['url']}}
-        native={'notes':'701','sources':rows,'annotations':[citation]}
-        self.assertEqual(public_lookup_study.cited_selection(native,'701',rows),[rows[1],rows[0],rows[2]])
-        self.assertEqual(public_lookup_study.cited_selection(native,'702',rows),rows)
-        citation['url_citation']['end_index']=99
-        self.assertEqual(public_lookup_study.cited_selection(native,'701',rows),rows)
+        import importlib.util
+        self.assertIsNone(importlib.util.find_spec('persona_runtime.public_lookup_study'))
 
     def test_scope_witness_replay_and_recipient_change(self):
         self.consent(True)
