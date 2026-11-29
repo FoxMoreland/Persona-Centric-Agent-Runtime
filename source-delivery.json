@@ -37,7 +37,7 @@
   "stage": "windows_workbench",
   "previous_release_tag": "v0.3",
   "scene_voice": "desktop opt-in per reviewed persona; jev-1.14; one scene card; native Pro; receipt-based presentation",
-  "workbench_entry": "启动PCAR-新版.bat",
+  "workbench_entry": "\u542f\u52a8PCAR-\u65b0\u7248.bat",
   "history_import": "reviewed two-person card extraction and scoped history continuation",
   "private_reply": "per-instance reviewed assembly, J1-J6, session consent, visible search notice and phase-scoped continuation",
   "local_knowledge": "semantic search, authorized sources, versioned facts, corrections and withdrawal",
@@ -45,5 +45,9 @@
   "desktop_appearance": "per-persona avatar and chat background; instance accent color",
   "desktop_retry": "original accepted request; explicit retry; preserved receipts",
   "optional_writer": "OpenRouter Gemini 4 Hydrogen for reviewed desktop assemblies",
-  "default_writer": "ds_pro"
+  "default_writer": "ds_pro",
+  "internal_feature_baseline": "aea5686c438ec82fc62452adc70d29f08896153a",
+  "platform": "android",
+  "public_web_search": false,
+  "qq_integration": false
 }

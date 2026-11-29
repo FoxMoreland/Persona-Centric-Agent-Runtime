@@ -18,6 +18,11 @@ def enabled():
             or Path(__file__).with_name('community-edition').is_file())
 
 
+def public_search_enabled():
+    from .android_platform import IS_ANDROID
+    return not IS_ANDROID
+
+
 def field_test_enabled():
     return Path(__file__).with_name('community-field-test').is_file()
 

@@ -11,6 +11,9 @@ from .security import unprotect
 
 
 async def request(stage,args,model):
+    from .community import public_search_enabled
+    if not public_search_enabled():
+        raise ModelError('community_search_unavailable',diagnostics={'request_headers_sent':False})
     from .desktop_activation import admit, unauthorized
     admit()
     endpoint='https://api.deepseek.com/v1/tools/'+stage

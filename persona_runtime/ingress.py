@@ -407,6 +407,11 @@ class IngressService:
         if 'desktop_presentation' in value:
             from .tk_notice import CONTRACT
             if channel!='desktop' or value['desktop_presentation']!=CONTRACT:raise RuntimeErrorBase('invalid_desktop_presentation')
+        from . import community
+        if community.enabled() and channel=='qq':
+            raise RuntimeErrorBase('unsupported_channel')
+        if not community.public_search_enabled() and any(k in value for k in ('public_task','lookup_span')):
+            raise RuntimeErrorBase('community_search_unavailable')
         if channel=='desktop' and 'public_task' in value and 'lookup_span' not in value:
             from .private_lookup import composer_span
             span=composer_span(self.store,self.config,rid,value['public_task'],batch=True)

@@ -97,8 +97,8 @@ class PrivatePersonas:
         record['approved_models']={'main':provider_identity(cfg['model']),'selector':provider_identity(cfg['character_selector'])}
         self.save_record(record);return record
 
-    def protected(self,persona_id):
-        return bool(persona_id and self.record_for_persona(persona_id))
+    def protected(self,persona_id,*,db=None):
+        return bool(persona_id and self.record_for_persona(persona_id,db=db))
 
     def model_grants(self):
         path=safe(self.root/'model-grants.json',self.root)

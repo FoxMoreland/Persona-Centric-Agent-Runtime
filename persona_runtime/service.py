@@ -65,7 +65,7 @@ class RuntimeService:
         with self.store.connection() as conn:
             current = Store.current(conn, required=False)
             return [dict(row) | {"selected": row["id"] == current,'deleted':bool(row['deleted_at']),
-                    'private_protected':private.protected(row['id'])} for row in conn.execute(
+                    'private_protected':private.protected(row['id'],db=conn)} for row in conn.execute(
                 "SELECT p.id,p.name,p.format_version,p.created_at,l.copy_of,l.deleted_at,coalesce(l.revision,0) AS revision FROM personas p LEFT JOIN persona_lifecycle l ON l.persona_id=p.id WHERE (? OR l.deleted_at IS NULL) ORDER BY p.created_at,p.id",(include_deleted,))]
 
     def show_persona(self, persona_id: str | None = None) -> dict:

@@ -536,7 +536,18 @@ def recovered_main(db,store,turn,*,fragments=False):
         return {'body':row['body']}
     items=[dict(r) for r in db.execute("""SELECT id,ordinal,text,body_hash FROM expression_speech_items
         WHERE publication_id=? AND revision=? ORDER BY ordinal""",(row['publication'],row['revision']))]
-    if (not items or ''.join(i['text'] for i in items)!=row['body']
+    expected=row['body']
+    joined=''.join(i['text'] for i in items)
+    from .android_platform import IS_ANDROID
+    if IS_ANDROID and joined!=expected:
+        from .im_punctuation import trim_terminal_period
+        plan=db.execute("SELECT plan_json FROM expression_speech_versions WHERE publication_id=? AND revision=?",
+                        (row['publication'],row['revision'])).fetchone()
+        if plan:
+            pieces=json.loads(plan[0])['bubbles']
+            expected=''.join(part if part.strip() in ('.','。') else trim_terminal_period(part)
+                             for piece in pieces for part in [expected[piece['start']:piece['end']]])
+    if (not items or joined!=expected
             or any(i['ordinal']!=n or text_hash(i['text'])!=i['body_hash'] for n,i in enumerate(items))):
         raise RuntimeErrorBase(unavailable)
     latest=db.execute("""SELECT id FROM turns WHERE persona_id=? AND session_id=? ORDER BY rowid DESC LIMIT 1""",

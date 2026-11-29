@@ -77,6 +77,9 @@ class ChatCompletionsClient:
         if community.enabled() and not model.get('encrypted_key'):
             raise ModelError('model_not_configured', diagnostics={'request_headers_sent':False})
         if '_native_web_profile' in model:
+            from .community import public_search_enabled
+            if not public_search_enabled():
+                raise ModelError('community_search_unavailable',diagnostics={'request_headers_sent':False})
             from .deepseek_native_transport import DeepSeekNativeClient
             return await DeepSeekNativeClient(ssl_context=self.ssl_context).complete(model,messages)
         if not model["base_url"] or not model["name"]:
@@ -431,6 +434,9 @@ class ChatEngine:
                 "ORDER BY s.created_at", (SESSION_TITLES, persona_id, LOCAL_USER_ID))]
 
     async def submit(self, channel, text, request_id, session_id=None, *, test=False, origin=None, persona_id=None, test_reply_mode=None, public_task=None, lookup_span=None, long_requested=False):
+        from .community import enabled as community_enabled
+        if channel == 'qq' and community_enabled():
+            raise RuntimeErrorBase('unsupported_channel')
         from .local_repair import require_open
         require_open(self.store.paths)
         from .migration import ensure_cloud_ready
@@ -1199,8 +1205,16 @@ class ChatEngine:
             conn.execute('UPDATE context_uses SET details_json=? WHERE attempt_id=?',
                          (json.dumps(details,ensure_ascii=False),attempt_id))
         if validation_error:raise validation_error
+        from dataclasses import asdict, replace
+        from .community import enabled as community_enabled
+        if turn['channel'] == 'desktop' and community_enabled():
+            from .im_punctuation import trim_terminal_period
+            segments = tuple(replace(segment,text=trim_terminal_period(segment.text))
+                             for segment in reply_batch.segments)
+            visible = tuple(segment for segment in segments if segment.text.strip())
+            if visible:
+                reply_batch = replace(reply_batch,segments=visible)
         reply=reply_batch.text
-        from dataclasses import asdict
         from .presentation import batch_view
         from .roleplay import is_turn
         roleplay = is_turn(turn)

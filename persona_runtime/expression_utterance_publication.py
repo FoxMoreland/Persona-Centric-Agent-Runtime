@@ -120,6 +120,10 @@ class SpeechPublication:
         db.execute('INSERT INTO expression_speech_versions VALUES(?,?,?)',(pid,revision,encoded(plan)))
         for i,s in enumerate(pieces):
             part=body[s['start']:s['end']]
+            from .android_platform import IS_ANDROID
+            if IS_ANDROID and part.strip() not in ('.','。'):
+                from .im_punctuation import trim_terminal_period
+                part=trim_terminal_period(part)
             db.execute('''INSERT INTO expression_speech_items(id,publication_id,revision,ordinal,text,body_hash,kind,required,delay_ms,state)
                VALUES(?,?,?,?,?,?,?,?,?,'pending')''',(pid+':'+str(revision)+':'+str(i),pid,revision,i,part,text_hash(part),s.get('kind','chat'),int(s.get('required',True)),
                0 if unit['phase']=='search_notice' else s.get('delay_ms',0)))

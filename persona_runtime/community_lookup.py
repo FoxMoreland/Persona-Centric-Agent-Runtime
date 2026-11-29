@@ -31,7 +31,7 @@ def state(db, config, cfg, pid, sid, protocol=PROTOCOL):
     owned(db, sid, scope(pid, "desktop"))
     model = cfg["model"]
     instance = cfg["instance_id"]
-    available = bool(community.enabled() and model.get("encrypted_key") and is_official_deepseek(model)
+    available = bool(community.enabled() and community.public_search_enabled() and model.get("encrypted_key") and is_official_deepseek(model)
                      and not selected(db, instance, pid))
     if protocol == AUTOMATIC:
         available = available and persona_chat_mode(db, pid) == PRIVATE_CHAT
@@ -84,7 +84,8 @@ def task_for_turn(db, turn):
     from .knowledge_service import read
     from .turn_input import load_turn_input
 
-    if turn["channel"] != "desktop":
+    from .community import public_search_enabled
+    if turn["channel"] != "desktop" or not public_search_enabled():
         return None
     for event in reversed(load_turn_input(db, turn)):
         saved = read(db, "native.public_event." + event["id"], {})["data"]
@@ -117,6 +118,9 @@ def automatic_request(db, turn, native):
     from .scene_policy import read
     from .turn_input import load_turn_input
 
+    from .community import public_search_enabled
+    if not public_search_enabled():
+        return None
     plan = read(db, TURN + turn["id"]) or {}
     if not (consent := plan.get("search_consent")):
         return None
