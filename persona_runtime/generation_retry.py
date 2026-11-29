@@ -53,9 +53,11 @@ def safe_diagnostics(value):
     for key in ('request_headers_sent','response_headers_received','reasoning_present','stream','stream_complete','effect_unknown','provider_terminal_error'):
         if type(value.get(key)) is bool:result[key]=value[key]
     from .provider_compat import response_metadata
+    from .main_reply import RESPONSE_MODELS, WRITER_CONTRACTS
     result.update(response_metadata({'model':value.get('response_model'),'system_fingerprint':value.get('system_fingerprint'),
                                      'provider':value.get('response_provider'),'id':value.get('openrouter_generation_id')},grok=True,
-                                    openrouter=value.get('transport_profile')=='openrouter-hydrogen-v1'))
+                                    openrouter=value.get('transport_profile') in
+                                    (WRITER_CONTRACTS[name] for name in RESPONSE_MODELS)))
     return result
 
 

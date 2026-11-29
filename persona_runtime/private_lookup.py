@@ -580,9 +580,10 @@ def recovered_main(db,store,turn,*,fragments=False):
     plan=db.execute('SELECT plan_json FROM expression_speech_versions WHERE publication_id=? AND revision=?',
                     (row['publication'],row['revision'])).fetchone()
     plan=json.loads(plan[0]) if plan else {}
-    from .im_punctuation import TERMINAL_PERIOD,terminal_period_bubbles
-    if plan.get('outbound_punctuation')==TERMINAL_PERIOD:
-        expected=[part for _,part in terminal_period_bubbles(row['body'],plan['bubbles'])]
+    from .im_punctuation import BUBBLE_EDGES,TERMINAL_PERIOD,outbound_bubbles,terminal_period_bubbles
+    projector={TERMINAL_PERIOD:terminal_period_bubbles,BUBBLE_EDGES:outbound_bubbles}.get(plan.get('outbound_punctuation'))
+    if projector:
+        expected=[part for _,part in projector(row['body'],plan['bubbles'])]
         matches=expected==[i['text'] for i in items]
     else:
         matches=''.join(i['text'] for i in items)==row['body']

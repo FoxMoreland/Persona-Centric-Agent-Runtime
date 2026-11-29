@@ -27,6 +27,41 @@ class Wire(unittest.TestCase):
         self.model = dict(base_url=main_reply.URL,name=main_reply.MODEL,max_tokens=8192,timeout=180,
                           _openrouter_stream=True)
 
+    def test_kimi_relay_uses_chat_completions_and_only_publishes_text(self):
+        from persona_runtime.chat_relay import ENDPOINT,parse
+        model={'name':main_reply.RELAY_KIMI_MODEL,'base_url':main_reply.RELAY_URL,'max_tokens':8192}
+        messages=[{'role':'system','content':'701'},{'role':'user','content':'702'}]
+        packet,wire=build_request(model,messages)
+        self.assertEqual(ENDPOINT,main_reply.RELAY_URL+'/chat/completions')
+        self.assertEqual(packet,{'model':model['name'],'messages':messages,'max_tokens':8192,'stream':False})
+        self.assertEqual(wire['profile'],main_reply.RELAY_KIMI_CONTRACT)
+        choice={'finish_reason':'stop','message':{'content':'704','reasoning_content':'703'}}
+        result={'model':model['name'],'choices':[choice],'usage':{'completion_tokens':3}}
+        self.assertEqual(tuple(parse(result,{})),('704',{'completion_tokens':3}))
+        with self.assertRaisesRegex(ModelError,'provider_output_truncated'):
+            parse(result|{'choices':[choice|{'finish_reason':'length'}]}, {})
+
+    def test_grok_420_disables_reasoning_on_the_same_writer_transport(self):
+        model = dict(self.model,name=main_reply.GROK_MODEL)
+        require_generation_provider(model,allow_openrouter_writer=True)
+        self.assertEqual(endpoint(model),main_reply.URL+'/chat/completions')
+        for stream in (True,False):
+            packet, wire = build_request(dict(model,_openrouter_stream=stream),[])
+            self.assertEqual(packet['reasoning'],{'enabled':False})
+            self.assertEqual(wire['thinking'],'disabled')
+            self.assertNotIn('tools',packet)
+
+    def test_grok_47_uses_low_reasoning_and_accepts_its_dated_model_id(self):
+        model = dict(self.model,name=main_reply.GROK_47_MODEL)
+        require_generation_provider(model,allow_openrouter_writer=True)
+        packet, wire = build_request(model,[])
+        self.assertEqual(packet['reasoning'],{'effort':'low','exclude':True})
+        self.assertEqual(wire['profile'],main_reply.GROK_47_CONTRACT)
+        label = 'x-ai/grok-4.7-20260916'
+        stream = ChatStream(model)
+        stream.feed(event({'content':'701'},finish='stop',model=label)+b'data: [DONE]\n\n')
+        self.assertEqual(stream.finish()[2]['response_model'],label)
+
     def test_wire_is_body_only_in_both_modes(self):
         with self.assertRaises(ValueError):
             require_generation_provider(self.model)
@@ -37,6 +72,82 @@ class Wire(unittest.TestCase):
             self.assertEqual(payload,{'model':main_reply.MODEL,'messages':messages,'max_tokens':8192,
                                       'stream':stream,'reasoning':{'effort':'low','exclude':True}})
             self.assertEqual(endpoint(self.model),'https://openrouter.ai/api/v1/chat/completions')
+
+    def test_sonnet_relay_uses_anthropic_system_message_and_text_receipt(self):
+        from persona_runtime.anthropic_relay import parse
+        model={'name':main_reply.RELAY_MODEL,'base_url':main_reply.RELAY_URL,'max_tokens':8192}
+        payload,wire=build_request(model,[{'role':'system','content':'701'},{'role':'user','content':'702'}])
+        self.assertEqual(payload,{'model':main_reply.RELAY_MODEL,'system':'701',
+                                'messages':[{'role':'user','content':'702'}],'max_tokens':8192,'stream':False})
+        result={'type':'message','role':'assistant','model':model['name'],'stop_reason':'end_turn',
+                'content':[{'type':'thinking','thinking':'703'},{'type':'text','text':'704'}],
+                'usage':{'input_tokens':10,'output_tokens':2,'cache_read_input_tokens':3}}
+        body,usage=parse(result,{'transport_profile':wire['profile']},model['name'])
+        self.assertEqual((body,usage['prompt_tokens'],usage['completion_tokens']),('704',13,2))
+        with self.assertRaisesRegex(ModelError,'provider_output_truncated'):
+            parse(result|{'stop_reason':'max_tokens'}, {},model['name'])
+        opus = dict(model,name=main_reply.RELAY_OPUS_MODEL)
+        payload,_ = build_request(opus,[{'role':'system','content':'701'},{'role':'user','content':'702'}])
+        self.assertEqual(payload['model'],opus['name'])
+        self.assertEqual(parse(result|{'model':opus['name']},{},opus['name']).diagnostics['response_model'],opus['name'])
+        with self.assertRaisesRegex(ModelError,'provider_unexpected_response_model'):
+            parse(result,{},opus['name'])
+
+    def test_gemini_relay_uses_generate_content_and_preserves_text(self):
+        from persona_runtime.gemini_relay import ENDPOINT,endpoint,parse
+        model={'name':main_reply.RELAY_GEMINI_MODEL,'base_url':main_reply.RELAY_GEMINI_URL,'max_tokens':8192}
+        payload,wire=build_request(model,[{'role':'system','content':'701'},{'role':'user','content':'702'}])
+        self.assertTrue(ENDPOINT.endswith('/v1beta/models/gemini-3.8-flash:generateContent'))
+        self.assertEqual(payload['systemInstruction']['parts'],[{'text':'701'}])
+        self.assertEqual(payload['contents'],[{'role':'user','parts':[{'text':'702'}]}])
+        self.assertEqual(payload['generationConfig']['thinkingConfig'],{'thinkingLevel':'LOW'})
+        self.assertEqual(wire['profile'],main_reply.RELAY_GEMINI_CONTRACT)
+        response={'modelVersion':model['name'],'candidates':[{'finishReason':'STOP',
+                  'content':{'parts':[{'text':'703','thought':True},{'text':'704'}]}}],
+                  'usageMetadata':{'promptTokenCount':10,'candidatesTokenCount':3,'thoughtsTokenCount':2}}
+        body,usage=parse(response,{})
+        self.assertEqual((body,usage['prompt_tokens'],usage['completion_tokens'],usage['reasoning_tokens']),('704',10,3,2))
+        argon=dict(model,name=main_reply.RELAY_ARGON_MODEL)
+        self.assertTrue(endpoint(argon).endswith('/v1beta/models/gemini-4-argon:generateContent'))
+        argon_result=response|{'modelVersion':'gemini-4-argon-20261013'}
+        self.assertEqual(parse(argon_result,{},argon['name']).diagnostics['response_model'],'gemini-4-argon-20261013')
+        with self.assertRaisesRegex(ModelError,'provider_unexpected_response_model'):
+            parse(response,{},argon['name'])
+
+    def test_gemini_25_pro_writer_uses_low_reasoning_and_its_own_receipt(self):
+        model = dict(self.model,name=main_reply.GEMINI_25_PRO_MODEL)
+        require_generation_provider(model,allow_openrouter_writer=True)
+        packet, wire = build_request(model,[])
+        self.assertEqual(packet['reasoning'],{'effort':'low','exclude':True})
+        self.assertEqual(wire['profile'],main_reply.GEMINI_25_PRO_CONTRACT)
+        stream = ChatStream(model)
+        stream.feed(event({'content':'701'},finish='stop',model=model['name'])+b'data: [DONE]\n\n')
+        self.assertEqual(stream.finish()[2]['response_model'],model['name'])
+
+    def test_gemini_38_flash_uses_low_reasoning_and_accepts_its_dated_model_id(self):
+        model = dict(self.model,name=main_reply.GEMINI_38_FLASH_MODEL)
+        require_generation_provider(model,allow_openrouter_writer=True)
+        packet, wire = build_request(model,[])
+        self.assertEqual(packet['reasoning'],{'effort':'low','exclude':True})
+        self.assertEqual(wire['profile'],main_reply.GEMINI_38_FLASH_CONTRACT)
+        label = 'google/gemini-3.8-flash-20260902'
+        stream = ChatStream(model)
+        stream.feed(event({'content':'701'},finish='stop',model=label)+b'data: [DONE]\n\n')
+        self.assertEqual(stream.finish()[2]['response_model'],label)
+
+    def test_grok_stream_accepts_verified_model_labels_and_preserves_receipt(self):
+        from persona_runtime.generation_retry import safe_diagnostics
+        grok = dict(self.model,name=main_reply.GROK_MODEL)
+        for label in (main_reply.GROK_MODEL,'x-ai/grok-4.20-20260309'):
+            with self.subTest(label=label):
+                stream = ChatStream(grok)
+                stream.feed(event({'content':'701'},finish='stop',model=label)+b'data: [DONE]\n\n')
+                body, _, details = stream.finish()
+                self.assertEqual(body,'701')
+                self.assertEqual(safe_diagnostics(details|{'transport_profile':main_reply.GROK_CONTRACT})['response_model'],label)
+        for label in ('x-ai/grok-4.20-multi-agent',main_reply.MODEL):
+            with self.subTest(label=label), self.assertRaisesRegex(ModelError,'provider_unexpected_response_model'):
+                ChatStream(grok).feed(event({'content':'701'},finish='stop',model=label))
 
     def test_reasoning_does_not_count_as_first_content_or_enter_receipts(self):
         stream = ChatStream(self.model)

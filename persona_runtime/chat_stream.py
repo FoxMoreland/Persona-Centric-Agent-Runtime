@@ -51,7 +51,8 @@ class ChatStream:
         try:value=json.loads(raw)
         except (ValueError,TypeError):self.error('provider_invalid_response')
         if not isinstance(value,dict):self.error('provider_invalid_response')
-        if self.openrouter and value.get('model') not in (None,'',self.model['name']):
+        from .main_reply import RESPONSE_MODELS
+        if self.openrouter and value.get('model') not in (None,'',*RESPONSE_MODELS[self.model['name']]):
             self.error('provider_unexpected_response_model')
         self.metadata.update(response_metadata(value,grok=is_grok47(self.model),openrouter=self.openrouter))
         if self.model.get('_private_writer_stream') is True and isinstance(value.get('model'),str):
@@ -130,8 +131,10 @@ class ChatStream:
         except UnicodeError:self.error('provider_invalid_response')
         if self.buffer or self.data:self.error('provider_invalid_response')
         if not self.done:self.error('provider_network_error')
-        if self.openrouter and self.metadata.get('response_model') != self.model['name']:
-            self.error('provider_unexpected_response_model')
+        if self.openrouter:
+            from .main_reply import RESPONSE_MODELS
+            if self.metadata.get('response_model') not in RESPONSE_MODELS[self.model['name']]:
+                self.error('provider_unexpected_response_model')
         if self.finished=='content_filter':self.error('provider_content_filtered')
         if self.finished in ('tool_calls','function_call'):self.error('provider_tool_call_not_supported')
         if self.finished in ('length','insufficient_system_resource','aborted'):

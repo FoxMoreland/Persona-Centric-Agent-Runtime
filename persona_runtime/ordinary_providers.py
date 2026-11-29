@@ -87,7 +87,7 @@ class ReviewedPrivateChatProviders:
                 raise RuntimeErrorBase('private_chat_review_incomplete')
         models=session_privacy.configured_models(config,cfg)
         if (not is_official_typesafe_jev(models.get('jev')) or not is_official_deepseek(models.get('main'))
-                or models['main']['name']!='deepseek-v4-pro' or cfg['organization']['reuse_chat']
+                or models['main']['name'] not in ('deepseek-v4-pro','deepseek-flash') or cfg['organization']['reuse_chat']
                 or not all(is_official_deepseek(models.get(role)) and models[role]['name']=='deepseek-flash'
                            for role in ('organization','native_web'))):
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
@@ -116,9 +116,14 @@ class ReviewedPrivateChatProviders:
             await transport.close()
         self.connections.clear()
 
-    def check_channel(self, channel):
-        if self.audience=='owner' and channel!='desktop':
-            raise RuntimeErrorBase('private_chat_owner_scope_required')
+    def check_channel(self, channel, *, qq_scope=None):
+        if self.audience != 'owner' or channel == 'desktop':
+            return
+        if channel == 'qq' and qq_scope is not None:
+            from .qq_native_reply import owner_private_scope
+            if owner_private_scope(self.config.paths, self.config.load(), *qq_scope):
+                return
+        raise RuntimeErrorBase('private_chat_owner_scope_required')
 
     def check_scope(self,base):
         if base['instance']!=self.bundle['scope']['instance'] or base['persona'] not in self.bundle['scope']['personas']:
@@ -127,8 +132,8 @@ class ReviewedPrivateChatProviders:
         from .session_privacy import recipients
         if fingerprint(recipients(self.config,self.config.load()))!=self.retrieval_spec['recipient']['recipient_set_at_review']:
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
-        if self.audience=='owner' and base.get('qq_origin') is not None:
-            raise RuntimeErrorBase('private_chat_owner_scope_required')
+        if base.get('qq_origin') is not None:
+            self.check_channel('qq', qq_scope=(base['persona'],base['session'],base['qq_origin']))
         if self.compatible_writer and not base['consent']['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
         if self.generation_route:
@@ -380,9 +385,22 @@ class ReviewedPrivateChatProviders:
 
     async def _reply(self,model,attempt,packet):
         model, packet, messages, request, long, quote_receipt, bounded_dialogue = self._prepare_reply(model, packet)
-        from .provider_policy import is_openrouter_writer
+        from .provider_policy import is_openrouter_writer,is_anthropic_relay_writer,is_gemini_relay_writer,is_chat_relay_writer
         hydrogen = is_openrouter_writer(model)
-        response=await (self.hydrogen_writer if hydrogen else self.writer).complete(model,messages)
+        relay = is_anthropic_relay_writer(model)
+        gemini = is_gemini_relay_writer(model)
+        chat_relay = is_chat_relay_writer(model)
+        if chat_relay:
+            from .chat_relay import complete
+            response=await complete(model,request)
+        elif gemini:
+            from .gemini_relay import complete
+            response=await complete(model,request)
+        elif relay:
+            from .anthropic_relay import complete
+            response=await complete(model,request)
+        else:
+            response=await (self.hydrogen_writer if hydrogen else self.writer).complete(model,messages)
         raw,usage=response
         usage=dict(usage or {},requested_model=model['name'])
         if quote_receipt:
@@ -392,6 +410,8 @@ class ReviewedPrivateChatProviders:
         if hydrogen:
             from .generation_retry import safe_diagnostics
             usage['writer_transport'] = safe_diagnostics(getattr(response,'diagnostics',None))
+        elif relay or gemini or chat_relay:
+            usage['writer_transport'] = response.diagnostics
         if self.notice_context_profiles and packet.get('phase')=='search_notice':
             from .archive import fingerprint
             usage['request_sha256']=fingerprint(request)

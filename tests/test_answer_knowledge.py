@@ -257,6 +257,22 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(tuple(db.execute('SELECT status,reply_event_id FROM turns WHERE id=?',(tid,)).fetchone()),
                              ('completed',None))
 
+    async def test_outbound_blank_lines_do_not_erase_history_boundaries(self):
+        from persona_runtime.ordinary_materials import _confirmed
+        self.providers.route='none'
+        self.providers.conversation_systems=True
+        self.providers.body='701。\r\n\r\n702？\n'
+        tid=await self.submit('701')
+        unit,=[u for u in self.out.list(self.pid,self.sid,tid) if u['phase']=='main']
+        plan=self.out.plan(self.pid,self.sid,unit['id'])
+        self.assertEqual([self.paint(unit['id'],plan,i) for i in range(len(plan['items']))],['701','702？'])
+        with self.store.connection() as db:
+            event=dict(db.execute("SELECT e.id,e.text FROM turns t JOIN events e ON e.id=t.reply_event_id WHERE t.id=?",(tid,)).fetchone())
+            self.assertEqual(event['text'],'701\n702？')
+            self.assertTrue(_confirmed(db,tid,event))
+            self.assertEqual(db.execute("SELECT body FROM expression_speech_units WHERE id=?",(unit['id'],)).fetchone()[0],
+                             self.providers.body)
+
 
     async def test_manual_cleanup_only_can_run_and_preserves_live_records(self):
         from types import SimpleNamespace
@@ -385,3 +401,14 @@ class ExtractionAnchors(unittest.TestCase):
             with self.subTest(raw=raw):
                 self.assertEqual(trim_terminal_period(raw),expected)
         self.assertEqual(list(terminal_period_bubbles('。',[{'start':0,'end':1}])),[])
+
+    def test_new_edge_projection_preserves_internal_breaks_and_legacy_output(self):
+        from persona_runtime.im_punctuation import outbound_bubbles,terminal_period_bubbles
+        for raw,expected in ((' \r\n  701\r\n\n  702。\r\n\t','  701\r\n\n  702'),
+                             (' 701  ',' 701  '),('701...','701...'),('701\r','701')):
+            with self.subTest(raw=raw):
+                piece={'start':0,'end':len(raw)}
+                self.assertEqual(list(outbound_bubbles(raw,[piece])),[(piece,expected)])
+        raw='701。\n'
+        piece={'start':0,'end':len(raw)}
+        self.assertEqual(list(terminal_period_bubbles(raw,[piece])),[(piece,'701\n')])

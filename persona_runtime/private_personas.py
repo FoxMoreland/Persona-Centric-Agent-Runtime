@@ -392,12 +392,13 @@ def guard_cloud_dispatch(store,persona_id,kind,model,*,db=None,decision_use=None
         raise RuntimeErrorBase('en5_specific_use_unavailable')
     if policy is not None and (kind in ('main','organization','proactive','knowledge_router','selector','expression','expression_learning') or kind in FIXED_MODEL_PERMISSIONS) and private.model_authorized(persona_id,policy,kind,model):return
     if kind==OPENROUTER_WRITER_PERMISSION:
-        from .provider_policy import is_openrouter_writer
+        from .provider_policy import is_openrouter_writer,is_anthropic_relay_writer,is_gemini_relay_writer,is_chat_relay_writer
         copied=store.paths.home/'runtime/private-copy-policy.json'
         copy_policy=None
         if policy is None and copied.is_file() and json.loads(copied.read_bytes()).get('persona_id')==persona_id:
             copy_policy=private.acceptance_copy_policy(persona_id)
-        if (not is_openrouter_writer(model) or
+        if (not (is_openrouter_writer(model) or is_anthropic_relay_writer(model)
+                 or is_gemini_relay_writer(model) or is_chat_relay_writer(model)) or
                 (protected:=policy or copy_policy) and not private.model_authorized(persona_id,protected,kind,model)):
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
         return

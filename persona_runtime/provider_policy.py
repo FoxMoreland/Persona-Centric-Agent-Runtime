@@ -24,8 +24,23 @@ def is_private_compatible_writer(model):
 
 
 def is_openrouter_writer(model):
-    from .main_reply import URL, MODEL
-    return (model.get('base_url'), model.get('name')) == (URL, MODEL)
+    from .main_reply import URL, RESPONSE_MODELS
+    return model.get('base_url') == URL and model.get('name') in tuple(RESPONSE_MODELS)
+
+
+def is_anthropic_relay_writer(model):
+    from .main_reply import RELAY_MODELS, RELAY_URL
+    return model.get('base_url')==RELAY_URL and model.get('name') in RELAY_MODELS
+
+
+def is_gemini_relay_writer(model):
+    from .main_reply import GEMINI_RELAY_MODELS, RELAY_GEMINI_URL
+    return model.get('base_url')==RELAY_GEMINI_URL and model.get('name') in GEMINI_RELAY_MODELS
+
+
+def is_chat_relay_writer(model):
+    from .main_reply import CHAT_RELAY_MODELS, RELAY_URL
+    return model.get('base_url')==RELAY_URL and model.get('name') in CHAT_RELAY_MODELS
 
 
 def is_official_deepseek(model):

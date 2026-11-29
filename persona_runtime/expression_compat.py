@@ -49,7 +49,8 @@ def pause_speech(db, *, scene_persona=None):
             if row['ordinal']!=i:break
             visible.append(row['text'])
         if visible and pub['canonical_event_id'] is None:
-            event=project_notice(db,dict(unit),''.join(visible),False)
+            from .im_punctuation import join_visible_bubbles
+            event=project_notice(db,dict(unit),join_visible_bubbles(db,pub['id'],pub['revision'],visible),False)
             db.execute('UPDATE expression_speech_publications SET canonical_event_id=? WHERE id=?',(event,pub['id']))
         db.execute("UPDATE expression_speech_items SET state='cancelled' WHERE publication_id=? AND state='pending'",(pub['id'],))
         db.execute("UPDATE expression_speech_items SET state='unknown' WHERE publication_id=? AND state='offered'",(pub['id'],))

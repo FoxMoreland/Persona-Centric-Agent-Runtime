@@ -183,10 +183,11 @@ class ChatCompletionsClient:
                     grok=is_grok47(model)
                     usage=usage_fields(data.get('usage'),deepseek=deepseek,grok=grok,openrouter=hydrogen)
                     if hydrogen:
+                        from .main_reply import RESPONSE_MODELS
                         message = choice['message']
                         diagnostics.update(response_metadata(data,openrouter=True),
                                            reasoning_present=any(bool(message.get(k)) for k in ('reasoning','reasoning_details','reasoning_content')))
-                        code = ('provider_unexpected_response_model' if data.get('model')!=model['name'] else
+                        code = ('provider_unexpected_response_model' if data.get('model') not in RESPONSE_MODELS[model['name']] else
                                 'provider_tool_call_not_supported' if message.get('tool_calls') or message.get('function_call')
                                 or finish in ('tool_calls','function_call') else
                                 {'length':'provider_output_truncated','content_filter':'provider_content_filtered',
@@ -428,13 +429,16 @@ class ChatEngine:
                 "AND NOT EXISTS (SELECT 1 FROM channel_sessions c WHERE c.session_id=s.id AND c.channel='qq') "
                 "ORDER BY s.created_at", (SESSION_TITLES, persona_id, LOCAL_USER_ID))]
 
-    def require_direct_persona(self, channel, persona_id, roleplay):
+    def require_direct_persona(self, channel, persona_id, roleplay, *, qq_scope=None):
         if not self.requires_direct_route:
             return
         provider=self.private_reply.ordinary.providers
         if (roleplay or not provider or persona_id not in provider.bundle['scope']['personas']):
             raise RuntimeErrorBase('direct_reply_assembly_required')
-        provider.check_channel(channel)
+        if qq_scope is None:
+            provider.check_channel(channel)
+        else:
+            provider.check_channel(channel, qq_scope=qq_scope)
 
     async def submit(self, channel, text, request_id, session_id=None, *, test=False, origin=None, persona_id=None, test_reply_mode=None, public_task=None, lookup_span=None, long_requested=False):
         provider=self.private_reply.ordinary.providers
