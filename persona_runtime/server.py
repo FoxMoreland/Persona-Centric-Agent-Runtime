@@ -550,6 +550,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             handlers.update({'knowledge.processing.policy.current':organization.processing.policy,
                 'knowledge.processing.policy.update':organization.processing.update_policy,
                 'knowledge.processing.show':organization.processing.show,'knowledge.general.update':organization.processing.enable_for_persona})
+            from .answer_knowledge import manage
+            handlers.update({'knowledge.filing.status':lambda:manage(store),
+                             'knowledge.filing.run_now':lambda:manage(store,manual=True),
+                             'knowledge.filing.update':lambda enabled,expected_revision:manage(store,enabled,expected_revision)})
             handlers.update({'knowledge.native.policy.current':organization.processing.native.policy,
                 'knowledge.native.policy.update':organization.processing.native.update,
                 'knowledge.native.authorization':organization.processing.native.authorization,
@@ -860,6 +864,9 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             await asyncio.sleep(5)
 
     async def startup(_):
+        from .temporary_search import sweep
+        while await asyncio.to_thread(sweep,paths.home):
+            pass
         from .call_limits import draining as quota_draining
         quota_draining(store,False)
         from .call_limits import recover as recover_quota_waits

@@ -50,7 +50,7 @@ class ReviewedPrivateChatProviders:
         if not isinstance(doc,dict) or doc.get('format')!=ASSEMBLY_FORMAT:
             raise RuntimeErrorBase('pcar_legacy_private_assembly_incompatible')
         fields={'format','scope','recipients_sha256','nodes','systems','translation','audience'}
-        if set(doc)!=fields or doc['audience'] not in ('owner','general'):
+        if set(doc) not in (fields,fields|{'context_search'}) or doc['audience'] not in ('owner','general'):
             raise RuntimeErrorBase('private_chat_review_incomplete')
         cfg=config.load()
         scope=doc['scope']
@@ -74,6 +74,17 @@ class ReviewedPrivateChatProviders:
                 or not isinstance(translate['system'],str) or not translate['system'].strip()
                 or not isinstance(translate['user_fields'],dict)):
             raise RuntimeErrorBase('private_chat_review_incomplete')
+        self.context_search = doc.get('context_search')
+        if 'context_search' in doc:
+            from .single_retrieval import CONTEXT_VERSION, INPUT_CHARS
+            policy = self.context_search
+            if (not isinstance(policy,dict) or set(policy)!={'version','translate_chars','search_chars','planner','synthesis'}
+                    or policy['version']!=CONTEXT_VERSION
+                    or any(type(policy[k]) is not int or policy[k]!=INPUT_CHARS for k in ('translate_chars','search_chars'))
+                    or any(not isinstance(policy[k],str) or not policy[k].strip() for k in ('planner','synthesis'))
+                    or translate['returns']!={'queries':[{'text':'string','refs':['integer']}]}
+                    or set(translate['user_fields'])!={'current','history','references','as_of'}):
+                raise RuntimeErrorBase('private_chat_review_incomplete')
         models=session_privacy.configured_models(config,cfg)
         if (not is_official_typesafe_jev(models.get('jev')) or not is_official_deepseek(models.get('main'))
                 or models['main']['name']!='deepseek-v4-pro' or cfg['organization']['reuse_chat']
@@ -142,6 +153,8 @@ class ReviewedPrivateChatProviders:
 
     def bind_retrieval(self,base,state,phase):
         from .single_retrieval import check_recipient,validate_packet
+        if not self.context_search:
+            raise RuntimeErrorBase('context_search_review_required')
         if phase!='translate':
             raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
         spec=self.retrieval_spec
@@ -150,8 +163,8 @@ class ReviewedPrivateChatProviders:
         model=check_recipient(self.config,spec,base)|{'_json_output':True}
         messages=[{'role':'system','content':system},
                   {'role':'user','content':encoded(state)}]
-        if sum(len(m['content']) for m in messages)>model['max_input_chars']:
-            raise RuntimeErrorBase('retrieval_input_budget')
+        # Only this signed role expands to the size of a complete conversation packet.
+        model['max_input_chars']=max(self.context_search['translate_chars'],len(encoded(messages)))
         packet,_=build_request(model,messages)
         from .archive import fingerprint
         if packet.get('tools') or packet.get('tool_choice') or packet.get('response_format')!={'type':'json_object'}:
@@ -162,13 +175,13 @@ class ReviewedPrivateChatProviders:
     async def _structured_reply(self,client,model,messages,attempt):
         response = await client.complete(model, messages)
         raw,usage = response
-        audit = {'usage':usage,'raw_sha256':sha256(raw.encode()).hexdigest()}
+        audit = {'usage':usage,'raw_response':raw,'raw_sha256':sha256(raw.encode('utf-8','surrogatepass')).hexdigest()}
         def unique(fields):
             if len(dict(fields))!=len(fields):
                 raise ValueError('duplicate_field')
             return dict(fields)
         try:
-            result = json.loads(raw,object_pairs_hook=unique)
+            result = json.loads(raw,object_pairs_hook=unique,parse_constant=lambda _: None)
         except (ValueError,RecursionError):
             result = None
         if (getattr(response,'diagnostics',None) or {}).get('finish_reason') not in (None,'stop'):
@@ -248,7 +261,48 @@ class ReviewedPrivateChatProviders:
         official_endpoint(model)
         return model
 
+    def can_recall_answer(self):
+        from .answer_knowledge import asset
+        try:
+            return asset(self.config,'notice') is not None
+        except (OSError,KeyError,TypeError,ValueError,RuntimeErrorBase):
+            return False
+
+    async def _recall_answer(self,attempt,packet):
+        from .answer_knowledge import asset
+        signed=asset(self.config,'notice')
+        if signed is None:
+            raise RuntimeErrorBase('answer_recall_input_unregistered')
+        system,model=signed
+        messages=[{'role':'system','content':system},{'role':'user','content':encoded(packet)}]
+        if sum(len(m['content']) for m in messages)>model['max_input_chars']:
+            raise RuntimeErrorBase('answer_recall_input_budget')
+        return await self.organizer.complete(model,messages)
+
+    def recent_notice_model(self):
+        from .answer_knowledge import asset
+        from .recent_search_notice import ROLE,MAX_TOKENS,approved_system
+        signed=asset(self.config,ROLE)
+        if signed is None:
+            return None
+        system,model=signed
+        if not approved_system(system) or model!=self.notice_model():
+            raise RuntimeErrorBase('search_notice_input_unreviewed')
+        return system,model|{'max_tokens':MAX_TOKENS}
+
+    async def contextual_notice(self,packet,signed):
+        system,model=signed
+        messages=[{'role':'system','content':system},{'role':'user','content':encoded(packet)}]
+        if sum(len(row['content']) for row in messages)>model['max_input_chars']:
+            raise RuntimeErrorBase('private_reply_input_budget_exceeded')
+        request,_=build_request(model,messages)
+        raw,usage=await self.writer.complete(model,messages)
+        from .archive import fingerprint
+        return raw,dict(usage or {},requested_model=model['name'],request_sha256=fingerprint(request))
+
     def bind_phase_reply(self,phase):
+        if phase=='search_recall':
+            return self._recall_answer
         model=(self.notice_model() if phase=='search_notice' else None) or self._model('main')
         return partial(self._reply,model)
 
@@ -400,8 +454,20 @@ def register(config,path,reviewed_sha256):
                 os.fsync(output.fileno())
             os.replace(output.name,target)
         provider=ReviewedPrivateChatProviders(config,target,reviewed_sha256)
-        atomic_json(root/'registration.json',{'format':ASSEMBLY_FORMAT,'sha256':provider.version,
-                   'instance':config.load()['instance_id'],'conversation_bubble_personas':provider.bundle['scope']['personas']},durable=True)
+        from contextlib import nullcontext
+        from .migration import _offline
+        from .storage import Store
+        with _offline(config.paths) if provider.context_search else nullcontext():
+            store=Store(config.paths)
+            if provider.context_search and store.path.is_file():
+                with store.connection() as db:
+                    if db.execute("SELECT 1 FROM turns WHERE status IN ('queued','running') AND cancelled_at IS NULL LIMIT 1").fetchone():
+                        raise RuntimeErrorBase('context_search_drain_required')
+                    for table in ('private_reply_nodes','private_reply_attempts','private_lookup_calls'):
+                        if db.execute(f"SELECT 1 FROM {table} WHERE state='sending' LIMIT 1").fetchone():
+                            raise RuntimeErrorBase('context_search_drain_required')
+            atomic_json(root/'registration.json',{'format':ASSEMBLY_FORMAT,'sha256':provider.version,
+                       'instance':config.load()['instance_id'],'conversation_bubble_personas':provider.bundle['scope']['personas']},durable=True)
 
 
 if __name__=='__main__':

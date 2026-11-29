@@ -13,7 +13,7 @@ from .knowledge_web_transport import official_json_post
 from .provider_compat import usage_fields
 from .search_v2_protocol import (
     FUNCTIONS_SHA256, MAX_ACTIONS, MAX_TOOL_INPUT_CHARS, VERSION, SearchV2Error, checked_calls,
-    flash_request, model_reply, rebalance_tool_history, tool_arguments, tool_projection, tool_transcript, wire_json,
+    _bounded_view, _content_size, flash_request, model_reply, rebalance_tool_history, tool_arguments, tool_projection, tool_transcript, wire_json,
 )
 
 
@@ -60,11 +60,11 @@ class ExternalSearchSession:
     """
 
     def __init__(self, *, public_task, model, ledger, authorize, tool_limit=MAX_ACTIONS,
-                 continuation_chars=MAX_TOOL_INPUT_CHARS, run_scope=None, replay_only=False, system_prompt=None, admit=None):
+                 continuation_chars=MAX_TOOL_INPUT_CHARS, run_scope=None, replay_only=False, system_prompt=None, admit=None, as_of=None, question=""):
         endpoint = official_endpoint(model)
         if ('_native_web_profile' in model or not callable(authorize) or type(tool_limit) is not int
                 or not 1 <= tool_limit <= MAX_ACTIONS or type(continuation_chars) is not int
-                or not 1 <= continuation_chars <= MAX_TOOL_INPUT_CHARS
+                or not 1 <= continuation_chars <= max(MAX_TOOL_INPUT_CHARS,model['max_input_chars'])
                 or run_scope is not None and (type(run_scope) is not str or not run_scope)
                 or system_prompt is not None and (type(system_prompt) is not str or not system_prompt.strip())
                 or type(replay_only) is not bool):
@@ -78,6 +78,9 @@ class ExternalSearchSession:
                 raise ValueError()
         except (KeyError, ValueError):
             raise SearchV2Error('search_v2_model_config_invalid') from None
+        self._as_of=as_of
+        self._question=question
+        self._search_dates={}
         self._history = [{'role': 'user', 'content': public_task}]
         self._round = 0
         self._ledger = ledger
@@ -167,23 +170,108 @@ class ExternalSearchSession:
     async def complete(self):
         async with self._lock:
             operation, binding, packet = self._model_work()
-            if not self._allow('flash', packet):
-                raise SearchV2Error('search_v2_egress_denied')
-            if self._admit is not None and not self._replay_only:
-                if self._ledger.read(operation, 'model', binding) is None:
-                    self._admit('flash')
-            if self._reserve(operation, 'model', binding):
-                try:
-                    raw, diag = await official_json_post('flash', packet, self._model, external=True)
-                except (ModelError, asyncio.CancelledError) as error:
-                    self._save_exception(operation, binding, 'model', error)
-                    if isinstance(error, asyncio.CancelledError):
-                        raise
-                else:
-                    self._save_model(operation, binding, raw, diag)
-            finish, assistant = self._saved_model(operation, binding)
+            finish, assistant = await self._request_model(operation,binding,packet)
             calls = tuple((c['id'], c['function']['name']) for c in checked_calls(assistant))
             return FlashRound(finish, calls, assistant.get('content') if finish == 'stop' else None)
+
+    async def _request_model(self, operation, binding, packet):
+        if not self._allow('flash', packet):
+            raise SearchV2Error('search_v2_egress_denied')
+        if self._admit is not None and not self._replay_only:
+            if self._ledger.read(operation, 'model', binding) is None:
+                self._admit('flash')
+        if self._reserve(operation, 'model', binding):
+            try:
+                raw, diag = await official_json_post('flash', packet, self._model, external=True)
+            except (ModelError, asyncio.CancelledError) as error:
+                self._save_exception(operation, binding, 'model', error)
+                if isinstance(error, asyncio.CancelledError):
+                    raise
+            else:
+                self._save_model(operation, binding, raw, diag)
+        return self._saved_model(operation, binding)
+
+    def _dated_view(self, stage, data):
+        from .retrieval_freshness import moment, order, page_dates
+        if self._as_of is None:
+            return data
+        if stage=='search' and 'results' in data:
+            for row in data['results']:
+                if moment(row.get('date')) is not None:
+                    self._search_dates[row['url']]=row['date']
+            return {**data,'results':order(data['results'],self._as_of,self._question)}
+        if stage=='fetch' and 'content' in data:
+            view=data|page_dates(data['content'])
+            if not view.get('date') and data['url'] in self._search_dates:
+                view['date']=self._search_dates[data['url']]
+            return view
+        return data
+
+    async def initial_tools(self, queries, urls, context, planner_system):
+        """Claim the first physical operations in order, then attach their settled material."""
+        prefix = context if context is not None else self._history[0]['content']
+        if context is not None:
+            packet = flash_request(self._model, [{'role':'user','content':context}],system_prompt=planner_system)
+            packet.update(thinking={'type':'disabled'},tool_choice='required')
+            packet.pop('reasoning_effort')
+            packet['max_tokens'] = min(packet['max_tokens'],8192)
+            binding = fingerprint(packet)
+            finish, assistant = await self._request_model('planner:0',binding,packet)
+            operations = []
+            for call in checked_calls(assistant):
+                try:
+                    kind,args=tool_arguments(call)
+                except SearchV2Error:
+                    continue
+                if kind=='search' or args['url'] in urls:
+                    operations.append((kind,args))
+                    break
+            if finish!='tool_calls' or not operations:
+                raise SearchV2Error('search_v2_planner_invalid')
+        elif urls:
+            operations = [('fetch',{'url':url}) for url in urls]
+        else:
+            operations = [tool_arguments({'function':{'name':'web_search','arguments':wire_json({'query':q})}})
+                          for q in queries]
+        materials=[]
+        visible=set()
+        async def dispatch_seed(operation,kind,args):
+            binding=fingerprint([prefix,kind,args])
+            self._ledger.pending_tools([(operation,kind,binding)],total_tool_limit=self._limit)
+            await self._dispatch_one((operation,operation,kind,binding,args,None))
+            row=self._saved_tool(operation,kind,binding)
+            if row['error']=='search_v2_egress_denied':
+                raise SearchV2Error(row['error'])
+            data=row['result'] if row['state'] in ('complete','empty') else {'error':row['error']}
+            return {'operation':operation,'kind':kind,'arguments':args,'state':row['state'],
+                    'raw_sha256':row['raw_sha256'],'result':self._dated_view(kind,data)}
+
+        for index,(kind,args) in enumerate(operations):
+            materials.append(await dispatch_seed(f'initial:{index}',kind,args))
+        if self._as_of is not None and len(operations)<self._limit:
+            from .retrieval_freshness import probe_query
+            for item in materials:
+                if item['kind']!='search' or 'results' not in item['result']:
+                    continue
+                if query:=probe_query(item['arguments']['query'],item['result']['results'],self._as_of):
+                    # An independent receipt prevents the supplement from being dispatched twice.
+                    supplement=await dispatch_seed('initial:recent','search',item['arguments']|{'query':query})
+                    materials.insert(0,supplement)
+                    break
+        # Share the seed window between results. The frozen question/context remains whole.
+        share=min(48000, self._continuation_chars//4)//len(materials)
+        for item in materials:
+            data=item['result']
+            if _content_size(data)>share:
+                item['result']=_bounded_view(data,share)
+            visible.update(r['url'] for r in item['result'].get('results',[]))
+        task=json.loads(context) if context is not None else list(queries)
+        packet={'task':task,'materials':materials}
+        if self._as_of is not None:
+            from datetime import datetime,timezone
+            packet['as_of']=datetime.fromtimestamp(self._as_of,timezone.utc).date().isoformat()
+        self._history=[{'role':'user','content':wire_json(packet)}]
+        return visible
 
     def _save_model(self, operation, binding, raw, diag):
         meter = _model_usage(raw)
@@ -317,7 +405,7 @@ class ExternalSearchSession:
                     data, _, _ = tool_projection(stage, args, row['raw'])
                     if data != row['result']:
                         raise SearchV2Error('search_v2_tool_result_changed')
-                    results[call_id] = data
+                    results[call_id] = self._dated_view(stage,data)
                 else:
                     results[call_id] = {'error': row['error'] or 'search_v2_tool_failed'}
             try:

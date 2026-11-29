@@ -49,7 +49,7 @@ def _scope(db, flow, turn, base, items):
     from . import private_lookup, single_retrieval, public_lookup, session_privacy
 
     tid = turn['id']
-    if turn['channel'] != 'desktop' or public_lookup.active(db, tid) or not items:
+    if turn['channel'] != 'desktop' or public_lookup.active(db, tid):
         raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
     batch = single_retrieval.saved(db, tid, 'batch')
     if (not batch or items != batch['items'] or not batch['scope']['enabled']
@@ -57,12 +57,35 @@ def _scope(db, flow, turn, base, items):
             or batch['scope'] != single_retrieval.public_scope(flow, db, turn, base)):
         raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
     query, model = private_lookup._tool_scope(flow, db, turn, base)
-    approved = [single_retrieval.check_item(flow, db, turn, base, item) for item in items]
-    if query['question'] != '\n'.join(approved):
+    plan=single_retrieval.saved(db,tid,'plan')
+    if not plan or plan.get('context_version')!=single_retrieval.CONTEXT_VERSION:
+        raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+    root,live,material=flow._snapshot(db,tid)
+    if live!=base:
         raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
-    task = PublicTask(query['question'], (query['url'],) if query.get('url') else ())
+    single_retrieval.check_context(db,root,base,material,plan)
+    approved=tuple(q['text'] for q in plan['queries'] if q['id'] in items)
+    context=None
+    if batch.get('fallback'):
+        frozen=single_retrieval.saved(db,tid,'input')
+        if (items or approved or fingerprint(frozen['packet'])!=plan['context']
+                or frozen['consent']!=plan['consent'] or frozen['scope']!=batch['scope']):
+            raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
+        context=encoded(frozen['packet'])
+        expected='\n'.join(r['text'] for r in plan['current'])
+    else:
+        if not approved or list(items)!=[q['id'] for q in plan['queries']]:
+            raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
+        expected='\n'.join(approved)
+    if query['question']!=expected:
+        raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
+    from .retrieval_freshness import historical,moment
+    as_of=moment(turn['created_at']) if plan.get('freshness') else None
+    if historical(' '.join(row['text'] for row in plan['current'])):
+        as_of=None
+    task=PublicTask(expected,(query['url'],) if query.get('url') else (),approved,context,as_of)
     owner = {'instance': base['instance'], 'persona': turn['persona_id'], 'session': turn['session_id'],
-             'turn': tid, 'task_sha256': task.digest(), 'items': list(items),
+             'turn': tid, 'audience':getattr(flow.providers,'audience','general'), 'task_sha256': task.digest(), 'items': list(items),
              'consent_revision': base['consent']['revision'], 'recipient_hash': base['consent']['recipient_hash'],
              'public_scope': batch['scope'], 'model_sha256': fingerprint(model)}
     return owner, query, task, model
@@ -97,7 +120,14 @@ def _sources(turn, ledger, refs, rows):
         if (not row or row['state'] != 'complete' or row['kind'] != ref.kind
                 or row['raw_sha256'] != ref.raw_sha256 or (row['diagnostics'] or {}).get('reused_from')):
             raise RuntimeErrorBase('search_v2_material_receipt_changed')
-        value = ledger.material(ref.operation, ref.raw_sha256)
+        from .search_v2_protocol import SearchV2Error
+        try:
+            value = ledger.material(ref.operation, ref.raw_sha256)
+        except SearchV2Error as exc:
+            if str(exc)!='search_v2_payload_expired':
+                raise
+            omitted.append({'operation':ref.operation,'reason':str(exc)})
+            continue
         if ref.kind == 'search':
             candidates = value['results']
         elif ref.kind == 'fetch':
@@ -121,8 +151,21 @@ def _sources(turn, ledger, refs, rows):
             data['title'] = title.replace('\0', '').strip()[:1000] or data['url'][:1000]
             for source_id, source in normalized_sources(turn, [data], by_id=True).items():
                 source.update(site_name=candidate.get('site_name'), acquired_at=row['finished'])
+                from .knowledge_filing import page_updated
+                updated=page_updated(source.get('content'))
+                if updated:
+                    source['updated_at']=updated
                 sources.setdefault(source_id, source)
                 lineage.setdefault(source_id, []).append({'operation':ref.operation, 'raw_sha256':ref.raw_sha256})
+    from .retrieval_freshness import moment, page_dates
+    dates={source['url']:source['date'] for source in sources.values()
+           if moment(source.get('date')) is not None}
+    for source in sources.values():
+        for key,value in page_dates(source.get('content')).items():
+            if not source.get(key):
+                source[key]=value
+        if not source.get('date') and source['url'] in dates:
+            source['date']=dates[source['url']]
     return list(sources.values()), lineage, omitted
 
 
@@ -133,7 +176,6 @@ def _rows(ledger):
 async def acquire_formal(flow, turn, base, items):
     """Bind the approved public projection to the persisted J4 decision."""
     from .call_limits import gate, turn_scope
-    from .search_v2_protocol import RETRIEVAL_SYSTEM_PROMPT
 
     tid = turn['id']
     with flow.store.connection() as db:
@@ -156,13 +198,16 @@ async def acquire_formal(flow, turn, base, items):
             _scope(db, flow, turn, base, items)
             gate(db, flow.store, 'private_lookup', turn_scope(turn))
 
-    return await acquire_candidate(flow, turn, base, items, choose,
-                                   system_prompt=RETRIEVAL_SYSTEM_PROMPT, admit=admit, total_timeout=180)
+    policy=getattr(flow.providers,'context_search',None)
+    if not policy:
+        raise RuntimeErrorBase('context_search_review_required')
+    return await acquire_candidate(flow, turn, base, items, choose, system_prompt=policy['synthesis'],
+                                   planner_system=policy['planner'], admit=admit,total_timeout=180)
 
 
-async def acquire_candidate(flow, turn, base, items, choose, *, system_prompt=None, admit=None, total_timeout=None):
+async def acquire_candidate(flow, turn, base, items, choose, *, system_prompt=None, planner_system=None, admit=None, total_timeout=None):
     """Called only by an explicitly installed candidate on the normal post-notice seam."""
-    from . import knowledge_study
+    from .single_retrieval import CONTEXT_VERSION as single_context_version
 
     tid = turn['id']
     with flow.store.connection() as db:
@@ -175,6 +220,17 @@ async def acquire_candidate(flow, turn, base, items, choose, *, system_prompt=No
         raise RuntimeErrorBase('search_v2_knowledge_candidate_not_bound')
     binding = {'version':VERSION, 'owner':owner, 'jev':run.decision.response_sha256,
                'ledger':fingerprint(str(run.ledger.path))}
+    binding['context_version']=single_context_version
+    from . import temporary_search
+    run.ledger.use_temporary()
+    binding['retention']='temporary-search-v1'
+    if planner_system is None and task.context is not None:
+        policy=getattr(flow.providers,'context_search',None)
+        if not policy:
+            raise RuntimeErrorBase('context_search_review_required')
+        planner_system=policy['planner']
+    if planner_system is not None:
+        binding['planner_system']=fingerprint(planner_system)
     if system_prompt is not None:
         binding['system_prompt'] = fingerprint(system_prompt)
     with flow.store.connection(write=True) as db:
@@ -190,9 +246,15 @@ async def acquire_candidate(flow, turn, base, items, choose, *, system_prompt=No
         if any(db.execute(f'SELECT 1 FROM {table} WHERE turn_id=? LIMIT 1', (tid,)).fetchone()
                for table in ('private_lookup_records', 'knowledge_study_commits', 'private_lookup_calls')):
             raise RuntimeErrorBase('search_v2_knowledge_existing_history')
-        if bound(db,tid) and not run.ledger.initialized():
+        if _read(db, 'private.search_v2.started.'+tid) and not run.ledger.initialized():
             raise RuntimeErrorBase('search_v2_candidate_receipts_missing')
         _seal(db, _BOUND + tid, binding)
+
+    def started():
+        with flow.store.connection(write=True) as db:
+            if _read(db,_BOUND+tid)!=binding:
+                raise RuntimeErrorBase('search_v2_knowledge_binding_changed')
+            _seal(db,'private.search_v2.started.'+tid,fingerprint(binding))
 
     def authorize(stage, packet):
         with flow.store.connection() as db:
@@ -200,15 +262,22 @@ async def acquire_candidate(flow, turn, base, items, choose, *, system_prompt=No
 
     brief = await retrieve(decision=run.decision, public_task=task, model=model, ledger=run.ledger,
                            authorize=authorize, turn_binding=fingerprint(binding),
-                           system_prompt=system_prompt, admit=admit, total_timeout=total_timeout)
+                           system_prompt=system_prompt,planner_system=planner_system,admit=admit,total_timeout=total_timeout,on_bound=started,
+                           continuation_chars=(getattr(flow.providers,'context_search',None) or {}).get('search_chars',200_000))
     if brief.state == 'denied':
         raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
     receipts = _rows(run.ledger)
     sources, lineage, omitted = _sources(turn, run.ledger, brief.materials, receipts) if brief.state in (
         'complete', 'partial') else ([], {}, [])
     signature = fingerprint(binding)
-    receipt = {'version':VERSION, 'binding':signature, 'owner':owner, 'state':brief.state,
+    temporary_search.save_material(flow.store.paths.home,tid,turn['persona_id'],
+                                   ' '.join(task.queries),sources,brief.text)
+    from .retrieval_freshness import order
+    ranked_sources=order(sources,task.as_of,task.text)
+    receipt = {'version':VERSION, 'retention':'temporary-search-v1', 'binding':signature, 'owner':owner, 'state':brief.state,
                'stop_reason':brief.stop_reason, 'sources_sha256':fingerprint(sources), 'source_refs':lineage,
+               'source_pointers':[{k:s[k] for k in ('id','url','acquired_at','date','updated_at') if k in s}
+                                  for s in ranked_sources[:8]],
                'omitted':omitted, 'accounting':_accounting(receipts.values()), 'calls':list(receipts.values())}
     with flow.store.connection(write=True) as db:
         if _scope(db, flow, turn, base, items)[0] != owner or _read(db, _BOUND + tid) != binding:
@@ -222,20 +291,7 @@ async def acquire_candidate(flow, turn, base, items, choose, *, system_prompt=No
             if brief.state != 'blocked_unknown':
                 db.execute('INSERT INTO private_lookup_records VALUES (?,?,?,?,?,?,?,?)',
                            (tid,turn['persona_id'],turn['session_id'],'acquired' if sources else 'unavailable',
-                            '',encoded(sources),None,timestamp()))
-                if sources:
-                    knowledge_study._store_semantic(db,turn,base,query,signature,None,{},
-                        verification_receipt=lambda source: verification_id(tid,source['id']))
-                    if brief.text is not None:
-                        from .private_lookup import evidence
-                        live = evidence(db,turn['persona_id'],turn['session_id'],tid,active_turn=tid)
-                        # A previously corrected URL can have the same number of
-                        # sources but different contents. Never attach the old draft to it.
-                        unannotated = [{k:v for k,v in source.items() if k!='state_revision'}
-                                       for source in (live or {}).get('sources', [])]
-                        if live and unannotated == sources:
-                            _seal(db,'private.search_v2.brief.'+tid,{'kind':'model_synthesis','text':brief.text,
-                                  'live_sources_sha256':fingerprint(live['sources'])})
+                            '','[]',None,timestamp()))
     if brief.state == 'blocked_unknown':
         raise RuntimeErrorBase('reply_dispatch_unknown')
     return True
@@ -256,6 +312,9 @@ def public_source_receipts(db, tid, work):
         return {}
     row = db.execute('SELECT sources_json FROM private_lookup_records WHERE turn_id=?',(tid,)).fetchone()
     sources = json.loads(row[0]) if row else []
+    if not sources and receipt.get('retention')=='temporary-search-v1':
+        from .temporary_search import home_from,sources as live_sources
+        sources=live_sources(home_from(db),tid)
     if fingerprint(sources) != receipt['sources_sha256']:
         return {}
     calls = {r['operation']:r for r in receipt['calls'] if r['state']=='complete' and r['kind'] in ('search','fetch')}
@@ -299,10 +358,22 @@ def read_brief(db, config, pid, sid, tid):
     report = handoff(db, tid)
     binding = _read(db, _BOUND + tid)
     note = _read(db, 'private.search_v2.brief.' + tid)
-    if (not report or not note or report['state'] != 'complete'
+    if (not report or report['state'] != 'complete'
             or not binding or fingerprint(binding) != report['binding'] or binding['owner'] != report['owner']
             or (report['owner']['persona'], report['owner']['session']) != (pid,sid)
             or _live_base(db, config, report['owner']) is None):
+        return None
+    if report and report.get('retention')=='temporary-search-v1':
+        from .temporary_search import attachment, home_from
+        if ((report['owner']['persona'],report['owner']['session'])!=(pid,sid)
+                or _live_base(db,config,report['owner']) is None):
+            return None
+        cached=attachment(home_from(db),tid,'brief')
+        live=evidence(db,pid,sid,tid,active_turn=tid)
+        if cached and live and fingerprint([{k:v for k,v in r.items() if k!='state_revision'} for r in live['sources']])==cached['sources']:
+            return {'kind':'model_synthesis','text':cached['text']}
+        return None
+    if not note:
         return None
     live = evidence(db,pid,sid,tid,active_turn=tid)
     if not live or fingerprint(live['sources']) != note['live_sources_sha256']:

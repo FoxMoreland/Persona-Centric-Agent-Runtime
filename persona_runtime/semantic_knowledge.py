@@ -62,7 +62,7 @@ def store_sources(db, turn, base, data, task, labels=None, *, passages=None, ver
         receipt = verification_receipt(source) if callable(verification_receipt) else verification_receipt
         doc,original,at,_=library.turn_document(db,pid,sid,tid,source['id'],instance=base['instance'],
             consent=base['consent'],active_turn=tid,versioned=True,
-            verification_receipt=receipt,verified_at=verified_at)
+            verification_receipt=receipt,verified_at=source.get('acquired_at') if receipt else verified_at)
         if db.execute('SELECT 1 FROM knowledge_control WHERE key=?',('private.study.withdrawn_document.'+doc,)).fetchone():
             continue
         if db.execute('SELECT 1 FROM local_knowledge_facts WHERE document_id=? AND withdrawn=1',(doc,)).fetchone():
@@ -86,13 +86,13 @@ def _restricted_claim(spec):
     return bool(spec['legacy_claim'] or spec['valid_from'] or spec['valid_until'] or spec['conditions'])
 
 
-MATERIAL_ROWS="""SELECT f.id,f.document_id,f.spec_json,d.scope,d.session_id,d.sha256,d.title,d.url,d.source_kind,d.published_at,d.acquired_at
+MATERIAL_ROWS="""SELECT f.id,f.document_id,f.spec_json,d.scope,d.session_id,d.sha256,d.title,d.url,d.source_kind,d.published_at,d.acquired_at,d.grant_hash
     FROM local_knowledge_facts f JOIN local_knowledge_documents d ON d.id=f.document_id
     WHERE f.withdrawn=0 AND NOT EXISTS
         (SELECT 1 FROM knowledge_control k WHERE k.key='private.study.withdrawn_document.'||d.id)"""
 
 
-def recall_rows(db, turn, base, *, ids=None):
+def recall_rows(db, turn, base, *, ids=None, filing=True):
     """Return readable passages. Dates, scope descriptions and source kinds are metadata."""
     pid,sid=turn['persona_id'],turn['session_id']
     if base.get('knowledge_disabled') or not library.enabled(db,pid) or ids==[]:
@@ -100,6 +100,9 @@ def recall_rows(db, turn, base, *, ids=None):
     consent=base['consent']
     revision=consent['revision'] if consent['enabled'] else 0
     grant=library._grant(db,base['instance'],pid,sid,revision) if revision else None
+    requested=ids
+    if ids:
+        ids=list(dict.fromkeys(i.split('@',1)[0] for i in ids))
     shared=persona_world.eligible_fact_ids(db,turn,base,ids) if persona_world.active(db,turn,base) else {}
     sql=MATERIAL_ROWS+""" AND (d.scope='instance' OR (d.persona_id=? AND
         (d.scope='persona' OR (d.session_id=? AND (d.consent_revision=0 OR (d.consent_revision=? AND d.grant_hash=?)))))
@@ -108,13 +111,20 @@ def recall_rows(db, turn, base, *, ids=None):
     if ids is not None:
         sql+=" AND f.id IN (SELECT value FROM json_each(?))"
         args.append(encoded(ids))
-    return _passages(db,turn,db.execute(sql,args),base['instance'],shared)
+    passages=_passages(db,turn,db.execute(sql,args),base['instance'],shared)
+    from .knowledge_filing import decorate
+    decorate(db,passages,pins=bool(requested) or not filing)
+    if filing:
+        from .knowledge_filing import segments,weights
+        events=weights(db,passages) if any('_age' in r for r in passages) else {}
+        return segments(passages,requested,events)
+    return passages
 
 
 def _passages(db,turn,rows,instance,shared):
     result=[]
     originals={}
-    for ident,doc,spec_raw,_,_,digest,title,url,kind,published,acquired in rows:
+    for ident,doc,spec_raw,scope,sid,digest,title,url,kind,published,acquired,grant_hash in rows:
         if instance and persona_world.withdrawn(db,instance,turn['persona_id'],url,digest):
             continue
         spec=json.loads(spec_raw)
@@ -126,16 +136,25 @@ def _passages(db,turn,rows,instance,shared):
                 originals[session,origin,key]=fingerprint(source) if source else None
             if originals[session,origin,key]!=expected:
                 continue
+        observed=spec.get('verification',{})
+        kind=observed.get('source_kind',kind)
+        title=observed.get('title',title)
+        published=observed.get('published_at',published)
         result.append({'id':ident,'subject':spec['subject'],'predicate':spec['predicate'],'text':spec['quote'],
                        'value':spec['value'],'qualifications':spec['conditions'],'kind':spec['state'],
                        'title':title,'date':published,'source_kind':kind,'url':url,'source_ids':[doc],
                        'verified_at':spec.get('verified_at') or acquired,'valid_from':spec['valid_from'],
-                       'valid_until':spec['valid_until'],'span':[spec['start'],spec['end']],'index_labels':[]})
+                       'valid_until':spec['valid_until'],'span':[spec['start'],spec['end']],'index_labels':[],
+                       '_permission':(scope,sid,grant_hash),'_body':digest})
     return result
 
 
 def materials(db, turn, base, question, *, ids=None, now=None):
-    return recall_rows(db,turn,base,ids=ids)
+    rows=recall_rows(db,turn,base,ids=ids)
+    if now is not None and ids is None:
+        from .knowledge_filing import moment,revisions_for_query
+        return revisions_for_query(rows,question,as_of=moment(now))
+    return rows
 
 
 def retained_public_passages(db,turn,question,ids,revision,grant):
@@ -153,7 +172,11 @@ def retained_public_passages(db,turn,question,ids,revision,grant):
 
 
 def public_material(row):
-    return {k:v for k,v in row.items() if k!='index_labels'}
+    material={k:v for k,v in row.items() if k!='index_labels' and not k.startswith('_')}
+    if '_context' in row:
+        # Return the literal surrounding passage so a date or condition adjacent to the anchor survives.
+        material['text'],material['span']=row['_context']
+    return material
 
 
 def reset_index(paths):
@@ -191,28 +214,33 @@ def pinned(db, turn, base, question, ids):
     return [found[i] for i in ids]
 
 
-def rank(paths, question, rows, *, encoder=None, limit=PASSAGE_LIMIT, minimum_score=None, one_per_document=False):
+def rank(paths, question, rows, *, encoder=None, limit=PASSAGE_LIMIT, minimum_score=None, one_per_document=False, checkpoint=None):
     """Rank in one local embedding space; cache derived vectors, never an authority or a verdict."""
     if not rows or not question.strip():
         return []
     with _encoder_lock:
         try:
-            return _rank(paths,question,rows,encoder,limit,minimum_score,one_per_document)
+            return _rank(paths,question,rows,encoder,limit,minimum_score,one_per_document,checkpoint)
         except SemanticFailure as exc:
             raise RuntimeErrorBase('local_knowledge_embedding_unavailable') from exc
         except sqlite3.DatabaseError as exc:
             raise library.storage_error(exc) from exc
 
 
-def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_document=False):
+def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_document=False, checkpoint=None):
     from .character_embedding import DIMENSION,numpy_module
     from .character_retrieval import load_config
     np=numpy_module()
+    if checkpoint:
+        checkpoint()
     encoder=encoder or provider_for(paths)
     model=encoder.identity()['fingerprint']
     query=np.concatenate([encoder.embed_query([part])[1] for start in range(0,len(question),24000)
                           if (part:=question[start:start+24000]).strip()])
     cutoff=load_config()['thresholds']['lore'] if minimum_score is None else minimum_score
+    from .knowledge_filing import revisions_for_query
+    if not checkpoint and any('_age' in r for r in rows):
+        rows = revisions_for_query(rows,question)
     docs={}
     for r in rows:
         content='\n'.join([r['title'],*r['index_labels'],r['text']])
@@ -227,11 +255,13 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
         pending=[]
         def embed_pending():
             if not pending:return
+            if checkpoint:checkpoint()
             vectors=encoder.embed_documents([piece for _,piece in pending])
             for (key,_),vec in zip(pending,vectors):
                 scores[key].append(vec)
             pending.clear()
-        for key,(content,_) in docs.items():
+        for index,(key,(content,_)) in enumerate(docs.items()):
+            if checkpoint and index%32==0:checkpoint()
             row=cache.execute('SELECT data FROM vectors WHERE id=?',(key,)).fetchone()
             if row and len(row[0]) and len(row[0])%(4*DIMENSION)==0:
                 vec=np.frombuffer(row[0],dtype='<f4').reshape(-1,DIMENSION)
@@ -241,7 +271,7 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
             scores[key]=[]
             for chunk in encoder.chunks(content):
                 pending.append((key,chunk['text']))
-                if len(pending)>=32:embed_pending()
+                if len(pending)>=(4 if checkpoint else 32):embed_pending()
         embed_pending()
         with cache:
             for key,vec in scores.items():
@@ -251,12 +281,35 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
                 scores[key]=float(np.max(vec@query.T))
     ranked=sorted(((scores[key],r) for key,(_,items) in docs.items() for r in items if scores[key]>=cutoff),
                   key=lambda pair:(-pair[0],pair[1]['id']))
+    from .knowledge_filing import order,priority,query_cutoff,recent_material,requested_urls
+    from .recall_policy import ACTIVE_THRESHOLD
+    import time
+    now=time.time()
+    cold_quota=limit
+    if not checkpoint and any('_age' in r for _,r in ranked):
+        ranked=order(ranked,now)
+        urls=requested_urls(question)
+        targeted=query_cutoff(question) is not None or bool(urls)
+        if urls:
+            ranked.sort(key=lambda item:item[1]['url'] not in urls)
+        if not targeted:
+            ranked=recent_material(ranked,limit)
+        if not targeted and any(priority(r,now)>=ACTIVE_THRESHOLD for _,r in ranked):
+            cold_quota=max(1,(limit+2)//3)
     seen=set()
+    presented=set()
     selected=[]
     for _,r in ranked:
-        key=r['url'] if one_per_document else (r['url'],r['text'])
-        if key not in seen:
+        key=r['url'] if one_per_document else (r['_family'],r['_revision']) if '_family' in r else (r['url'],r['text'])
+        excerpt=r.get('_context',(r['text'],None))[0]
+        source=(r['url'],excerpt)
+        if key not in seen and source not in presented:
+            if '_age' in r and priority(r,now)<ACTIVE_THRESHOLD:
+                if cold_quota<=0:
+                    continue
+                cold_quota-=1
             selected.append(public_material(r))
             seen.add(key)
+            presented.add(source)
         if len(selected)==limit:break
     return selected
