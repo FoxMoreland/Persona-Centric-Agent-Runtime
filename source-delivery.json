@@ -33,7 +33,7 @@
   "knowledge_output": "deepseek-flash native thinking enabled/high; per-step >=8192; persona speech profile v4; readable history retained",
   "release_tag": "v0.4",
   "deployment_mode": "agent-assisted",
-  "development_baseline": "0.9.0.dev38",
+  "development_baseline": "0.6.1.dev1",
   "stage": "windows_workbench",
   "previous_release_tag": "v0.3",
   "scene_voice": "desktop opt-in per reviewed persona; jev-1.14; one scene card; native Pro; receipt-based presentation",
