@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import character_embedding, knowledge_coverage, knowledge_study, local_knowledge, semantic_knowledge
+from persona_runtime import character_embedding, knowledge_study, local_knowledge, semantic_knowledge
 from persona_runtime.models import RuntimeErrorBase
 from tests import test_knowledge_study as study_tests, test_knowledge_revisions as revision_tests
 from tests import test_local_knowledge as local_tests
@@ -25,8 +25,7 @@ class SemanticRoute(unittest.IsolatedAsyncioTestCase):
         available.start();self.addCleanup(available.stop)
         continuity=patch.object(semantic_knowledge,'related_questions',return_value=False)
         continuity.start();self.addCleanup(continuity.stop)
-        for owner, name in ((local_knowledge,'search'),(knowledge_coverage,'select'),(knowledge_coverage,'requirements'),
-                            (knowledge_study,'_bound_read')):
+        for owner, name in ((local_knowledge,'search'),):
             guard=patch.object(owner,name,side_effect=AssertionError('legacy lexical path'))
             guard.start()
             self.addCleanup(guard.stop)

@@ -298,6 +298,17 @@ class KnowledgeProcessing:
         return self._community_search(turn, search_input | {"decision_task_id": task_id}, protocol=AUTOMATIC)
 
     def _community_search(self, turn, inputs, *, protocol=None):
+        from .community import public_search_enabled
+        if public_search_enabled():
+            import asyncio
+            from .community_search_runtime import acquire
+            try:
+                return asyncio.run(acquire(self, turn, inputs, protocol))
+            except RuntimeErrorBase as error:
+                if str(error) in ('knowledge_request_inactive', 'knowledge_stopped'):
+                    raise
+                return {'state': 'unavailable', 'evidence': []}
+
         from .community_lookup import PROTOCOL
         from .knowledge_native_memory import apply_states
 
@@ -330,6 +341,13 @@ class KnowledgeProcessing:
             row=db.execute('SELECT value FROM knowledge_control WHERE key=?',('knowledge.conversation.record.'+turn_id,)).fetchone()
             record=json.loads(row[0])['data'] if row else {}
         if record.get('persona_id')!=pid:return {'state':'not_processed'}
+        if record.get('retention')=='temporary-search-v1':
+            from .community_search_runtime import view
+            with self.store.connection() as db:
+                root=db.execute('SELECT * FROM turns WHERE id=?',(turn_id,)).fetchone()
+                current=view(db,self.engine.config,dict(root),record)
+            record=record | {'sources':current['sources'],'organized':current['organized'],
+                             'retrieval':current['retrieval']}
         return {'state':'ready','mode':PROFILE,'knowledge':record}
 
 def phase_for(stage):return {'conversation_web_decision':'knowledge_routing','conversation_search_notice':'knowledge_search_notice','conversation_search_plan':'knowledge_web_plan','conversation_search':'knowledge_search_web','conversation_fetch':'knowledge_fetch_web','conversation_organize':'knowledge_translation','conversation_native':'knowledge_search_web'}.get(stage,'knowledge_goal')

@@ -310,6 +310,8 @@
     .import-editor-section { min-width: 0; border-top: 1px solid var(--line); padding: 8px 0; }
     .import-editor-section[open] > summary { margin-bottom: 9px; }
     .import-editor-section pre { margin: 0; font: inherit; }
+    .filing-progress { width:100%; height:12px; accent-color:var(--accent); }
+    .filing-details { white-space:pre-line; }
     .fields { display: grid; gap: 12px; }
     .field { display: grid; gap: 5px; font-weight: 600; }
     .field :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { width: 100%; font-weight: 400; }
@@ -417,6 +419,7 @@
             <div id="chat-status" class="history-reference" role="status" hidden><span></span><button type="button" class="button ghost" hidden>更新模型连接</button></div>
             <div id="history-reference" class="history-reference" hidden><span></span><button type="button" class="button ghost">取消引用</button></div>
             <div id="input-buffer" class="input-buffer" hidden>
+              <button type="button" class="button ghost" id="filing-settings">知识库设置</button>
               <button type="button" class="button ghost" id="input-buffer-settings">输入缓冲</button>
               <span id="input-buffer-status" role="status"></span>
               <button type="button" class="button ghost" id="input-buffer-cancel" hidden>取消本轮</button>
@@ -456,6 +459,11 @@
       <div class="dialog-body" id="dialog-body"></div>
       <div class="dialog-foot" id="dialog-actions"></div>
     </form>
+  </dialog>
+  <dialog id="filing-complete-dialog" aria-labelledby="filing-complete-title" aria-describedby="filing-complete-summary">
+    <div class="dialog-head"><h2 id="filing-complete-title">本轮知识库整合已结束</h2></div>
+    <div class="dialog-body"><p id="filing-complete-summary"></p></div>
+    <div class="dialog-foot"><button type="button" class="button primary" id="filing-complete-close">知道了</button></div>
   </dialog>
   <dialog id="quota-dialog" aria-labelledby="quota-title" aria-describedby="quota-description">
     <div class="dialog-head"><h2 id="quota-title">已达到模型调用限额</h2></div>

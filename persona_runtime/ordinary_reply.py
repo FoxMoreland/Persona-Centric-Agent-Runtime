@@ -9,7 +9,7 @@ from .expression_contract import text_hash
 from .models import RuntimeErrorBase, identifier, timestamp
 from .ordinary_materials import collect, selected_proof
 from .private_reply_entry import ACTIONS, RESEARCH, stop
-from .private_reply_output import ADVISORY_VERSIONS, FACT_REVIEW_VERSION, assess, limits, record_format
+from .private_reply_output import ADVISORY_VERSIONS, limits
 from .scene_style import short_frames
 from .private_transport_recovery import PrivateTransportParked, park
 
@@ -24,13 +24,17 @@ def publication(db, tid):
 
 
 def stage_node(base,node):
-    return 'notice.'+node if base['phase']=='search_notice' else node
+    return {'search_notice':'notice.','search_recall':'recall.'}.get(base['phase'],'')+node
 
 
 def unconfirmed_dispatch(db, tid):
-    return bool(db.execute("""SELECT 1 FROM private_reply_attempts WHERE turn_id=? AND state='unknown'
+    return bool(db.execute("""SELECT 1 FROM private_reply_attempts WHERE turn_id=? AND state='unknown' AND phase!='search_recall'
         UNION ALL SELECT 1 FROM private_reply_nodes WHERE turn_id=? AND state='unknown'
-        AND node NOT IN ('J7','notice.J7','retrieval.egress') LIMIT 1""",(tid,tid)).fetchone())
+        AND node NOT LIKE 'recall.%' AND node NOT IN ('J7','notice.J7','retrieval.egress')
+        AND NOT (node='retrieval.translate' AND draft=0 AND EXISTS(
+            SELECT 1 FROM knowledge_control k WHERE k.key='private.single_retrieval.'||private_reply_nodes.turn_id||'.translation_attempt'
+            AND json_extract(k.value,'$.attempt')=private_reply_nodes.attempt_id
+            AND json_extract(k.value,'$.request')=private_reply_nodes.request_hash)) LIMIT 1""",(tid,tid)).fetchone())
 
 
 def recover_turn(db, turn):
@@ -99,6 +103,10 @@ class OrdinaryReply:
             _,binding=self._prepare_notice_context(db,turn,base,material,proof)
             if binding!=proof.get('notice_context'):
                 raise RuntimeErrorBase('private_reply_source_changed')
+        if proof.get('recent_notice'):
+            _,binding=self._recent_notice(db,turn,base,proof)
+            if binding!=proof['recent_notice']:
+                raise RuntimeErrorBase('private_reply_source_changed')
         if 'search_notice_event' in proof:
             from .private_lookup import presented_notice
             if base['phase']!='main' or presented_notice(db,turn['id'])!=proof['search_notice_event']:
@@ -106,10 +114,8 @@ class OrdinaryReply:
         if (proof['base']!=fingerprint(base) or proof['references']!=material['references']
                 or selected_proof(material,proof['selected'])!=proof['selected']):
             raise RuntimeErrorBase('private_reply_source_changed')
-        if proof['draft'] and not db.execute("""SELECT 1 FROM private_reply_reviews r JOIN private_reply_attempts a
-                ON a.id=r.attempt_id WHERE a.turn_id=? AND a.phase=? AND a.draft=0 AND r.approved=0""",
-                (turn['id'],base['phase'])).fetchone():
-            raise RuntimeErrorBase('private_reply_repair_unavailable')
+        if proof['draft']:
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
         return base | {'ordinary':proof}
 
     def _uses_notice_context(self,base):
@@ -119,6 +125,13 @@ class OrdinaryReply:
         from .search_notice_context import prepare
         return prepare(db,self.entry.config,turn,base,material,proof,self.providers.notice_context_profiles)
 
+    def _recent_notice(self,db,turn,base,proof):
+        from .recent_search_notice import SYSTEM_SHA256,packet
+        if base['phase']!='search_notice' or not getattr(self.providers,'recent_notice_model',lambda:None)():
+            raise RuntimeErrorBase('search_notice_input_unreviewed')
+        fields,binding=packet(db,turn,base,proof['output_constraints'])
+        return fields,fingerprint([SYSTEM_SHA256,binding])
+
     async def choice(self,tid,draft,node,state,options,base,material,*,receipt_node=None,check_evidence=None):
         return await self._decision(tid,draft,node,state,options,base,material,receipt_node=receipt_node,
                                     check_evidence=check_evidence)
@@ -126,10 +139,10 @@ class OrdinaryReply:
     async def resolve_target(self,tid,state,base,material,check,*,node):
         return await self._decision(tid,0,node,state,(),base,material,structured='lookup_target',check_evidence=check)
 
-    async def assess_coverage(self,tid,state,base,material,check,*,node):
-        return await self._decision(tid,0,node,state,(),base,material,structured='lookup_coverage',check_evidence=check)
-
     async def _decision(self,tid,draft,node,state,options,base,material,*,receipt_node=None,structured=None,check_evidence=None):
+        if (structured in ('assess','egress','lookup_coverage') or node.startswith(('J5','lookup.attribution'))
+                or node in ('J6.coverage','J7')):
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
         choices = tuple(options)
         if not structured and (not choices or len(set(choices))!=len(choices)):
             raise RuntimeErrorBase('private_reply_invalid_choices')
@@ -147,16 +160,18 @@ class OrdinaryReply:
                 if old['request_hash']!=signature:
                     raise RuntimeErrorBase('private_reply_decision_stale')
                 if old['state']!='received':
+                    if structured=='translate' and old['state']=='unknown':
+                        from .single_retrieval import saved
+                        if saved(db,tid,'translation_attempt')=={'attempt':old['attempt_id'],'request':signature}:
+                            return None
                     if structured=='egress':
                         return None
                     raise RuntimeErrorBase('reply_dispatch_unknown')
                 answer = json.loads(old['result_json'])
             else:
-                query_unresolved=(node=='J2.action' and choices==('clarify',)
-                                  and getattr(self.providers,'retrieval_spec',None))
                 fixed_research=(node in ('J6.mode','J6.coverage','J6.ending')
                                 and getattr(self.providers,'research_contract_version',None))
-                if not structured and len(choices)==1 and (fixed_research or query_unresolved):
+                if not structured and len(choices)==1 and fixed_research:
                     # A fixed value needs a durable decision receipt, not an upstream request.
                     answer=choices[0]
                     db.execute("""INSERT INTO private_reply_nodes
@@ -167,30 +182,15 @@ class OrdinaryReply:
                     return answer
                 request_audit = None
                 if structured:
-                    if structured in ('translate','assess','egress'):
-                        choose,request_audit=self.providers.bind_retrieval(base,state,structured)
-                    else:
-                        bind=self.providers.bind_target if structured=='lookup_target' else self.providers.bind_coverage
-                        choose,request_audit=bind(base,state)
+                    if structured!='translate':
+                        raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+                    choose,request_audit=self.providers.bind_retrieval(base,state,structured)
                     request_audit = request_audit | {'preset_version':self.providers.version,
                                                      'recipient_hash':base['consent']['recipient_hash']}
                     category=structured
                 else:
-                    source_check=node=='J5' and (receipt_node or '').startswith('public.J5.')
-                    router = getattr(self.entry.engine, 'decision_providers', None)
-                    if router and getattr(self.providers, 'community_route', False) and hasattr(self.providers,'bind_community_choice'):
-                        def check_fallback():
-                            with self.store.connection() as current:
-                                _, current_base, current_material = self._snapshot(current, tid, base['phase'])
-                                if current_base != base or current_material != material:
-                                    raise RuntimeErrorBase('private_reply_source_changed')
-                                if check_evidence:
-                                    check_evidence(current)
-                        choose = self.providers.bind_community_choice(
-                            router, tid, key, public_source=source_check, check_fallback=check_fallback)
-                    else:
-                        bind=getattr(self.providers,'bind_public_source' if source_check else 'bind_choose',None)
-                        choose=bind() if bind else self.providers.choose
+                    bind=getattr(self.providers,'bind_choose',None)
+                    choose=bind() if bind else self.providers.choose
                     category='private_jev'
                 meter=gate(db,self.store,category,turn_scope(turn))
                 if key=='J1' and draft==0:
@@ -205,12 +205,14 @@ class OrdinaryReply:
                     selection['admitted_ids']=list(material['catalog'])
                     if getattr(self.providers,'retrieval_spec',None):
                         selection['single_retrieval_bundle']=self.providers.version
+                        if turn['channel']=='desktop' and getattr(self.providers,'search_v2_enabled',False):
+                            selection['private_search_backend']='external'
                         if getattr(self.providers,'background_lookup',False):
                             selection['background_lookup']=True
-                        selection['retrieval_history_turns']=getattr(self.providers,'retrieval_history_turns',50)
+                        from .single_retrieval import HISTORY_TURNS, CONTEXT_VERSION
+                        selection['retrieval_history_turns']=HISTORY_TURNS
+                        selection['retrieval_context_version']=CONTEXT_VERSION
                         selection['retrieval_complete_history']=True
-                        if 'translation_manifest' in getattr(self.providers,'bundle',{}):
-                            selection['retrieval_reference_focus']=True
                     if getattr(self.providers,'target_resolution',False):
                         from .lookup_target import QUOTED_TARGET_VERSION, VERSION as TARGET_VERSION
                         selection['lookup_target_version']=getattr(self.providers,'lookup_target_version',TARGET_VERSION)
@@ -221,7 +223,7 @@ class OrdinaryReply:
                                 selection['public_link_scope']=True
                     if getattr(self.providers,'research_contract_version',None):
                         selection['research_contract']=self.providers.research_contract_version
-                    if getattr(self.providers,'semantic_lookup',True):
+                    if not base.get('knowledge_disabled') and getattr(self.providers,'semantic_lookup',True):
                         from . import persona_world
                         if persona_world.enabled(db,base['instance'],turn['persona_id']):
                             selection['persona_world_version']=persona_world.VERSION
@@ -231,24 +233,29 @@ class OrdinaryReply:
                 turn_retry.start(db,tid,aid,"judge",signature)
                 db.execute("""INSERT INTO private_reply_nodes(turn_id,draft,node,attempt_id,request_hash,state,usage_json)
                     VALUES(?,?,?,?,?,'sending',?)""",(tid,draft,key,aid,signature,encoded(request_audit) if request_audit else None))
+                if structured=='translate':
+                    from .single_retrieval import freeze
+                    freeze(db,tid,'translation_attempt',{'attempt':aid,'request':signature})
                 if structured=='lookup_coverage':
                     from .progress import record
                     record(db,tid,'research_assessing')
         if not old:
             try:
                 if structured:
-                    answer,usage = await turn_retry.observe(self.store,aid,choose(aid))
+                    answer,usage = await turn_retry.observe(self.store,aid,choose(aid),handoff_on_timeout=structured=='translate')
                     usage = request_audit | usage
                 else:
                     answer,usage = await turn_retry.observe(self.store,aid,choose(node,aid,state,choices))
                 with self.store.connection(write=True) as db:
                     invalid = answer is None or not structured and answer not in choices
                     turn_retry.mark(db,aid,'terminal' if invalid else 'received','upstream_error' if invalid else None)
+                    # ASCII escapes also preserve malformed Unicode from a structured provider reply for replay.
+                    serialize=json.dumps if structured else encoded
                     db.execute("""UPDATE private_reply_nodes SET state='received',result_json=?,usage_json=?
-                        WHERE attempt_id=? AND state IN ('sending','unknown')""",(encoded(answer),encoded(usage),aid))
+                        WHERE attempt_id=? AND state IN ('sending','unknown')""",(serialize(answer),serialize(usage),aid))
             except (OSError,RuntimeErrorBase) as error:
                 with self.store.connection(write=True) as db:
-                    parked=structured!='egress' and park(db,turn,aid,'judge',signature,meter,error)
+                    parked=structured not in ('egress','translate') and park(db,turn,aid,'judge',signature,meter,error)
                     turn_retry.mark_error(db,aid,error,parked)
                     terminal=False
                     if structured and not parked:
@@ -257,23 +264,14 @@ class OrdinaryReply:
                             'http_status':diagnostics.get('http_status'),
                             'headers_sent':diagnostics.get('request_headers_sent')}
                         status=audit['http_status']
-                        terminal=diagnostics.get('provider_terminal_error') is True or type(status) is int and 400<=status<600
+                        terminal=diagnostics.get('request_headers_sent') is False or diagnostics.get('provider_terminal_error') is True or type(status) is int and 400<=status<600
                         db.execute("""UPDATE private_reply_nodes SET usage_json=?,result_json='null',state=?
                             WHERE attempt_id=? AND state='sending'""",
                             (encoded(audit),'received' if terminal else 'unknown',aid))
-                    elif not parked and not structured:
-                        diagnostics = getattr(error, 'diagnostics', None) or {}
-                        if diagnostics.get('decision_provider') == 'jev':
-                            known = diagnostics.get('effect_unknown') is False
-                            audit = {'decision_source': 'jev', 'error': str(error), 'usage': getattr(error, 'usage', None),
-                                     'timing': diagnostics}
-                            db.execute("""UPDATE private_reply_nodes SET usage_json=?,result_json='null',state=?
-                                WHERE attempt_id=? AND state='sending'""",
-                                       (encoded(audit),'received' if known else 'unknown',aid))
                 if parked:
                     raise PrivateTransportParked('private_transport_parked') from error
-                if terminal and structured in ('translate','assess','egress'):
-                    raise RuntimeErrorBase('upstream_error') from error
+                if structured=='translate':
+                    return None
                 if structured=='egress' or structured=='lookup_coverage' and terminal:
                     return None
                 raise
@@ -299,9 +297,13 @@ class OrdinaryReply:
         proof=contract['ordinary']
         compact_notice=getattr(self.providers,'phase_scoped_search',False) and phase=='search_notice'
         notice_packet=None
+        recent=None
         with self.store.connection() as db:
             turn,base,material=self._snapshot(db,contract['turn'],phase)
             self.extend_contract(db,turn,base,proof)
+            if proof.get('recent_notice'):
+                fields,_=self._recent_notice(db,turn,base,proof)
+                recent=(fields,self.providers.recent_notice_model())
             if self._uses_notice_context(base):
                 notice_packet,_=self._prepare_notice_context(db,turn,base,material,proof)
             bind_phase=getattr(self.providers,'bind_phase_reply',None)
@@ -312,10 +314,37 @@ class OrdinaryReply:
                 reply=self.providers.bind_hydrogen_reply(accepted_writer)
             else:
                 reply=bind_phase(phase) if bind_phase else bind() if bind else self.providers.reply
+        if recent:
+            return await self.providers.contextual_notice(*recent)
+        if phase=='search_recall':
+            from .answer_knowledge import writer_context
+            with self.store.connection() as db:
+                remembered=writer_context(db,self.entry.config,proof['research'])
+            if not remembered:
+                raise RuntimeErrorBase('answer_recall_no_longer_available')
+            return await reply(attempt,{'answers':remembered,'as_of':turn['created_at'],
+                                         'output_constraints':proof['output_constraints']})
         if compact_notice:
             return await reply(attempt,notice_packet or {'phase':phase,'mode':decision['mode'],
                                                          'output_constraints':proof['output_constraints']})
-        return await reply(attempt,self.writer_packet(material,decision,proof,phase))
+        packet=self.writer_packet(material,decision,proof,phase)
+        if (packet.get('research') or {}).pop('lookup_material_ref',None):
+            from .single_retrieval import direct_public_material
+            with self.store.connection() as db:
+                packet['research']['lookup_material']=direct_public_material(db,self.entry.config,turn)
+        research=packet.get('research') or {}
+        from .answer_knowledge import saved_material,writer_context
+        if research:
+            with self.store.connection() as db:
+                if research.get('answered_ids'):
+                    research['remembered_answers']=writer_context(db,self.entry.config,research)
+                    for key in ('answered_ids','answer_owner','answer_as_of'):
+                        research.pop(key,None)
+                if pointers:=research.pop('previous_material',None):
+                    previous=saved_material(db,self.entry.config,research.pop('material_owner',None),pointers)
+                    if previous:
+                        research['previous_search_material']=previous
+        return await reply(attempt,packet)
 
     def writer_packet(self,material,decision,proof,phase):
         packet=self.packet(material,decision)
@@ -348,7 +377,7 @@ class OrdinaryReply:
     def preflight_quote(self, db, turn, decision, proof, phase):
         from .quote_context import in_batch
         preflight = getattr(self.providers, 'preflight_quote', None)
-        if preflight and in_batch(db, turn.get('input_batch_id')):
+        if phase=='main' and preflight and in_batch(db, turn.get('input_batch_id')):
             from .main_reply import MARKER
             _, _, material = self._snapshot(db, turn['id'], phase)
             preflight(self.writer_packet(material, decision, proof, phase),
@@ -371,11 +400,6 @@ class OrdinaryReply:
                     FROM expression_speech_publications p JOIN expression_speech_units u ON p.utterance_id=u.id
                     WHERE u.source_kind=? AND u.phase='search_notice' AND p.canonical_event_id IS NOT NULL
                     AND u.turn_id IN (SELECT value FROM json_each(?))""",(SOURCE,encoded(material['history'])))}-set(refs)
-        if (research and research['status']=='local_hit' and getattr(self.providers,'study_enabled',False)
-                and not self._vector_turn(tid)):
-            from .knowledge_study import superseded_outline_replies
-            with self.store.connection() as db:
-                excluded=superseded_outline_replies(db,tid,material['history'],research['facts'])-set(refs)
         recent=[i for i in material['recent'] if i not in excluded and i not in omitted_notices]
         initial={'current':[rows[i] for i in current],'references':[rows[i] for i in refs],
                  'recent':[rows[i] for i in recent]}
@@ -415,10 +439,8 @@ class OrdinaryReply:
         traits=material['persona']['core'].get('core_traits',[])
         stances={str(i):value for i,value in enumerate(traits)}
         stances['neutral']=None
-        unresolved=(research or {}).get('retrieval',{}).get('status')=='clarify'
-        actions=('clarify',) if unresolved else sorted(ACTIONS)
         choices=await asyncio.gather(
-            decide('J2.action',state,actions),
+            decide('J2.action',state,sorted(ACTIONS)),
             decide('J2.stance',state|{'stances':stances},stances),
             decide('J2.task',state,('none','open','closed')),
             decide('J3',{'current':initial['current'],'targets':targets,'candidates':[rows[i] for i in options],
@@ -427,12 +449,6 @@ class OrdinaryReply:
         if errors:
             raise next((exc for exc in errors if not isinstance(exc,PrivateTransportParked)),errors[0])
         action,stance,task,selection=choices
-        if (research and base['phase']=='main' and research['status']=='ordinary' and not research['facts']
-                and action=='respond' and task=='open'):
-            from . import lookup_continuation
-            with self.store.connection() as db:
-                root=dict(db.execute('SELECT * FROM turns WHERE id=?',(tid,)).fetchone())
-                research=lookup_continuation.followup(db,root,base,research) or research
         style='profile' if not variations else await decide('J2.style',state|{'action':action,'styles':styles},styles)
         required_facts=refs+material.get('quoted_memories',[])
         facts=list(dict.fromkeys(required_facts+groups[selection]))
@@ -444,18 +460,13 @@ class OrdinaryReply:
                 if explicit_long(db, initial['current'], conversation=True):
                     modes.append('long_detail')
         if research:
-            boundary.update(research={k:v for k,v in research.items() if k!='retained_read'},phase=base['phase'])
-            if base['phase']=='search_notice' or research['status']!='ordinary':
+            boundary.update(phase=base['phase'])
+            if base['phase'] in ('search_notice','search_recall') or research['status']!='ordinary':
                 modes=['short_answer']
             if base['phase']=='main' and research['explicit_long']:
                 modes.append('long_detail')
         mode=await decide('J6.mode',boundary,tuple(modes))
-        coverage=await decide('J6.coverage',boundary,('all',*facts))
-        if coverage!='all':
-            facts=list(dict.fromkeys(required_facts+[coverage]))
         ending=await decide('J6.ending',boundary,('stop','clarify') if action=='clarify' else ('stop',))
-        if task=='closed' and ending=='clarify':
-            raise RuntimeErrorBase('private_reply_decision_conflict')
         decision={'targets':targets,'action':action,'stance':stances[stance] or stance,'style':styles[style],
                   'facts':facts,'mode':mode,'ending':ending}
         proof={'base':fingerprint(base),'draft':draft,'references':refs,'task':task,'repair_reason':reason,
@@ -489,18 +500,16 @@ class OrdinaryReply:
             root,now,live=self._snapshot(db,tid,base['phase'])
             if now!=base or material!=live:
                 raise RuntimeErrorBase('private_reply_decision_stale')
-            if research and base['phase']=='main' and getattr(self.providers,'provenance_version',None):
-                from .reply_provenance import scope
-                evidence_scope=scope(db,root,research)
-                if evidence_scope is not None:
-                    proof['provenance']=evidence_scope
+            if (base['phase']=='search_notice' and root['channel']=='desktop'
+                    and getattr(self.providers,'recent_notice_model',lambda:None)()):
+                _,proof['recent_notice']=self._recent_notice(db,root,base,proof)
             if self._uses_notice_context(base):
                 _,proof['notice_context']=self._prepare_notice_context(db,root,base,material,proof)
             saved={(node,r):aid for node,r,aid in db.execute("""SELECT node,draft,attempt_id
                 FROM private_reply_nodes WHERE turn_id=? AND state='received'""",(tid,))}
             receipts={node:saved.get(('J1' if node=='J1' and research else stage_node(base,node),r))
                       for node,r in iterations.items()}
-            expected={'J1','J2.action','J2.task','J2.stance','J3','J6.mode','J6.coverage','J6.ending'}
+            expected={'J1','J2.action','J2.task','J2.stance','J3','J6.mode','J6.ending'}
             if variations:
                 expected.add('J2.style')
             if set(receipts)!=expected or not all(receipts.values()):
@@ -512,23 +521,18 @@ class OrdinaryReply:
         return decision,proof
 
     def validate_publication(self,db,turn,unit):
-        record = db.execute("""SELECT a.body,a.body_sha256,d.contract_json,r.approved FROM private_reply_attempts a
-            JOIN private_reply_reviews r ON r.attempt_id=a.id JOIN private_reply_decisions d ON d.id=a.decision_id
-            WHERE a.id=? AND a.turn_id=? AND a.phase=? AND a.state='received'""",(unit['source_id'],turn['id'],unit['phase'])).fetchone()
-        if (not record or not record['approved'] or record['body']!=unit['body']
+        record = db.execute("""SELECT a.body,a.body_sha256,d.contract_json FROM private_reply_attempts a
+            JOIN private_reply_decisions d ON d.id=a.decision_id
+            WHERE a.id=? AND a.turn_id=? AND a.phase=? AND a.draft=0 AND a.state='received'""",
+            (unit['source_id'],turn['id'],unit['phase'])).fetchone()
+        if (not record or record['body']!=unit['body']
                 or text_hash(unit['body'])!=record['body_sha256'] or unit['source_hash']!=record['body_sha256']):
-            raise RuntimeErrorBase('private_reply_unreviewed')
+            raise RuntimeErrorBase('private_reply_publication_receipt_invalid')
         bound=json.loads(record['contract_json'])
         if not self.providers or self.providers.version!=bound['ordinary']['provider_version']:
             raise RuntimeErrorBase('private_chat_review_version_changed')
         if bound['ordinary'].get('provenance'):
-            from .public_lookup import saved
-            receipt=saved(db,'private.reply.attribution.'+unit['source_id'])
-            if (not receipt or receipt['verdict']!='grounded' or receipt['body_hash']!=record['body_sha256']
-                    or not db.execute("""SELECT 1 FROM private_reply_nodes WHERE turn_id=? AND attempt_id=?
-                        AND draft=? AND node='lookup.attribution' AND state='received' AND result_json=?""",
-                        (turn['id'],receipt['review_attempt'],bound['ordinary']['draft'],encoded('grounded'))).fetchone()):
-                raise RuntimeErrorBase('private_reply_unreviewed')
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
         root,base=self.entry._binding(db,turn['id'],unit['phase'])
         actual=self.extend_contract(db,root,base,bound['ordinary'])
         if fingerprint(actual)!=fingerprint(bound):
@@ -541,8 +545,10 @@ class OrdinaryReply:
                               {},{},{'logical_attempt_id':attempt['id'],'details':{}})
         from .expression_utterance_publication import SpeechPublication
         frames=[] if conversation else short_frames(attempt['body'],decision['mode']=='chat')
-        SpeechPublication(outlet).publish(db,unit,SOURCE,attempt['body'],frames,'private_review_accepted',
+        presented=SpeechPublication(outlet).publish(db,unit,SOURCE,attempt['body'],frames,'private_review_accepted',
                                          enforce_bubble_limit=enforce_bubble_limit,conversation=conversation)
+        if presented['state']=='complete':
+            return attempt['phase']!='main'
         db.execute("UPDATE turns SET status='running',error_code=NULL WHERE id=?",(turn['id'],))
         from .private_lookup import background_lookup
         return attempt['phase']=='search_notice' and background_lookup(db,turn['id'])
@@ -597,11 +603,9 @@ class OrdinaryReply:
                     AND status IN ('queued','running') AND cancelled_at IS NULL""",(turn['session_id'],tid)).fetchone():
                 return
         research=None
-        if base['route']==RESEARCH and not material.get('quote_window'):
-            if not getattr(self.providers,'research',False) or not callable(getattr(self.providers,'retrieve',None)):
-                raise RuntimeErrorBase('private_reply_transport_unavailable')
-            if getattr(self.providers,'study_enabled',False) and not callable(getattr(self.providers,'organize',None)):
-                raise RuntimeErrorBase('private_reply_transport_unavailable')
+        if base['route']==RESEARCH and not base.get('knowledge_disabled'):
+            if not getattr(self.providers,'retrieval_spec',None):
+                raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
             from .private_lookup import prepare
             research=await prepare(self,turn,base,material)
             if research is None:
@@ -609,134 +613,64 @@ class OrdinaryReply:
             if research['phase']!='main':
                 with self.store.connection() as db:
                     turn,base,material=self._snapshot(db,tid,research['phase'])
-            else:
-                from . import research_contract
-                with self.store.connection() as db:
-                    assessment=research_contract.handoff(db,tid)
-                if assessment:
-                    research=research|{'assessment':assessment}
         phase=base['phase']
-        reason=None
-        repair_observations=None
-        for draft in (0,1):
-            if draft:
-                with self.store.connection() as db:
-                    used=db.execute("SELECT phase FROM private_reply_attempts WHERE turn_id=? AND draft=1",(tid,)).fetchone()
-                    if used and used[0]!=phase:
-                        raise RuntimeErrorBase('private_reply_review_rejected')
-                if research and research.get('origin') and reason=='target':
-                    from .private_lookup import evidence,select_facts,validate_context
-                    with self.store.connection() as db:
-                        validate_context(db,turn,base,research,config=self.entry.config)
-                        data=evidence(db,turn['persona_id'],turn['session_id'],research['origin'],active_turn=tid)
-                    research=await select_facts(self,turn,base,material,data,research,draft,reason)
-            planned=await self.plan(tid,draft,base,material,reason,research,repair_observations)
-            if planned is None:
+        if phase=='search_recall':
+            try:
+                return await self._produce(tid,turn,base,material,research)
+            except (RuntimeErrorBase,OSError,ValueError) as exc:
+                from .single_retrieval import freeze
                 with self.store.connection(write=True) as db:
-                    _,now,live=self._snapshot(db,tid)
-                    if now!=base or live!=material:
-                        raise RuntimeErrorBase('private_reply_source_changed')
-                    db.execute("UPDATE turns SET status='completed',error_code=NULL,updated_at=? WHERE id=?",(timestamp(),tid))
-                    from .progress import record
-                    record(db,tid,'private_reply_waited')
-                return
-            decision,proof=planned
-            with self.store.connection() as db:
-                contract=self.extend_contract(db,turn,base,proof)
-                attempt=db.execute("SELECT * FROM private_reply_attempts WHERE turn_id=? AND draft=? AND phase=?",(tid,draft,phase)).fetchone()
-            if not attempt:
-                self.entry.accept_decision(tid,decision,fingerprint(contract),phase=phase,expires_at=time.time()+self.entry.config.load()['model']['timeout'],ordinary_proof=proof)
-                await self.entry.dispatch(tid,phase,proof=proof)
-            with self.store.connection() as db:
-                attempt=db.execute("SELECT * FROM private_reply_attempts WHERE turn_id=? AND draft=? AND phase=?",(tid,draft,phase)).fetchone()
-                if not attempt and db.execute("SELECT 1 FROM turns WHERE id=? AND status='interrupted'",(tid,)).fetchone():
-                    return
-                if not attempt or attempt['state']!='received':
-                    raise RuntimeErrorBase('reply_dispatch_unknown')
-                saved=db.execute("SELECT contract_json,decision_json FROM private_reply_decisions WHERE id=?",(attempt['decision_id'],)).fetchone()
-                if fingerprint(json.loads(saved[0]))!=fingerprint(contract) or json.loads(saved[1])!=decision:
-                    raise RuntimeErrorBase('private_reply_decision_stale')
-            if json.loads(attempt['usage_json'] or '{}').get('partwise_error'):
-                with self.store.connection(write=True) as db:
-                    turn_retry.mark(db,attempt['id'],'terminal','upstream_error')
-                raise RuntimeErrorBase('private_reply_items_incomplete')
-            constraints=proof.get('output_constraints')
-            output_version=proof.get('output_contract_version')
-            advisory=output_version in ADVISORY_VERSIONS
-            conversation=bool(constraints and 'max_bubble_chars' not in constraints)
-            issue=None
-            receipt_id='publication/'+attempt['id']
-            repair_observations=None
-            if constraints:
-                assessment=assess(attempt['body'],attempt['detail'],constraints,advisory=advisory)
-                failures=assessment['failed_constraints']
-                blocked=output_version!=FACT_REVIEW_VERSION and (
-                    'detail_required' in failures if advisory else bool(failures))
-                with self.store.connection(write=True) as db:
-                    fmt_receipt=record_format(db,attempt,constraints,assessment,blocks_review=blocked)
-                if blocked:
-                    issue,receipt_id='length',fmt_receipt
-                    repair_observations=assessment|{'required_fact_qualifiers':[
-                        {k:fact[k] for k in ('id','date','record_source_dates','qualifications') if k in fact}
-                        for fact in (research or {}).get('facts',[])]}
-            else:
-                issue=self._legacy_format_issue(attempt,decision,phase,research)
-            if not issue and proof.get('provenance'):
-                from . import reply_provenance
-                verdict,receipt_id=await reply_provenance.check(self,turn,base,material,proof,attempt)
-                if verdict!='grounded':
-                    issue='attribution'
-                    repair_observations={'attribution':verdict,'fresh_fact_ids':proof['provenance']['fresh_fact_ids']}
-                    with self.store.connection() as db:
-                        failure=reply_provenance.saved_failure(db,attempt['id'])
-                    if failure:
-                        repair_observations['cause']=failure
-            if not issue and research and phase=='main' and output_version!=FACT_REVIEW_VERSION:
-                # The frozen older format requires a distinct post-lookup body.
-                from .private_lookup import notice
-                with self.store.connection() as db:
-                    spoken=notice(db,tid)
-                    if spoken and spoken['state']=='complete' and spoken['body'].strip()==attempt['body'].strip():
-                        issue='target'
+                    freeze(db,tid,'recall_skip',type(exc).__name__)
+                    db.execute("UPDATE turns SET status='queued',error_code=NULL WHERE id=? AND cancelled_at IS NULL",
+                               (tid,))
+                return True
+        return await self._produce(tid,turn,base,material,research)
+
+    async def _produce(self,tid,turn,base,material,research):
+        phase=base['phase']
+        draft=0
+        planned=await self.plan(tid,draft,base,material,None,research)
+        if planned is None:
             with self.store.connection(write=True) as db:
-                root,now,live=self._snapshot(db,tid,phase)
+                _,now,live=self._snapshot(db,tid)
                 if now!=base or live!=material:
                     raise RuntimeErrorBase('private_reply_source_changed')
-                previous=db.execute("SELECT approved,reason,receipt_id FROM private_reply_reviews WHERE attempt_id=?",
-                                    (attempt['id'],)).fetchone()
-                if previous:
-                    if previous['approved']:
-                        return self.publish(db,root,attempt,decision,enforce_bubble_limit=not advisory,conversation=conversation)
-                    if previous['reason']!=issue:
-                        raise RuntimeErrorBase('private_reply_review_rejected')
-                else:
-                    db.execute("INSERT INTO private_reply_reviews VALUES(?,?,?,?)",
-                               (attempt['id'],issue is None,issue or 'local_publication_ready',receipt_id))
-                    if issue is None:
-                        return self.publish(db,root,attempt,decision,enforce_bubble_limit=not advisory,conversation=conversation)
-            reason=issue
-        cause=(repair_observations or {}).get('cause')
-        raise RuntimeErrorBase(cause or 'private_reply_review_rejected')
+                db.execute("UPDATE turns SET status='completed',error_code=NULL,updated_at=? WHERE id=?",(timestamp(),tid))
+                from .progress import record
+                record(db,tid,'private_reply_waited')
+            return
+        decision,proof=planned
+        with self.store.connection() as db:
+            contract=self.extend_contract(db,turn,base,proof)
+            attempt=db.execute("SELECT * FROM private_reply_attempts WHERE turn_id=? AND draft=? AND phase=?",(tid,draft,phase)).fetchone()
+        if not attempt:
+            self.entry.accept_decision(tid,decision,fingerprint(contract),phase=phase,expires_at=time.time()+self.entry.config.load()['model']['timeout'],ordinary_proof=proof)
+            await self.entry.dispatch(tid,phase,proof=proof)
+        with self.store.connection() as db:
+            attempt=db.execute("SELECT * FROM private_reply_attempts WHERE turn_id=? AND draft=? AND phase=?",(tid,draft,phase)).fetchone()
+            if not attempt and db.execute("SELECT 1 FROM turns WHERE id=? AND status='interrupted'",(tid,)).fetchone():
+                return
+            if not attempt or attempt['state']!='received':
+                raise RuntimeErrorBase('reply_dispatch_unknown')
+            saved=db.execute("SELECT contract_json,decision_json FROM private_reply_decisions WHERE id=?",(attempt['decision_id'],)).fetchone()
+            if fingerprint(json.loads(saved[0]))!=fingerprint(contract) or json.loads(saved[1])!=decision:
+                raise RuntimeErrorBase('private_reply_decision_stale')
+        if json.loads(attempt['usage_json'] or '{}').get('partwise_error'):
+            with self.store.connection(write=True) as db:
+                turn_retry.mark(db,attempt['id'],'terminal','upstream_error')
+            raise RuntimeErrorBase('private_reply_items_incomplete')
+        constraints=proof.get('output_constraints')
+        conversation=bool(constraints and 'max_bubble_chars' not in constraints)
+        with self.store.connection(write=True) as db:
+            root,now,live=self._snapshot(db,tid,phase)
+            if now!=base or live!=material:
+                raise RuntimeErrorBase('private_reply_source_changed')
+            if phase=='main' and proof.get('research'):
+                from .knowledge_filing import remember_consumption
+                remember_consumption(db,root,proof['research'])
+            return self.publish(db,root,attempt,decision,enforce_bubble_limit=False,conversation=conversation)
 
     def _vector_turn(self,tid):
         from .semantic_knowledge import active
         with self.store.connection() as db:
             return active(db,tid)
-
-    @staticmethod
-    def _legacy_format_issue(attempt,decision,phase,research):
-        from .bubble_limits import BubbleLimitError,MAX_BUBBLE_CHARS,limit_ranges
-        from .private_lookup import single_sentence
-        body,mode=attempt['body'],decision['mode']
-        if mode=='short_answer' and len(body)>MAX_BUBBLE_CHARS:
-            return 'length'
-        if research:
-            if phase=='main' and mode in ('short_answer','long_detail') and not single_sentence(body):
-                return 'length'
-            if mode=='long_detail' and not attempt['detail']:
-                return 'length'
-        try:
-            limit_ranges(body,short_frames(body,mode!='short_answer'))
-        except BubbleLimitError:
-            return 'length'
-        return None

@@ -330,21 +330,17 @@ class M2Tests(unittest.IsolatedAsyncioTestCase):
         conn.execute("PRAGMA user_version=1")
         conn.close()
         before = store.path.read_bytes()
-        with patch("persona_runtime.storage.SCHEMA2", "INVALID SQL;\n"):
-            with self.assertRaises(sqlite3.Error):
-                store.initialize()
-        self.assertEqual(before, store.path.read_bytes())
-        store.initialize()
-        with store.connection() as conn:
-            self.assertEqual(conn.execute("SELECT name FROM users WHERE id='legacy-user'").fetchone()[0], "旧用户")
-        backups = list((paths.home / "backups").glob("before-m2-*.sqlite3"))
-        self.assertTrue(backups)
-        conn = sqlite3.connect(backups[0])
-        try:
-            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 1)
-            self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
-        finally:
-            conn.close()
+        with self.assertRaisesRegex(RuntimeErrorBase,"legacy_database_incompatible"):
+            store.initialize()
+        self.assertEqual(before,store.path.read_bytes())
+        self.assertEqual(list((paths.home/"backups").glob("*.sqlite3")),[])
+
+    def configure_peer(self):
+        from persona_runtime.config import atomic_json
+        cfg=self.cfg.load()
+        with self.store.connection() as db:
+            cfg['runtime']['qq_persona_id']=self.store.current(db)
+        atomic_json(self.cfg.file,cfg)
 
     def fake_event(self):
         raw = {"message_type": "private", "sub_type": "friend", "user_id": "654321", "self_id": "123456",
@@ -354,6 +350,7 @@ class M2Tests(unittest.IsolatedAsyncioTestCase):
             message_obj=SimpleNamespace(raw_message=raw, message_id="42"))
 
     async def test_qq_gate_and_delivery_idempotency(self):
+        self.configure_peer()
         event = self.fake_event()
         cfg = self.cfg.load()
         self.assertIsNotNone(allowed_message(event, cfg))
@@ -384,6 +381,7 @@ class M2Tests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(self.model.calls), 1)
 
     async def test_qq_uncertain_send_is_not_retried(self):
+        self.configure_peer()
         event = self.fake_event()
         bridge = QQBridge(self.paths)
         async def request(method, path, value=None):

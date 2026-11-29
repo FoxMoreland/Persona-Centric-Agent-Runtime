@@ -155,7 +155,9 @@ class CognitiveService:
         elif recall is not None:
             with self.store.connection() as conn:evidence=self.dialogue.basic_evidence(conn,turn)
         else:evidence=self.dialogue.evidence(turn)
-        knowledge={'state':'disabled','evidence':[]} if quoted else self.engine.knowledge.prepare_turn(turn)
+        pro_test = json.loads(turn.get('context_policy_snapshot') or '{}').get('qq_pro_test')
+        from .qq_native_reply import full_local_required
+        knowledge={'state':'disabled','evidence':[]} if quoted or pro_test or full_local_required(self.store.paths) else self.engine.knowledge.prepare_turn(turn)
         self.engine.scene.ensure(turn)
         with self.store.connection() as conn:
             if evidence is not None:
@@ -287,22 +289,8 @@ class CognitiveService:
             return CognitiveService.persist(conn,manifest,task=task,attempt_id=attempt_id)
         if stage=='conversation_web_decision':
             from .knowledge_web_decision import request,VERSION
-            from . import community
-            model = json.loads(task['model_snapshot'])
-            version, source = VERSION, 'explicit_jev'
-            from .community_decisions import TURN
-            from .scene_policy import read
-            plan = read(conn, TURN+payload['knowledge_processing'].get('root_turn_id','')) if community.enabled() else None
-            if plan and plan['provider'] == 'jev':
-                body = request(model | {'name': plan['name']}, payload['knowledge_processing']['input'])
-                source = 'community_custom_jev'
-            else:
-                body = request(model, payload['knowledge_processing']['input'])
-            if source != 'community_custom_jev' and community.enabled() and model['base_url'] == community.DECISION_BASE:
-                from .community_decision import PROFILE, build
-                body = build(body, model['max_input_chars'])
-                version, source = PROFILE, 'community_official_key'
-            manifest['provider_request_contract']={'version':version,'kind':'need_web','configuration_source':source}
+            body=request(json.loads(task['model_snapshot']),payload['knowledge_processing']['input'])
+            manifest['provider_request_contract']={'version':VERSION,'kind':'need_web','configuration_source':'explicit_jev'}
             if payload['knowledge_processing']['input'].get('decision_profile'):
                 manifest['provider_request_contract']['instruction_profile']=payload['knowledge_processing']['input']['decision_profile']
             manifest['native_request_hash']=fingerprint(body)

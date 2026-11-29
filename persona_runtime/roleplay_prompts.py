@@ -5,8 +5,8 @@ from .character_embedding import safe_path
 from .corpus_files import digest
 from .models import RuntimeErrorBase
 
-VERSION = "pcar-roleplay-prompts-v1"
-PURPOSES = ("profile_extract", "profile_merge", "card_compose", "reply", "memory_extract", "memory_verify")
+VERSION = "pcar-roleplay-prompts-06"
+PURPOSES = ("profile_extract", "profile_merge", "card_compose", "reply", "memory_extract")
 APPROVAL_REQUIRED = "roleplay_prompts_review_required"
 OFFICIAL = "https://api.deepseek.com"
 
@@ -53,5 +53,5 @@ def require_approved(paths, model, *purposes):
 
 
 def story_memory_contract(paths, model):
-    checksum, prompts = require_approved(paths, model, "memory_extract", "memory_verify")
-    return {"sha256": checksum, "extract": prompts["memory_extract"], "verify": prompts["memory_verify"]}
+    checksum, prompts = require_approved(paths, model, "memory_extract")
+    return {"sha256": checksum, "extract": prompts["memory_extract"]}

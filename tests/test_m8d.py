@@ -64,6 +64,7 @@ class SummarySourceTests(unittest.TestCase):
 class MemoryTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         fixtures.M4Tests.setUp(self)
+        self.cfg.update({"model":{"api_key":"702"},"organization":{"model":{"api_key":"702"}}})
         with self.store.connection(write=True) as db:db.execute('INSERT OR IGNORE INTO memory_defaults VALUES(?)',(self.persona['id'],))
     asyncTearDown=fixtures.M4Tests.asyncTearDown
     seed=fixtures.M4Tests.seed
@@ -84,18 +85,27 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         await self.seed();m=self.install_model();await self.finish()
         self.assertEqual(m.calls,[]);self.assertFalse(self.org.automatic.coverage()['enabled'])
 
-    async def test_eleven_sources_two_stages_and_automatic_continuation(self):
-        await self.seed(11);m=self.install_model();self.enable();await self.finish()
-        self.assertEqual(len(m.calls),4)
+    async def test_eleven_sources_use_two_extraction_batches(self):
+        await self.seed(11)
+        model=self.install_model()
+        self.enable()
+        await self.finish()
+        self.assertEqual(len(model.calls),2)
         self.assertEqual(len(self.service.search_memories()),11)
-        status=self.org.automatic.coverage();self.assertEqual(status['processing'],[{'disposition':'processed','count':11}])
-        self.assertTrue(all(b['state']=='completed' for b in status['batches']))
-        await self.finish();self.org.schedule.daily_tick();await self.finish();self.assertEqual(len(m.calls),4)
+        self.assertEqual(self.org.automatic.coverage()['processing'],[{'disposition':'processed','count':11}])
+        await self.finish()
+        self.assertEqual(len(model.calls),2)
 
-    async def test_extraction_never_publishes_before_independent_review(self):
-        await self.seed();self.install_model();self.enable();self.org.automatic.tick(force=True)
-        await self.org.run_next();self.assertFalse(self.service.search_memories())
-        self.org.automatic.tick(force=True);await self.org.run_next();self.assertEqual(len(self.service.search_memories()),1)
+    async def test_extraction_publishes_in_original_receipt_transaction(self):
+        await self.seed()
+        model=self.install_model()
+        self.enable()
+        self.org.automatic.tick(force=True)
+        await self.org.run_next()
+        self.assertEqual(len(self.service.search_memories()),1)
+        self.assertEqual(len(model.calls),1)
+        with self.store.connection() as db:
+            self.assertFalse(db.execute('SELECT 1 FROM memory_batches WHERE verify_task_id IS NOT NULL').fetchone())
 
     async def test_saved_bad_summary_source_rebinds_without_repeating_extraction(self):
         from unittest.mock import patch

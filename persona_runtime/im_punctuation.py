@@ -39,3 +39,22 @@ def delegate_blocks(blocks,companion_version):
             block=PromptBlock(block.name,content,block.owner,version)
         result.append(block)
     return result,version
+
+
+TERMINAL_PERIOD = 'terminal-period-v1'
+
+
+def trim_terminal_period(body):
+    """Project the emitted bubble; keep the original text and its surrounding whitespace."""
+    end=len(body.rstrip())
+    if end and body[end-1] in '.。' and (end==1 or body[end-2] not in '.。'):
+        return body[:end-1]+body[end:]
+    return body
+
+
+def terminal_period_bubbles(body, pieces):
+    for piece in pieces:
+        original=body[piece['start']:piece['end']]
+        emitted=trim_terminal_period(original)
+        if emitted==original or emitted.strip():
+            yield piece,emitted

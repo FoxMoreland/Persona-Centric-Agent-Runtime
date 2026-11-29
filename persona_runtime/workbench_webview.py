@@ -109,7 +109,7 @@ class DesktopControls(WorkbenchData):
         from .deepseek_browser_bridge import register
         self._require_open()
         source = Path(__file__).resolve().parents[1]
-        edition = "community" if os.environ.get("PCAR_EDITION") == "community" else "development"
+        edition = "community" if community.enabled() else "development"
         register(edition, source, Path(sys.executable).with_name("python.exe"), self._config.paths.home)
         return edition
 

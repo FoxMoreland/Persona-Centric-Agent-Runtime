@@ -310,7 +310,7 @@ class CharacterService:
         service = RuntimeService(self.store)
         with self.store.connection() as conn:
             self._check(conn,persona_id)
-            package = {'format':'pcar_character_v1','persona_spec':service._persona(conn,persona_id)['spec'],
+            package = {'format':'pcar_character_06','persona_spec':service._persona(conn,persona_id)['spec'],
                        'character':head(conn,persona_id)['data']}
         path = service._output_path('exports',name,'.json')
         created = False
@@ -326,7 +326,7 @@ class CharacterService:
 
     def import_package(self, persona_id, package, operation_id):
         from .service import RuntimeService
-        if not isinstance(package,dict) or set(package) != {'format','persona_spec','character'} or package['format']!='pcar_character_v1':
+        if not isinstance(package,dict) or set(package) != {'format','persona_spec','character'} or package['format']!='pcar_character_06':
             raise RuntimeErrorBase('invalid_character_package')
         spec = PersonaSpec.from_dict(package['persona_spec']); data = validate_character(package['character'])
         _text(operation_id,'operation_id',200)

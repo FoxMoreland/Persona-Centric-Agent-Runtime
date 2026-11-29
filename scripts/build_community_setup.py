@@ -106,7 +106,9 @@ def main():
     roots = {'LICENSE', 'pyproject.toml', 'uv.lock', 'model-assets.json', 'desktop-kit.json'}
     with zipfile.ZipFile(kit) as archive:
         for name in archive.namelist():
-            if name.startswith(keep) or name in roots:
+            basename=Path(name).name.casefold()
+            broker_script=name.startswith('scripts/') and any(t in basename for t in ('qq','napcat','astrbot','onebot','snowluma'))
+            if not broker_script and (name.startswith(keep) or name in roots):
                 archive.extract(name, payload)
     for name in ('社区版.md', '历史聊天接续.md', 'DeepSeek 对话导入.md'):
         shutil.copy2(SOURCE / 'docs/user' / name, payload / name)

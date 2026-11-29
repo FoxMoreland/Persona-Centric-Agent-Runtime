@@ -29,7 +29,7 @@ def validate(value):
 
 
 def registered_bundle(config, cfg):
-    path = config.paths.home/'private/ordinary-reply/registration.json'
+    path = config.paths.home/'private/direct-reply-06/registration.json'
     if (path.parent/'retired.json').exists() or not path.is_file():
         return None
     try:
@@ -38,7 +38,7 @@ def registered_bundle(config, cfg):
         return None
     if not isinstance(record, dict):
         return None
-    digest = record.get('reviewed_sha256')
+    digest = record.get('sha256')
     if (record.get('instance') == cfg['instance_id'] and isinstance(digest,str)
             and re.fullmatch('[a-f0-9]{64}',digest) and path.with_name(digest+'.json').is_file()):
         return digest
@@ -66,8 +66,7 @@ def available(config, cfg):
 
 
 def validate_assembly(config, cfg, digest):
-    from .ordinary_providers import _review_bytes, registered
-    _review_bytes(config,digest)
+    from .ordinary_providers import registered
     adapter=registered(config)
     if (adapter is None or adapter.version!=digest
             or adapter.bundle.get('main')!={key:cfg['model'][key] for key in ('base_url','name')}
@@ -109,7 +108,7 @@ def update(config, cfg, change):
 def admit(config, cfg, route):
     if settings(cfg)['active']==DS:
         return None
-    if route not in ('maibot-private-v2','maibot-private-v3'):
+    if route != 'pcar-direct-private-06':
         raise RuntimeErrorBase('main_reply_private_route_required')
     return binding(config,cfg)
 
