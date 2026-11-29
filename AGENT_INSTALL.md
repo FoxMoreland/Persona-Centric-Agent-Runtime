@@ -1,5 +1,7 @@
 # PCAR v0.4 Windows 工作台部署手册
 
+> **历史部署手册。** 当前内测版为 0.6.1.dev1。请使用[内测版部署入口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/internal-v0.6/AGENT_INSTALL.md)。
+
 适用于 Windows 11 x64，程序版本 **0.4.0**，业务数据库结构 **36**。使用 Python 3.12 x64、uv 和 Edge WebView2 Runtime。此手册与桌面 ZIP 中的 `AGENT_INSTALL.md` 相同。命令在解压后的程序目录执行。[用户入门](docs/user/getting-started.md) · [本版更新](CHANGELOG.md)
 
 ## 准备文件和目录

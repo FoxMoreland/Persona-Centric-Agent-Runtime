@@ -1,8 +1,16 @@
 # 当前项目状态
 
+## 2026-11-29 开发基线
+
+当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。
+
+所有旧方案、实验、回退记录和已退役分支均冻结为只读档案。过去记录里的「当前」「最新」「待办」和实施许可只对应当时的时点。新开发禁止从旧分支起步、续做旧计划或整支回合并。需要复用旧成果时，在现行基线上逐项核对并按当前要求重新验证。 [开发基线与历史冻结清单](development-baseline.md)
+
+以下各阶段的说明按原记录时点查阅。
+
 ## PCAR 正式版 1.3.0
 
-2026-11-24，Windows 与 Android 同批发布会话命名、历史加载进度和精确引用的邻近记忆优先召回，并修复长引用布局。内部运行时为 0.5.1，业务库结构 36。开发继续在 development/v0.5 分支推进。[正式版发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.3.0)
+2026-11-24，Windows 与 Android 同批发布会话命名、历史加载进度和精确引用的邻近记忆优先召回，并修复长引用布局。内部运行时为 0.5.1，业务库结构 36。当期开发在 development/v0.5 分支推进，相关提交现已归档。[正式版发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.3.0)
 
 ## v0.4 Windows 发行
 
