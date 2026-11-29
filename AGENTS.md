@@ -1,5 +1,13 @@
 # PCAR Agent工作约定
 
+## 2026-11-29 开发基线
+
+当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。
+
+所有旧方案、实验、回退记录和已退役分支均冻结为只读档案。过去记录里的「当前」「最新」「待办」和实施许可只对应当时的时点。新开发禁止从旧分支起步、续做旧计划或整支回合并。需要复用旧成果时，在现行基线上逐项核对并按当前要求重新验证。 [开发基线与历史冻结清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development-baseline.md)
+
+以下各阶段的说明按原记录时点查阅。
+
 本机正式工作台已启用签收版搜索专项、多气泡和同人格世界库。DeepSeek 使用官方账户，Jev 沿用 EF。G-Auto 连续消息与自然跨夜沿用已签收证据，其他验收项从原断点接续。执行状态见[交接](docs/HANDOFF.md#搜索专项正式实装)。
 
 ## 2026-11-20 人机味专项修补

@@ -1,5 +1,7 @@
 # 一起建设超级大肥鱼
 
+当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。 [开发基线与历史冻结清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development-baseline.md)
+
 PCAR 希望为数字人格提供持续的身份、自然的交流、自主的日常与长期成长空间。“超级大肥鱼”是这条路线对社区的邀请，运行时也面向其他人格。欢迎从一个具体问题参与。
 
 ## 从哪里开始
