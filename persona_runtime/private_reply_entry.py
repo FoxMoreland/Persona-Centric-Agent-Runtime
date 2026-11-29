@@ -98,14 +98,11 @@ class PrivateReplyEntry:
         if turn['channel'] not in ('desktop','qq') or turn['cancelled_at'] or turn['status']=='completed':
             raise RuntimeErrorBase('private_reply_turn_inactive')
         origin = None
-        from .qq_native_reply import full_local_ready,full_local_required
+        from .qq_native_reply import full_local_required
         knowledge_disabled = turn['channel']=='qq' or full_local_required(self.store.paths)
         if turn['channel'] == 'qq':
             from .qq_native_reply import assert_bound
-            full_local = full_local_ready(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
-            if (phase != 'main' or route['route']!=RESEARCH
-                    or full_local != bool(json.loads(turn['context_policy_snapshot'] or '{}').get('qq_full_local'))
-                    ):
+            if phase != 'main' or route['route']!=RESEARCH:
                 raise RuntimeErrorBase('qq_native_reply_not_ready')
             origin = assert_bound(db,self.store.paths,cfg,turn)
         if knowledge_disabled and phase != 'main':

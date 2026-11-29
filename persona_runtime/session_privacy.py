@@ -66,7 +66,12 @@ def _display(recipients):
 
 def writer_consent(db, config, cfg, pid, sid, accepted=None):
     from . import main_reply
-    owned(db,sid,scope(pid,'desktop'))
+    session = _owned_session(db,cfg,pid,sid)
+    if session['channel'] == 'qq':
+        from .qq_native_reply import owner_private_scope
+        origin = {'bot':session['bot'],'sender':session['peer']}
+        if not owner_private_scope(config.paths,cfg,pid,sid,origin):
+            raise RuntimeErrorBase('qq_session_privacy_binding_required')
     path = _witness(config,cfg,sid).with_suffix('.openrouter.json')
     saved = json.loads(path.read_bytes()) if path.is_file() else {}
     revision = saved.get('revision',0)
@@ -86,7 +91,7 @@ def update_writer_consent(store, config, persona_id, session_id, enabled, revisi
         current_state = writer_consent(db,config,cfg,persona_id,session_id)
         if current_state['revision'] != revision:
             raise RuntimeErrorBase('version_conflict')
-        if enabled and (main_reply.settings(cfg)['active'] != main_reply.HYDROGEN
+        if enabled and (main_reply.settings(cfg)['active'] == main_reply.DS
                         or not current_state['recipient_hash'] or recipient_hash!=current_state['recipient_hash']):
             raise RuntimeErrorBase('session_privacy_recipients_changed')
         atomic_json(_witness(config,cfg,session_id).with_suffix('.openrouter.json'),
@@ -150,7 +155,7 @@ def status(store, config, persona_id, session_id):
         public['available']=bool(installed and PUBLIC_QUESTION_SCOPE in _public_protocols(config,cfg['instance_id']))
         result=state | {'models':models, 'candidate':bool(installed), 'public_lookup':public}
         from . import main_reply
-        if main_reply.settings(cfg)['active']==main_reply.HYDROGEN:
+        if main_reply.settings(cfg)['active']!=main_reply.DS:
             result['main_reply_writer']=writer_consent(db,config,cfg,persona_id,session_id)
         if public['available']:
             from .single_retrieval import HISTORY_TURNS

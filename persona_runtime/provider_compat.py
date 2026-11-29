@@ -105,7 +105,11 @@ def _format(model):
 def describe_request(model):
     from .provider_policy import is_openrouter_writer
     if is_openrouter_writer(model):
-        return {'version':VERSION,'profile':'openrouter-hydrogen-v1','response_format':'text',
+        from .main_reply import GROK_MODEL, writer_contract
+        if model['name']==GROK_MODEL:
+            return {'version':VERSION,'profile':writer_contract(model),'response_format':'text',
+                    'thinking':'disabled'}
+        return {'version':VERSION,'profile':writer_contract(model),'response_format':'text',
                 'thinking':'enabled','reasoning_effort':'low'}
     if '_native_web_profile' in model:
         from .deepseek_native_contract import describe
@@ -129,13 +133,23 @@ def describe_request(model):
 
 
 def build_request(model,messages):
-    from .provider_policy import is_openrouter_writer
+    from .provider_policy import is_openrouter_writer,is_anthropic_relay_writer,is_gemini_relay_writer,is_chat_relay_writer
+    if is_chat_relay_writer(model):
+        from .chat_relay import build
+        return build(model,messages)
+    if is_gemini_relay_writer(model):
+        from .gemini_relay import build
+        return build(model,messages)
+    if is_anthropic_relay_writer(model):
+        from .anthropic_relay import build
+        return build(model,messages)
     if is_openrouter_writer(model):
         if type(model.get('_openrouter_stream')) is not bool or model.get('max_tokens')!=8192:
             raise ValueError('openrouter_writer_contract_invalid')
         wire = describe_request(model)
+        reasoning = {'enabled':False} if wire['thinking']=='disabled' else {'effort':'low','exclude':True}
         payload = {'model':model['name'],'messages':messages,'max_tokens':model['max_tokens'],
-                   'stream':model['_openrouter_stream'],'reasoning':{'effort':'low','exclude':True}}
+                   'stream':model['_openrouter_stream'],'reasoning':reasoning}
         if model.get('_json_output'):
             payload['response_format'] = {'type':'json_object'}
             wire['response_format'] = 'json_object'
@@ -192,9 +206,9 @@ def response_metadata(data,*,grok=False,openrouter=False):
     if isinstance(data.get('model'),str) and data['model'] in CURRENT_DEEPSEEK|LEGACY_DEEPSEEK:result['response_model']=data['model']
     if grok and isinstance(data.get('model'),str) and re.fullmatch(r'grok-4\.7(?:[-._a-zA-Z0-9]{0,64})',data['model']):result['response_model']=data['model']
     if openrouter:
-        from .main_reply import MODEL
-        if data.get('model') == MODEL:
-            result['response_model'] = MODEL
+        from .main_reply import RESPONSE_MODELS
+        if any(data.get('model') in labels for labels in RESPONSE_MODELS.values()):
+            result['response_model'] = data['model']
         provider = data.get('provider')
         if isinstance(provider,str) and re.fullmatch(r'[a-zA-Z0-9 ._-]{1,64}',provider):
             result['response_provider'] = provider

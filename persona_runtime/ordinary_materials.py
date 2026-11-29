@@ -104,7 +104,7 @@ def _confirmed(db,tid,event):
         return True
     for pubs, visible in (('expression_speech_publications','expression_speech_visible'),
                           ('expression_publications','expression_utterances')):
-        pub=db.execute(f"SELECT id FROM {pubs} WHERE canonical_event_id=?",(event['id'],)).fetchone()
+        pub=db.execute(f"SELECT id,revision FROM {pubs} WHERE canonical_event_id=?",(event['id'],)).fetchone()
         if pub:
             parts=db.execute(f"SELECT ordinal,text FROM {visible} WHERE publication_id=? ORDER BY ordinal",(pub[0],))
             prefix=[]
@@ -112,7 +112,12 @@ def _confirmed(db,tid,event):
                 if ordinal!=len(prefix):
                     break
                 prefix.append(text)
-            return bool(prefix) and ''.join(prefix)==event['text']
+            if pubs=='expression_speech_publications':
+                from .im_punctuation import join_visible_bubbles
+                confirmed=join_visible_bubbles(db,pub[0],pub[1],prefix)
+            else:
+                confirmed=''.join(prefix)
+            return bool(prefix) and confirmed==event['text']
     return False
 
 

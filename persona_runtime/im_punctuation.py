@@ -42,6 +42,7 @@ def delegate_blocks(blocks,companion_version):
 
 
 TERMINAL_PERIOD = 'terminal-period-v1'
+BUBBLE_EDGES = 'bubble-edges-v2'
 
 
 def trim_terminal_period(body):
@@ -58,3 +59,45 @@ def terminal_period_bubbles(body, pieces):
         emitted=trim_terminal_period(original)
         if emitted==original or emitted.strip():
             yield piece,emitted
+
+
+def outbound_bubbles(body, pieces):
+    for piece in pieces:
+        text = trim_terminal_period(body[piece['start']:piece['end']])
+        start,end = line_break_edges(text)
+        text = text[start:end]
+        if text.strip():
+            yield piece,text
+
+
+def line_break_edges(text):
+    whitespace = ' \t\r\n'
+    leading = len(text)-len(text.lstrip(whitespace))
+    start = max(text.rfind('\r',0,leading),text.rfind('\n',0,leading))+1
+    trailing = len(text.rstrip(whitespace))
+    end = min((i for ch in '\r\n' if (i := text.find(ch,trailing)) != -1),default=len(text))
+    return start,end
+
+
+def hard_breaks(body, fragments):
+    breaks = []
+    trailing = False
+    previous_end = 0
+    for index,(piece,_) in enumerate(fragments):
+        start,end = piece['start'],piece['end']
+        text = trim_terminal_period(body[start:end])
+        first,last = line_break_edges(text)
+        if index and (trailing or first
+                      or '\r' in body[previous_end:start] or '\n' in body[previous_end:start]):
+            breaks.append(index)
+        trailing = last<len(text)
+        previous_end = end
+    return breaks
+
+
+def join_visible_bubbles(db, publication, revision, fragments):
+    saved = db.execute('SELECT plan_json FROM expression_speech_versions WHERE publication_id=? AND revision=?',
+                       (publication,revision)).fetchone()
+    plan = json.loads(saved[0]) if saved else {}
+    breaks = set(plan.get('hard_breaks', ())) if plan.get('outbound_punctuation')==BUBBLE_EDGES else set()
+    return ''.join(('\n' if i in breaks else '') + text for i,text in enumerate(fragments))

@@ -411,7 +411,7 @@ class IngressService:
         if not isinstance(value,dict) or set(value)-allowed:raise RuntimeErrorBase('unknown_ingress_field')
         channel=value.get('channel','desktop');text=value.get('text');rid=value.get('request_id')
         provider=self.engine.private_reply.ordinary.providers
-        if getattr(provider,'check_channel',None):
+        if channel != 'qq' and getattr(provider,'check_channel',None):
             provider.check_channel(channel)
         require_text(text,'text');require_text(rid,'request_id')
         if 'desktop_presentation' in value:
@@ -468,7 +468,6 @@ class IngressService:
             from .models import ROLEPLAY
             from .roleplay import TURN_MODE, admit as admit_roleplay
             roleplay = person['spec'].get("chat_mode") == ROLEPLAY
-            self.engine.require_direct_persona(channel,pid,roleplay)
             if roleplay:
                 admit_roleplay(self.store.paths, channel, cfg["model"],
                                public_lookup=any(key in value for key in ("public_task", "lookup_span")))
@@ -482,7 +481,10 @@ class IngressService:
                 marker = verify_intent(conn, self.store, self.config, value, desktop_ticket)
             from .private_personas import guard_acceptance_write
             guard_acceptance_write(self.store,pid)
-            sid=self.engine._session(conn,pid,channel,value.get('session_id'),origin={'bot':bot,'sender':peer})
+            origin={'bot':bot,'sender':peer}
+            sid=self.engine._session(conn,pid,channel,value.get('session_id'),origin=origin)
+            qq_scope=(pid,sid,origin) if channel=='qq' else None
+            self.engine.require_direct_persona(channel,pid,roleplay,qq_scope=qq_scope)
             if channel=='desktop':
                 from .import_history_service import must_prepare
                 if must_prepare(conn,sid):
@@ -502,7 +504,7 @@ class IngressService:
                 from .desktop_turn_retry import admission_scope
                 policy["desktop_retry_contract"] = admission_scope(conn,self.config,pid,sid)
             elif channel == 'qq':
-                from .qq_native_reply import configured,fixed_window,full_local_ready,full_local_required,pro_test
+                from .qq_native_reply import configured,fixed_window,full_local_ready,full_local_required,owner_private_scope,pro_test
                 full_local=full_local_required(self.store.paths)
                 if full_local and not full_local_ready(self.store.paths,cfg,pid,sid):
                     raise RuntimeErrorBase('qq_full_local_route_not_ready')
@@ -522,6 +524,16 @@ class IngressService:
                             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
                         policy.update(private_reply_instance=cfg['instance_id'],private_reply_route=RESEARCH)
                         policy['context']['qq_full_local']=True
+                        if owner_private_scope(self.store.paths,cfg,pid,sid,origin):
+                            if getattr(provider,'audience',None) != 'owner':
+                                raise RuntimeErrorBase('private_chat_owner_scope_required')
+                            policy['context']['qq_owner_private']=True
+                            from .main_reply import admit, MARKER
+                            if accepted_writer := admit(self.config,cfg,RESEARCH):
+                                writer_grant = session_privacy.writer_consent(conn,self.config,cfg,pid,sid,accepted_writer)
+                                if not writer_grant['enabled']:
+                                    raise RuntimeErrorBase('main_reply_session_authorization_required')
+                                policy[MARKER] = accepted_writer
                     elif pro_test(self.store.paths,cfg,pid,sid):
                         from . import session_privacy
                         grant = session_privacy.current(conn,self.config,cfg,pid,sid,session_privacy.recipients(self.config,cfg))

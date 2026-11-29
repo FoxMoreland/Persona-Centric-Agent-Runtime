@@ -384,6 +384,119 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
     async def test_qq_without_session_consent_creates_no_delivery(self):
         await qq_fixture.OrdinaryTests.test_native_qq_without_session_consent_never_calls_provider(self)
 
+    def configure_owner_qq(self):
+        from types import MethodType
+        from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
+
+        self.chat.requires_direct_route = True
+        self.providers.audience = 'owner'
+        self.providers.config = self.config
+        self.providers.bundle = {'scope':{'personas':[self.pid]}}
+        self.providers.check_channel = MethodType(ReviewedPrivateChatProviders.check_channel, self.providers)
+        sid = self.configure_native_qq(consent=False)
+        cfg = self.config.load()
+        binding = {'state':'ready', 'audience':'owner', 'scope':'bound_private_only',
+                   'web_lookup':False, 'knowledge_sync':False, 'allow_pro_only':False,
+                   'instance':cfg['instance_id'], 'persona':self.pid, 'bot':'456', 'peer':'123', 'session':sid}
+        return sid, binding
+
+    async def test_owner_qq_requires_the_bound_peer_and_keeps_that_scope_at_delivery(self):
+        from persona_runtime.config import atomic_json
+        from persona_runtime.models import identifier
+        from persona_runtime.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
+
+        sid, binding = self.configure_owner_qq()
+        marker = self.paths.home / FULL_LOCAL_FILE
+        payload = {'channel':'qq', 'persona_id':self.pid, 'session_id':sid, 'bot':'456', 'sender':'123',
+                   'text':'707', 'request_id':identifier(), 'platform_message_id':identifier()}
+        with self.assertRaisesRegex(RuntimeErrorBase, 'private_chat_owner_scope_required'):
+            self.qq_ingress.accept(payload)
+        atomic_json(marker, binding)
+        for channel in ('group', 'unknown'):
+            with self.assertRaisesRegex(RuntimeErrorBase, 'private_chat_owner_scope_required'):
+                self.qq_ingress.accept(payload | {'channel':channel})
+        with self.assertRaisesRegex(RuntimeErrorBase, 'qq_identity_conflict'):
+            self.qq_ingress.accept(payload | {'sender':'789'})
+        with self.assertRaisesRegex(RuntimeErrorBase, 'session_not_current'):
+            self.qq_ingress.accept(payload | {'session_id':self.sid})
+        with self.assertRaisesRegex(RuntimeErrorBase, 'private_cloud_provider_not_authorized'):
+            self.qq_ingress.accept(payload)
+        self.assertIsNone(self.qq_ingress.lookup('qq', payload['request_id']))
+        state = session_privacy.status(self.store, self.config, self.pid, sid)
+        session_privacy.update(self.store, self.config, self.pid, sid, True, state['revision'],
+                               state['recipient_hash'], identifier(), session_privacy.PROTOCOL)
+        tid = await self.submit_native_qq(sid)
+        self.assertEqual(len(self.providers.bodies), 1)
+        with self.store.connection() as db:
+            _, contract = self.chat.private_reply._binding(db, tid, 'main')
+            self.assertTrue(contract['knowledge_disabled'])
+        atomic_json(marker, {k:v for k,v in binding.items() if k != 'audience'})
+        queue = QQNativeDelivery(self.store, self.config, self.out)
+        with self.assertRaisesRegex(RuntimeErrorBase, 'qq_native_binding_changed'):
+            queue.next(identifier())
+        atomic_json(marker, binding)
+        self.assertEqual(queue.next(identifier())['state'], 'offered')
+
+    async def test_owner_qq_freezes_the_authorized_grok_writer(self):
+        from persona_runtime import main_reply
+        await self._check_owner_qq_writer(main_reply.GROK,main_reply.GROK_MODEL)
+
+    async def test_owner_qq_freezes_the_authorized_grok_47_writer(self):
+        from persona_runtime import main_reply
+        await self._check_owner_qq_writer(main_reply.GROK_47,main_reply.GROK_47_MODEL)
+
+    async def test_owner_qq_freezes_the_authorized_gemini_25_pro_writer(self):
+        from persona_runtime import main_reply
+        await self._check_owner_qq_writer(main_reply.GEMINI_25_PRO,main_reply.GEMINI_25_PRO_MODEL)
+
+    async def test_owner_qq_freezes_the_authorized_gemini_38_flash_writer(self):
+        from persona_runtime import main_reply
+        await self._check_owner_qq_writer(main_reply.GEMINI_38_FLASH,main_reply.GEMINI_38_FLASH_MODEL)
+
+    async def _check_owner_qq_writer(self, selected_writer, expected_model):
+        from hashlib import sha256
+        from persona_runtime import main_reply
+        from persona_runtime.config import atomic_json
+        from persona_runtime.models import identifier
+        from persona_runtime.qq_native_reply import FULL_LOCAL_FILE
+
+        sid, binding = self.configure_owner_qq()
+        atomic_json(self.paths.home / FULL_LOCAL_FILE, binding)
+        cfg = self.config.load()
+        mark = self.paths.home / 'private/direct-reply-06/registration.json'
+        digest = sha256(b'{}').hexdigest()
+        mark.with_name(digest + '.json').write_bytes(b'{}')
+        atomic_json(mark, {'instance':cfg['instance_id'], 'format':'pcar-private-direct-06', 'sha256':digest})
+        with patch.object(main_reply,'validate_assembly'):
+            self.config.update({'main_reply':{'api_key':'881702', 'enabled':True,
+                                'reviewed_bundle':digest, 'active':selected_writer}})
+        state = session_privacy.status(self.store, self.config, self.pid, sid)
+        session_privacy.update(self.store, self.config, self.pid, sid, True, state['revision'],
+                               state['recipient_hash'], identifier(), session_privacy.PROTOCOL)
+        payload = {'channel':'qq', 'persona_id':self.pid, 'session_id':sid, 'bot':'456', 'sender':'123',
+                   'text':'707', 'request_id':identifier(), 'platform_message_id':identifier()}
+        with self.assertRaisesRegex(RuntimeErrorBase, 'main_reply_session_authorization_required'):
+            self.qq_ingress.accept(payload)
+        state = session_privacy.status(self.store, self.config, self.pid, sid)['main_reply_writer']
+        session_privacy.update_writer_consent(self.store, self.config, self.pid, sid, True,
+                                              state['revision'], state['recipient_hash'])
+        write = AsyncMock(return_value=('801',{}))
+        with patch.object(self.providers,'bind_hydrogen_reply',return_value=write,create=True) as bind:
+            self.qq_ingress.accept(payload)
+            self.config.update({'main_reply':{'active':main_reply.DS}})
+            self.qq_clock += 6
+            self.qq_ingress.tick()
+            await self.chat.wait()
+        write.assert_awaited_once()
+        result = self.qq_ingress.lookup('qq', payload['request_id'])
+        with self.store.connection() as db:
+            turn, contract = self.chat.private_reply._binding(db, result['turn_id'], 'main')
+            self.assertTrue(contract['writer_consent']['enabled'])
+            self.assertEqual(json.loads(turn['model_snapshot'])[main_reply.MARKER], bind.call_args.args[0])
+        self.assertEqual(main_reply.resolve(self.config, self.config.load(), bind.call_args.args[0])['name'],
+                         expected_model)
+        self.assertEqual(self.sent, [])
+
     async def test_qq_does_not_project_temporary_search_pages(self):
         from persona_runtime.archive import encoded
         from persona_runtime.models import identifier

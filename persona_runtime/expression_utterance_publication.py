@@ -126,9 +126,9 @@ class SpeechPublication:
               'bubble_limit':MAX_BUBBLE_CHARS if enforce_bubble_limit else None}
         fragments=[(p,body[p['start']:p['end']]) for p in pieces]
         if unit['source_kind']=='maibot_private_reply':
-            from .im_punctuation import TERMINAL_PERIOD,terminal_period_bubbles
-            fragments=list(terminal_period_bubbles(body,pieces))
-            plan['outbound_punctuation']=TERMINAL_PERIOD
+            from .im_punctuation import BUBBLE_EDGES,hard_breaks,outbound_bubbles
+            fragments=list(outbound_bubbles(body,pieces))
+            plan.update(outbound_punctuation=BUBBLE_EDGES,hard_breaks=hard_breaks(body,fragments))
         if conversation:
             plan.update(bubble_limit=MAX_BUBBLE_CHARS,conversation_bubbles=1,
                         protected_overlength=[i for i,(_,part) in enumerate(fragments) if len(part)>MAX_BUBBLE_CHARS])
@@ -364,7 +364,8 @@ class SpeechPublication:
         for index,row in enumerate(rows):
             if row['ordinal']!=index:break
             visible.append(row['text'])
-        body=''.join(visible)
+        from .im_punctuation import join_visible_bubbles
+        body=join_visible_bubbles(db,pub['id'],pub['revision'],visible)
         all_presented=not db.execute("SELECT 1 FROM expression_speech_items WHERE publication_id=? AND revision=? AND state!='presented'",(pub['id'],pub['revision'])).fetchone()
         complete=reason=='complete' and all_presented
         event=pub['canonical_event_id']
