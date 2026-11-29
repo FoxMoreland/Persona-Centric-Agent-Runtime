@@ -168,7 +168,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
                                       "quota_waits":waits,"maintenance":retrying})
         status=health_status(config,engine,organization,ingress)
         status['service_generation']=app["desktop_service_generation"]
-        status['capabilities'].extend(('native_web_v1','tk_notice_presented_v1','desktop_submission_recovery_v1'))
+        from .community import public_search_enabled
+        status['capabilities'].extend(('tk_notice_presented_v1','desktop_submission_recovery_v1'))
+        if public_search_enabled():
+            status['capabilities'].append('native_web_v1')
         return web.json_response(status)
 
     async def chat(request):
@@ -799,7 +802,9 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     app.router.add_post("/v2/replies/{reply_batch_id}/parts/{part_id}/resolve",delivery_resolve)
     app.router.add_get("/v1/health", health)
     app.router.add_post("/v1/chat", chat)
-    app.router.add_get("/v1/qq-pending", qq_pending)
+    from .community import enabled as community_enabled
+    if not community_enabled():
+        app.router.add_get("/v1/qq-pending", qq_pending)
     app.router.add_get("/v1/requests/{id}", get_request)
     app.router.add_get("/v1/submissions/{channel}/{request_id:.+}", submission)
     app.router.add_post("/v1/requests/{id}/cancel", cancel)

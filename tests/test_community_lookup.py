@@ -216,3 +216,22 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.sleep(.15)
         await asyncio.wait_for(result(), 15)
         self.assertEqual(self.calls, [("search", {"query":"102","count":8,"need_content":True})])
+
+    async def test_android_rejects_stored_grant_and_has_no_search_transport(self):
+        from persona_runtime.chat import ChatCompletionsClient
+        from persona_runtime.knowledge_web_transport import request
+
+        self.grant(protocol=AUTOMATIC)
+        self.choice = "web"
+        with patch("persona_runtime.android_platform.IS_ANDROID", True):
+            grant = status(self.store, self.config, self.pid, self.sid)["community_auto_search"]
+            self.assertFalse(grant["available"])
+            self.assertFalse(grant["enabled"])
+            self.assertEqual((await self.submit())["status"], "completed")
+            with self.assertRaisesRegex(ModelError, "community_search_unavailable"):
+                await request("search", {"query":"102"}, self.config.load()["native_web_model"])
+            with self.assertRaisesRegex(ModelError, "community_search_unavailable"):
+                await ChatCompletionsClient().complete(
+                    self.config.load()["native_web_model"] | {"_native_web_profile": {}}, [])
+        self.assertEqual(self.decisions, [])
+        self.assertEqual(self.calls, [])
