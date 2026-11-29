@@ -1,16 +1,16 @@
-"""One reviewed text model for query translation and batch evidence assessment."""
+"""Freeze readable conversation turns for query translation and direct material handoff."""
 import asyncio
-from hashlib import sha256
 import json
-import re
-import unicodedata
 
 from . import ordinary_materials, persona_world, public_lookup, semantic_knowledge as semantic, session_privacy
 from .archive import encoded, fingerprint
-from .knowledge_native import SENSITIVE_QUERY, NO_QUERY
 from .knowledge_service import turn_usable
 from .models import RuntimeErrorBase
 from .turn_input import load_turn_input
+
+CONTEXT_VERSION = 'retrieval-context-25-v1'
+HISTORY_TURNS = 25
+INPUT_CHARS = 200_000
 
 VERSION = 'single-retrieval-v1'
 DIGEST = '6588961f19efd03c7925fa10354ad31d012b13f7f5fae224bb1c4fef7b73bb5b'
@@ -55,6 +55,9 @@ def enrolled(db,tid):
 
 def budget(flow,phase):
     spec=flow.providers.retrieval_spec
+    policy=getattr(flow.providers,'context_search',None)
+    if policy and phase=='translate':
+        return policy['translate_chars']
     return spec['recipient']['max_input_chars_at_review']-len(spec['phases'][phase]['system'])
 
 
@@ -101,12 +104,14 @@ def reference_history(db,turn,material):
     return origins
 
 
-def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False):
-    current=load_turn_input(db,dict(turn))
+def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False,version=CONTEXT_VERSION):
+    unified = version == CONTEXT_VERSION
+    turn=dict(turn)
+    current=load_turn_input(db,turn)
     packet={'as_of':turn['created_at'],'current':[],'history':[],'references':[]}
     events={} if event_refs is None else event_refs
     def message(row):
-        ref=events.setdefault(row['id'],len(events)+1)
+        ref=events.setdefault(row['id'],max(events.values(),default=0)+1)
         time=row.get('time') or row.get('created_at')
         if not time:
             original=db.execute('SELECT created_at FROM events WHERE id=?',(row['id'],)).fetchone()
@@ -118,25 +123,28 @@ def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False
                   (encoded(bound),)).fetchone():
         raise RuntimeErrorBase('private_reply_source_changed')
     packet['current']=[message(row) for row in current]
-    if not public_only:
+    if unified or not public_only:
         packet['references']=[message(material['catalog'][ref])|{'kind':'message'} for ref in material['references']]
-    if len(encoded(packet))>limit:
+    if not unified and len(encoded(packet))>limit:
         raise RuntimeErrorBase('retrieval_input_budget')
     cap=db.execute("""SELECT json_extract(source_json,'$.retrieval_history_turns'),
         json_extract(source_json,'$.retrieval_complete_history'),json_extract(source_json,'$.retrieval_reference_focus')
         FROM private_reply_source_sets WHERE turn_id=?""",(turn['id'],)).fetchone()
     history_limit=cap[0] if cap and cap[0] is not None else 50
     complete_history=bool(cap and cap[1])
-    if public_only or not history_limit:
+    if unified:
+        history_limit = HISTORY_TURNS
+        complete_history = True
+    elif public_only or not history_limit:
         return packet
-    history=db.execute("""SELECT t.id FROM turns t WHERE persona_id=? AND session_id=? AND channel='desktop'
+    history=db.execute("""SELECT t.id FROM turns t WHERE persona_id=? AND session_id=? AND channel=?
         AND status='completed' AND cancelled_at IS NULL AND rowid<(SELECT rowid FROM turns WHERE id=?)
         AND NOT EXISTS(SELECT 1 FROM source_exclusions x WHERE x.event_id IN (t.user_event_id,t.reply_event_id)
             OR x.event_id IN (SELECT m.event_id FROM input_batch_members m WHERE m.batch_id=t.input_batch_id))
-        ORDER BY rowid DESC""",(turn['persona_id'],turn['session_id'],turn['id']))
+        ORDER BY rowid DESC""",(turn['persona_id'],turn['session_id'],turn['channel'] if unified else 'desktop',turn['id']))
     readable=0
     with ordinary_materials.history_access(db,turn['session_id'],True):
-        focus=reference_history(db,turn,material) if cap and cap[2] else set()
+        focus=reference_history(db,turn,material) if not unified and cap and cap[2] else set()
         for (origin,) in history:
             if not turn_usable(db,origin):
                 continue
@@ -145,11 +153,24 @@ def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False
                 WHERE event_id IN (SELECT value FROM json_each(?))""",(encoded([r['id'] for r in rows]),))}
             visible=[row for row in rows if row['id'] not in excluded
                      and (complete_history or row['id'] not in material['references'])]
+            if unified and turn['channel']=='desktop':
+                from .desktop_messages import event_messages
+                bubbles=[]
+                for row in visible:
+                    if row['role']=='user':
+                        bubbles.append(row)
+                        continue
+                    event=db.execute('SELECT * FROM events WHERE id=?',(row['id'],)).fetchone()
+                    parts=event_messages(db,turn['persona_id'],event) if event else []
+                    if len(parts)==1 and parts[0]['text']==row['text'] and row['id'] in events:
+                        events.setdefault(parts[0]['id'],events[row['id']])
+                    bubbles.extend(parts or [row])
+                visible=bubbles
             if not visible:
                 continue
             if not focus or origin in focus:
                 packet['history'].insert(0,{'messages':[message(row) for row in visible]})
-                if len(encoded(packet))>limit:
+                if not unified and len(encoded(packet))>limit:
                     packet['history'].pop(0)
                     break
             readable+=1
@@ -166,45 +187,54 @@ def references(packet):
     return {r['ref']:r for r in rows}
 
 
-def ref_list(values,allowed):
-    return (isinstance(values,list) and all(type(v) is int and v in allowed for v in values)
-            and len(set(values))==len(values))
+def translation(raw, packet):
+    from .search_v2_protocol import SearchV2Error, tool_arguments, wire_json
 
-
-def translation(raw,packet):
-    refs=references(packet)
-    invalid={'status':'unconfirmed','queries':[],'anchors':[]}
-    if not isinstance(raw,dict):
-        return invalid
-    if set(raw)=={'type','queries','refs'} and raw['type']=='clarify':
-        raw={'status':'clarify','queries':raw['queries'],'refs':raw['refs']}
-    if set(raw)=={'status','queries','refs'} and raw.get('status')=='clarify' and raw.get('queries')==[] and ref_list(raw.get('refs'),refs):
-        chosen=raw['refs']
-        queries=[]
-    elif set(raw)=={'status','queries'} and raw.get('status')=='ready' and isinstance(raw.get('queries'),list) and raw['queries']:
-        by_text={}
-        chosen=[]
-        for item in raw['queries']:
-            if (not isinstance(item,dict) or set(item)!={'text','refs'} or not isinstance(item.get('text'),str) or not item['text'].strip()
-                    or not item.get('refs') or not ref_list(item['refs'],refs)):
-                return invalid
-            entry=by_text.setdefault(item['text'],{'id':len(by_text)+1,'text':item['text'],'refs':[]})
-            entry['refs']=list(dict.fromkeys(entry['refs']+item['refs']))
-            chosen.extend(item['refs'])
-        queries=list(by_text.values())
-    else:
-        return invalid
-    current={r['ref'] for r in packet['current']}
-    anchors=[{'kind':'message',**refs[i]} for i in dict.fromkeys(chosen) if i not in current]
-    return {'status':raw['status'],'queries':queries,'anchors':anchors}
+    refs = references(packet)
+    issues = []
+    grouped = {}
+    if not isinstance(raw, dict) or raw.get('status')=='clarify' or raw.get('type')=='clarify':
+        return {'status':'translation_unavailable','queries':[],'issues':['translation_protocol']}
+    entries = raw.get('queries')
+    if set(raw) != {'queries'} or not isinstance(entries,list):
+        issues.append('translation_protocol')
+    if not isinstance(entries,list):
+        entries=[]
+    for index, entry in enumerate(entries):
+        text = entry.get('text') if isinstance(entry, dict) else None
+        if not isinstance(text,str):
+            issues.append([index,'invalid_query'])
+            continue
+        text=text.strip()
+        try:
+            tool_arguments({'function': {'name': 'web_search', 'arguments': wire_json({'query': text})}})
+        except SearchV2Error:
+            issues.append([index, 'invalid_query'])
+            continue
+        supplied = entry.get('refs')
+        numbers = [n for n in supplied if type(n) is int and n in refs] if isinstance(supplied, list) else []
+        if numbers != supplied or set(entry) != {'text','refs'}:
+            issues.append([index, 'translation_fields'])
+        item = grouped.setdefault(text, {'id': len(grouped)+1, 'text': text, 'refs': []})
+        item['refs'] = list(dict.fromkeys(item['refs'] + numbers))
+    return {'status': 'ready' if grouped else 'translation_unavailable', 'queries': list(grouped.values()),
+            'issues': issues or ([] if grouped else ['empty_queries'])}
 
 
 def check_context(db,turn,base,material,plan):
     if (not base['consent']['enabled'] or fingerprint(base['consent'])!=plan['consent']
-            or not semantic.library.enabled(db,turn['persona_id'])
-            or fingerprint(translation_input(db,turn,material,plan['budget'],
-                                             public_only=plan.get('public_only',False)))!=plan['context']):
+            or not semantic.library.enabled(db,turn['persona_id'])):
         raise RuntimeErrorBase('private_lookup_scope_changed')
+    event_refs={}
+    packet=translation_input(db,turn,material,plan['budget'],event_refs=event_refs,
+                             public_only=plan.get('public_only',False),version=plan.get('context_version'))
+    if fingerprint(packet)!=plan['context']:
+        raise RuntimeErrorBase('private_lookup_scope_changed')
+    if plan.get('context_version')==CONTEXT_VERSION:
+        frozen=saved(db,turn['id'],'input')
+        if (not frozen or frozen['refs']!=event_refs or frozen['sha256']!=plan['context']
+                or frozen['packet']!=packet or frozen['consent']!=plan['consent']):
+            raise RuntimeErrorBase('private_lookup_scope_changed')
 
 
 def current_facts(db,turn,base,plan,assessment):
@@ -217,6 +247,13 @@ def current_facts(db,turn,base,plan,assessment):
             if plan.get('direct_material'):
                 rows={f['id']:semantic.public_material(f) for f in semantic.recall_rows(db,turn,base,ids=ids)}
                 found=[rows[i] for i in ids if i in rows]
+                if 'filing_version' not in plan:
+                    for fact,(_,digest) in zip(found,pins):
+                        if fingerprint(fact)!=digest:
+                            doc=db.execute('SELECT title,published_at,source_kind FROM local_knowledge_documents WHERE id=?',
+                                           (fact['source_ids'][0],)).fetchone()
+                            if doc:
+                                fact.update(title=doc[0],date=doc[1],source_kind=doc[2])
             else:
                 found=semantic.pinned(db,turn,base,by_query[row['id']],ids)
             if [[f['id'],fingerprint(f)] for f in found]!=pins:
@@ -230,74 +267,26 @@ def public_scope(flow,db,turn,base):
                                         turn['session_id'],base['consent'])
 
 
-def _public_words(text):
-    return re.findall(r'\w+',unicodedata.normalize('NFKC',text).casefold())
-
-
-def _covered(word, texts):
-    if any(word in t for t in texts):
-        return True
-    if not re.fullmatch(r'[\u3400-\u9fff]+',word):
-        return False
-    # A Chinese query may join approved spans without spaces. Require contiguous
-    # multi-character spans, so unrelated individual characters cannot disclose a name.
-    reachable={0}
-    for start in range(len(word)):
-        if start in reachable:
-            for end in range(start+2,len(word)+1):
-                piece=word[start:end]
-                if not any(piece in t for t in texts):
-                    break
-                reachable.add(end)
-    return len(word) in reachable
-
-
-def exportable(db,turn,base,plan,items):
-    """Bound public disclosure to this input and readable verified public sources."""
-    current=[r['text'] for r in plan['current'] if not SENSITIVE_QUERY.search(r['text'])]
-    pid,instance=turn['persona_id'],base['instance']
-    if not items:
-        return []
-    # If the translator saw only the approved current public request, synonyms
-    # and expansions cannot originate in a private historical message.
-    public_input={'as_of':turn['created_at'],'current':plan['current'],'history':[],'references':[]}
-    if fingerprint(public_input)==plan['context'] and len(current)==len(plan['current']):
-        return [i for i in items if not SENSITIVE_QUERY.search(plan['queries'][i-1]['text'])
-                and not NO_QUERY.search(plan['queries'][i-1]['text'])]
-    current=[unicodedata.normalize('NFKC',t).casefold() for t in current]
-    public_ids=set()
-    needs_sources=any(not all(_covered(term,current) for term in _public_words(plan['queries'][i-1]['text']))
-                      for i in items)
-    live=persona_world._live_privacy(db,instance) if needs_sources else None
-    if live:
-        entries=persona_world.attestations(db,instance,pid)
-        for origin in {r['origin'] for r in entries}:
-            public_ids.update(r['fact_id'] for r in persona_world.inspect_turn(db,instance,pid,origin,live=live))
-    result=[]
-    for item in items:
-        query=plan['queries'][item-1]['text']
-        if SENSITIVE_QUERY.search(query) or NO_QUERY.search(query):
-            continue
-        facts=semantic.materials(db,turn,base,query,ids=list(public_ids))
-        cited=[unicodedata.normalize('NFKC',r['text']).casefold() for r in plan['anchors']
-               if r['ref'] in plan['queries'][item-1]['refs'] and not SENSITIVE_QUERY.search(r['text'])]
-        public=[unicodedata.normalize('NFKC',t).casefold() for f in facts for t in (f['text'],f['title'])]
-        # This checks disclosure only. Semantic relevance is the assessor's job.
-        terms=_public_words(query)
-        if terms and all(_covered(term,current+cited) and _covered(term,current+public) for term in terms):
-            result.append(item)
-    return result
-
-
 async def collect_local(flow, turn, base, plan):
     """Recall readable passages without asking a model to approve them."""
     items = []
     for query in plan['queries']:
         with flow.store.connection() as db:
             rows = semantic.recall_rows(db,turn,base)
-        ranked = await asyncio.to_thread(semantic.rank,flow.store.paths,query['text'],rows,
-                                         limit=3,minimum_score=-1.0) if rows else []
-        items.append({'id':query['id'], 'result':'available' if ranked else 'not_recalled',
+            from .knowledge_filing import moment
+            cutoff=moment(turn['created_at'])
+            if cutoff is not None:
+                rows=[r for r in rows if r.get('_observed') is None or r['_observed']<=cutoff]
+        try:
+            ranked = await asyncio.to_thread(semantic.rank,flow.store.paths,query['text'],rows,
+                                             limit=3,minimum_score=-1.0) if rows else []
+            state = 'available' if ranked else 'not_recalled'
+        except RuntimeErrorBase as exc:
+            if str(exc)!='local_knowledge_embedding_unavailable':
+                raise
+            ranked=[]
+            state='local_embedding_unavailable'
+        items.append({'id':query['id'], 'result':state,
                       'facts':[[row['id'],fingerprint(row)] for row in ranked]})
     return {'status':'recalled','items':items}
 
@@ -311,12 +300,44 @@ def direct_public_material(db, config, turn):
     if not live or not live.get('sources'):
         return None
     brief=read_brief(db,config,pid,sid,tid)
+    from .retrieval_freshness import chronology, historical, moment, order, page_dates
+    plan=saved(db,tid,'plan') or {}
+    query=' '.join(r['text'] for r in [*plan.get('current',[]),*plan.get('queries',[])])
+    as_of=moment(turn['created_at'])
+    rows=[row|{k:v for k,v in page_dates(row.get('content')).items() if not row.get(k)}
+          for row in live['sources']]
+    dated={row['url']:row['date'] for row in rows if moment(row.get('date')) is not None}
+    rows=[row|{'date':dated[row['url']]} if not row.get('date') and row['url'] in dated else row for row in rows]
+    rows=order(rows,as_of,query)
     compact={'notes':brief['text'][:6000] if brief else '', 'sources':[]}
-    for row in live['sources']:
+    if as_of is not None and not historical(query):
+        from datetime import datetime,timezone
+        compact['as_of']=datetime.fromtimestamp(as_of,timezone.utc).date().isoformat()
+        priorities=[chronology(row,as_of) for row in rows]
+        if priorities and (min(priorities)<.25 or max(priorities)-min(priorities)>.35):
+            compact['notes']=compact['notes'][:1500]
+    observed=[r['acquired_at'] for r in rows if moment(r.get('acquired_at')) is not None]
+    versioned=bool(plan.get('filing_version'))
+    if observed and versioned:
+        compact['acquired_at']=max(observed,key=moment)
+    versions={}
+    for row in rows:
+        versions.setdefault(row['url'],[]).append(row)
+    # Prefer the richest representation at the same reporting time.
+    if as_of is not None and not historical(query):
+        for group in versions.values():
+            group.sort(key=lambda r:(-chronology(r,as_of),r['kind']!='page_content'))
+    for original in rows:
+        row=versions[original['url']].pop(0)
         text=row.get('content') or row.get('summary')
         if not text:
             continue
-        entry={key:row[key] for key in ('title','url','date','kind') if key in row}
+        entry={key:row[key] for key in ('title','url','date','kind','acquired_at','updated_at') if key in row}
+        if not versioned:
+            entry.pop('acquired_at',None)
+            entry.pop('updated_at',None)
+        if as_of is not None and not historical(query):
+            entry['time_priority']=round(chronology(row,as_of),6)
         entry['text']=text[:850]
         proposed=compact['sources']+[entry]
         if len(encoded(proposed))>6500:
@@ -329,52 +350,80 @@ async def decide(flow,turn,base,material,target,web_allowed):
     from . import private_lookup
     tid=turn['id']
     limit=budget(flow,'translate')
-    with flow.store.connection() as db:
+    with flow.store.connection(write=True) as db:
         if not base['consent']['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
+        scope=public_scope(flow,db,turn,base)
+        if web_allowed and scope['enabled'] and scope['protocol']==session_privacy.PUBLIC_QUESTION_SCOPE and private_lookup.enabled(db,turn['persona_id']):
+            from .knowledge_filing import new_search
+            new_search(db,tid)
+            queued=freeze(db,tid,'queued',{'target':target,'scope':scope,'basis':private_lookup._basis(base,material)})
+            if not private_lookup.notice_ready(db,tid):
+                return
         event_refs={}
-        public_only=bool(web_allowed and public_scope(flow,db,turn,base)['enabled']
-                         and not material['references'])
-        packet=translation_input(db,turn,material,limit,event_refs=event_refs,public_only=public_only)
-    digest=fingerprint(packet)
+        packet=translation_input(db,turn,material,limit,event_refs=event_refs)
+        digest=fingerprint(packet)
+        freeze(db,tid,'input',{'version':CONTEXT_VERSION,'packet':packet,'refs':event_refs,
+                               'consent':fingerprint(base['consent']),'scope':scope,'sha256':digest})
     def check(db):
-        if fingerprint(translation_input(db,turn,material,limit,public_only=public_only))!=digest:
+        live_refs={}
+        if (fingerprint(translation_input(db,turn,material,limit,event_refs=live_refs))!=digest or live_refs!=event_refs
+                or public_scope(flow,db,turn,base)!=scope):
             raise RuntimeErrorBase('private_reply_source_changed')
-    raw=await flow._decision(tid,0,'retrieval.translate',packet,(),base,material,structured='translate',check_evidence=check)
-    plan=translation(raw,packet)|{'budget':limit,'context':digest,'current':packet['current'],
-                                  'consent':fingerprint(base['consent'])}
-    plan.update(direct_material=True,public_only=public_only)
-    with flow.store.connection(write=True) as db:
-        check(db)
-        freeze(db,tid,'plan',plan)
+    with flow.store.connection() as db:
+        plan=saved(db,tid,'plan')
+    if plan is None:
+        from .call_limits import CallLimitPending
+        try:
+            raw=await flow._decision(tid,0,'retrieval.translate',packet,(),base,material,
+                                     structured='translate',check_evidence=check)
+            parsed=translation(raw,packet)
+        except CallLimitPending as exc:
+            parsed={'status':'translation_unavailable','queries':[],'issues':['quota_'+exc.reason]}
+        with flow.store.connection(write=True) as db:
+            check(db)
+            raw_recall=db.execute('SELECT raw_recall FROM web_filing_settings').fetchone()[0]
+            plan=parsed|{'budget':limit,'context_version':CONTEXT_VERSION,'context':digest,
+                         'current':packet['current'],'consent':fingerprint(base['consent']),
+                         'direct_material':True,'filing_version':int(not raw_recall),'freshness':1}
+            freeze(db,tid,'plan',plan)
+    elif plan.get('context_version')!=CONTEXT_VERSION or plan['context']!=digest:
+        raise RuntimeErrorBase('private_lookup_scope_changed')
     if plan['status']=='ready':
         result=await collect_local(flow,turn,base,plan)
     else:
         result={'status':plan['status'],'items':[]}
     with flow.store.connection() as db:
         gaps=[v['id'] for v in result['items']]
-        scope=public_scope(flow,db,turn,base)
         allow_public=(web_allowed and scope['enabled'] and scope['protocol']==session_privacy.PUBLIC_QUESTION_SCOPE
                       and private_lookup.enabled(db,turn['persona_id']))
-    allowed=[]
-    if allow_public and gaps:
-        with flow.store.connection() as db:
-            allowed=exportable(db,turn,base,plan,gaps)
-        if allowed:
-            await asyncio.to_thread(semantic.require_encoder,flow.store.paths)
+    allowed=gaps if allow_public else []
+    fallback=bool(allow_public and not plan['queries'])
     with flow.store.connection(write=True) as db:
         _,live,actual=flow._snapshot(db,tid)
         if live!=base or actual!=material:
             raise RuntimeErrorBase('private_lookup_scope_changed')
         check_context(db,turn,base,material,plan)
         facts=current_facts(db,turn,base,plan,result)
-        if allowed and (scope!=public_scope(flow,db,turn,base) or not private_lookup.enabled(db,turn['persona_id'])):
-            allowed=[]
-        freeze(db,tid,'batch',{'items':allowed,'scope':scope})
+        task=None
+        if allowed or fallback:
+            if scope!=public_scope(flow,db,turn,base) or not private_lookup.enabled(db,turn['persona_id']):
+                raise RuntimeErrorBase('private_lookup_scope_changed')
+            from .search_v2_protocol import public_page
+            try:
+                projection,_=private_lookup.projection(db,dict(turn),material['current'],True)
+                url=public_page(projection['url']) if projection and projection.get('url') else None
+            except RuntimeErrorBase as exc:
+                if str(exc) not in ('public_web_address_required','search_v2_public_url_required'):
+                    raise
+                url=None
+            texts=[plan['queries'][i-1]['text'] for i in allowed]
+            task={'question':'\n'.join(texts or [r['text'] for r in packet['current']])}
+            if url:
+                task.update(intent='read_link',url=url)
+        freeze(db,tid,'batch',{'items':allowed,'scope':scope,'fallback':fallback})
         freeze(db,tid,'local',result)
-        texts=[plan['queries'][i-1]['text'] for i in allowed]
-        task={'question':'\n'.join(texts)} if allowed else None
-        state='ready' if allowed else 'none'
+        state='ready' if task else 'none'
         db.execute('INSERT INTO private_lookup_intents VALUES(?,?,?,?,?,?,?,?,?,?)',
                    (tid,encoded(target),'session','retrieve',private_lookup._basis(base,material),None,
                     state,encoded(task) if task else None,None,base['consent']['revision']))
@@ -398,8 +447,8 @@ def check_item(flow,db,turn,base,item):
     check_context(db,root,base,material,plan)
     if not plan.get('direct_material'):
         raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
-    if item not in exportable(db,turn,base,plan,[item]):
-        raise RuntimeErrorBase('private_lookup_scope_changed')
+    if plan.get('context_version')!=CONTEXT_VERSION:
+        raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
     return plan['queries'][item-1]['text']
 
 
@@ -437,7 +486,12 @@ def handoff(db,turn,base,plan,result):
         receipts=states.get(q['id'],[])
         tool='not_dispatched'
         if external and q['id'] in external['owner']['items']:
-            if paper['outcome']=='acquired':
+            if plan.get('context_version')==CONTEXT_VERSION:
+                index=external['owner']['items'].index(q['id'])
+                initial=next((r for r in external['calls'] if r['operation']==f'initial:{index}'),None)
+                if initial:
+                    tool={'complete':'acquired','empty':'empty'}.get(initial['state'],'failed')
+            elif paper['outcome']=='acquired':
                 tool='acquired'
             elif any(r['kind'] in ('search','fetch') and r['state']=='empty' for r in external['calls']):
                 tool='empty'
@@ -461,13 +515,17 @@ def handoff(db,turn,base,plan,result):
     actions={q['tool'] for q in items}
     tool=next((state for state in ('acquired','failed','empty') if state in actions),'not_dispatched')
     out={'status':result['status'],'items':items,'tool':tool}
+    if plan.get('context_version')==CONTEXT_VERSION and external:
+        out['stop_reason']=external['stop_reason']
+        calls=[r for r in external['calls'] if r['kind'] in ('search','fetch')]
+        out['tool']=('acquired' if paper['outcome']=='acquired' else 'empty' if any(r['state']=='empty' for r in calls) else 'failed' if calls else 'not_dispatched')
     if result['status']=='clarify':
         out['anchors']=plan['anchors']
     return out
 
 
 async def finish(flow,turn,base,material,context):
-    from . import private_lookup,knowledge_study
+    from . import private_lookup
     tid=turn['id']
     with flow.store.connection() as db:
         plan=saved(db,tid,'plan')
@@ -475,9 +533,10 @@ async def finish(flow,turn,base,material,context):
         check_context(db,turn,base,material,plan)
         local=saved(db,tid,'local')
         paper=db.execute('SELECT outcome FROM private_lookup_records WHERE turn_id=?',(tid,)).fetchone()
-        if batch['items'] and public_scope(flow,db,turn,base)!=batch['scope']:
+        queued=bool(batch['items'] or batch.get('fallback'))
+        if queued and public_scope(flow,db,turn,base)!=batch['scope']:
             raise RuntimeErrorBase('private_lookup_scope_changed')
-        if batch['items'] and not paper:
+        if queued and not paper:
             notice=private_lookup.notice(db,tid)
             if not notice:
                 return context|{'phase':'search_notice','status':'before_search','explicit_long':False}
@@ -485,35 +544,44 @@ async def finish(flow,turn,base,material,context):
                 if notice['state'] in ('unknown','closed'):
                     raise RuntimeErrorBase('search_notice_not_fully_presented')
                 return None
-    if batch['items'] and not paper:
+    from .answer_knowledge import context_for,first_answer_in_recent_turns
+    topic=' '.join(q['text'] for q in plan['queries']) or ' '.join(m['text'] for m in plan['current'])
+    memory=await context_for(flow,turn,base,topic)
+    if queued and not paper and memory and getattr(flow.providers,'can_recall_answer',lambda:False)():
+        with flow.store.connection() as db:
+            remembered=db.execute("""SELECT p.state FROM expression_speech_units u
+               JOIN expression_speech_publications p ON p.utterance_id=u.id
+               WHERE u.turn_id=? AND u.phase='search_recall'""",(tid,)).fetchone()
+            skip=saved(db,tid,'recall_skip')
+            if (not remembered and not skip
+                    and not first_answer_in_recent_turns(db,turn,memory['answered_ids'])):
+                return context|memory|{'phase':'search_recall','status':'before_search','explicit_long':False}
+            if remembered and remembered[0] in ('pending','partial'):
+                return None
+    if queued and not paper:
         if not await acquire(flow,turn,base,batch['items']):
             return None
     result=local
-    with flow.store.connection(write=True) as db:
+    with flow.store.connection() as db:
         paper=db.execute('SELECT outcome FROM private_lookup_records WHERE turn_id=?',(tid,)).fetchone()
         got=bool(paper and paper[0]=='acquired')
-        if got and not knowledge_study._commit(db,tid):
-            for item in batch['items']:
-                check_item(flow,db,turn,base,item)
-            task=json.loads(private_lookup.intent(db,tid)['query_json'])
-            signature=fingerprint([plan,batch])
-            knowledge_study._store_semantic(db,turn,base,task,signature,None,{})
     if not plan.get('direct_material'):
         raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
     with flow.store.connection(write=True) as db:
         check_context(db,turn,base,material,plan)
         facts=current_facts(db,turn,base,plan,result)
-        if got:
-            db.execute('INSERT OR IGNORE INTO knowledge_study_reads VALUES(?,?,?,?,?,?,?)',
-                       (tid,fingerprint(plan),'hit' if facts else 'insufficient',encoded([f['id'] for f in facts]),
-                        turn['created_at'],None,0))
-            if facts and persona_world.active(db,turn,base):
-                persona_world.index_turn(db,base['instance'],turn['persona_id'],tid)
         summary=handoff(db,turn,base,plan,result)
         material=direct_public_material(db,flow.entry.config,turn) if got else None
-    return context|{'status':'material_available' if facts or material else 'insufficient',
+        from .answer_knowledge import owner_for,recent_sources
+        owner=owner_for(flow,db,turn,base)
+        if owner and topic.strip():
+            candidates=recent_sources(db,flow.entry.config,owner,topic,flow.store.paths.home)
+            if candidates:
+                memory |= {'material_owner':owner,'previous_material':[
+                    {k:v for k,v in row.items() if k not in ('text','title')} for row in candidates]}
+    return context|memory|{'status':'material_available' if facts or material or memory else 'insufficient',
                     'facts':facts,'j5_receipt':None,'lookup_outcome':'studied' if got else summary['status'],
-                    'retrieval':summary,'lookup_material':material}
+                    'retrieval':summary,'lookup_material_ref':tid if material else None}
 
 
 async def acquire(flow,turn,base,items):

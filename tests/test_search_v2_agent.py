@@ -45,6 +45,74 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(SearchV2Error, 'jev_receipt_required'):
             await retrieve(decision={'choice': 'web'}, public_task=self.task, model=None, ledger=None, authorize=None)
 
+    async def test_preflight_dispatch_order_and_duplicate_recovery(self):
+        actual=[]
+        task=PublicTask('701\n702',queries=('701','702'))
+        ledger=self.ledger()
+        async def wire(stage,packet,*args,**kwargs):
+            actual.append((stage,packet))
+            if stage=='search':
+                return envelope({'results':[{'url':'https://example.org/'+packet['query'],'summary':'703'}]})
+            if len(packet['messages'])==1:
+                self.assertEqual([m['arguments']['query'] for m in json.loads(packet['messages'][0]['content'])['materials']],['701','702'])
+                return envelope(completion(call(1,'web_search',{'query':'701'})))
+            return envelope(completion())
+        with patch('persona_runtime.search_v2.official_json_post',side_effect=wire):
+            result=await self.run_web(ledger,task=task)
+            self.assertEqual([stage for stage,_ in actual],['search','search','flash','flash'])
+            self.assertEqual(result,await self.run_web(ledger,task=task))
+        self.assertEqual(len(actual),4)
+        self.assertEqual(len(result.materials),2)
+        self.assertEqual(ledger.summary()[3]['diagnostics']['reused_from'],'initial:0')
+
+    async def test_direct_fetch_precedes_model_stop(self):
+        url='https://example.org/701'
+        task=PublicTask('701',(url,),('701',))
+        with patch('persona_runtime.search_v2.official_json_post',side_effect=[
+                envelope({'title':'702','content':'703'}), envelope(completion())]) as post:
+            result=await self.run_web(self.ledger(),task=task)
+        self.assertEqual([c.args[0] for c in post.await_args_list],['fetch','flash'])
+        self.assertEqual(post.await_args_list[0].args[1],{'url':url})
+        self.assertEqual(result.state,'complete')
+
+    async def test_expanded_prefix_survives_planner_seed_and_continuation(self):
+        context={'current':[{'ref':1,'text':'701'}], 'history':[{'messages':[{'ref':i+2,'text':'7'*8900}]} for i in range(25)],
+                 'references':[],'as_of':'2026-11-29'}
+        from persona_runtime.archive import encoded
+        task=PublicTask('701',context=encoded(context))
+        actual=[]
+        async def wire(stage,packet,*args,**kwargs):
+            actual.append(stage)
+            if stage=='search':
+                return envelope({'results':[{'url':'https://example.org/701','summary':'8'*210000}]})
+            if stage=='fetch':
+                return envelope({'content':'9'*210000})
+            messages=packet['messages']
+            if packet['tool_choice']=='required':
+                self.assertEqual(messages[-1]['content'],encoded(context))
+                return envelope(completion(call(1,'web_search',{'query':'701'})))
+            self.assertEqual(json.loads(messages[1]['content'])['task'],context)
+            if len(messages)==2:
+                return envelope(completion(call(2,'web_fetch',{'url':'https://example.org/701'})))
+            return envelope(completion())
+        with patch('persona_runtime.search_v2.official_json_post',side_effect=wire):
+            result=await self.run_web(self.ledger(),task=task,planner_system='702',system_prompt='703')
+        self.assertEqual(result.state,'complete')
+        self.assertEqual(actual,['flash','search','flash','fetch','flash'])
+
+    async def test_planner_failure_and_quota_have_distinct_outcomes(self):
+        from persona_runtime.call_limits import CallLimitPending
+        task=PublicTask('701',context='{}')
+        with patch('persona_runtime.search_v2.official_json_post',return_value=envelope(completion())) as post:
+            result=await self.run_web(self.ledger(),task=task,planner_system='702')
+            self.assertEqual(result.stop_reason,'search_v2_planner_invalid')
+            self.assertEqual(post.await_count,1)
+            def exhausted(stage):
+                raise CallLimitPending('701','hourly',100)
+            result=await self.run_web(self.ledger('quota'),task=PublicTask('701',queries=('701',)),admit=exhausted)
+            self.assertEqual(result.stop_reason,'quota_hourly')
+            self.assertEqual(post.await_count,1)
+
     async def test_agent_can_search_fetch_selected_page_search_again_and_stop(self):
         ledger = self.ledger()
         page = 'https://forum.example.org/711'

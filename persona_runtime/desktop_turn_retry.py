@@ -113,7 +113,7 @@ def mark_error(db, aid, error, parked):
             mark(db,aid,outcome,reason)
 
 
-async def observe(store, aid, call):
+async def observe(store, aid, call, *, handoff_on_timeout=False):
     signal = asyncio.Event()
     token = _first_reply.set(signal)
     task = asyncio.ensure_future(call)
@@ -127,6 +127,8 @@ async def observe(store, aid, call):
         if signal.is_set():
             with store.connection(write=True) as db:
                 db.execute('UPDATE desktop_stage_attempts SET first_response=? WHERE attempt_id=?',(time.time(),aid))
+        elif not task.done() and handoff_on_timeout:
+            raise TimeoutError('translation_first_response_timeout')
         elif not task.done():
             with store.connection(write=True) as db:
                 mark(db, aid, 'unknown', 'upstream_no_reply')
@@ -158,6 +160,8 @@ def failure(db, turn, now=None):
         return None
     row = db.execute("""SELECT * FROM desktop_stage_attempts a WHERE turn_id=? AND operation IS NULL
         AND outcome IN ('unknown','terminal','inflight','unsent')
+        AND NOT EXISTS(SELECT 1 FROM knowledge_control k WHERE k.key='private.single_retrieval.'||a.turn_id||'.translation_attempt'
+            AND json_extract(k.value,'$.attempt')=a.attempt_id AND json_extract(k.value,'$.request')=a.binding)
         AND NOT EXISTS(SELECT 1 FROM desktop_stage_attempts b WHERE b.turn_id=a.turn_id AND b.stage=a.stage
           AND b.binding=a.binding AND b.rowid>a.rowid)
         ORDER BY (failure IS NOT NULL) DESC,rowid DESC LIMIT 1""",(turn['id'],)).fetchone()
@@ -175,6 +179,8 @@ def expire(store):
         rows = db.execute("""SELECT a.attempt_id,a.turn_id FROM desktop_stage_attempts a
             JOIN turns t ON t.id=a.turn_id WHERE a.first_response IS NULL AND a.failure IS NULL
             AND a.operation IS NULL AND a.outcome IN ('unsent','unknown','inflight')
+        AND NOT EXISTS(SELECT 1 FROM knowledge_control k WHERE k.key='private.single_retrieval.'||a.turn_id||'.translation_attempt'
+            AND json_extract(k.value,'$.attempt')=a.attempt_id AND json_extract(k.value,'$.request')=a.binding)
             AND (t.status IN ('interrupted','failed') OR t.status='queued' AND t.error_code='desktop_network_wait')
             AND t.cancelled_at IS NULL
             AND a.started<? AND NOT EXISTS(SELECT 1 FROM desktop_stage_attempts b WHERE b.turn_id=t.id

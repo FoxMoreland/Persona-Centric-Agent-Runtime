@@ -153,7 +153,8 @@ def status(store, config, persona_id, session_id):
         if main_reply.settings(cfg)['active']==main_reply.HYDROGEN:
             result['main_reply_writer']=writer_consent(db,config,cfg,persona_id,session_id)
         if public['available']:
-            result['retrieval_history_turns']=cfg.get('retrieval_history_turns',50)
+            from .single_retrieval import HISTORY_TURNS
+            result['retrieval_history_turns']=HISTORY_TURNS
         return result
 
 

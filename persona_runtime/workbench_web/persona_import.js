@@ -2344,7 +2344,7 @@ window.pcarLive = (() => {
     };
     for(const m of t.input_members||[])if(m.text)show("user",m.text,m.id,m.timestamp);
     const plans=t.desktop_publications||[];
-    const notices=plans.filter(v=>v.phase==="search_notice");
+    const notices=plans.filter(v=>["search_notice","search_recall"].includes(v.phase));
     if(t.search_notice&&!notices.some(v=>v.kind==="speech"))show("persona",t.search_notice.text,t.search_notice.event_id,t.search_notice.timestamp);
     else for(const plan of notices)for(const m of plan.visible)show("persona",m.text,m.id,m.receipt_id?{recorded_at:m.presented_at,source:"presented"}:null);
     const main=plans.find(v=>v.phase==="main");
@@ -2391,6 +2391,7 @@ window.pcarLive = (() => {
         const citations=kind==="research"&&t.used_sources?await api().live_reply_detail(pid,s.id,t.id,"citations"):[];
         if(currentPerson()?.id!==pid||currentSession()!==s)return;
         const box=panel(title);
+        if(data.expired)el("p","搜索原文已到期。这里保留本轮可追溯的出处。",box);
         if(citations.length){
           const used=el("details",null,box);
           el("summary","这条回复引用的原文",used);
@@ -2785,6 +2786,120 @@ window.pcarLive = (() => {
       if(s===currentSession())render();
     }finally{s.bufferWorking=false;updateSendButton();arm(0);}
   }
+  let filingTimer=null, filingReading=false, filingView=null, filingVersion=0;
+  let filingSeen=false, filingCompletedId=null;
+  const filingCompleteDialog=byId("filing-complete-dialog");
+  const currentFilingView=()=>dialog.open && filingView?.box.isConnected ? filingView : null;
+
+  function showFilingStatus(settings){
+    const run=settings.progress;
+    if(run?.state==="complete" && run.id!==filingCompletedId){
+      filingCompletedId=run.id;
+      if(filingSeen&&run.notify!==false){
+        const cleanup=run.cleanup?"临时库清除 "+run.cleanup.removed+" 条到期记录。":"";
+        const pending=run.unfiled?"，"+run.unfiled+" 项保留原文或待核对。":"。";
+        byId("filing-complete-summary").textContent=cleanup+"长期库完成 "+run.filed+" 项整理"+pending;
+        if(!filingCompleteDialog.open)filingCompleteDialog.show();
+      }
+    }
+    filingSeen=true;
+    const view=currentFilingView();
+    if(!view)return;
+    view.settings=settings;
+    const processed=run?.processed??settings.filed;
+    const total=run?.total??(settings.filed+settings.pending+settings.in_progress+settings.retryable+settings.failed);
+    const cleaning=run?.phase==="temporary_cleanup";
+    const reconciling=run?.phase==="reconciliation";
+    view.summary.textContent=cleaning?"正在清除到期临时资料"
+      :reconciling?"正在合并长期库重复条目"
+      :total?(run?.state==="complete"?"本轮完成":"长期知识已处理")+" "+processed+" / "+total+" 项"
+      :run?.state==="complete"&&run.cleanup?"本轮整理已完成":"暂无整理任务";
+    view.bar.max=Math.max(total,1);
+    const starting=run?.state==="running" && (cleaning||reconciling||!processed)
+      && !settings.paused && !settings.waiting_for_search;
+    if(starting)view.bar.removeAttribute("value");
+    else view.bar.value=processed;
+    const details=[`当前${settings.enabled?"开启":"关闭"} · 待处理 ${settings.pending} 项`];
+    if(settings.temporary_sources!==undefined){
+      details.push("临时资料 "+settings.temporary_sources+" 条 · "+(settings.temporary_bytes/1048576).toFixed(1)+" MiB");
+      details.push("长期知识 "+settings.answer_facts+" 条 · "+settings.answer_revisions+" 个版本");
+    }
+    if(settings.in_progress)details.push(`处理中 ${settings.in_progress} 项`);
+    if(settings.retryable)details.push(`未完成归组 ${settings.retryable} 项，原文可读`);
+    if(settings.failed)details.push(`调用失败 ${settings.failed} 项`);
+    if(settings.unknown)details.push(`等待回执对账 ${settings.unknown} 笔`);
+    if(settings.raw_recall)details.push("正在使用原文召回，后台整合已暂停");
+    if(run?.cleanup)details.push("本轮已清除临时库到期记录 "+run.cleanup.removed+" 条");
+    if(settings.awaiting_manual)details.push("模型已登记。点击「立即整理」开始首次处理");
+    if(settings.waiting_for_search)details.push("前台正在联网查找，结束后继续整理");
+    else if(settings.manual_requested && !cleaning && !reconciling && !settings.in_progress && !settings.paused)
+      details.push("手动请求已入队，正在准备下一批资料");
+    if(settings.paused)details.push(settings.paused);
+    details.push("上次成功："+(settings.last_success?new Date(settings.last_success*1000).toLocaleString():"尚无记录"));
+    view.details.textContent=details.join("\n");
+    if(!view.box.inert){
+      view.runNow.disabled=!settings.can_run_now;
+      view.runNow.textContent=settings.manual_requested?"正在整理":"立即整理";
+      view.toggle.textContent=settings.enabled?"关闭整合":"开启整合";
+    }
+  }
+
+  function armFiling(ms){
+    clearTimeout(filingTimer);
+    if(active&&!stopped)filingTimer=setTimeout(pollFiling,ms);
+  }
+
+  async function pollFiling(){
+    if(filingReading)return;
+    filingReading=true;
+    const version=filingVersion;
+    try{
+      if(linkState==="online"&&!keyLocked()){
+        const settings=await api().live_filing_status();
+        if(!stopped&&version===filingVersion)showFilingStatus(settings);
+      }
+    }catch{
+      const view=currentFilingView();
+      if(view&&!stopped&&version===filingVersion)view.details.textContent="等待本机服务恢复以更新进度";
+    }finally{
+      filingReading=false;
+      armFiling(currentFilingView()?500:2000);
+    }
+  }
+
+  async function openFilingSettings(settings){
+    settings=settings||await api().live_filing_status();
+    const box=panel("后台知识整合");
+    const summary=el("p",null,box);
+    const bar=el("progress",null,box);
+    bar.className="filing-progress";
+    bar.setAttribute("aria-label","知识库整合进度");
+    const details=el("p",null,box);
+    details.className="filing-details";
+    const runNow=button(box,"立即整理",async()=>{
+      filingVersion++;
+      runNow.textContent="正在提交";
+      bar.removeAttribute("value");
+      details.textContent="正在提交手动整理请求";
+      const updated=await api().live_run_filing();
+      if(dialog.open&&box.isConnected)await openFilingSettings(updated);
+      else showFilingStatus(updated);
+    });
+    const toggle=button(box,settings.enabled?"关闭整合":"开启整合",async()=>{
+      const latest=filingView.settings;
+      const save=async()=>{filingVersion++;await api().live_set_filing(!latest.enabled,latest.revision);dialog.close();};
+      if(!latest.enabled)return save();
+      const confirmBox=panel("关闭后台知识整合？");
+      el("p","关闭可降低后台模型开销，但会显著增加重复、过时和相互冲突的资料累积并污染后续召回的风险。",confirmBox);
+      button(confirmBox,"确认关闭",save);
+      button(confirmBox,"取消",()=>dialog.close());
+    });
+    filingView={box,summary,bar,details,runNow,toggle,settings};
+    showFilingStatus(settings);
+    armFiling(500);
+  }
+  byId("filing-complete-close").onclick=()=>filingCompleteDialog.close();
+  byId("filing-settings").onclick=run(()=>openFilingSettings());
   bufferSettings.onclick=run(editInputBuffer);
   bufferConfirm.onclick=run(()=>finishBuffer("confirm"));
   bufferCancel.onclick=run(()=>finishBuffer("cancel"));
@@ -3295,7 +3410,7 @@ window.pcarLive = (() => {
       dialog.close();notify(enabled.checked?"已保存模型调用限额。":"已关闭模型调用限额。");arm(0);
     });
   }
-  function stop(){if(!stopped)saveReading();stopped=true;linkState="draining";epoch++;clearTimeout(timer);updateSendButton();}
+  function stop(){if(!stopped)saveReading();stopped=true;linkState="draining";epoch++;clearTimeout(timer);clearTimeout(filingTimer);updateSendButton();}
   function exitStatus(phase){
     stop();
     const steps={stop_admission:"正在保存本机状态。",draining:"正在等待已受理的工作完成。",logout:"正在关闭所属连接。",
@@ -3306,7 +3421,7 @@ window.pcarLive = (() => {
     byId("repair-exit").disabled=true;
     if(!repairDialog.open)repairDialog.showModal();
   }
-  function resume(){if(stopped){stopped=false;linkState="starting";arm(0);}}
+  function resume(){if(stopped){stopped=false;linkState="starting";arm(0);armFiling(0);}}
   function wake(){
     if(!active||stopped)return;
     if(linkState==="online")api().live_network_wake().catch(()=>{});
@@ -3333,7 +3448,7 @@ window.pcarLive = (() => {
     if(active)return;
     active=true;byId("sample-mode").hidden=true;
     document.querySelector('[data-menu="reset"]')?.remove();
-    setStatus("正在连接本机服务。");arm(0);
+    setStatus("正在连接本机服务。");arm(0);armFiling(0);
   }
   window.addEventListener("pagehide",stop);
   window.addEventListener("pywebviewready",run(connect),{once:true});

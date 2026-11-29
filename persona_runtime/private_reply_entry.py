@@ -17,7 +17,7 @@ ROUTE = 'maibot-private-v1'
 ORDINARY = 'maibot-private-v2'
 RESEARCH = 'pcar-direct-private-06'
 PRIVATE_ROUTES = (RESEARCH,)
-PHASES = {'main', 'search_notice'}
+PHASES = {'main', 'search_notice', 'search_recall'}
 ACTIONS = {'share', 'respond', 'support', 'clarify', 'close', 'change_topic'}
 MODES = {'chat', 'short_answer', 'long_detail'}
 

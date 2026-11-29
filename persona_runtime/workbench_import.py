@@ -378,6 +378,18 @@ class WorkbenchData:
     def live_page(self,pid,sid,version=None,before=None,after=None,anchor=None):
         return self._client.manage("desktop.timeline.snapshot",pid=pid,sid=sid,version=version,before=before,after=after,anchor=anchor)
 
+    def live_filing_status(self):
+        self._require_open()
+        return self._client.manage("knowledge.filing.status")
+
+    def live_run_filing(self):
+        self._require_open()
+        return self._client.manage("knowledge.filing.run_now")
+
+    def live_set_filing(self,enabled,revision):
+        self._require_open()
+        return self._client.manage("knowledge.filing.update",enabled=enabled,expected_revision=revision)
+
     def live_set_buffer(self,pid,mode,quiet_ms,manual,expected_version,operation_id):
         self._require_open()
         selected=self._client.manage("persona.show")["id"]

@@ -303,7 +303,7 @@ def flash_request(model, messages, *, continuation_chars=None, system_prompt=Non
     if system_prompt is not None:
         wire_messages.insert(0, {'role':'system','content':system_prompt})
     if continuation_chars is not None:
-        if type(continuation_chars) is not int or not 1 <= continuation_chars <= MAX_TOOL_INPUT_CHARS:
+        if type(continuation_chars) is not int or not 1 <= continuation_chars <= max(MAX_TOOL_INPUT_CHARS,model['max_input_chars']):
             raise SearchV2Error('search_v2_model_limits_invalid')
         if len(messages) > 1:
             prefix_messages=wire_messages[:2] if system_prompt is not None else wire_messages[:1]

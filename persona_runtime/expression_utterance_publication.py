@@ -124,16 +124,24 @@ class SpeechPublication:
         record(db,unit['turn_id'],'desktop_publication_changed')
         plan={'utterance_id':unit['id'],'body_hash':text_hash(body),'bubbles':pieces,
               'bubble_limit':MAX_BUBBLE_CHARS if enforce_bubble_limit else None}
+        fragments=[(p,body[p['start']:p['end']]) for p in pieces]
+        if unit['source_kind']=='maibot_private_reply':
+            from .im_punctuation import TERMINAL_PERIOD,terminal_period_bubbles
+            fragments=list(terminal_period_bubbles(body,pieces))
+            plan['outbound_punctuation']=TERMINAL_PERIOD
         if conversation:
             plan.update(bubble_limit=MAX_BUBBLE_CHARS,conversation_bubbles=1,
-                        protected_overlength=[i for i,piece in enumerate(pieces) if piece['end']-piece['start']>MAX_BUBBLE_CHARS])
+                        protected_overlength=[i for i,(_,part) in enumerate(fragments) if len(part)>MAX_BUBBLE_CHARS])
         db.execute('INSERT INTO expression_speech_versions VALUES(?,?,?)',(pid,revision,encoded(plan)))
-        for i,s in enumerate(pieces):
-            part=body[s['start']:s['end']]
+        for i,(s,part) in enumerate(fragments):
             db.execute('''INSERT INTO expression_speech_items(id,publication_id,revision,ordinal,text,body_hash,kind,required,delay_ms,state)
                VALUES(?,?,?,?,?,?,?,?,?,'pending')''',(pid+':'+str(revision)+':'+str(i),pid,revision,i,part,text_hash(part),s.get('kind','chat'),int(s.get('required',True)),
-               0 if unit['phase']=='search_notice' else s.get('delay_ms',0)))
-        return dict(db.execute('SELECT * FROM expression_speech_publications WHERE id=?',(pid,)).fetchone())
+               0 if unit['phase'] in ('search_notice','search_recall') else s.get('delay_ms',0)))
+        publication=db.execute('SELECT * FROM expression_speech_publications WHERE id=?',(pid,)).fetchone()
+        if not fragments:
+            self._close(db,unit,publication,'complete')
+            publication=db.execute('SELECT * FROM expression_speech_publications WHERE id=?',(pid,)).fetchone()
+        return dict(publication)
 
     def fallback(self,utterance_id,reason):
         try:
@@ -366,7 +374,10 @@ class SpeechPublication:
             ('complete' if complete else 'closed',reason,event,pub['id']))
         if unit['source_kind'] in ('dialogue_reply','scene_reply','maibot_private_reply') and unit['phase']=='main':
             db.execute('UPDATE turns SET status=?,error_code=?,updated_at=? WHERE id=?',
-                ('completed' if event else 'interrupted',None if complete else reason,timestamp(),unit['turn_id']))
+                ('completed' if event or complete else 'interrupted',None if complete else reason,timestamp(),unit['turn_id']))
+        if event and unit['phase']=='main':
+            from .answer_knowledge import enqueue
+            enqueue(db,unit,pub,event,body)
         db.execute('UPDATE expression_speech_units SET closed_at=? WHERE id=?',(timestamp(),unit['id']))
         from .private_lookup import background_lookup
         if (unit['source_kind']=='maibot_private_reply' and unit['phase']=='search_notice'
@@ -374,13 +385,16 @@ class SpeechPublication:
             db.execute("""UPDATE turns SET status=?,error_code=?,updated_at=? WHERE id=? AND cancelled_at IS NULL""",
                        ('queued' if complete else 'interrupted',None if complete else 'search_notice_not_fully_presented',
                         timestamp(),unit['turn_id']))
+        if unit['source_kind']=='maibot_private_reply' and unit['phase']=='search_recall':
+            db.execute("UPDATE turns SET status='queued',error_code=NULL WHERE id=? AND cancelled_at IS NULL",
+                       (unit['turn_id'],))
         if unit['source_kind']=='scene_reply':
             from .progress import record
             record(db,unit['turn_id'],'persisted' if event else 'interrupted',
                    json.loads(unit['context_json'])['logical_attempt_id'])
         elif unit['source_kind']=='maibot_private_reply':
             from .progress import record
-            record(db,unit['turn_id'],'persisted' if event else 'interrupted')
+            record(db,unit['turn_id'],'persisted' if event or complete else 'interrupted')
             if unit['phase']=='main':
                 from .call_limits import finish,turn_scope
                 root=db.execute("SELECT id,execution_revision FROM turns WHERE id=?",(unit['turn_id'],)).fetchone()

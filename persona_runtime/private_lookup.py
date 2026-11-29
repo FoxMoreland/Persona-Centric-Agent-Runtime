@@ -84,7 +84,10 @@ def waiting_for_notice_display(db,tid):
 def notice_ready(db,tid):
     if background_lookup(db,tid):
         return notice(db,tid) is not None
-    return visible_notice(db,tid)
+    row=notice(db,tid)
+    return visible_notice(db,tid) or bool(row and row['state']=='complete' and not db.execute(
+        'SELECT 1 FROM expression_speech_items WHERE publication_id=? AND revision=? LIMIT 1',
+        (row['id'],row['revision'])).fetchone())
 
 
 def visible_notice(db,tid):
@@ -212,7 +215,15 @@ def edit_source(service,pid,source_id,state,expected_revision,operation_id,repla
         row=db.execute("""SELECT r.session_id,json_extract(s.value,'$.url') FROM private_lookup_records r,
             json_each(r.sources_json) s WHERE r.persona_id=? AND json_extract(s.value,'$.id')=? LIMIT 1""",
             (pid,source_id)).fetchone()
-        if not row:return None
+        if not row:
+            from .temporary_search import locate
+            from .search_v2_knowledge import handoff,_live_base
+            from .config import ConfigStore
+            hit=locate(service.paths.home,pid,source_id)
+            report=handoff(db,hit[0]) if hit else None
+            if not report or _live_base(db,ConfigStore(service.paths),report['owner']) is None:
+                return None
+            row=(report['owner']['session'],hit[1])
         key='private.lookup.sources.'+pid+'.'+row[0]
         states=read(db,key,{})['data']
     states[source_id]={'state':state,'url':row[1],'policy_revision':expected_revision+1,
@@ -280,7 +291,20 @@ def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
     if row:
         if row['outcome']!='acquired':
             return None
-        sources=json.loads(row['sources_json']); notes=row['notes']
+        from .search_v2_knowledge import handoff
+        report=handoff(db,origin)
+        if report and report.get('retention')=='temporary-search-v1':
+            from .temporary_search import home_from, sources as temporary_sources
+            from .search_v2_knowledge import _live_base
+            from .config import ConfigStore
+            from .paths import RuntimePaths
+            home=home_from(db)
+            if _live_base(db,ConfigStore(RuntimePaths(home)),report['owner']) is None:
+                return None
+            sources=temporary_sources(home,origin)
+            notes=''
+        else:
+            sources=json.loads(row['sources_json']); notes=row['notes']
         states=read(db,'private.lookup.sources.'+pid+'.'+sid,{})['data']
         sources, organized=apply_source_states(states,sources,{'notes':notes})
         if public_lookup.active(db,origin) and not acquisition:
@@ -433,6 +457,18 @@ def details(store,pid,sid,tid,kind):
         if kind=='draft':
             return recovered_main(db,store,dict(turn))
         if kind=='research':
+            from .search_v2_knowledge import handoff, _live_base
+            from .config import ConfigStore
+            report=handoff(db,tid)
+            if report and report.get('retention')=='temporary-search-v1':
+                if _live_base(db,ConfigStore(store.paths),report['owner']) is None or turn['cancelled_at']:
+                    raise RuntimeErrorBase('retrieved_notes_unavailable')
+                material=evidence(db,pid,sid,tid)
+                if material:
+                    return {'notes':material['notes'],'sources':material['sources'],'expired':False}
+                pointers=report.get('source_pointers',[])
+                return {'notes':'','sources':[p|{'title':p['url']} for p in pointers],
+                        'expired':bool(report['source_refs'])}
             from . import lookup_continuation, research_contract, single_retrieval
             if single_retrieval.saved(db,tid,'plan'):
                 row=db.execute("""SELECT a.*,d.contract_json,d.binding,s.source_json,s.material_hash
@@ -538,8 +574,19 @@ def recovered_main(db,store,turn,*,fragments=False):
         return {'body':row['body']}
     items=[dict(r) for r in db.execute("""SELECT id,ordinal,text,body_hash FROM expression_speech_items
         WHERE publication_id=? AND revision=? ORDER BY ordinal""",(row['publication'],row['revision']))]
-    if (not items or ''.join(i['text'] for i in items)!=row['body']
+    if (not items
             or any(i['ordinal']!=n or text_hash(i['text'])!=i['body_hash'] for n,i in enumerate(items))):
+        raise RuntimeErrorBase(unavailable)
+    plan=db.execute('SELECT plan_json FROM expression_speech_versions WHERE publication_id=? AND revision=?',
+                    (row['publication'],row['revision'])).fetchone()
+    plan=json.loads(plan[0]) if plan else {}
+    from .im_punctuation import TERMINAL_PERIOD,terminal_period_bubbles
+    if plan.get('outbound_punctuation')==TERMINAL_PERIOD:
+        expected=[part for _,part in terminal_period_bubbles(row['body'],plan['bubbles'])]
+        matches=expected==[i['text'] for i in items]
+    else:
+        matches=''.join(i['text'] for i in items)==row['body']
+    if not matches:
         raise RuntimeErrorBase(unavailable)
     latest=db.execute("""SELECT id FROM turns WHERE persona_id=? AND session_id=? ORDER BY rowid DESC LIMIT 1""",
                       (turn['persona_id'],turn['session_id'])).fetchone()
@@ -624,6 +671,20 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
         public_lookup.require_order(db,config,turn,base,it)
         if context.get('public_result') is not None and context['public_result']!=public_lookup.result(db,tid):
             raise RuntimeErrorBase('private_reply_source_changed')
+    if context.get('early_notice'):
+        from .single_retrieval import saved
+        from . import session_privacy
+        queued=saved(db,tid,'queued')
+        normalized=base|{'phase':'main'}
+        if (base['phase']!='search_notice' or not queued or queued['target']!=context['target']
+                or queued['basis']!=_basis(normalized,material)
+                or not enabled(db,turn['persona_id'])
+                or queued['scope']!=session_privacy.public_scope(db,config,base['instance'],
+                    turn['persona_id'],turn['session_id'],base['consent'])
+                or not db.execute("SELECT 1 FROM private_reply_nodes WHERE turn_id=? AND node='J4' AND state='received' AND result_json=?",
+                                  (tid,encoded('retrieve'))).fetchone()):
+            raise RuntimeErrorBase('private_lookup_scope_changed')
+        return
     if not it or json.loads(it['target_json'])!=context['target'] or context['phase']!=base['phase']:
         raise RuntimeErrorBase('private_lookup_scope_changed')
     aid=context.get('j4_receipt')
@@ -639,7 +700,7 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
         single_retrieval.check_context(db,turn,base,material,plan)
         batch=single_retrieval.saved(db,tid,'batch')
         from . import session_privacy
-        if batch['items'] and session_privacy.public_scope(db,config,base['instance'],turn['persona_id'],
+        if (batch['items'] or batch.get('fallback')) and session_privacy.public_scope(db,config,base['instance'],turn['persona_id'],
                 turn['session_id'],base['consent'],protocol=batch['scope']['protocol'],
                 historical=turn['status']=='completed')!=batch['scope']:
             raise RuntimeErrorBase('private_lookup_scope_changed')
@@ -651,7 +712,9 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
     if plan and context['phase']=='main':
         if not plan.get('direct_material'):
             raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
-        if context.get('lookup_material')!=single_retrieval.direct_public_material(db,config,turn):
+        if context.get('lookup_material_ref') and context['lookup_material_ref']!=tid:
+            raise RuntimeErrorBase('private_reply_source_changed')
+        if 'lookup_material' in context and context['lookup_material']!=single_retrieval.direct_public_material(db,config,turn):
             raise RuntimeErrorBase('private_reply_source_changed')
     if context['phase']=='search_notice':
         if it['state']!='ready' or not enabled(db,turn['persona_id']):
@@ -763,6 +826,13 @@ async def prepare(flow,turn,base,material):
     if not it:
         await _decide_lookup(flow,turn,base,material)
     with flow.store.connection() as db:
+        if not intent(db,tid):
+            queued=single_retrieval.saved(db,tid,'queued')
+            if not queued or notice(db,tid):
+                return None
+            return {'phase':'search_notice','target':queued['target'],'status':'before_search','early_notice':True,
+                    'facts':[],'explicit_long':False}
+    with flow.store.connection() as db:
         it=intent(db,tid)
         if it['binding']!=_basis(base,material):
             raise RuntimeErrorBase('private_lookup_scope_changed')
@@ -773,8 +843,10 @@ async def prepare(flow,turn,base,material):
                  'j4_receipt':j4[0] if j4 else None,
                  'explicit_long':explicit_long(db,[material['catalog'][i] for i in rows],
                                                conversation=bool(getattr(flow.providers,'conversation_systems',None)))}
-        if it['choice']=='none':
-            return context
-        if it['choice']!='retrieve' or not single_retrieval.enrolled(db,tid):
+        local=it['choice']=='none'
+        if not local and (it['choice']!='retrieve' or not single_retrieval.enrolled(db,tid)):
             raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+    if local:
+        from .answer_knowledge import context_for
+        return context | await context_for(flow,turn,base,_query_text(material,target))
     return await single_retrieval.finish(flow,turn,base,material,context)

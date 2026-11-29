@@ -9,6 +9,7 @@ import sqlite3
 from .character_embedding import private_directory, safe_path
 from .installation import validate_home
 from .models import timestamp
+from . import temporary_search
 from .search_v2_protocol import SearchV2Error, wire_json
 
 
@@ -22,8 +23,17 @@ class ReceiptLedger:
         directory = Path(evidence_directory)
         if not directory.is_absolute() or directory == home:
             raise SearchV2Error('search_v2_isolated_evidence_required')
+        self.temporary = None
         self.home = home
         self.path = private_directory(home, directory) / _FILE
+
+    def use_temporary(self):
+        self.temporary = temporary_search.prepare(self.home)
+        return self
+
+    @property
+    def payload_key(self):
+        return self.path.relative_to(self.home).as_posix()
 
     @contextmanager
     def _db(self):
@@ -34,6 +44,10 @@ class ReceiptLedger:
         with closing(sqlite3.connect(self.path, timeout=5)) as db:
             db.row_factory = sqlite3.Row
             db.execute('PRAGMA synchronous=FULL')
+            if self.temporary is not None:
+                db.execute('ATTACH DATABASE ? AS transient',(str(self.temporary),))
+                db.execute('PRAGMA transient.secure_delete=ON')
+                db.execute('PRAGMA transient.synchronous=FULL')
             with db:
                 yield db
 
@@ -87,14 +101,37 @@ class ReceiptLedger:
         result_json = wire_json(result)
         if result is not None:
             diagnostics = {**(diagnostics or {}), 'result_sha256': hashlib.sha256(result_json.encode()).hexdigest()}
+        finished=timestamp()
         with self._db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if self.temporary is not None and (raw is not None or result is not None):
+                if not (diagnostics or {}).get('reused_from'):
+                    expires=temporary_search.epoch(finished)+temporary_search.TTL
+                    db.execute('INSERT INTO transient.payloads VALUES(?,?,?,?,?)',
+                               (self.payload_key,operation,expires,raw,result_json))
+                raw,result_json=None,None
             cursor = db.execute('''UPDATE receipts
                 SET state=?,finished=?,error=?,diagnostics=?,usage=?,raw=?,raw_sha256=?,result=?
                 WHERE operation=? AND binding=? AND state='sending' ''',
-                (state, timestamp(), error, wire_json(diagnostics), wire_json(usage),
+                (state, finished, error, wire_json(diagnostics), wire_json(usage),
                  raw, digest, result_json, operation, binding))
             if cursor.rowcount != 1:
                 raise SearchV2Error('search_v2_receipt_write_conflict')
+
+    def _payload(self,db,row,operation):
+        if self.temporary is not None and row['raw'] is None and row['raw_sha256'] is not None:
+            import time
+            at=time.time()
+            origin=(json.loads(row['diagnostics'] or 'null') or {}).get('reused_from') or operation
+            completed=db.execute('SELECT finished FROM receipts WHERE operation=?',(origin,)).fetchone()
+            if completed and temporary_search.epoch(completed[0])+temporary_search.TTL<=at:
+                raise SearchV2Error('search_v2_payload_expired')
+            payload=db.execute('SELECT raw,result FROM transient.payloads WHERE ledger=? AND operation=? AND expires>?',
+                               (self.payload_key,origin,at)).fetchone()
+            if payload is None:
+                raise SearchV2Error('search_v2_receipt_digest_changed')
+            row.update(raw=payload[0],result=payload[1])
+        return row
 
     def read(self, operation, kind, binding):
         with self._db() as db:
@@ -102,7 +139,7 @@ class ReceiptLedger:
             if row is None:
                 return None
             self._check_binding(row, kind, binding)
-            value = dict(row)
+            value = self._payload(db,dict(row),operation)
             raw = value['raw']
             if (hashlib.sha256(raw).hexdigest() if raw is not None else None) != value['raw_sha256']:
                 raise SearchV2Error('search_v2_receipt_digest_changed')
@@ -151,9 +188,11 @@ class ReceiptLedger:
     def material(self, operation, raw_sha256):
         """Read normalized Search/Fetch material, not the model's protocol transcript."""
         with self._db() as db:
-            row = db.execute('''SELECT kind,raw,raw_sha256,result,diagnostics FROM receipts
+            row = db.execute('''SELECT kind,raw,raw_sha256,result,diagnostics,finished FROM receipts
                                 WHERE operation=? AND state='complete' AND kind IN ('search','fetch')''',
                              (operation,)).fetchone()
+            if row is not None:
+                row=self._payload(db,dict(row),operation)
             if (row is None or row['raw'] is None or row['raw_sha256'] != raw_sha256
                     or hashlib.sha256(row['raw']).hexdigest() != raw_sha256):
                 raise SearchV2Error('search_v2_receipt_digest_changed')

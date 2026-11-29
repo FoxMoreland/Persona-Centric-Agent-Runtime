@@ -73,6 +73,8 @@ class RuntimePaths:
             with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
                 version = db.execute("PRAGMA user_version").fetchone()[0]
                 has_objects = db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            if version == 37 and SCHEMA_VERSION == 38:
+                raise RuntimeErrorBase('当前是 0.6.0 结构 37 实例，请先停写并使用 knowledge_filing_admin upgrade 升级。')
             if version != SCHEMA_VERSION and (version != 0 or has_objects):
                 raise RuntimeErrorBase("pcar_legacy_database_incompatible")
 

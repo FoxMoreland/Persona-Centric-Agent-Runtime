@@ -532,6 +532,8 @@ class OrganizationEngine:
 
     async def worker(self):
         from .migration import migration_pending,background_allowed
+        from .answer_knowledge import tick as answer_tick
+        from .temporary_search import sweep
         from .recall_runtime import RecallRuntime
         from .desktop_activation import locked
         import logging
@@ -561,11 +563,19 @@ class OrganizationEngine:
                     try:await asyncio.wait_for(stop.wait(),delay)
                     except TimeoutError:pass
                 else:await asyncio.sleep(0)
+        async def background_next():
+            if self.foreground_only or not background_allowed(self.store.paths):
+                return False
+            return await self.managed.run_next('background')
+
         tasks=[('model_changes',lambda:local_maintenance(self.schedule.pause_changed_models),2,False),
                ('foreground',lambda:self.managed.run_next('foreground'),.25,False),
-               ('network_routes',self.managed.check_network,1,False)]
+               ('network_routes',self.managed.check_network,1,False),
+               ('background',background_next,.5,False),
+               ('answer_knowledge',lambda:answer_tick(self),1,False),
+               ('temporary_search',lambda:asyncio.to_thread(sweep,self.store.paths.home),60,False)]
         if not self.foreground_only:
-            tasks.extend([('background',lambda:self.managed.run_next('background'),.5,True),
+            tasks.extend([
                           ('proactive',lambda:local_maintenance(self.proactive.tick),1,True),
                           ('knowledge',self.knowledge.tick,.5,True),
                           ('daily',lambda:local_maintenance(self.schedule.daily_tick),30,True),

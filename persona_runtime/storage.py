@@ -19,7 +19,7 @@ from .schema_m73 import SCHEMA13, TABLES13
 from .schema_disposition import TABLES19
 from .schema_observation import TABLES20
 
-SCHEMA_VERSION = 37
+SCHEMA_VERSION = 39
 M1_TABLES = ("users", "personas", "relationships", "sessions", "events", "memories", "settings")
 M2_TABLES = M1_TABLES + ("channel_sessions", "turns", "attempts", "deliveries")
 M3_TABLES = M2_TABLES + ("request_activity", "service_notices")
@@ -162,63 +162,68 @@ class Store:
         return conn
 
     @staticmethod
-    def _check(conn: sqlite3.Connection) -> None:
+    def _check(conn: sqlite3.Connection, *, expected=SCHEMA_VERSION) -> None:
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version != SCHEMA_VERSION:
-            raise RuntimeErrorBase(f"Incompatible database schema version {version}; expected {SCHEMA_VERSION}")
+        if version != expected:
+            raise RuntimeErrorBase(f"Incompatible database schema version {version}; expected {expected}")
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if SCHEMA_VERSION >= 36:
+        if expected >= 39 and not {'answer_knowledge_jobs','answer_knowledge_revisions',
+                'answer_knowledge_witnesses','answer_knowledge_control'}.issubset(tables):
+            raise RuntimeErrorBase('answer_knowledge_schema_incomplete')
+        if expected >= 38 and not {'web_filing_settings','web_observations','web_filing_passages','web_filing_jobs','web_filing_links','web_filing_uses','web_filing_families','web_filing_revisions','web_search_activity'}.issubset(tables):
+            raise RuntimeErrorBase('web_filing_schema_incomplete')
+        if expected >= 36:
             from .schema_local_knowledge import STUDY_TABLES
             if not set(STUDY_TABLES).issubset(tables):
                 raise RuntimeErrorBase('knowledge_study_schema_incomplete')
-        if SCHEMA_VERSION >= 35:
+        if expected >= 35:
             from .schema_local_knowledge import TABLES as local_tables, INDEX
             if not set((*local_tables, INDEX)).issubset(tables):
                 raise RuntimeErrorBase('local_knowledge_schema_incomplete')
-        if SCHEMA_VERSION >= 34:
+        if expected >= 34:
             from .schema_private_reply import TABLES as private_reply_tables
             if not set(private_reply_tables).issubset(tables):
                 raise RuntimeErrorBase('private_reply_schema_incomplete')
-        if SCHEMA_VERSION >= 33:
+        if expected >= 33:
             from .schema_dialogue import check
             check(tables)
-        if SCHEMA_VERSION>=32:
+        if expected>=32:
             from .schema_expression_utterance import TABLES as speech_tables
             tables32={r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not set(speech_tables).issubset(tables32):raise RuntimeErrorBase('expression_speech_schema_incomplete')
-        if SCHEMA_VERSION>=31:
+        if expected>=31:
             from .schema_expression_runtime import TABLES as expression_runtime_tables
             if not set(expression_runtime_tables).issubset(tables):raise RuntimeErrorBase('Expression runtime schema is incomplete')
-        if SCHEMA_VERSION>=30:
+        if expected>=30:
             from .schema_expression_assets import TABLES as expression_asset_tables
             if not set(expression_asset_tables).issubset(tables):raise RuntimeErrorBase('Expression asset schema is incomplete')
-        if SCHEMA_VERSION>=29:
+        if expected>=29:
             from .schema_recall_runtime import TABLES as runtime_recall_tables
             if not set(runtime_recall_tables).issubset(tables):raise RuntimeErrorBase('Recall runtime schema is incomplete')
-        if SCHEMA_VERSION>=28:
+        if expected>=28:
             from .schema_recall_support import TABLES as recall_support_tables
             if not set(recall_support_tables).issubset(tables):raise RuntimeErrorBase('Recall support schema is incomplete')
-        if SCHEMA_VERSION>=27:
+        if expected>=27:
             from .schema_m9b_shadow import TABLES as recall_tables
             if not set(recall_tables).issubset(tables):raise RuntimeErrorBase('Recall shadow schema is incomplete')
-        if SCHEMA_VERSION>=26:
+        if expected>=26:
             from .schema_m9a3 import TABLES as public_knowledge_tables
             if not set(public_knowledge_tables).issubset(tables):raise RuntimeErrorBase('Public knowledge schema is incomplete')
-        if SCHEMA_VERSION>=25:
+        if expected>=25:
             from .schema_m9a import TABLES as knowledge_tables
             if not set(knowledge_tables).issubset(tables):raise RuntimeErrorBase('Knowledge schema is incomplete')
-        if SCHEMA_VERSION>=24:
+        if expected>=24:
             from .schema_m8e import TABLES as application_tables
             if not set(application_tables).issubset(tables):raise RuntimeErrorBase('Application runtime schema is incomplete')
-        if SCHEMA_VERSION>=23:
+        if expected>=23:
             from .schema_m8d import TABLES as automatic_tables
             if not set(automatic_tables).issubset(tables):
                 raise RuntimeErrorBase('Automatic memory schema is incomplete')
-        if SCHEMA_VERSION>=22:
+        if expected>=22:
             from .schema_m8a import TABLES as managed_tables
             if not set(managed_tables).issubset(tables):
                 raise RuntimeErrorBase('Managed task schema is incomplete')
-        if not set(TABLES + (('character_selection_attempts','quota_reservations') if SCHEMA_VERSION>=15 else ()) + (('persona_lifecycle','persona_operations') if SCHEMA_VERSION>=16 else ()) + (('reply_display_messages',) if SCHEMA_VERSION>=17 else ()) + (TABLES19 if SCHEMA_VERSION>=19 else ()) + (TABLES20 if SCHEMA_VERSION>=20 else ()) + (('organization_receipts',) if SCHEMA_VERSION>=21 else ())).issubset(tables):
+        if not set(TABLES + (('character_selection_attempts','quota_reservations') if expected>=15 else ()) + (('persona_lifecycle','persona_operations') if expected>=16 else ()) + (('reply_display_messages',) if expected>=17 else ()) + (TABLES19 if expected>=19 else ()) + (TABLES20 if expected>=20 else ()) + (('organization_receipts',) if expected>=21 else ())).issubset(tables):
             raise RuntimeErrorBase("Database schema is incomplete; restore a verified backup")
 
     @contextmanager
@@ -387,6 +392,12 @@ class Store:
                 protect_history_remaps(conn)
             if conn.execute("PRAGMA foreign_key_check").fetchone():
                 raise RuntimeErrorBase("Migration foreign key verification failed")
+            if version == 0:
+                from .knowledge_filing import SCHEMA as filing_schema
+                execute_schema(conn, filing_schema)
+                from .answer_knowledge import SCHEMA as answer_schema
+                execute_schema(conn, answer_schema)
+                conn.execute('UPDATE web_filing_settings SET backfill_cursor=-1')
             self._check(conn)
             conn.commit()
         except BaseException:
