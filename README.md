@@ -8,6 +8,13 @@ PCAR（Persona-Centric Agent Runtime）是一款开源 AI 伴侣工作台。**�
 
 [下载安卓 APK](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.4.2/PCAR-1.4.2-Android-arm64.apk) · [下载 Windows 安装包](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.4.2/PCAR-1.4.2-Windows-x64-Setup.exe) · [从聊天记录自动建卡](#从聊天记录自动建卡) · [正式版使用指南](docs/user/社区版.md) · [下载与开始](#下载与开始)
 
+### 社区版 1.5.0
+
+Windows 更新了联网查找和知识库。人物会结合刚才的对话自然接一句，优先查看符合问题时间的资料。网页原文在本机保留 24 小时，长期库只整理人物已经显示的回复。Android 本次优先提供聊天、角色卡、历史导入和本地记忆，网页检索待修复并验收后开放。
+
+[1.5.0 更新与数据迁移说明](docs/user/社区版.md#社区版-150)
+
+
 ## 从聊天记录自动建卡
 
 如果你在 DeepSeek 里已经聊出了一个熟悉的角色，或想从一段微信私聊提炼人设，可以在「人物 → 新建角色」选择「从聊天记录生成」。
