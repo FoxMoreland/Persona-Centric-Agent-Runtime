@@ -9,7 +9,7 @@ from persona_runtime.references import prepare, ReferenceError
 from persona_runtime.sessions import SessionService
 from persona_runtime.workbench_import import WorkbenchData
 from tests import test_desktop_recovery as fixture, test_workbench_continuity as workbench
-from tests import test_private_reply_stage3 as research
+from tests import test_search_v2_knowledge as search, test_single_retrieval as retrieval
 
 
 class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
@@ -159,22 +159,23 @@ class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
 
 
 class PrivateQuoteBudget(unittest.IsolatedAsyncioTestCase):
-    setUp = research.ResearchTests.setUp
-    reopen = research.ResearchTests.reopen
-    consent = research.ResearchTests.consent
+    setUp = retrieval.SingleRetrieval.setUp
+    reopen = search.KnowledgeFlow.reopen
+    consent = retrieval.SingleRetrieval.consent
+    grant = retrieval.SingleRetrieval.grant
     seed = workbench.ContinuityTests.seed
-    accept = DesktopQuoteBranch.accept
+    accept_quote = DesktopQuoteBranch.accept
 
-    async def test_quote_preflight_fails_before_writer_and_skips_research(self):
+    async def test_quote_budget_blocks_writer_after_j4_selects_no_lookup(self):
         self.seed(60)
-        self.consent(True)
+        self.providers.route='none'
 
         def too_large(packet, writer):
             self.assertIn('_accepted_quote_window', packet)
             raise RuntimeErrorBase('reference_budget_exceeded')
 
         self.providers.preflight_quote = too_large
-        turn = self.accept(DesktopQuoteBranch.anchor(20))
+        turn = self.accept_quote(DesktopQuoteBranch.anchor(20))
         self.chat._schedule(turn['id'])
         await self.chat.wait()
         result = self.chat.get(turn['id'])
@@ -182,4 +183,7 @@ class PrivateQuoteBudget(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.providers.lookups, [])
         self.assertEqual(self.providers.bodies, [])
         with self.store.connection() as db:
+            choice=db.execute("SELECT result_json FROM private_reply_nodes WHERE turn_id=? AND node='J4' AND state='received'",
+                              (turn['id'],)).fetchone()
+            self.assertEqual(choice[0], '"none"')
             self.assertFalse(db.execute('SELECT 1 FROM private_reply_attempts WHERE turn_id=?', (turn['id'],)).fetchone())

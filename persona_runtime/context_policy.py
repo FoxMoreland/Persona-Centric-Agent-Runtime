@@ -64,7 +64,7 @@ def snapshot(policy,conn=None,store=None):
             if enrolled:
                 result[SCENE_KEY]=enrolled
                 if store is not None:
-                    marker=store.paths.home/'private/ordinary-reply/registration.json'
+                    marker=store.paths.home/'private/direct-reply-06/registration.json'
                     if marker.is_file() and not (marker.parent/'retired.json').is_file():
                         from .config import ConfigStore
                         registration=json.loads(marker.read_bytes())

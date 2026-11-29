@@ -16,7 +16,7 @@ from .installation import atomic_json,read_json,validate_home
 from .models import RuntimeErrorBase
 from . import migration_corpus
 
-FORMAT='pcar-business-migration-v1'
+FORMAT='pcar-business-migration-v2'
 SECRET_FIELDS={'encrypted_key','api_key','admin_token','bridge_token','claim_token','console_token','session_token','access_token','refresh_token'}
 PRIVATE_FILES={'source-package.json','source-archive.md','initial-relationship.txt'}
 

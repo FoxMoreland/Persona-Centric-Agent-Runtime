@@ -19,6 +19,7 @@ from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
 from persona_runtime.session_privacy import status, update
 from persona_runtime.sessions import select
+from tests.test_search_v2_tools import completion, envelope
 
 
 class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
@@ -47,7 +48,9 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
         self.pid = RuntimeService(self.store).create_persona(generic_persona())["id"]
         with self.store.connection(write=True) as db:
             self.sid = select(db, self.pid, "desktop")
-        app["organization"].processing.tools.transport = self.tools
+        search = patch("persona_runtime.search_v2.official_json_post", self.tools)
+        search.start()
+        self.addCleanup(search.stop)
         self.server = TestServer(app)
         await self.server.start_server()
         self.addAsyncCleanup(self.server.close)
@@ -56,15 +59,16 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
         self.reply_inputs.append(messages)
         return ModelCompletion("405", {"total_tokens": 1}, {"finish_reason": "stop"})
 
-    async def tools(self, stage, values, model):
+    async def tools(self, stage, values, *args, **kwargs):
+        if stage == "flash":
+            return envelope(completion())
         self.calls.append((stage, values))
         if self.result == "failed":
-            raise ModelError("web_http_403", diagnostics={"request_headers_sent": True, "http_status":403})
+            return envelope({}, 403)
         if self.result == "network":
-            raise ModelError("provider_network_error", diagnostics={"request_headers_sent": False})
-        rows = [{"url":"https://example.com/001","title":"103","content":"904"}] if self.result == "found" else []
-        return ModelCompletion(json.dumps({"results": rows}), {"http_status":200},
-                               {"request_headers_sent": True, "http_status":200})
+            raise ModelError("provider_network_error", diagnostics={"request_headers_sent":False})
+        rows = [{"url":"https://example.com/001","title":"103","summary":"904"}] if self.result == "found" else []
+        return envelope({"results": rows})
 
     def flash_transport(self, model):
         test = self
@@ -106,7 +110,7 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.calls, [])
         turn = await self.submit(grant)
         self.assertEqual(turn["status"], "completed", turn.get("error_code"))
-        self.assertEqual(self.calls, [("search", {"query":"102","count":8,"need_content":True})])
+        self.assertEqual([(stage, args["query"]) for stage, args in self.calls], [("search", "102")])
         self.assertIn("904", self.reply_inputs[-1][0]["content"])
         receipts = _operations(self.paths)["public_search"]
         self.assertEqual([row["outcome"] for row in receipts], ["found"])
@@ -124,7 +128,7 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
         self.choice = "web"
         turn = await self.submit()
         self.assertEqual(turn["status"], "completed", turn.get("error_code"))
-        self.assertEqual(self.calls, [("search", {"query": "101 102 103", "count": 8, "need_content": True})])
+        self.assertEqual([(stage, args["query"]) for stage, args in self.calls], [("search", "101 102 103")])
         self.assertIn("904", self.reply_inputs[-1][0]["content"])
         self.assertEqual(len(self.decisions), 2)
         self.assertEqual(self.decisions[-1]["recent_context"], [])
@@ -178,7 +182,7 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
             while not _operations(self.paths)["public_search"]:
                 await asyncio.sleep(.15)
         await asyncio.wait_for(wait_for_search(), 15)
-        self.assertEqual(self.calls, [("search", {"query": "101 102 103", "count": 8, "need_content": True})])
+        self.assertEqual([(stage, args["query"]) for stage, args in self.calls], [("search", "101 102 103")])
 
     async def test_empty_and_http_failure_are_distinct(self):
         grant = self.grant()
@@ -215,4 +219,70 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
             while not _operations(self.paths)["public_search"]:
                 await asyncio.sleep(.15)
         await asyncio.wait_for(result(), 15)
-        self.assertEqual(self.calls, [("search", {"query":"102","count":8,"need_content":True})])
+        self.assertEqual([(stage, args["query"]) for stage, args in self.calls], [("search", "102")])
+
+    async def test_search_notice_and_final_publication_bind_extraction(self):
+        from persona_runtime import answer_knowledge, temporary_search
+        from persona_runtime.community_search_runtime import system_asset
+        from persona_runtime.workbench_import import WorkbenchData
+
+        self.config.update({"service_port": self.server.port})
+        self.grant(protocol=AUTOMATIC)
+        self.choice = "none"
+        self.assertEqual((await self.submit())["status"], "completed")
+        self.choice = "web"
+        workbench = WorkbenchData(self.paths, lambda: None)
+        accepted = await asyncio.to_thread(workbench.live_submit, self.pid, self.sid, "101 102 103", identifier())
+        self.assertEqual(accepted["state"], "accepted")
+        publisher = self.chat.scene_publication.publisher
+
+        async def wait_for_plans():
+            while True:
+                units = publisher.list(self.pid, self.sid)
+                if {u['phase'] for u in units} >= {'search_notice','main'}:
+                    return {u['phase']:u for u in units}
+                await asyncio.sleep(.08)
+
+        units = await asyncio.wait_for(wait_for_plans(), 16)
+        tid = units['main']['turn_id']
+        with self.store.connection() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM answer_knowledge_jobs').fetchone()[0],0)
+        self.assertTrue(temporary_search.sources(self.paths.home, tid))
+        payload = next(messages for messages in self.reply_inputs if messages[0]['content'] == system_asset('notice'))
+        packet = json.loads(payload[1]['content'])
+        self.assertEqual(packet['current'], [{'role':'user','text':'101 102 103'}])
+        self.assertTrue(any(row['role'] in ('persona','assistant') and row['text']=='405'
+                            for row in packet['history']),packet['history'])
+
+        for phase in ('search_notice','main'):
+            uid = units[phase]['id']
+            plan = publisher.plan(self.pid,self.sid,uid)
+            for item in plan['items']:
+                rid = identifier()
+                presenter = 'webview-v2.' + rid
+                offer = publisher.offer(self.pid,self.sid,uid,plan['id'],plan['revision'],item['ordinal'],presenter)
+                self.assertEqual(offer['state'],'offered',offer)
+                receipt = publisher.acknowledge(self.pid,self.sid,uid,offer['id'],offer['lease_id'],presenter,
+                    rid,offer['body_hash'],webview=True,publication_id=plan['id'],revision=plan['revision'],ordinal=item['ordinal'])
+                self.assertEqual(receipt['state'],'presented',receipt)
+            with self.store.connection() as db:
+                count = db.execute('SELECT count(*) FROM answer_knowledge_jobs').fetchone()[0]
+                self.assertEqual(count,int(phase=='main'))
+
+        async def extract(model, messages):
+            self.assertEqual(messages[0]['content'], system_asset('answer_knowledge'))
+            packet = json.loads(messages[1]['content'])
+            self.assertEqual(packet['body'], '405')
+            self.assertNotIn('904', json.dumps(packet,ensure_ascii=False))
+            return ModelCompletion('{"entries":[{"quote":"405","value":"405","facet":"102","conditions":"","action":"new","prior":null}]}',
+                {"total_tokens":1},{"finish_reason":"stop"})
+
+        # Run the asynchronous worker against the exact public input.
+        engine = self.server.app["organization"]
+        with patch.object(engine,'client') as client:
+            client.complete.side_effect = extract
+            await answer_knowledge.tick(engine)
+            await answer_knowledge.tick(engine)
+        with self.store.connection() as db:
+            rows = db.execute('SELECT value FROM answer_knowledge_revisions').fetchall()
+            self.assertEqual([row[0] for row in rows],['405'])

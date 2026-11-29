@@ -19,7 +19,7 @@ ADVISORY_VERSIONS = (ADVISORY_VERSION, SEMANTIC_REVIEW_VERSION, FACT_REVIEW_VERS
 def limits(phase, mode, *, compact_notice=False, conversation=False):
     if conversation and phase=='main' and mode in ('chat','short_answer'):
         return {'phase':phase,'mode':mode,'output_fields':['body']}
-    single_bubble = phase == 'search_notice' or mode in ('short_answer', 'long_detail')
+    single_bubble = phase in ('search_notice','search_recall') or mode in ('short_answer', 'long_detail')
     short_notice = compact_notice and phase == 'search_notice'
     return {
         'phase': phase,

@@ -57,7 +57,7 @@ def main():
         if not local and not args.home:
             raise ValueError('无法定位当前用户的数据目录。')
         field_test = community.field_test_enabled()
-        data_name = 'PCAR Community Test Data' if field_test else 'PCAR Community Data'
+        data_name = 'PCAR Community 1.5 Test Data' if field_test else 'PCAR Community 1.5 Data'
         home = args.home if args.home else Path(local) / data_name
         if field_test and not args.check:
             from .community_field_report import FieldReport

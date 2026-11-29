@@ -39,9 +39,7 @@ def parse(raw):
     try:
         value=json.loads(raw);answer=value['answers']['route'];choice=answer['choice']
         if choice not in ('web','none'):raise ValueError()
-        from .community_decision import PROFILE
-        source = PROFILE if value.get('decision_source') == PROFILE else 'jev'
-        result={'need_web':choice=='web','choice':choice,'decision_source':source}
+        result={'need_web':choice=='web','choice':choice,'decision_source':'jev'}
         number=lambda v:type(v) in (int,float) and math.isfinite(v)
         if number(answer.get('confidence')):result['confidence']=answer['confidence']
         if isinstance(answer.get('probabilities'),dict):

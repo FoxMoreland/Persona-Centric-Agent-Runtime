@@ -18,6 +18,10 @@ def enabled():
             or Path(__file__).with_name('community-edition').is_file())
 
 
+def public_search_enabled():
+    return enabled()
+
+
 def field_test_enabled():
     return Path(__file__).with_name('community-field-test').is_file()
 

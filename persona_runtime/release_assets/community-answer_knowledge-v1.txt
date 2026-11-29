@@ -1,0 +1,1 @@
+从 body 中提取人物已经发出的、以后可能用得上的事实。topic 用于确认说的是谁或什么。只填写可以在 body 中逐字找到的 quote 和 value，conditions 写原话里的适用条件。保留日期、范围和不确定性。已有条目用 previous 中的编号关联，sources 仅用于追溯这轮资料。用 new 添加事实，用 same 补充相同说法的出处，用 revise 记录人物明确给出的新说法，用 parallel 保留不同条件下并存的说法。只输出包含 entries 的 JSON 对象。无需入库时 entries 是空数组。每条包含 quote、value、facet、conditions、action 和 prior。new 或 parallel 的 prior 为 null。

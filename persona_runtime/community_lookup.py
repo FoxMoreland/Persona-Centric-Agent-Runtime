@@ -31,7 +31,7 @@ def state(db, config, cfg, pid, sid, protocol=PROTOCOL):
     owned(db, sid, scope(pid, "desktop"))
     model = cfg["model"]
     instance = cfg["instance_id"]
-    available = bool(community.enabled() and model.get("encrypted_key") and is_official_deepseek(model)
+    available = bool(community.public_search_enabled() and model.get("encrypted_key") and is_official_deepseek(model)
                      and not selected(db, instance, pid))
     if protocol == AUTOMATIC:
         available = available and persona_chat_mode(db, pid) == PRIVATE_CHAT

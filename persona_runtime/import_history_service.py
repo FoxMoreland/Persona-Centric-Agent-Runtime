@@ -310,7 +310,7 @@ class HistoryService:
                 ready=True
                 if meta.get("chat_mode")==ROLEPLAY:
                     from .roleplay_prompts import approved, official
-                    ready=bool(official(model) and approved(self.store.paths,"memory_extract","memory_verify"))
+                    ready=bool(official(model) and approved(self.store.paths,"memory_extract"))
                 if not (ready and model.get("encrypted_key") and history_allowed(db,session_id,"memory",model) and data.get("enabled")
                         and data.get("memory_automation") and data.get("memory_backfill",True) and "desktop" in data.get("channels",[])):
                     memory="waiting_configuration"

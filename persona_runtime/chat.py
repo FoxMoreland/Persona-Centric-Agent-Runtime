@@ -137,9 +137,9 @@ class ChatCompletionsClient:
             return result
         # Keep the OS trust store and add the project's pinned public CA bundle
         # for every model purpose. Isolated probes and production use one path.
-        from .network_proxy import outbound_proxy, route_name
+        from .network_proxy import outbound_proxy
         proxy=outbound_proxy(url)
-        transport['network_route']=route_name(url, proxy)
+        transport['network_route']='system_proxy' if proxy else 'local'
         connector=aiohttp.TCPConnector(ssl=self.ssl_context or model_tls_context())
         if budget is not None and model.get('_request_deadline') is not None:
             budget=min(budget,max(.01,model['_request_deadline']-time.monotonic()-.1))
@@ -250,6 +250,10 @@ def recall(query, memories):
 class ChatEngine:
     def __init__(self, store, config, client=None, *, assist_admission=None, live_admission=None, dialogue_pipeline=None, generation_audit_sink=None, generation_executor=None, expression_runtime=None, dialogue_generation=None, private_reply_transport=None, private_chat_providers=None):
         self.store, self.config = store, config
+        from .ordinary_providers import ReviewedPrivateChatProviders
+        from . import community
+        self.requires_direct_route = client is None and (not community.enabled() or private_chat_providers is not None) and (private_chat_providers is None or
+                                                          isinstance(private_chat_providers,ReviewedPrivateChatProviders))
         self.generation_audit_sink = generation_audit_sink
         self.generation_executor = generation_executor
         self.dialogue_pipeline = dialogue_pipeline
@@ -430,7 +434,21 @@ class ChatEngine:
                 "AND NOT EXISTS (SELECT 1 FROM channel_sessions c WHERE c.session_id=s.id AND c.channel='qq') "
                 "ORDER BY s.created_at", (SESSION_TITLES, persona_id, LOCAL_USER_ID))]
 
+    def require_direct_persona(self, channel, persona_id, roleplay):
+        if not self.requires_direct_route:
+            return
+        provider=self.private_reply.ordinary.providers
+        if (roleplay or not provider or persona_id not in provider.bundle['scope']['personas']):
+            raise RuntimeErrorBase('direct_reply_assembly_required')
+        provider.check_channel(channel)
+
     async def submit(self, channel, text, request_id, session_id=None, *, test=False, origin=None, persona_id=None, test_reply_mode=None, public_task=None, lookup_span=None, long_requested=False):
+        from .community import enabled as community_enabled
+        if channel == 'qq' and community_enabled():
+            raise RuntimeErrorBase('unsupported_channel')
+        provider=self.private_reply.ordinary.providers
+        if getattr(provider,"check_channel",None):
+            provider.check_channel(channel)
         from .local_repair import require_open
         require_open(self.store.paths)
         from .migration import ensure_cloud_ready
@@ -462,6 +480,10 @@ class ChatEngine:
         if channel=='qq':
             from .qq_testing import QQTesting
             QQTesting(self.store.paths).check_runtime((origin or {}).get('sender',self.config.load()['owner_qq']))
+            if (self.store.paths.home/'private/qq-full-local-required.json').is_file():
+                raise RuntimeErrorBase('qq_full_local_route_not_ready')
+            if (self.store.paths.home / 'private/qq-native-reply.json').is_file():
+                raise RuntimeErrorBase('qq_native_ingress_v2_required')
         source_key = channel + ":" + request_id
         with self.store.connection(write=True) as conn:
             if conn.execute("SELECT 1 FROM ingress_receipts WHERE channel=? AND request_id=?",(channel,request_id)).fetchone():
@@ -487,6 +509,10 @@ class ChatEngine:
             from .models import ROLEPLAY
             from .roleplay import TURN_MODE, admit as admit_roleplay
             roleplay = bool(person and person["spec"].get("chat_mode") == ROLEPLAY)
+            if not test:
+                self.require_direct_persona(channel,person['id'],roleplay)
+                if self.requires_direct_route and channel=='qq':
+                    raise RuntimeErrorBase('direct_qq_durable_ingress_required')
             if roleplay:
                 admit_roleplay(self.store.paths, channel, self.config.load()["model"],
                                public_lookup=public_task is not None or lookup_span is not None)
@@ -871,6 +897,7 @@ class ChatEngine:
                     raise ModelError("roleplay_snapshot_invalid")
                 from .companion import read as companion_read
                 companion=companion_read(accepted_turn)
+                pro_test = json.loads(accepted_turn.get('context_policy_snapshot') or '{}').get('qq_pro_test')
                 from .scene_policy import frozen as scene_frozen
                 from .import_style import frozen as import_frozen, validate as validate_import
                 scene_on = bool(scene_frozen(accepted_turn) or import_frozen(accepted_turn))
@@ -902,7 +929,7 @@ class ChatEngine:
                         prepared=prepare_story(self,conn,accepted_turn)
                 elif self.dialogue_pipeline is not None:
                     prepared=await self.dialogue_pipeline.prepare(self,turn_id)
-                elif quoted or companion and companion['mode']=='minimal':
+                elif pro_test or quoted or companion and companion['mode']=='minimal':
                     prepared=await self._prepare_context(turn_id)
                 else:
                     selection=await self.selector.prepare(turn_id)
@@ -923,7 +950,9 @@ class ChatEngine:
                     from .expression_runtime import enabled as expression_enabled
                     expression_on=not roleplay and not direct_on and expression_enabled(conn,turn_id)
                     if expression_on and import_frozen(turn):raise ModelError('import_style_route_conflict')
-                    if prepared["details"].get("import_history_sources") and not (roleplay or scene_on or expression_on or direct_on):
+                    ephemeral = prepared.get('knowledge_prepared', {}).get('retention') == 'temporary-search-v1'
+                    if (prepared["details"].get("import_history_sources") or ephemeral) and not (
+                            roleplay or scene_on or expression_on or direct_on):
                         from .tk_notice import required as visible_desktop
                         if visible_desktop(conn,turn):
                             origin = json.loads(turn.get("origin_json") or "null") or {}
@@ -961,7 +990,7 @@ class ChatEngine:
                         conn.execute("INSERT INTO attempts VALUES (?,?,?,'running',NULL,NULL,?)",
                                      (attempt_id, turn_id, time.time(), turn["model_snapshot"]))
                         context_id=self.cognitive.persist(conn,prepared['manifest'],turn=turn,attempt_id=attempt_id)
-                    watch_main = bool(state and not direct_on and not study and not evaluation
+                    watch_main = bool(state and not ephemeral and not direct_on and not study and not evaluation
                                       and conn.execute('SELECT 1 FROM desktop_turn_checkpoints WHERE turn_id=?',(turn_id,)).fetchone())
                     if watch_main:
                         from . import desktop_turn_retry as stage_retry
@@ -1013,6 +1042,16 @@ class ChatEngine:
                                 raise ModelError("desktop_owner_changed")
                         from .private_personas import guard_cloud_dispatch
                         guard_cloud_dispatch(self.store,turn['persona_id'],'main',model)
+                        if pro_test:
+                            from .qq_native_reply import pro_test as check_pro_scope
+                            from . import session_privacy
+                            cfg = self.config.load()
+                            if (not check_pro_scope(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
+                                    or model != cfg['model'] and any(model.get(k)!=cfg['model'].get(k)
+                                         for k in ('base_url','name','encrypted_key'))
+                                    or not session_privacy.current(conn,self.config,cfg,turn['persona_id'],turn['session_id'],
+                                                                  session_privacy.recipients(self.config,cfg))['enabled']):
+                                raise ModelError('qq_pro_test_scope_changed')
                         if scene_on:
                             if state['attempts'] or state['prior_failures']:
                                 raise ModelError('scene_first_attempt_only')
@@ -1199,8 +1238,16 @@ class ChatEngine:
             conn.execute('UPDATE context_uses SET details_json=? WHERE attempt_id=?',
                          (json.dumps(details,ensure_ascii=False),attempt_id))
         if validation_error:raise validation_error
+        from dataclasses import asdict, replace
+        from .community import enabled as community_enabled
+        if turn['channel'] == 'desktop' and community_enabled():
+            from .im_punctuation import trim_terminal_period
+            segments = tuple(replace(segment,text=trim_terminal_period(segment.text))
+                             for segment in reply_batch.segments)
+            visible = tuple(segment for segment in segments if segment.text.strip())
+            if visible:
+                reply_batch = replace(reply_batch,segments=visible)
         reply=reply_batch.text
-        from dataclasses import asdict
         from .presentation import batch_view
         from .roleplay import is_turn
         roleplay = is_turn(turn)
