@@ -1,5 +1,13 @@
 # 当前项目状态
 
+## 当前发行与开发状态
+
+- Windows 正式版为 **1.5.0**，安装包已绑定打包源码。47 项离线回归与安装启动验证通过。 [Windows Release](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0)
+- Android 正式版为 **1.4.2**。1.5.0 已构建，完成 16 KiB 页模拟器覆盖安装及旧记录读回，真机验收待完成。 [Android 开发线](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android)
+- 内部基线为 **0.6.1.dev1**。QQ 扩展在独立开发分支推进，已提交的主人私聊正文模型验收记录位于 **cd7b8c1**。 [QQ 内测提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/cd7b8c1d65f7abe326278223392bb0850e0f0c9b)
+
+[发行版本与源码对照](product/release-version-index.md)
+
 ## 2026-11-29 开发基线
 
 当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/b5fe0dfbb3ebca3c8d577cd733dc9c5c13d174fb)，配置结构 4、SQLite 结构 39。
