@@ -29,6 +29,6 @@ Windows 1.5.0 是 GitHub Latest。Android 1.4.2 继续提供公开下载。版�
 | 内部核心 | 0.6.1.dev1，配置 4、SQLite 39 | [internal-v0.6.1.dev1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/internal-v0.6.1.dev1) · [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) |
 | QQ 内测扩展 | 0.6.1.dev1 基线上独立推进，已有主人私聊正文模型验收提交 | [验收提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/36034e8aa3af838d8ad4bafe4fb910f1e22744d4) |
 
-Windows 1.5.0 从已核验的安装器发布，旧数据可通过角色包带入独立的 1.5 数据目录。Android 1.5.0 候选关闭网页检索与临时搜索库，真机结果待补。QQ 扩展按独立内测范围验收。
+Windows 1.5.0 从已核验的安装器发布，旧数据可通过角色包带入独立的 1.5 数据目录。Android 1.5.0 候选关闭网页检索与临时搜索库，真机结果待补。QQ 扩展按独立内测范围验收。 [作者授权恢复 QQ 研发的原公告](../acceptance/QQ-基础服务内部测试版-20261127.md)
 
 内部 0.6.0 检查点与旧方案供查档，沿现行开发基线接续。 [历史冻结清单](../development-baseline.md) · [安装与升级](../user/社区版.md)
