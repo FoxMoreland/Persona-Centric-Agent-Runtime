@@ -75,3 +75,5 @@ Codex 按规则判断 `y` 和 `z`，同步更新发布记录并注明归类理�
 | 扩展 | QQ 留在独立内测 | QQ 留在独立内测 |
 
 Windows 的社区查前回复使用经审定的通用 System 和同会话最近 10 条消息。呈现回执驱动答后提炼，清理后的工具账本仍保留调用状态。两端源码从各自社区分支发布。GitHub 下载链接在对应版本附件上传并验证后更新，安装包构建和覆盖安装单独记录。
+
+Windows 1.5.0 以 [发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) 对应的源码和已核验安装器发布，并设为 GitHub Latest。Android 公开入口继续提供 1.4.2，1.5.0 构建记录留在移动端开发分支。 [逐版核对与源码对应](release-version-index.md)

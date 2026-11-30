@@ -1,0 +1,34 @@
+# PCAR 发行版本与源码对照
+
+Windows 1.5.0 是 GitHub Latest。Android 1.4.2 继续提供公开下载。版本名称按三段编号显示，历史标签和附件保留原有下载地址。内部版本、平台源码标签、公开 Release 和已安装程序的版本分别核对。
+
+## 已发布版本
+
+| 产品版本 | 平台 | 发行页 | 打包源码标签 | 状态 |
+| --- | --- | --- | --- | --- |
+| 0.1.0 | Windows x64 | [v0.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.1) | [v0.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/v0.1) | 历史桌面包 |
+| 0.2.0 | Windows x64 | [v0.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.2) | [v0.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/v0.2) | 历史桌面包 |
+| 0.3.0 | Windows x64 | [v0.3](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.3) | [v0.3](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/v0.3) | 历史桌面包 |
+| 0.4.0 | Windows x64 | [v0.4](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.4) | [v0.4](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/v0.4) | 历史桌面包 |
+| 1.0.0 | Windows x64 | [community-v1.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/community-v1.0.0) | [community-v1.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community-v1.0.0) | 历史社区包 |
+| 1.1.1 | Windows x64 | [community-v1.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/community-v1.1.1) | [community-v1.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community-v1.1.1) | 历史社区包 |
+| 1.1.1 | Android ARM64 | [community-android-v1.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/community-android-v1.1.1) | [community-android-v1.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community-android-v1.1.1) | 历史社区包 |
+| 1.2.0 | Windows x64、Android ARM64 | [pcar-v1.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.2.0) | [pcar-v1.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.2.0) · [pcar-v1.2.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.2.0-android) | 历史双端发行 |
+| 1.3.0 | Windows x64、Android ARM64 | [pcar-v1.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.3.0) | [pcar-v1.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.3.0) · [pcar-v1.3.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.3.0-android) | 历史双端发行 |
+| 1.4.0 | Windows x64、Android ARM64 | [pcar-v1.4.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.0) | [pcar-v1.4.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.0) · [pcar-v1.4.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.0-android) | 历史双端发行 |
+| 1.4.1 | Windows x64、Android ARM64 | [pcar-v1.4.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.1) | [pcar-v1.4.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.1) · [pcar-v1.4.1-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.1-android) | 历史双端发行 |
+| 1.4.2 | Windows x64、Android ARM64 | [pcar-v1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2) | [pcar-v1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.2) · [pcar-v1.4.2-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.2-android) | Android 当前公开下载 |
+| 1.5.0 | Windows x64 | [pcar-v1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) | [pcar-v1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.5.0) | GitHub Latest |
+
+## 当前开发与验收指针
+
+| 路线 | 版本和状态 | 对应源码 |
+| --- | --- | --- |
+| Windows 社区 | 1.5.0，安装器版本 1.5.0.0，SQLite 39 | [Windows 1.5.0 打包提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/ca0e597b75259c8fd7b6b92de1b0f29e0df46cbb) |
+| Android 社区 | 1.5.0 候选，versionCode 13，模拟器覆盖安装与旧历史读回通过 | [候选打包提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/f34258e003aaefa3ea796a17923c1c627d646490) |
+| 内部核心 | 0.6.1.dev1，配置 4、SQLite 39 | [internal-v0.6.1.dev1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/internal-v0.6.1.dev1) · [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) |
+| QQ 内测扩展 | 0.6.1.dev1 基线上独立推进，已有主人私聊正文模型验收提交 | [验收提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/36034e8aa3af838d8ad4bafe4fb910f1e22744d4) |
+
+Windows 1.5.0 从已核验的安装器发布，旧数据可通过角色包带入独立的 1.5 数据目录。Android 1.5.0 候选关闭网页检索与临时搜索库，真机结果待补。QQ 扩展按独立内测范围验收。
+
+内部 0.6.0 检查点与旧方案供查档，沿现行开发基线接续。 [历史冻结清单](../development-baseline.md) · [安装与升级](../user/社区版.md)

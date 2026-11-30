@@ -1,5 +1,9 @@
 # 当前交接 · 正式工作台与 G-Auto
 
+## 当前交付入口
+
+Windows 1.5.0 发行、Android 公开版与候选版、内部基线及独立 QQ 开发线的交接指针统一见[发行版本与源码对照](product/release-version-index.md)。历史交接保持原验收时点。
+
 ## 2026-11-29 开发基线
 
 当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。
