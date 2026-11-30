@@ -6,9 +6,9 @@
 
 PCAR（Persona-Centric Agent Runtime）是一款开源桌面 AI 伴侣工作台。**导入微信或 DeepSeek 的聊天记录，就能把熟悉的人设、说话习惯和旧对话带进 PCAR。**
 
-**社区版 1.0 支持 Windows 11 x64 一键安装。** 打开工作台，填入一把 DeepSeek 官方 API Key，即可开始聊天或从记录建卡。
+**最新公开包为 Windows 1.5.0 和 Android 1.4.2。** 打开工作台，填入一把 DeepSeek 官方 API Key，即可开始聊天或从记录建卡。
 
-[下载社区版 1.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/community-v1.0.0) · [从聊天记录自动建卡](#从聊天记录自动建卡) · [社区版使用指南](docs/user/社区版.md) · [下载与开始](#下载与开始)
+[Windows 1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) · [Android 1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2) · [从聊天记录自动建卡](#从聊天记录自动建卡) · [社区版使用指南](docs/user/社区版.md) · [下载与开始](#下载与开始)
 
 ## 从聊天记录自动建卡
 
@@ -36,19 +36,10 @@ PCAR（Persona-Centric Agent Runtime）是一款开源桌面 AI 伴侣工作台�
 
 ## 下载与开始
 
-### 社区版 1.0
+Windows 使用 1.5.0，Android 使用 1.4.2 的公开安装包。安装后在「DeepSeek 官方连接」设置自己的 API Key。Windows 1.5.0 使用独立数据目录，可用角色包带入旧聊天和角色。
 
-1. 在[社区版 1.0 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/community-v1.0.0)下载 Windows 11 x64 安装程序，双击安装。Python 和本地检索模型随包提供。
-2. 打开 PCAR 社区版，在「DeepSeek 官方连接」保存自己的官方 API Key。
-3. 新建角色，或导入聊天记录生成角色卡。在线聊天、建卡、记忆整理和联网查找会使用你的 DeepSeek 账户额度。
+[Windows x64 安装程序](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.5.0/PCAR-1.5.0-Windows-x64-Setup.exe) · [Android ARM64 APK](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.4.2/PCAR-1.4.2-Android-arm64.apk) · [使用指南](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/user/社区版.md) · [发行版本与源码对照](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/product/release-version-index.md)
 
-社区版正文使用 DeepSeek V4 Pro，决策、建卡、后台整理和联网取材使用 DeepSeek V4.1 Flash。[社区版使用指南](docs/user/社区版.md)
-
-### 主版本 v0.4
-
-主版本提供 Gemini 4 Hydrogen 正文选项和 Jev 决策接入，沿用 Agent 辅助部署，可从 v0.3 原机升级。[v0.4 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.4) · [部署与升级](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/v0.4/AGENT_INSTALL.md)
-
-社区版与主版本并行发行，分别提供安装入口和数据目录。
 
 ## 远期愿景
 
