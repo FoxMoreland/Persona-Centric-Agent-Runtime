@@ -4,13 +4,13 @@
 
 PCAR（Persona-Centric Agent Runtime）是一款开源 AI 伴侣工作台。**导入微信或 DeepSeek 的聊天记录，就能把熟悉的人设、说话习惯和旧对话带进 PCAR。**
 
-**最新公开下载为 Windows 1.5.0 和 Android 1.4.2。** 打开工作台，填入一把 DeepSeek 官方 API Key，即可开始聊天或从记录建卡。
+**最新公开下载为 Windows 1.6.0 和 Android 1.6.0。** 打开工作台，填入一把 DeepSeek 官方 API Key，即可开始聊天或从记录建卡。
 
-**社区 1.6.0 开发版**采用运行库结构 41 和独立聊天库结构 6。新版本从空数据目录开始，旧数据库不支持迁移。Windows 沿用现有联网检索，Android 的联网检索继续关闭。 [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android)
+**社区正式版 1.6.0**采用运行库结构 41 和独立聊天库结构 6。新版本从空数据目录开始，旧数据库不支持同步迁移。Windows 沿用现有联网检索，Android 的联网检索继续关闭。 [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android)
 
-[下载 Windows 1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.5.0/PCAR-1.5.0-Windows-x64-Setup.exe) · [下载 Android 1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.4.2/PCAR-1.4.2-Android-arm64.apk) · [正式版使用指南](docs/user/社区版.md) · [历史发行与源码对照](docs/product/release-version-index.md)
+[下载 Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0/PCAR-1.6.0-Windows-x64-Setup.exe) · [下载 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) · [正式版使用指南](docs/user/社区版.md) · [历史发行与源码对照](docs/product/release-version-index.md)
 
-Windows 1.5.0 已实装 Search V2，并更新了联网知识库。人物会结合刚才的对话先接一句，优先使用符合问题时间的资料。原始资料在本机保留 24 小时，长期库整理人物已经显示的回复。 [Windows 1.5.0 更新说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0)
+Windows 1.6.0 已实装 Search V2，并更新了联网知识库。人物会结合刚才的对话先接一句，优先使用符合问题时间的资料。原始资料在本机保留 24 小时，长期库整理人物已经显示的回复。 [Windows 1.6.0 更新说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0)
 
 ## 从聊天记录自动建卡
 
@@ -32,7 +32,7 @@ Windows 1.5.0 已实装 Search V2，并更新了联网知识库。人物会结�
 
 **长期记忆。** 自动记忆默认开启，PCAR 在工作台运行时整理已授权对话中的关键经历。过了几周，你在新会话提起相册，PCAR 可以找回当时选封面照片的记忆，让角色接着聊。
 
-**Windows 1.5.0 联网检索。** 在「会话授权」允许自动查找后，仍可像平时一样发送消息。决策模型判断何时查证，角色结合查到的公开资料回答。已配置本地优先检索的会话会先查本机资料，再按授权补查缺少的部分。
+**Windows 1.6.0 联网检索。** 在「会话授权」允许自动查找后，仍可像平时一样发送消息。决策模型判断何时查证，角色结合查到的公开资料回答。已配置本地优先检索的会话会先查本机资料，再按授权补查缺少的部分。
 
 角色资料、聊天记录和长期记忆都保存在本机。PCAR 按当前话题选取相关材料，交给模型生成回复。你可以在工作台核对资料用途和接收方。
 
@@ -50,17 +50,17 @@ Windows 1.5.0 已实装 Search V2，并更新了联网知识库。人物会结�
 
 ## 下载与开始
 
-### Android 正式版 1.4.2
+### Android 正式版 1.6.0
 
-[下载 ARM64 APK](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.4.2/PCAR-1.4.2-Android-arm64.apk) · [1.4.2 更新说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2)
+[下载 ARM64 APK](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) · [1.6.0 更新说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
 适用于 **Android 12 及以上的 ARM64 手机**。下载安装后，打开「设置 → DeepSeek 官方连接」，填入 **一个 DeepSeek 官方 API Key** 即可开始使用。运行环境和本地向量检索模型都已随包提供。
 
-可以导入微信或 DeepSeek 聊天记录，在预览中核对人设后保存角色并开聊。建卡只需名称和人物介绍，空白选填项和待核对的冲突字段会从提示词中省略。在线聊天、自动建卡和联网查询使用你的 DeepSeek 账户额度。
+可以导入微信或 DeepSeek 聊天记录，在预览中核对人设后保存角色并开聊。建卡只需名称和人物介绍，空白选填项和待核对的冲突字段会从提示词中省略。在线聊天和自动建卡使用你的 DeepSeek 账户额度。Android 的联网检索与临时搜索库关闭，判定需要联网时会直接显示拒绝。
 
-### Windows 正式版 1.5.0
+### Windows 正式版 1.6.0
 
-1. 下载 [Windows 11 x64 安装程序](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.5.0/PCAR-1.5.0-Windows-x64-Setup.exe)，核对发行页的 SHA-256 后双击安装。本次 Windows 安装程序未签名。Python 和本地检索模型随包提供。1.5.0 使用独立的数据目录，旧角色和聊天可通过角色包带入。
+1. 下载 [Windows 11 x64 安装程序](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0/PCAR-1.6.0-Windows-x64-Setup.exe)，核对发行页的 SHA-256 后双击安装。本次 Windows 安装程序未签名。Python 和本地检索模型随包提供。1.6.0 使用独立数据目录，旧数据库、会话、摘要与长期记忆不支持同步迁移。
 2. 打开 PCAR 社区版，在「DeepSeek 官方连接」保存自己的官方 API Key。
 3. 新建角色，或导入聊天记录生成角色卡。在线聊天、建卡、记忆整理和联网查找会使用你的 DeepSeek 账户额度。
 
@@ -70,7 +70,7 @@ Windows 1.5.0 已实装 Search V2，并更新了联网知识库。人物会结�
 
 **Android 重开与诊断。** 修复清理后台后本机服务无法连接的问题。服务启动失败时，可在「设置 → 运行与诊断」导出日志。
 
-**首次启动与公告。** 首次打开新版时会显示本次更新。之后可从首页「公告」回看历史更新和作者通知。[Windows 更新公告](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) · [Android 更新公告](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2)
+**首次启动与公告。** 首次打开新版时会显示本次更新。之后可从首页「公告」回看历史更新和作者通知。[Windows 更新公告](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) · [Android 更新公告](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
 ### 内部开发版
 
