@@ -17,7 +17,8 @@ def source_group(db, selected, turn, *, model=None, purpose="memory"):
     if turn_scope(db, turn) != selected:
         return {'status': 'not_found'}
     from .import_history import group
-    return group(db, turn, selected, target, purpose=purpose, providers=model)
+    from .output_history import archive_replies
+    return archive_replies(group(db,turn,selected,target,purpose=purpose,providers=model),(),db)
 
 
 def accepted_turns(db, turns, model, memory_enabled):

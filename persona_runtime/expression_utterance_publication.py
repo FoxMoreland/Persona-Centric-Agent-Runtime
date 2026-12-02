@@ -10,11 +10,12 @@ from .expression_utterance import encoded
 from .models import identifier,timestamp,LOCAL_USER_ID,RuntimeErrorBase
 
 
-def project_notice(db,unit,body,complete):
+def project_notice(db,unit,body,complete,*,message_event=None):
     """仅由确认呈现或离线迁移投影实际前缀，原稿仍留在独立回执中。"""
-    event=identifier()
-    db.execute("INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES(?,?,?,?,'persona',?,?)",
-        (event,unit['session_id'],unit['persona_id'],LOCAL_USER_ID,body,timestamp()))
+    event=message_event or identifier()
+    if message_event is None:
+        db.execute("INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES(?,?,?,?,'persona',?,?)",
+            (event,unit['session_id'],unit['persona_id'],LOCAL_USER_ID,body,timestamp()))
     context=json.loads(unit['context_json'])
     if unit['source_kind'] in ('dialogue_reply','scene_reply','maibot_private_reply') and unit['phase']=='main':
         root=dict(db.execute('SELECT * FROM turns WHERE id=?',(unit['turn_id'],)).fetchone())
@@ -80,7 +81,7 @@ class SpeechPublication:
                 'source_usage':json.loads(source_usage[0]) if source_usage and source_usage[0] is not None else None,
                 'run':dict(run) if run else None,'publication':self.plan(persona_id,session_id,utterance_id)}
 
-    def publish(self,db,unit,kind,body,segments,reason,*,replace_unoffered=False,enforce_bubble_limit=True,conversation=False):
+    def publish(self,db,unit,kind,body,segments,reason,*,replace_unoffered=False,enforce_bubble_limit=True,conversation=False,split_chat=False):
         if unit['source_kind']=='maibot_private_reply' and (kind!=unit['source_kind'] or body!=unit['body'] or replace_unoffered):
             raise ExpressionAssetError('private_reply_unreviewed')
         if not enforce_bubble_limit and unit['source_kind']!='maibot_private_reply':
@@ -93,6 +94,20 @@ class SpeechPublication:
             if old['state'] in ('closed','complete') or db.execute('SELECT 1 FROM expression_speech_items WHERE publication_id=? AND lease_id IS NOT NULL',(old['id'],)).fetchone():
                 raise ExpressionAssetError('speech_publication_already_started')
         self.outlet.validate(db,unit)
+        pid=old['id'] if old else identifier();revision=old['revision']+1 if old else 1
+        if old:
+            db.execute("UPDATE expression_speech_items SET state='cancelled' WHERE publication_id=? AND state='pending'",(pid,))
+            db.execute("UPDATE expression_speech_publications SET revision=?,producer_kind=?,body=?,body_hash=?,state='pending',reason=? WHERE id=?",
+                (revision,kind,body,text_hash(body),reason,pid))
+        else:db.execute('INSERT INTO expression_speech_publications VALUES(?,?,?,?,?,?,?,?,?,?)',
+            (pid,unit['id'],revision,kind,body,text_hash(body),'pending',reason,None,timestamp()))
+        from .progress import record
+        if unit['phase']=='main':
+            from .output_history import ensure_event
+            ensure_event(db,pid)
+        if segments is None:
+            from .scene_style import short_frames
+            segments=[] if conversation else short_frames(body,split_chat)
         # 校验原文切片，缺失或错误的计划按原文重新分片。
         cursor=0;pieces=[]
         from .expression_sources import protected
@@ -111,24 +126,20 @@ class SpeechPublication:
                 raise ExpressionAssetError(LIMIT_VIOLATION)
             from .conversation_bubbles import frames
             pieces=frames(body)
-        elif enforce_bubble_limit:
-            pieces = limit_ranges(body, pieces)
-        pid=old['id'] if old else identifier();revision=old['revision']+1 if old else 1
-        if old:
-            db.execute("UPDATE expression_speech_items SET state='cancelled' WHERE publication_id=? AND state='pending'",(pid,))
-            db.execute("UPDATE expression_speech_publications SET revision=?,producer_kind=?,body=?,body_hash=?,state='pending',reason=? WHERE id=?",
-                (revision,kind,body,text_hash(body),reason,pid))
-        else:db.execute('INSERT INTO expression_speech_publications VALUES(?,?,?,?,?,?,?,?,?,?)',
-            (pid,unit['id'],revision,kind,body,text_hash(body),'pending',reason,None,timestamp()))
-        from .progress import record
+        else:
+            if unit['source_kind']=='maibot_private_reply' and unit['phase']=='main':
+                from .conversation_bubbles import paragraph_ranges
+                pieces=paragraph_ranges(body,pieces)
+            if enforce_bubble_limit:
+                pieces=limit_ranges(body,pieces)
         record(db,unit['turn_id'],'desktop_publication_changed')
         plan={'utterance_id':unit['id'],'body_hash':text_hash(body),'bubbles':pieces,
               'bubble_limit':MAX_BUBBLE_CHARS if enforce_bubble_limit else None}
         fragments=[(p,body[p['start']:p['end']]) for p in pieces]
         if unit['source_kind']=='maibot_private_reply':
-            from .im_punctuation import TERMINAL_PERIOD,terminal_period_bubbles
-            fragments=list(terminal_period_bubbles(body,pieces))
-            plan['outbound_punctuation']=TERMINAL_PERIOD
+            from .im_punctuation import BUBBLE_EDGES,outbound_bubbles
+            fragments=list(outbound_bubbles(body,pieces))
+            plan['outbound_punctuation']=BUBBLE_EDGES
         if conversation:
             plan.update(bubble_limit=MAX_BUBBLE_CHARS,conversation_bubbles=1,
                         protected_overlength=[i for i,(_,part) in enumerate(fragments) if len(part)>MAX_BUBBLE_CHARS])
@@ -367,15 +378,19 @@ class SpeechPublication:
         body=''.join(visible)
         all_presented=not db.execute("SELECT 1 FROM expression_speech_items WHERE publication_id=? AND revision=? AND state!='presented'",(pub['id'],pub['revision'])).fetchone()
         complete=reason=='complete' and all_presented
+        if complete and visible:
+            body=pub['body']
         event=pub['canonical_event_id']
         if body and not event:
-            event=project_notice(db,unit,body,complete)
+            original='model.output.'+pub['id']
+            exists=db.execute('SELECT 1 FROM events WHERE id=? AND session_id=? AND persona_id=?',(original,unit['session_id'],unit['persona_id'])).fetchone()
+            event=project_notice(db,unit,body,complete,message_event=original if exists else None)
         db.execute('UPDATE expression_speech_publications SET state=?,reason=?,canonical_event_id=? WHERE id=?',
             ('complete' if complete else 'closed',reason,event,pub['id']))
         if unit['source_kind'] in ('dialogue_reply','scene_reply','maibot_private_reply') and unit['phase']=='main':
             db.execute('UPDATE turns SET status=?,error_code=?,updated_at=? WHERE id=?',
                 ('completed' if event or complete else 'interrupted',None if complete else reason,timestamp(),unit['turn_id']))
-        if event and unit['phase']=='main':
+        if event and complete and unit['phase']=='main':
             from .answer_knowledge import enqueue
             enqueue(db,unit,pub,event,body)
         db.execute('UPDATE expression_speech_units SET closed_at=? WHERE id=?',(timestamp(),unit['id']))

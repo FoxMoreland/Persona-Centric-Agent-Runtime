@@ -378,7 +378,11 @@ class IngressService:
         row['policy']=json.loads(row.pop('policy_json'))
         row['policy'].pop('_main_reply',None)
         row['origin']={'bot':row['bot'],'sender':row['peer']} if row['channel']=='qq' else None
-        row['members']=[dict(r) for r in conn.execute('SELECT r.id AS receipt_id,r.accepted_seq,e.id AS event_id,e.text,e.created_at FROM input_batch_members m JOIN ingress_receipts r ON r.id=m.receipt_id JOIN events e ON e.id=m.event_id WHERE m.batch_id=? ORDER BY m.member_order',(batch_id,))]
+        from .chat_record_store import ready
+        ready(conn)
+        row['members']=[dict(r) for r in conn.execute('SELECT r.id AS receipt_id,r.accepted_seq,e.id AS event_id,e.text,e.created_at,e.origin_json FROM input_batch_members m JOIN ingress_receipts r ON r.id=m.receipt_id JOIN temp.chat_history_events e ON e.id=m.event_id WHERE m.batch_id=? ORDER BY m.member_order',(batch_id,))]
+        for member in row['members']:
+            member['message_origin']=json.loads(member.pop('origin_json'))
         turn=conn.execute('SELECT id FROM turns WHERE input_batch_id=?',(batch_id,)).fetchone()
         row['turn_id']=turn[0] if turn else None
         row['status']=self.engine._view(conn,turn[0])['status'] if turn else (
@@ -411,7 +415,7 @@ class IngressService:
         if not isinstance(value,dict) or set(value)-allowed:raise RuntimeErrorBase('unknown_ingress_field')
         channel=value.get('channel','desktop');text=value.get('text');rid=value.get('request_id')
         provider=self.engine.private_reply.ordinary.providers
-        if getattr(provider,'check_channel',None):
+        if channel!='qq' and getattr(provider,'check_channel',None):
             provider.check_channel(channel)
         require_text(text,'text');require_text(rid,'request_id')
         if 'desktop_presentation' in value:
@@ -435,7 +439,7 @@ class IngressService:
         from .archive import target_spec
         if 'reference' in value:value={**value,'reference':target_spec(value['reference'],channel)}
         from .quote_context import in_batch as has_quote, is_quote
-        quote = is_quote(value.get('reference'))
+        quote = is_quote(value.get('reference')) or channel=='qq' and bool(value.get('reference'))
         if quote and ('lookup_span' in value or 'public_task' in value):
             raise RuntimeErrorBase('quote_cannot_request_public_lookup')
         cfg=self.config.load();bot=peer=''
@@ -468,7 +472,8 @@ class IngressService:
             from .models import ROLEPLAY
             from .roleplay import TURN_MODE, admit as admit_roleplay
             roleplay = person['spec'].get("chat_mode") == ROLEPLAY
-            self.engine.require_direct_persona(channel,pid,roleplay)
+            if channel!='qq':
+                self.engine.require_direct_persona(channel,pid,roleplay)
             if roleplay:
                 admit_roleplay(self.store.paths, channel, cfg["model"],
                                public_lookup=any(key in value for key in ("public_task", "lookup_span")))
@@ -482,7 +487,10 @@ class IngressService:
                 marker = verify_intent(conn, self.store, self.config, value, desktop_ticket)
             from .private_personas import guard_acceptance_write
             guard_acceptance_write(self.store,pid)
-            sid=self.engine._session(conn,pid,channel,value.get('session_id'),origin={'bot':bot,'sender':peer})
+            origin={'bot':bot,'sender':peer}
+            sid=self.engine._session(conn,pid,channel,value.get('session_id'),origin=origin)
+            if channel=='qq':
+                self.engine.require_direct_persona(channel,pid,roleplay,qq_scope=(pid,sid,origin))
             if channel=='desktop':
                 from .import_history_service import must_prepare
                 if must_prepare(conn,sid):
@@ -503,13 +511,15 @@ class IngressService:
                 policy["desktop_retry_contract"] = admission_scope(conn,self.config,pid,sid)
             elif channel == 'qq':
                 from .qq_native_reply import configured,fixed_window,full_local_ready,full_local_required,pro_test
+                if not self.engine.requires_direct_route and getattr(provider,'check_channel',None):
+                    provider.check_channel(channel,qq_scope=(pid,sid,{'bot':bot,'sender':peer}))
                 full_local=full_local_required(self.store.paths)
                 if full_local and not full_local_ready(self.store.paths,cfg,pid,sid):
                     raise RuntimeErrorBase('qq_full_local_route_not_ready')
                 if self.engine.requires_direct_route and (not configured(self.store.paths,cfg,pid) or pro_test(self.store.paths,cfg,pid,sid)):
                     raise RuntimeErrorBase('direct_qq_binding_required')
                 if configured(self.store.paths,cfg,pid):
-                    if roleplay or 'reference' in value:
+                    if roleplay or ('reference' in value and not full_local):
                         raise RuntimeErrorBase('qq_native_reply_not_ready')
                     if full_local:
                         from . import session_privacy
@@ -522,6 +532,20 @@ class IngressService:
                             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
                         policy.update(private_reply_instance=cfg['instance_id'],private_reply_route=RESEARCH)
                         policy['context']['qq_full_local']=True
+                        from .qq_native_reply import full_local_audience
+                        if full_local_audience(self.store.paths,cfg,pid,sid)=='owner':
+                            if getattr(provider,'audience',None)!='owner':
+                                raise RuntimeErrorBase('private_chat_owner_scope_required')
+                            policy['context']['qq_owner_private']=True
+                        from .main_reply import admit,MARKER
+                        if accepted_writer:=admit(self.config,cfg,RESEARCH):
+                            if not session_privacy.writer_consent(conn,self.config,cfg,pid,sid,accepted_writer)['enabled']:
+                                raise RuntimeErrorBase('main_reply_session_authorization_required')
+                            policy[MARKER]=accepted_writer
+                        from .qq_native_reply import public_lookup_enabled
+                        if public_lookup_enabled(self.store.paths,cfg,pid,sid):
+                            if session_privacy.public_scope(conn,self.config,cfg['instance_id'],pid,sid,grant)['enabled']:
+                                policy['context']['qq_public_lookup']=True
                     elif pro_test(self.store.paths,cfg,pid,sid):
                         from . import session_privacy
                         grant = session_privacy.current(conn,self.config,cfg,pid,sid,session_privacy.recipients(self.config,cfg))

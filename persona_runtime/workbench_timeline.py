@@ -292,7 +292,7 @@ def turn_card(db,row,store=None):
 def retrieved_notes(store,pid,sid,tid):
     from .knowledge_general import validate_record
     from .knowledge_native_memory import source_states,state_for_source
-    from .knowledge_service import POLICY,read,turn_usable
+    from .knowledge_service import POLICY,read,public_turn_usable as turn_usable
     from .archive import fingerprint
     with store.connection() as db:
         require_session(db,pid,sid)

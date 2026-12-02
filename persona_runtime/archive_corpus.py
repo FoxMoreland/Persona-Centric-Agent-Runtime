@@ -1,5 +1,5 @@
 """Bounded, transaction-consistent projections of canonical ordinary archives."""
-from .archive import encoded, fingerprint, native_qq_parts, project_turn
+from .archive import encoded, fingerprint, project_turn
 from .archive_query import MAX_DOCUMENTS, MAX_SOURCE_CHARS, SearchFailure
 from .import_history import group as imported_group
 from .import_memory_scope import imported
@@ -22,10 +22,11 @@ def capture_connection(conn,spec,budget,*,before_order=None,prefer_session=None,
     if not conn.execute('SELECT 1 FROM personas WHERE id=?', (selected['persona_id'],)).fetchone():
         raise SearchFailure('unavailable')
     args = [selected['persona_id'], selected['channel'], selected['bot'], selected['peer']]
-    sql = """SELECT t.rowid AS creation_order,t.id,t.input_batch_id,t.persona_id,t.session_id,
+    from .output_history import source_sql
+    sql = f"""SELECT t.rowid AS creation_order,t.id,t.input_batch_id,t.persona_id,t.session_id,
         t.channel,t.user_event_id,t.reply_event_id,t.status,t.created_at,t.origin_json,t.source_key FROM turns t
         LEFT JOIN input_batches b ON b.id=t.input_batch_id
-        WHERE t.persona_id=? AND t.channel=? AND t.status='completed'
+        WHERE t.persona_id=? AND t.channel=? AND (t.status='completed' OR EXISTS(SELECT 1 FROM {source_sql(conn)} o WHERE o.turn_id=t.id))
         AND (t.source_key NOT LIKE 'imported.%' OR t.user_event_id IS NOT NULL OR t.reply_event_id IS NOT NULL)
         AND COALESCE(b.bot,json_extract(t.origin_json,'$.bot'),'')=?
         AND COALESCE(b.peer,json_extract(t.origin_json,'$.sender'),'')=?"""
@@ -60,13 +61,13 @@ def capture_connection(conn,spec,budget,*,before_order=None,prefer_session=None,
     characters = 0
     for batch in chunks(turns):
         budget.check()
-        from .knowledge_search_notice import read_many as read_search_notices
-        notices=read_search_notices(conn,batch)
         turn_ids = [t['id'] for t in batch]
+        from .output_history import archive_replies,admitted_outputs
+        outputs=admitted_outputs(conn,turn_ids)
         marks = ','.join('?' for _ in turn_ids)
         member_rows = list(conn.execute(f'''SELECT t.id AS tid,m.member_order,e.id,e.role,e.text,e.created_at
             FROM turns t JOIN input_batch_members m ON m.batch_id=t.input_batch_id
-            JOIN events e ON e.id=m.event_id AND e.persona_id=t.persona_id AND e.user_id=?
+            JOIN temp.chat_history_events e ON e.id=m.event_id AND e.persona_id=t.persona_id AND e.user_id=?
             WHERE t.id IN ({marks}) ORDER BY m.member_order''',(LOCAL_USER_ID,*turn_ids)))
         members = {}
         for row in member_rows:
@@ -75,17 +76,11 @@ def capture_connection(conn,spec,budget,*,before_order=None,prefer_session=None,
         events = {}
         for event_chunk in chunks(event_ids):
             slots=','.join('?' for _ in event_chunk)
-            events.update({r['id']:dict(r) for r in conn.execute(f'SELECT id,role,text,created_at FROM events WHERE id IN ({slots})',event_chunk)})
-        parts = {}
-        for row in conn.execute(f'SELECT id,turn_id,text,state,platform_message_id,part_index,sent_at,created_at FROM reply_delivery_parts WHERE turn_id IN ({marks}) ORDER BY part_index',turn_ids):
-            parts.setdefault(row['turn_id'],[]).append(dict(row))
-        if selected['channel'] == 'qq':
-            for row in native_qq_parts(conn,turn_ids):
-                parts.setdefault(row['turn_id'],[]).append(dict(row))
+            events.update({r['id']:dict(r) for r in conn.execute(f'SELECT id,role,text,created_at FROM temp.chat_history_events WHERE id IN ({slots})',event_chunk)})
         raws = {}
-        for row in conn.execute(f'''SELECT t.id AS tid,r.id,r.event_id,r.platform_message_id,r.platform_time,r.received_at,r.representation
-            FROM turns t JOIN input_batch_members m ON m.batch_id=t.input_batch_id
-            JOIN raw_events r ON r.event_id=m.event_id WHERE t.id IN ({marks}) ORDER BY m.member_order''',turn_ids):
+        for row in conn.execute(f'''SELECT e.turn_id AS tid,r.id,e.id AS event_id,e.platform_id AS platform_message_id,e.platform_time,
+            e.recorded_at AS received_at,r.representation FROM temp.chat_history_events e JOIN main.raw_events r ON r.event_id=e.id
+            WHERE e.turn_id IN ({marks}) AND e.role='user' ORDER BY e.archive_seq''',turn_ids):
             raws.setdefault(row['tid'],[]).append({k:row[k] for k in row.keys() if k!='tid'})
         for turn in batch:
             budget.check()
@@ -95,26 +90,28 @@ def capture_connection(conn,spec,budget,*,before_order=None,prefer_session=None,
                 # Role packages and legacy transcripts use the same canonical turn identity.
                 group=imported_group(conn,turn,selected,{'kind':'turn','id':tid})
             else:
-                mem = members.get(tid,[]) if turn['input_batch_id'] else ([events[turn['user_event_id']]] if turn['user_event_id'] else [])
-                group = project_turn(turn,selected,{'kind':'turn','id':tid},mem,parts.get(tid,[]),raws.get(tid,[]),
-                                     {k:semantic[k] for k in ('id','text')} if semantic else None,False,notice=notices.get(tid))
+                single=events.get(turn['user_event_id'])
+                mem = members.get(tid,[]) if turn['input_batch_id'] else ([single] if single else [])
+                group = project_turn(turn,selected,{'kind':'turn','id':tid},mem,raws.get(tid,[]),False,outputs.get(tid,()))
+            group=archive_replies(group,outputs.get(tid,()),conn)
             if group['status']!='found':
                 continue
             groups.append(group)
+            from .chat_record_store import origins
+            recorded_origins=origins(conn,[s['id'] for s in group['members']+group['replies']])
             raw_by_id = {r['event_id']:r for r in group['raw_metadata']}
-            part_by_id = {p['id']:p for p in parts.get(tid,[])}
             for source in group['members']+group['replies']:
-                sid=source['id']; is_part=source.get('kind')=='part'
+                sid=source['id']
                 raw = raw_by_id.get(sid,{})
-                recorded = part_by_id[sid]['created_at'] if is_part else (source.get('created_at') or (semantic or {}).get('created_at'))
+                recorded = source.get('created_at') or (semantic or {}).get('created_at')
                 if group["coverage"] == "imported_transcript":
                     recorded = source.get("created_at")
                 document = {'document_id':sid,'turn_id':tid,'session_id':turn['session_id'],
-                    'target':{'kind':'part' if is_part else 'event','id':sid},
-                    'source_kind':'imported_message' if group['coverage']=='imported_transcript' else 'qq_sent_part' if is_part else 'user_event' if source.get('role')=='user' else 'desktop_reply',
-                    'text':source['text'],'source_hash':fingerprint(source['text']),
+                    'target':{'kind':'event','id':sid},
+                    'source_kind':'imported_message' if group['coverage']=='imported_transcript' else 'user_event' if source.get('role')=='user' else 'model_output',
+                    'text':source['text'],'source_hash':fingerprint(source['text']),'message_origin':recorded_origins[sid],
                     'times':{'recorded':recorded,'received':raw.get('received_at'),'platform':raw.get('platform_time'),
-                             'sent':part_by_id[sid]['sent_at'] if is_part else None},'coverage':group['coverage']}
+                             'sent':None},'coverage':group['coverage']}
                 characters += len(document['text'])
                 documents.append(document)
                 if len(documents)>MAX_DOCUMENTS or characters>MAX_SOURCE_CHARS:

@@ -3,6 +3,7 @@ import json
 import time
 
 from . import desktop_turn_retry as turn_retry
+from . import three_way_route
 from .archive import encoded, fingerprint
 from .call_limits import gate, turn_scope
 from .expression_contract import text_hash
@@ -10,7 +11,6 @@ from .models import RuntimeErrorBase, identifier, timestamp
 from .ordinary_materials import collect, selected_proof
 from .private_reply_entry import ACTIONS, RESEARCH, stop
 from .private_reply_output import ADVISORY_VERSIONS, limits
-from .scene_style import short_frames
 from .private_transport_recovery import PrivateTransportParked, park
 
 SOURCE = 'maibot_private_reply'
@@ -28,13 +28,17 @@ def stage_node(base,node):
 
 
 def unconfirmed_dispatch(db, tid):
+    from .dialogue_continuity import unavailable_receipt
+    optional=unavailable_receipt(db,tid) or {}
     return bool(db.execute("""SELECT 1 FROM private_reply_attempts WHERE turn_id=? AND state='unknown' AND phase!='search_recall'
         UNION ALL SELECT 1 FROM private_reply_nodes WHERE turn_id=? AND state='unknown'
         AND node NOT LIKE 'recall.%' AND node NOT IN ('J7','notice.J7','retrieval.egress')
+        AND NOT (draft=0 AND node=? AND attempt_id=? AND request_hash=?)
         AND NOT (node='retrieval.translate' AND draft=0 AND EXISTS(
             SELECT 1 FROM knowledge_control k WHERE k.key='private.single_retrieval.'||private_reply_nodes.turn_id||'.translation_attempt'
             AND json_extract(k.value,'$.attempt')=private_reply_nodes.attempt_id
-            AND json_extract(k.value,'$.request')=private_reply_nodes.request_hash)) LIMIT 1""",(tid,tid)).fetchone())
+            AND json_extract(k.value,'$.request')=private_reply_nodes.request_hash)) LIMIT 1""",
+        (tid,tid,optional.get('node',''),optional.get('attempt',''),optional.get('request',''))).fetchone())
 
 
 def recover_turn(db, turn):
@@ -53,6 +57,8 @@ def recover_turn(db, turn):
     db.execute("UPDATE private_lookup_calls SET state='unknown' WHERE turn_id=? AND state='sending'",(tid,))
     db.execute("UPDATE private_reply_nodes SET state='unknown' WHERE turn_id=? AND state='sending'",(tid,))
     db.execute("UPDATE private_reply_attempts SET state='unknown' WHERE turn_id=? AND state='sending'",(tid,))
+    from .dialogue_continuity import unavailable_receipt
+    unavailable_receipt(db,tid,seal=True)
     if unconfirmed_dispatch(db,tid):
         stop(db,tid,'reply_dispatch_unknown')
     elif not turn['cancelled_at']:
@@ -75,6 +81,11 @@ class OrdinaryReply:
         check_scope = getattr(self.providers,'check_scope',None)
         if check_scope:
             check_scope(base)
+        from . import role_authority
+        reviewed_qq=role_authority.required(base,self.providers)
+        if reviewed_qq:
+            from .chat_record_store import ready
+            ready(db)
         frozen = db.execute("SELECT * FROM private_reply_source_sets WHERE turn_id=?",(tid,)).fetchone()
         source_set = json.loads(frozen['source_json']) if frozen else None
         if (source_set and 'lookup_target_bundle' in source_set
@@ -83,7 +94,10 @@ class OrdinaryReply:
         if (source_set and 'single_retrieval_bundle' in source_set
                 and source_set['single_retrieval_bundle'] != self.providers.version):
             raise RuntimeErrorBase('private_chat_review_version_changed')
-        material = collect(self.entry,db,turn,base,source_set)
+        typed=(three_way_route.enrolled(db,tid) if frozen else three_way_route.requested(self.providers,base))
+        if typed and not three_way_route.requested(self.providers,base):
+            raise RuntimeErrorBase('jev_route_review_required')
+        material = collect(self.entry,db,turn,base,source_set,transcript_only=typed or reviewed_qq)
         if frozen and fingerprint(material)!=frozen['material_hash']:
             raise RuntimeErrorBase('private_reply_source_changed')
         return turn,base,material
@@ -96,6 +110,19 @@ class OrdinaryReply:
         if not handoff or json.loads(handoff[0])!=proof:
             raise RuntimeErrorBase('reply_decision_required')
         _,_,material = self._snapshot(db,turn['id'],base['phase'])
+        if 'presentation_input' in proof:
+            from . import reply_presentation
+            if proof['presentation_input']!=reply_presentation.capture(db,turn,base,material):
+                raise RuntimeErrorBase('reply_input_scope_changed')
+        if 'dialogue_stance' in proof:
+            from . import dialogue_stance
+            _,verified=dialogue_stance.selected(self,db,turn,base,material)
+            if verified!=proof['dialogue_stance']:
+                raise RuntimeErrorBase('dialogue_stance_receipt_changed')
+        if 'context_lineage' in proof:
+            from . import dialogue_continuity
+            if dialogue_continuity.proof_for(self,db,turn,base,material)!=proof['context_lineage']:
+                raise RuntimeErrorBase('dialogue_context_source_changed')
         if proof.get('research'):
             from .private_lookup import validate_context
             validate_context(db,turn,base,proof['research'],config=self.entry.config,material=material)
@@ -171,7 +198,8 @@ class OrdinaryReply:
             else:
                 fixed_research=(node in ('J6.mode','J6.coverage','J6.ending')
                                 and getattr(self.providers,'research_contract_version',None))
-                if not structured and len(choices)==1 and fixed_research:
+                from . import source_plan
+                if not structured and len(choices)==1 and (fixed_research or key!='J1' and source_plan.enrolled(db,tid)):
                     # A fixed value needs a durable decision receipt, not an upstream request.
                     answer=choices[0]
                     db.execute("""INSERT INTO private_reply_nodes
@@ -182,12 +210,18 @@ class OrdinaryReply:
                     return answer
                 request_audit = None
                 if structured:
-                    if structured!='translate':
+                    if structured=='route3':
+                        from .three_way_route import bind
+                        choose,request_audit=bind(self,base,state)
+                    elif structured=='source_plan':
+                        choose,request_audit=source_plan.bind(self,base,state,node)
+                    elif structured=='translate':
+                        choose,request_audit=self.providers.bind_retrieval(base,state,structured)
+                    else:
                         raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
-                    choose,request_audit=self.providers.bind_retrieval(base,state,structured)
                     request_audit = request_audit | {'preset_version':self.providers.version,
                                                      'recipient_hash':base['consent']['recipient_hash']}
-                    category=structured
+                    category='private_jev' if structured in ('route3','source_plan') else structured
                 else:
                     bind=getattr(self.providers,'bind_choose',None)
                     choose=bind() if bind else self.providers.choose
@@ -203,9 +237,35 @@ class OrdinaryReply:
                     if message_time.enabled(turn):
                         selection[message_time.KEY] = message_time.VERSION
                     selection['admitted_ids']=list(material['catalog'])
+                    from . import role_authority
+                    if role_authority.required(base,self.providers):
+                        role=role_authority.project(self.entry.config,base,self.providers,turn)
+                        selection['writer_role']=role.registration
                     if getattr(self.providers,'retrieval_spec',None):
                         selection['single_retrieval_bundle']=self.providers.version
-                        if turn['channel']=='desktop' and getattr(self.providers,'search_v2_enabled',False):
+                        if three_way_route.requested(self.providers,base):
+                            selection['retrieval_route_version']=three_way_route.VERSION
+                            reg=source_plan.registration(self.entry.config,base)
+                            if reg:
+                                selection['conversation_source_contract']=reg[0]['digest']
+                                from . import conversation_actions
+                                extra=conversation_actions.registered(self.entry.config,base,reg[0]['digest'])
+                                if extra:
+                                    selection['conversation_action_contract']=extra['digest']
+                                    render=role_authority.render_registration(self.entry.config,base,selection.get('writer_role'),extra['digest'])
+                                    if render:
+                                        selection['writer_render_contract']=render['digest']
+                                        if render['spec'].get('layout'):
+                                            selection['writer_input_layout']=render['spec']['layout']
+                                        from . import dialogue_stance
+                                        stance=dialogue_stance.registration(self.entry.config,base,reg[0]['digest'],selection['writer_role'],render['digest'])
+                                        if stance:
+                                            selection['dialogue_stance_contract']=stance['digest']
+                                            if stance['spec'].get('continuity'):
+                                                selection['dialogue_continuity_version']=stance['spec']['continuity']
+                            if three_way_route.focus_enabled(self.entry.config,base):
+                                selection['retrieval_memory_focus']=1
+                        if not base.get('knowledge_disabled') and getattr(self.providers,'search_v2_enabled',False):
                             selection['private_search_backend']='external'
                         if getattr(self.providers,'background_lookup',False):
                             selection['background_lookup']=True
@@ -301,19 +361,26 @@ class OrdinaryReply:
         with self.store.connection() as db:
             turn,base,material=self._snapshot(db,contract['turn'],phase)
             self.extend_contract(db,turn,base,proof)
+            authority=self.writer_authority(db,turn,base,decision,proof)
+            role=authority.get('_reviewed_role')
+            writer_binding={'reviewed_role':role} if role is not None else {}
             if proof.get('recent_notice'):
+                if role is not None:
+                    raise RuntimeErrorBase('private_writer_role_review_required')
                 fields,_=self._recent_notice(db,turn,base,proof)
                 recent=(fields,self.providers.recent_notice_model())
             if self._uses_notice_context(base):
                 notice_packet,_=self._prepare_notice_context(db,turn,base,material,proof)
+            if not recent and phase!='search_recall' and not compact_notice:
+                packet=self.complete_writer_packet(db,turn,base,material,decision,proof,authority)
             bind_phase=getattr(self.providers,'bind_phase_reply',None)
             bind=getattr(self.providers,'bind_reply',None)
             from .main_reply import MARKER
             accepted_writer = json.loads(turn['model_snapshot']).get(MARKER)
             if accepted_writer and phase=='main':
-                reply=self.providers.bind_hydrogen_reply(accepted_writer)
+                reply=self.providers.bind_hydrogen_reply(accepted_writer,**writer_binding)
             else:
-                reply=bind_phase(phase) if bind_phase else bind() if bind else self.providers.reply
+                reply=bind_phase(phase,**writer_binding) if bind_phase else bind() if bind else self.providers.reply
         if recent:
             return await self.providers.contextual_notice(*recent)
         if phase=='search_recall':
@@ -325,31 +392,93 @@ class OrdinaryReply:
             return await reply(attempt,{'answers':remembered,'as_of':turn['created_at'],
                                          'output_constraints':proof['output_constraints']})
         if compact_notice:
-            return await reply(attempt,notice_packet or {'phase':phase,'mode':decision['mode'],
-                                                         'output_constraints':proof['output_constraints']})
-        packet=self.writer_packet(material,decision,proof,phase)
-        if (packet.get('research') or {}).pop('lookup_material_ref',None):
-            from .single_retrieval import direct_public_material
-            with self.store.connection() as db:
-                packet['research']['lookup_material']=direct_public_material(db,self.entry.config,turn)
-        research=packet.get('research') or {}
-        from .answer_knowledge import saved_material,writer_context
-        if research:
-            with self.store.connection() as db:
-                if research.get('answered_ids'):
-                    research['remembered_answers']=writer_context(db,self.entry.config,research)
-                    for key in ('answered_ids','answer_owner','answer_as_of'):
-                        research.pop(key,None)
-                if pointers:=research.pop('previous_material',None):
-                    previous=saved_material(db,self.entry.config,research.pop('material_owner',None),pointers)
-                    if previous:
-                        research['previous_search_material']=previous
+            packet=notice_packet or {'phase':phase,'mode':decision['mode'],'output_constraints':proof['output_constraints']}
+            return await reply(attempt,packet|authority)
         return await reply(attempt,packet)
 
-    def writer_packet(self,material,decision,proof,phase):
+    def complete_writer_packet(self,db,turn,base,material,decision,proof,authority):
+        earlier=[]
+        if 'context_lineage' in proof:
+            from . import dialogue_continuity
+            earlier=dialogue_continuity.readback(self,db,turn,base,material,proof['context_lineage'])
+        packet=self.writer_packet(material,decision,proof,base['phase'],earlier=earlier)
+        if (packet.get('research') or {}).pop('lookup_material_ref',None):
+            from .single_retrieval import direct_public_material
+            packet['research']['lookup_material']=direct_public_material(db,self.entry.config,turn)
+        research=packet.get('research') or {}
+        from .answer_knowledge import saved_material,writer_context
+        from . import reply_presentation
+        role=authority.get('_reviewed_role')
+        native=role is not None and role.layout in reply_presentation.CURRENT_USER_LAYOUTS
+        authorized_recall=set()
+        if refs:=research.pop('transcript_receipts',None):
+            from .three_way_route import memory_material
+            excerpts=memory_material(db,self.entry.config,turn,base,refs)
+            if excerpts:
+                research['transcript_memory']=excerpts
+                authorized_recall={(item['message_id'],item['digest']) for group in excerpts for item in group['items']}
+                if native:
+                    reply_presentation.link_memory(research,refs,proof['presentation_input'],material)
+        if research.get('answered_ids'):
+            research['remembered_answers']=writer_context(db,self.entry.config,research)
+            for key in ('answered_ids','answer_owner','answer_as_of'):
+                research.pop(key,None)
+        if pointers:=research.pop('previous_material',None):
+            previous=saved_material(db,self.entry.config,research.pop('material_owner',None),pointers)
+            if previous:
+                research['previous_search_material']=previous
+        if role is not None:
+            from . import writer_history
+            packet['_history_sources']=writer_history.bind(db,turn,base,packet,authorized_recall=authorized_recall)
+            if '_dialogue_groups' in packet:
+                from .transcript import message_position
+                bound = packet['_history_sources']
+                packet['dialogue'] = sorted(packet['dialogue'], key=lambda row: message_position(bound[row['id']]['source']))
+        return packet|authority
+
+    def writer_authority(self,db,turn,base,decision,proof):
+        from . import source_plan,role_authority
+        if not role_authority.required(base,self.providers):
+            return {}
+        registered=source_plan.enrolled(db,turn['id'])
+        if registered:
+            live=source_plan.registration(self.entry.config,base)
+            if not live or live[0]['digest']!=registered:
+                raise RuntimeErrorBase('source_plan_registration_changed')
+            from . import conversation_actions
+            expected=conversation_actions.enrolled(db,turn['id'])
+            if expected:
+                extra=conversation_actions.registered(self.entry.config,base,registered)
+                if not extra or extra['digest']!=expected:
+                    raise RuntimeErrorBase('conversation_action_registration_changed')
+        row=db.execute('SELECT source_json FROM private_reply_source_sets WHERE turn_id=?',(turn['id'],)).fetchone()
+        frozen=json.loads(row[0]) if row else {}
+        if not (pin:=frozen.get('writer_role')):
+            raise RuntimeErrorBase('private_writer_role_review_required')
+        role=role_authority.project(self.entry.config,base,self.providers,turn,pin)
+        if frozen.get('writer_render_contract') and base['phase']=='main':
+            render=role_authority.render_registration(self.entry.config,base,pin,frozen['conversation_action_contract'])
+            if not render or render['digest']!=frozen['writer_render_contract']:
+                raise RuntimeErrorBase('writer_render_contract_changed')
+            role=role_authority.attach_controls(role,render,decision,proof)
+        fields={'_reviewed_role':role}
+        if base['phase']=='main':
+            fields['session_capabilities']={'channel':turn['channel'],'audience':self.providers.audience,
+                'observation':['incoming_text'],'reply':['outgoing_text'],'writer_tools':[],
+                'conversation_memory':{'session_scoped':True,'revocable':True,'permanent_retention_guaranteed':False}}
+        return fields
+
+    def writer_packet(self,material,decision,proof,phase,*,earlier=()):
         packet=self.packet(material,decision)
+        if proof.get('requested_actions'):
+            packet['requested_actions']=proof['requested_actions']
         if phase == 'main' and material.get('quote_window'):
             packet['_accepted_quote_window'] = material['quote_window']
+        elif phase=='main' and 'recent_exchanges' in proof:
+            groups=proof['recent_exchanges']
+            packet['dialogue']=[r for group in earlier for r in group]+[material['catalog'][eid] for group in groups for eid in group]
+            packet['_dialogue_groups']=[[r['id'] for r in group] for group in earlier]+list(groups)
+            packet['_bounded_dialogue']=True
         elif phase == 'main' and material.get('writer_history'):
             rows = material['catalog']
             already = {row['id'] for row in packet['evidence']}
@@ -379,8 +508,9 @@ class OrdinaryReply:
         preflight = getattr(self.providers, 'preflight_quote', None)
         if phase=='main' and preflight and in_batch(db, turn.get('input_batch_id')):
             from .main_reply import MARKER
-            _, _, material = self._snapshot(db, turn['id'], phase)
-            preflight(self.writer_packet(material, decision, proof, phase),
+            _, base, material = self._snapshot(db, turn['id'], phase)
+            authority=self.writer_authority(db,turn,base,decision,proof)
+            preflight(self.complete_writer_packet(db,turn,base,material,decision,proof,authority),
                       json.loads(turn['model_snapshot']).get(MARKER))
 
     async def plan(self,tid,draft,base,material,reason,research=None,repair_observations=None):
@@ -426,10 +556,46 @@ class OrdinaryReply:
         if research and getattr(self.providers,'grounded_search',False):
             state['lookup']={'phase':base['phase'],'outcome':research.get('lookup_outcome',research['status']),
                              'selected_facts':len(research['facts'])}
-        groups={'current':[], 'recent':recent, 'memory':material['memories']}
-        options=list(dict.fromkeys(recent+material['memories']+material['character']))
-        groups['character']=material['character']
-        groups['combined']=options
+        from . import source_plan,conversation_actions,dialogue_stance,single_retrieval
+        action_options=sorted(ACTIONS)
+        use_stance=False
+        stance_skip=None
+        with self.store.connection() as db:
+            sourced=bool(source_plan.enrolled(db,tid))
+            richer=bool(conversation_actions.enrolled(db,tid)) and base['phase']=='main'
+            if richer:
+                turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(tid,)).fetchone())
+                tasks=three_way_route.checked(db,turn,base)
+                requests=single_retrieval.saved(db,tid,'routing').get('requested_actions',[])
+                context_groups=conversation_actions.recent_exchanges(db,turn,base,material)
+                use_stance=bool(dialogue_stance.frozen_set(db,tid).get('dialogue_stance_contract') and
+                    not material['persona']['core'].get('core_traits') and not material.get('quote_window') and
+                    not three_way_route.public_queries(tasks) and
+                    not any(r['selected_effect'] in ('end_exchange','unavailable') for r in requests))
+                if use_stance:
+                    stance_skip=dialogue_stance.unavailable_reason(self,db,turn,base)
+                    use_stance=stance_skip is None
+                if requests:
+                    state['requested_actions']=requests
+                    rendering=db.execute("SELECT json_extract(source_json,'$.writer_render_contract') FROM private_reply_source_sets WHERE turn_id=?",(tid,)).fetchone()[0]
+                    if rendering:
+                        operations,_=source_plan.receipt(db,tid,source_plan.OPERATION,source_plan.enrolled(db,tid))
+                        forced=conversation_actions.forced_action(requests,operations)
+                        if forced:
+                            action_options=[forced]
+        if sourced:
+            # Dialogue keeps its speaker labels. The local source decision already selects the historical evidence.
+            groups={'current':[]}
+            options=material['character']
+            if options:
+                groups['character']=options
+            if research and 'lookup' in state:
+                state['lookup']['conversation_sources']=[{'state':r.get('result',r['state']),
+                    'roles':[s['role'] for s in r.get('sources',())]} for r in research.get('transcript_receipts',())]
+        else:
+            groups={'current':[], 'recent':recent, 'memory':material['memories'],'character':material['character']}
+            options=list(dict.fromkeys(recent+material['memories']+material['character']))
+            groups['combined']=options
         groups.update({i:[i] for i in options})
         styles={'profile':material['persona']['expression']['style']}
         variations=getattr(self.providers,'styles',{}).get(base['persona'],{})
@@ -439,20 +605,31 @@ class OrdinaryReply:
         traits=material['persona']['core'].get('core_traits',[])
         stances={str(i):value for i,value in enumerate(traits)}
         stances['neutral']=None
+        async def pick_stance():
+            if use_stance:
+                iterations['J2.stance']=0
+                selected,marker=await dialogue_stance.choose(self,turn,base,material)
+                return selected,selected if marker['passage'] is not None else None,marker
+            style_key=await decide('J2.stance',state|{'stances':stances},stances)
+            return stances[style_key] or style_key,stances[style_key],None
         choices=await asyncio.gather(
-            decide('J2.action',state,sorted(ACTIONS)),
-            decide('J2.stance',state|{'stances':stances},stances),
+            decide('J2.action',state,action_options),
+            pick_stance(),
             decide('J2.task',state,('none','open','closed')),
             decide('J3',{'current':initial['current'],'targets':targets,'candidates':[rows[i] for i in options],
                          'repair':reason},groups), return_exceptions=True)
         errors=[choice for choice in choices if isinstance(choice,BaseException)]
         if errors:
             raise next((exc for exc in errors if not isinstance(exc,PrivateTransportParked)),errors[0])
-        action,stance,task,selection=choices
+        action,(stance,boundary_stance,stance_proof),task,selection=choices
+        context_proof=None
+        if stance_proof:
+            from . import dialogue_continuity
+            context_proof=await dialogue_continuity.prepare(self,turn,base,material)
         style='profile' if not variations else await decide('J2.style',state|{'action':action,'styles':styles},styles)
         required_facts=refs+material.get('quoted_memories',[])
         facts=list(dict.fromkeys(required_facts+groups[selection]))
-        boundary=state|{'action':action,'task':task,'facts':[rows[i] for i in facts],'stance':stances[stance]}
+        boundary=state|{'action':action,'task':task,'facts':[rows[i] for i in facts],'stance':boundary_stance}
         modes=['chat','short_answer']
         if material.get('quote_window') and getattr(self.providers, 'conversation_systems', None):
             from .private_lookup import explicit_long
@@ -467,11 +644,19 @@ class OrdinaryReply:
                 modes.append('long_detail')
         mode=await decide('J6.mode',boundary,tuple(modes))
         ending=await decide('J6.ending',boundary,('stop','clarify') if action=='clarify' else ('stop',))
-        decision={'targets':targets,'action':action,'stance':stances[stance] or stance,'style':styles[style],
+        decision={'targets':targets,'action':action,'stance':stance,'style':styles[style],
                   'facts':facts,'mode':mode,'ending':ending}
         proof={'base':fingerprint(base),'draft':draft,'references':refs,'task':task,'repair_reason':reason,
                'provider_version':self.providers.version,
                'selected':selected_proof(material,list(dict.fromkeys(targets+facts)))}
+        if richer:
+            proof.update(recent_exchanges=context_groups,requested_actions=requests)
+        if stance_proof is not None:
+            proof['dialogue_stance']=stance_proof
+        elif stance_skip:
+            proof['dialogue_stance_unavailable']=stance_skip
+        if context_proof is not None:
+            proof['context_lineage']=context_proof
         if 'message_time_bindings' in material and not (scoped_search and base['phase']=='search_notice'):
             times = material['message_time_bindings']
             omitted = excluded | omitted_notices
@@ -500,6 +685,11 @@ class OrdinaryReply:
             root,now,live=self._snapshot(db,tid,base['phase'])
             if now!=base or material!=live:
                 raise RuntimeErrorBase('private_reply_decision_stale')
+            from .chat_record_links import id_of
+            proof['chat_archive_id']=id_of(db)
+            if base['phase']=='main' and dialogue_stance.frozen_set(db,tid).get('writer_input_layout'):
+                from . import reply_presentation
+                proof['presentation_input']=reply_presentation.capture(db,root,base,live)
             if (base['phase']=='search_notice' and root['channel']=='desktop'
                     and getattr(self.providers,'recent_notice_model',lambda:None)()):
                 _,proof['recent_notice']=self._recent_notice(db,root,base,proof)
@@ -521,7 +711,8 @@ class OrdinaryReply:
         return decision,proof
 
     def validate_publication(self,db,turn,unit):
-        record = db.execute("""SELECT a.body,a.body_sha256,d.contract_json FROM private_reply_attempts a
+        record = db.execute("""SELECT a.body,a.body_sha256,a.usage_json,d.contract_json,d.decision_json
+            FROM private_reply_attempts a
             JOIN private_reply_decisions d ON d.id=a.decision_id
             WHERE a.id=? AND a.turn_id=? AND a.phase=? AND a.draft=0 AND a.state='received'""",
             (unit['source_id'],turn['id'],unit['phase'])).fetchone()
@@ -537,6 +728,15 @@ class OrdinaryReply:
         actual=self.extend_contract(db,root,base,bound['ordinary'])
         if fingerprint(actual)!=fingerprint(bound):
             raise RuntimeErrorBase('private_reply_decision_stale')
+        from . import role_authority
+        if role_authority.required(base,self.providers):
+            try:
+                usage=json.loads(record['usage_json'] or '{}')
+                decision=json.loads(record['decision_json'])
+            except (TypeError,ValueError):
+                raise RuntimeErrorBase('private_writer_identity_receipt_changed') from None
+            role=self.writer_authority(db,root,base,decision,bound['ordinary'])['_reviewed_role']
+            role_authority.require_receipt(role,usage)
         return root
 
     def publish(self,db,turn,attempt,decision,*,enforce_bubble_limit=True,conversation=False):
@@ -544,9 +744,8 @@ class OrdinaryReply:
         unit=outlet._register(db,turn,attempt['phase'],SOURCE,attempt['id'],attempt['body_sha256'],attempt['body'],
                               {},{},{'logical_attempt_id':attempt['id'],'details':{}})
         from .expression_utterance_publication import SpeechPublication
-        frames=[] if conversation else short_frames(attempt['body'],decision['mode']=='chat')
-        presented=SpeechPublication(outlet).publish(db,unit,SOURCE,attempt['body'],frames,'private_review_accepted',
-                                         enforce_bubble_limit=enforce_bubble_limit,conversation=conversation)
+        presented=SpeechPublication(outlet).publish(db,unit,SOURCE,attempt['body'],None,'private_review_accepted',
+            enforce_bubble_limit=enforce_bubble_limit,conversation=conversation,split_chat=decision['mode']=='chat')
         if presented['state']=='complete':
             return attempt['phase']!='main'
         db.execute("UPDATE turns SET status='running',error_code=NULL WHERE id=?",(turn['id'],))
@@ -599,11 +798,15 @@ class OrdinaryReply:
             if unconfirmed_dispatch(db,tid):
                 raise RuntimeErrorBase('reply_dispatch_unknown')
             turn,base,material=self._snapshot(db,tid)
+            from . import role_authority
+            if role_authority.required(base,self.providers):
+                role_authority.project(self.entry.config,base,self.providers,turn)
             if db.execute("""SELECT 1 FROM turns WHERE session_id=? AND rowid<(SELECT rowid FROM turns WHERE id=?)
                     AND status IN ('queued','running') AND cancelled_at IS NULL""",(turn['session_id'],tid)).fetchone():
                 return
         research=None
-        if base['route']==RESEARCH and not base.get('knowledge_disabled'):
+        if base['route']==RESEARCH and (not base.get('knowledge_disabled') or
+                three_way_route.requested(self.providers,base) and base.get('qq_origin')):
             if not getattr(self.providers,'retrieval_spec',None):
                 raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
             from .private_lookup import prepare

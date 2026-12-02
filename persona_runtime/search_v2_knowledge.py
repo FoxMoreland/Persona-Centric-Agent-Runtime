@@ -49,7 +49,9 @@ def _scope(db, flow, turn, base, items):
     from . import private_lookup, single_retrieval, public_lookup, session_privacy
 
     tid = turn['id']
-    if turn['channel'] != 'desktop' or public_lookup.active(db, tid):
+    if (turn['channel']!='desktop' and (turn['channel']!='qq' or base.get('knowledge_disabled')
+            or not json.loads(turn['context_policy_snapshot'] or '{}').get('qq_public_lookup'))
+            or public_lookup.active(db, tid)):
         raise RuntimeErrorBase('search_v2_knowledge_scope_changed')
     batch = single_retrieval.saved(db, tid, 'batch')
     if (not batch or items != batch['items'] or not batch['scope']['enabled']
@@ -181,7 +183,8 @@ async def acquire_formal(flow, turn, base, items):
     with flow.store.connection() as db:
         row = db.execute("""SELECT attempt_id,request_hash,result_json FROM private_reply_nodes
             WHERE turn_id=? AND draft=0 AND node='J4' AND state='received'""", (tid,)).fetchone()
-        if not row or json.loads(row['result_json']) != 'retrieve':
+        from .three_way_route import allows_web
+        if not row or not allows_web(db,turn,base):
             raise RuntimeErrorBase('search_v2_jev_receipt_required')
         decision_hash = fingerprint(dict(row))
 
@@ -336,7 +339,9 @@ def _live_base(db, config, owner):
 
     cfg = config.load()
     pid, sid, instance = owner['persona'], owner['session'], owner['instance']
-    if cfg['instance_id'] != instance or not local_knowledge.enabled(db, pid):
+    session=db.execute('SELECT channel FROM session_lifecycle WHERE session_id=?',(sid,)).fetchone()
+    channel=session[0] if session else 'desktop'
+    if cfg['instance_id'] != instance or not local_knowledge.enabled(db,pid,channel):
         return None
     try:
         consent = session_privacy.current(db, config, cfg, pid, sid, session_privacy.recipients(config,cfg))
@@ -347,7 +352,13 @@ def _live_base(db, config, owner):
     if (not consent['enabled'] or consent['revision'] != owner['consent_revision']
             or consent['recipient_hash'] != owner['recipient_hash'] or scope != owner['public_scope']):
         return None
-    return {'instance':instance,'consent':consent}
+    live={'instance':instance,'consent':consent}
+    if channel=='qq':
+        from .qq_native_reply import public_lookup_enabled
+        if not public_lookup_enabled(config.paths,cfg,pid,sid):
+            return None
+        live['qq_origin']={'bot':cfg['bot_qq'],'sender':cfg['owner_qq']}
+    return live
 
 
 def read_brief(db, config, pid, sid, tid):

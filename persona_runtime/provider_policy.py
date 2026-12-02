@@ -24,8 +24,8 @@ def is_private_compatible_writer(model):
 
 
 def is_openrouter_writer(model):
-    from .main_reply import URL, MODEL
-    return (model.get('base_url'), model.get('name')) == (URL, MODEL)
+    from .main_reply import URL, RESPONSE_MODELS
+    return model.get('base_url')==URL and model.get('name') in RESPONSE_MODELS
 
 
 def is_official_deepseek(model):

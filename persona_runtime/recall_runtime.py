@@ -89,12 +89,16 @@ def validate(db,turn,meta):
 
 def render(items,db=None,*,delivery_times=False):
     if not items:return ''
+    from .message_origin import event_origins
+    origins=event_origins(db,(i['source_id'] for i in items if i['kind']=='dialogue')) if db is not None else {}
     lines=['\n本轮相关的既有资料（按其来源理解，不把人物自己的发言当作用户事实）：']
     for item in items:
         label={'memory':'已有记忆','dialogue':'原始交流片段','native':'先前取得的公开资料'}[item['kind']]
         source_label={'user_statement':'用户当时说的话','assistant_statement':'人物当时说的话',
             'user_memory':'有来源的记忆','user_correction':'用户更正'}.get(item['source_type'],'参考材料')
         lines.append(label+'（'+source_label+'）：\n'+item['text'])
+        if item['kind']=='dialogue' and item['source_id'] in origins:
+            lines.append(encoded({'message_origin':origins[item['source_id']]}))
         if db is not None and delivery_times and item['kind']=='dialogue':
             from .message_time import event_times, wire_times
             eid = item['source_id']
@@ -119,7 +123,7 @@ def project(items,db):
         if item['kind']!='memory':continue
         row=db.execute('SELECT source_event_id FROM memories WHERE id=?',(item['source_id'],)).fetchone()
         if row:
-            event=db.execute('SELECT text FROM events WHERE id=?',(row[0],)).fetchone()
+            event=db.execute('SELECT text FROM temp.chat_history_events WHERE id=?',(row[0],)).fetchone()
             if event and event[0].strip()==item['text'].strip():duplicates.add(row[0])
     return [i for i in items if not (i['kind']=='dialogue' and i['source_id'] in duplicates)]
 
@@ -221,7 +225,7 @@ class RecallRuntime:
                             parts.append(excerpt[-2048:])
                         continue
                     parts.append(input_text(db,prior)[:1024])
-                    reply=db.execute('SELECT text FROM events WHERE id=?',(prior['reply_event_id'],)).fetchone()
+                    reply=db.execute('SELECT text FROM temp.chat_history_events WHERE id=?',(prior['reply_event_id'],)).fetchone()
                     if reply:parts.append(reply[0][:1024])
             query_lexical=query_terms(db,selected,parts)
             question='\n'.join(parts)
