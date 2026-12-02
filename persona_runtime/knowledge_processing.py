@@ -75,7 +75,15 @@ class KnowledgeProcessing:
     def _grant(self,db,turn,policy,inputs,stage=None,*,native_route=None,community_search_protocol=None):
         from .knowledge_service import read,POLICY
         from .private_personas import guard_cloud_dispatch
+        from .community_lookup import ANDROID_DECISION, android_decision_input
         current=read(db,'processing.'+turn['persona_id'],self.defaults())
+        if community_search_protocol == ANDROID_DECISION:
+            expected = android_decision_input(db, turn)
+            if (stage != "conversation_web_decision" or current != policy
+                    or expected is None or inputs != expected):
+                raise RuntimeErrorBase("native_public_task_scope_changed")
+            self.engine.routing.grant(turn["persona_id"], db=db)
+            return
         if community_search_protocol is not None:
             from .community_lookup import AUTOMATIC, automatic_request, require_consent, require_decision
             request = automatic_request(db, turn, self.native)
@@ -250,7 +258,8 @@ class KnowledgeProcessing:
         if data['stage']=='conversation_web_decision':
             from .knowledge_routing import binding
             if binding(self.engine.routing.model())!=data.get('decision_binding'):raise RuntimeErrorBase('organization_model_changed')
-        self.tools.check(db,dict(turn),data)
+        else:
+            self.tools.check(db,dict(turn),data)
     def published(self,db,task,payload,response,audit):
         output=(self.search_notice.publish(db,task,payload,response,audit) if payload['knowledge_processing']['stage']=='conversation_search_notice'
             else self.native.accept(db,task,payload,response,audit) if payload['knowledge_processing']['stage']=='conversation_native'
@@ -262,7 +271,17 @@ class KnowledgeProcessing:
             return {'state':'disabled','evidence':[]}
         from .knowledge_service import read
         from .community import enabled as community_enabled
-        from .community_lookup import automatic_request, task_for_turn
+        from .community_lookup import (
+            ANDROID_DECISION, android_decision_input, android_decision_only, automatic_request, task_for_turn,
+        )
+        if android_decision_only():
+            with self.store.connection() as db:
+                decision_input = android_decision_input(db, turn)
+            if decision_input is not None:
+                decision, _ = self._community_web_decision(turn, decision_input, ANDROID_DECISION)
+                if decision.get("need_web") is True:
+                    raise RuntimeErrorBase("community_search_unavailable")
+            return {"state": "disabled", "evidence": []}
         if community_enabled():
             with self.store.connection() as db:
                 task = task_for_turn(db, turn)
@@ -286,16 +305,18 @@ class KnowledgeProcessing:
 
     def _community_automatic_search(self, turn, decision_input, search_input):
         from .community_lookup import AUTOMATIC
-        try:
-            decision, task_id = self._call(turn, "conversation_web_decision", decision_input,
-                                           community_search_protocol=AUTOMATIC)
-        except RuntimeErrorBase as error:
-            if str(error) in ("knowledge_prior_execution_requires_review", "knowledge_request_inactive", "knowledge_stopped"):
-                raise
-            return {"state": "disabled", "evidence": []}
+        decision, task_id = self._community_web_decision(turn, decision_input, AUTOMATIC)
         if decision.get("need_web") is not True:
             return {"state": "disabled", "evidence": []}
         return self._community_search(turn, search_input | {"decision_task_id": task_id}, protocol=AUTOMATIC)
+
+    def _community_web_decision(self, turn, decision_input, protocol):
+        try:
+            return self._call(turn, "conversation_web_decision", decision_input, community_search_protocol=protocol)
+        except RuntimeErrorBase as error:
+            if str(error) in ("knowledge_prior_execution_requires_review", "knowledge_request_inactive", "knowledge_stopped"):
+                raise
+            return {}, None
 
     def _community_search(self, turn, inputs, *, protocol=None):
         from .community import public_search_enabled

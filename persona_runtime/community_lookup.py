@@ -7,6 +7,7 @@ from .sessions import owned
 
 PROTOCOL = "community-explicit-search-v1"
 AUTOMATIC = "community-automatic-search-v1"
+ANDROID_DECISION = "community-android-web-decision-v1"
 PROTOCOLS = (PROTOCOL, AUTOMATIC)
 ENDPOINT = "https://api.deepseek.com/v1/tools/search"
 
@@ -108,6 +109,37 @@ def automatic_consent(db, config, pid, sid):
         return None
     if grant["enabled"]:
         return {key: grant[key] for key in ("revision", "recipient_hash")}
+
+
+def android_decision_only():
+    from . import android_platform, community
+
+    return android_platform.IS_ANDROID and community.enabled() and not community.public_search_enabled()
+
+
+def android_decision_input(db, turn):
+    from datetime import datetime, timedelta, timezone
+    from .community_decisions import TURN
+    from .knowledge_native import public_query_span
+    from .knowledge_web_decision import NATIVE_DECISION_PROFILE
+    from .models import PRIVATE_CHAT, persona_chat_mode
+    from .scene_policy import read
+    from .turn_input import load_turn_input, render_input
+
+    if not android_decision_only() or turn["channel"] != "desktop":
+        return None
+    if persona_chat_mode(db, turn["persona_id"]) != PRIVATE_CHAT or not read(db, TURN + turn["id"]):
+        return None
+    members = load_turn_input(db, turn)
+    if not members or any(member["role"] != "user" or db.execute(
+            "SELECT 1 FROM source_exclusions WHERE event_id=?", (member["id"],)).fetchone() for member in members):
+        return None
+    today = datetime.fromisoformat(turn["created_at"]).astimezone(timezone(timedelta(hours=8))).date().isoformat()
+    return {"question": render_input(members, bool(turn.get("input_batch_id"))), "recent_context": [], "today": today,
+            "decision_profile": NATIVE_DECISION_PROFILE,
+            "explicit_public_query_requested": any(public_query_span(member["text"]) is not None for member in members),
+            "public_task_available": False, "available_sources": [], "cached_public_notes": "",
+            "cached_notes_available": False}
 
 
 def automatic_request(db, turn, native):

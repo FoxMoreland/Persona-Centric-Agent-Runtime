@@ -2453,6 +2453,7 @@ window.pcarLive = (() => {
         desktop_storage_wait:"消息已保存，正在等待本机恢复写入。",
         local_knowledge_store_unavailable:"本机知识资料暂时无法读取，本轮消息已保留。",
         local_knowledge_embedding_unavailable:"本机语义检索模型暂时不可用，本轮消息已保留。",
+        community_search_unavailable:"当前 Android 版暂不支持联网检索，无法替你查询。",
         knowledge_study_failed:"资料已查回，整理请求失败，可查看本轮资料。",
         knowledge_study_unknown:"资料已查回，整理请求的回执待核对。",
         knowledge_study_input_too_large:"资料已查回，整理模型本次可接收的空间不足。可查看本轮资料。",

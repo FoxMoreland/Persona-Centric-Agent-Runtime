@@ -92,10 +92,10 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
         return update(self.store, self.config, self.pid, self.sid, enabled, current["revision"],
                       current["recipient_hash"], identifier(), protocol)
 
-    async def submit(self, grant=None):
+    async def submit(self, grant=None, *, text="101 102 103"):
         task = ({"question":"102", "request_search":True, "community_consent":{
             "revision":grant["revision"], "recipient_hash":grant["recipient_hash"]}} if grant else None)
-        turn = await self.chat.submit("desktop", "101 102 103", identifier(),
+        turn = await self.chat.submit("desktop", text, identifier(),
                                       session_id=self.sid, persona_id=self.pid, public_task=task)
         await asyncio.wait_for(self.chat.wait(), 14)
         return self.chat.get(turn["id"])
@@ -223,7 +223,6 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
 
         with patch("persona_runtime.community.public_search_enabled", return_value=True):
             self.grant(protocol=AUTOMATIC)
-        self.choice = "web"
         with patch("persona_runtime.android_platform.IS_ANDROID", True):
             grant = status(self.store, self.config, self.pid, self.sid)["community_auto_search"]
             self.assertFalse(grant["available"])
@@ -234,5 +233,48 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ModelError, "community_search_unavailable"):
                 await ChatCompletionsClient().complete(
                     self.config.load()["native_web_model"] | {"_native_web_profile": {}}, [])
+        self.assertEqual(len(self.decisions), 1)
+        self.assertFalse(self.decisions[0]["public_task_available"])
+        self.assertEqual(self.calls, [])
+
+    async def test_android_web_decision_refuses_before_notice_or_main_reply(self):
+        self.choice = "web"
+        question = "帮我查一下K44 A1"
+        with patch("persona_runtime.android_platform.IS_ANDROID", True):
+            turn = await self.submit(text=question)
+        self.assertEqual(turn["error_code"], "community_search_unavailable")
+        self.assertFalse(turn["reply_event_id"])
+        self.assertFalse(turn["search_notice"])
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.reply_inputs, [])
+        decision, = self.decisions
+        self.assertEqual(decision["question"], question)
+        self.assertTrue(decision["explicit_public_query_requested"])
+        self.assertFalse(decision["public_task_available"])
+        self.assertEqual(decision["recent_context"], [])
+        self.assertTrue(decision["question_messages"][0]["message_origin"])
+
+    async def test_android_jev_web_decision_also_refuses(self):
+        from persona_runtime.community_jev import Settings
+        from tests.test_community_jev import Endpoint
+
+        calls = []
+        def endpoint(model):
+            return Endpoint(model, calls, [])
+
+        settings = Settings(self.store, self.config, transport=endpoint)
+        checked = await settings.check("https://example.test/api", "jev-1.14", "202", 0)
+        settings.activate(checked["token"], 0)
+        grant = settings.status(self.pid, self.sid)["session"]
+        self.assertTrue(settings.grant(self.pid, self.sid, True, grant["revision"], grant["recipient"])["authorized"])
+        self.chat.decision_providers.transport = endpoint
+        calls.clear()
+
+        with patch("persona_runtime.android_platform.IS_ANDROID", True):
+            turn = await self.submit(text="帮我查一下K44 A1")
+        self.assertEqual(turn["error_code"], "community_search_unavailable")
+        self.assertFalse(turn["search_notice"])
+        self.assertEqual(len(calls), 1)
         self.assertEqual(self.decisions, [])
         self.assertEqual(self.calls, [])
+        self.assertEqual(self.reply_inputs, [])
