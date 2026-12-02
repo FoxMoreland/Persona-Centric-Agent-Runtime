@@ -38,9 +38,9 @@ PCAR（Persona-Centric Agent Runtime）是一款开源桌面 AI 伴侣工作台�
 
 ## 下载与开始
 
-Android 当前公开版为 1.4.2。此分支的 Android 1.5.0 是已构建并通过模拟器覆盖安装的候选版。Windows 的公开版为 1.5.0。安装后在「DeepSeek 官方连接」设置自己的 API Key。Windows 1.5.0 使用独立数据目录，可用角色包带入旧聊天和角色。
+两端均使用 1.6.0 正式安装包。安装后在「DeepSeek 官方连接」设置自己的 API Key。Android 新版从独立空库启动，旧会话、摘要及长期记忆不支持同步迁移。
 
-[Windows x64 安装程序](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.5.0/PCAR-1.5.0-Windows-x64-Setup.exe) · [Android ARM64 APK](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.4.2/PCAR-1.4.2-Android-arm64.apk) · [使用指南](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/user/社区版.md) · [发行版本与源码对照](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/product/release-version-index.md)
+[Windows x64 安装程序](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0/PCAR-1.6.0-Windows-x64-Setup.exe) · [Android ARM64 APK](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) · [使用指南](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/user/社区版.md) · [发行版本与源码对照](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/product/release-version-index.md)
 
 
 ## 远期愿景
