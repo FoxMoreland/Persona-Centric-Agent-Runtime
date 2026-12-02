@@ -1,10 +1,18 @@
 # 当前项目状态
 
-## 当前社区源码基线
+## 当前发行与开发状态
 
-当前社区开发使用配置结构 4、运行结构 41 和独立聊天库结构 6。旧库不兼容，从独立空库启动。Android 联网检索及临时搜索库保持停止，现行拒绝检索的首条提示保留。
+Android **1.6.0** 已正式发布，社区源码采用配置结构 4、运行库结构 41 和独立聊天库结构 6。新版从独立空库启动，旧库不兼容，旧会话、摘要及长期记忆不支持同步迁移。 Android 提供本地检索。公共联网检索、Search／Fetch 和临时搜索库保持关闭。需要联网时直接拒绝，停止在查前预告和主回复派发之前。 [Android 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
-下方保留历史开发记录。
+QQ 研发已于 2026-11-27 在内测线恢复。Android 1.6.0 社区版的产品范围不包含 QQ 集成。
+
+SnowLuma 隔离桥接用于已签收的指定私聊传输与平台回执。群聊、QQ 联网、本地知识库同步、主动外发及正式生产仍按各自窗口、环境及用途另行授权和验收。 [原恢复公告](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/21f024fb8df1dec433dcae00768e008d2c4445f1/docs/acceptance/QQ-%E5%9F%BA%E7%A1%80%E6%9C%8D%E5%8A%A1%E5%86%85%E9%83%A8%E6%B5%8B%E8%AF%95%E7%89%88-20261127.md) · [QQ 分支状态](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/qq-owner-299/docs/STATUS.md)
+
+[共同开发基线](development-baseline.md) · [本分支交接](HANDOFF.md)
+
+## 历史记录
+
+以下内容保留原记录时点。旧授权、待办和施工计划仅供查档。
 
 ## 2026-11-29 开发基线
 

@@ -1,4 +1,12 @@
-# QQ接口开发暂停政策
+# QQ 接入定位与研发政策
+
+## 2026-12-02 现行接入范围
+
+QQ 研发已于 2026-11-27 在内测线恢复。Android 1.6.0 社区版的产品范围不包含 QQ 集成。
+
+SnowLuma 隔离桥接用于已签收的指定私聊传输与平台回执。群聊、QQ 联网、本地知识库同步、主动外发及正式生产仍按各自窗口、环境及用途另行授权和验收。 [原恢复公告](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/21f024fb8df1dec433dcae00768e008d2c4445f1/docs/acceptance/QQ-%E5%9F%BA%E7%A1%80%E6%9C%8D%E5%8A%A1%E5%86%85%E9%83%A8%E6%B5%8B%E8%AF%95%E7%89%88-20261127.md) · [QQ 分支状态](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/qq-owner-299/docs/STATUS.md)
+
+本轮文件校正授权限于文档。以下为原时点的研发决定。
 
 ## 2026-11-17 条件恢复路线研究
 

@@ -1,10 +1,17 @@
 # 当前交接 · 正式工作台与 G-Auto
 
-## 当前社区源码基线
+## 当前交接入口
 
-当前社区开发使用配置结构 4、运行结构 41 和独立聊天库结构 6。旧库不兼容，从独立空库启动。Android 联网检索及临时搜索库保持停止，现行拒绝检索的首条提示保留。
+- 本次工作树位于 PCAR 工作区的 worktrees/community-structure41-android。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [本轮同步起点 HEAD](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/9e942ce239bd10dd56fbd5d06d83bb144f0ebd05)
+- 已完成事项。Android 1.6.0 已用原签名发行。已发布安装包与后续开发分支区分记录，公共联网检索保持关闭。
+- 待处理范围。无本轮产品待办，恢复 Search／Fetch 或公共联网检索需另行授权。
+- 本轮授权限文档、开发约定和交付元数据。历史记录中的批准仍绑定原时点、版本及用途。
 
-下方保留历史开发记录。
+[当前状态](STATUS.md) · [共同开发基线](development-baseline.md)
+
+## 历史记录
+
+以下内容保留原记录时点。旧授权、待办和施工计划仅供查档。
 
 ## 2026-11-29 开发基线
 
