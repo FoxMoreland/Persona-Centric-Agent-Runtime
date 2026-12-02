@@ -23,7 +23,8 @@ class AnnouncementTests(unittest.TestCase):
                         return_value=metadata | {"version": self.version})
         version.start()
         self.addCleanup(version.stop)
-        self.current = "release-" + self.version
+        platform_id = "release-" + self.version + "-windows"
+        self.current = platform_id if platform_id in bundled else "release-" + self.version
         self.today = datetime.now(timezone(timedelta(hours=8))).date()
         self.notices = Notices(self.home, "windows")
 

@@ -147,9 +147,13 @@ def rows(db, config, owner, *, as_of=None, ids=None):
     seen=set()
     denied=set()
     readable={}
-    for row in db.execute("""SELECT r.*, w.job,w.start,w.end,w.prior,j.owner,j.event,j.sources,e.text
+    from .output_history import source_sql
+    from .chat_record_store import ready
+    ready(db)
+    for row in db.execute(f"""SELECT r.*, w.job,w.start,w.end,w.prior,j.owner,j.event,j.sources,o.body AS text
           FROM answer_knowledge_revisions r JOIN answer_knowledge_witnesses w ON w.revision=r.id
-          JOIN answer_knowledge_jobs j ON j.turn=w.job JOIN events e ON e.id=j.event
+          JOIN answer_knowledge_jobs j ON j.turn=w.job JOIN temp.chat_history_events e ON e.id=j.event
+          JOIN {source_sql(db)} o ON o.turn_id=j.turn AND o.publication_id=j.publication AND o.event_id=e.id
           WHERE r.instance=? AND r.persona=? AND r.audience=? AND r.created<=?
           AND unixepoch(e.created_at)<=? AND NOT EXISTS(SELECT 1 FROM turns t WHERE t.id=j.turn AND t.cancelled_at IS NOT NULL)
           AND NOT EXISTS (SELECT 1 FROM source_exclusions x WHERE x.event_id=j.event)
@@ -181,6 +185,10 @@ def rows(db, config, owner, *, as_of=None, ids=None):
                         'url':None,'source_ids':[],'index_labels':[identity[1],identity[2]],
                         '_observed':row['created'],'_age':(anchor,.65)})
     visible=[r for r in results if r['id'] not in denied]
+    from .message_origin import event_origins
+    origins=event_origins(db,(r['answer_event'] for r in visible))
+    for item in visible:
+        item['message_origin']=origins[item['answer_event']]
     if allowed is not None:
         return visible
     choices={r['id'] for r in visible}
@@ -204,7 +212,7 @@ def owner_for(flow,db,turn,base):
             'public_scope':scope}
 
 
-async def context_for(flow,turn,base,query):
+async def context_for(flow,turn,base,query,*,query_messages=None):
     from . import semantic_knowledge
     from .knowledge_filing import query_cutoff
     from .knowledge_revisions import query_parts
@@ -223,7 +231,7 @@ async def context_for(flow,turn,base,query):
             available=[row for row in available if not versions.isdisjoint(query_parts(
                 row['topic']+' '+row['conditions']+' '+row['text'])[0])]
         try:
-            ranked=await asyncio.to_thread(semantic_knowledge.rank,flow.store.paths,query,available,limit=3)
+            ranked=await asyncio.to_thread(semantic_knowledge.rank,flow.store.paths,query,available,limit=3,query_messages=query_messages)
         except RuntimeErrorBase as exc:
             if str(exc)!='local_knowledge_embedding_unavailable':
                 raise
@@ -259,7 +267,7 @@ def writer_context(db,config,research):
     if not owner or not _current_owner(db,config,owner):
         return []
     current=rows(db,config,owner,as_of=research.get('answer_as_of'),ids=research['answered_ids'])
-    return [{k:r[k] for k in ('id','text','topic','conditions','date','verified_at','answer_event')} for r in current]
+    return [{k:r[k] for k in ('id','text','topic','conditions','date','verified_at','answer_event','message_origin')} for r in current]
 
 
 def recent_sources(db, config, owner, query, home):
@@ -445,7 +453,9 @@ async def tick(engine):
         enabled,raw=db.execute('SELECT enabled,raw_recall FROM web_filing_settings').fetchone()
         if not enabled or raw or search_in_progress(db):
             return
-        job=db.execute("""SELECT j.*,e.text,e.created_at AS presented_at FROM answer_knowledge_jobs j JOIN events e ON e.id=j.event
+        from .chat_record_store import ready
+        ready(db)
+        job=db.execute("""SELECT j.*,e.text,e.created_at AS presented_at FROM answer_knowledge_jobs j JOIN temp.chat_history_events e ON e.id=j.event
             WHERE j.state IN ('sending','pending','received') ORDER BY (j.state!='sending'),(j.state!='received'),j.rowid LIMIT 1""").fetchone()
         if not job:
             from .knowledge_filing import MANUAL_REQUEST
@@ -475,16 +485,23 @@ async def tick(engine):
         topic_units=terms(job['topic'])
         candidates=rows(db,engine.config,owner)
         previous=sorted(candidates,key=lambda row:-len(terms(row['topic']) & topic_units))[:8]
-        packet={'body':job['text'],'topic':job['topic'],'sources':json.loads(job['sources']),
-                'previous':[{'id':row['id'],'text':row['text'],'topic':row['topic']} for row in previous],
+        from .message_origin import event_origins
+        packet={'body':job['text'],'body_origin':event_origins(db,[job['event']])[job['event']],
+                'topic':job['topic'],'sources':json.loads(job['sources']),
+                'previous':[{k:row[k] for k in ('id','text','topic','message_origin')} for row in previous],
                 'mode':job['mode']}
         messages=[{'role':'system','content':system},{'role':'user','content':encoded(packet)}]
         wire,_=build_request(model,messages)
         signature=fingerprint(wire)
         if job['state']=='received':
             if job['input_digest']!=signature:
-                db.execute("UPDATE answer_knowledge_jobs SET state='unavailable',raw=NULL,error='stale_input' WHERE turn=?",(job['turn'],))
-                return
+                # Already-received older bytes can be consumed once without sending a second request.
+                legacy={k:v for k,v in packet.items() if k!='body_origin'}
+                legacy['previous']=[{k:v for k,v in row.items() if k!='message_origin'} for row in legacy['previous']]
+                old_wire,_=build_request(model,[messages[0],{'role':'user','content':encoded(legacy)}])
+                if fingerprint(old_wire)!=job['input_digest']:
+                    db.execute("UPDATE answer_knowledge_jobs SET state='unavailable',raw=NULL,error='stale_input' WHERE turn=?",(job['turn'],))
+                    return
             saved=attachment(dbstore.paths.home,job['turn'],'extraction')
             if not saved:
                 db.execute("UPDATE answer_knowledge_jobs SET state='failed',error='extraction_expired' WHERE turn=?",(job['turn'],))

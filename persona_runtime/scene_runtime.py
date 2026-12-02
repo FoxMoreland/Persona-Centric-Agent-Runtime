@@ -122,6 +122,10 @@ class SceneRuntime:
         for event in load_turn_input(db,turn):
             add(event,'current',5,'user')
         require(any('current' in row['origins'] for row in ordered.values()),'current_input_missing')
+        from .message_origin import event_origins
+        origins=event_origins(db,ids_by_seq.values())
+        for seq,item in ordered.items():
+            item['message_origin']=origins[ids_by_seq[seq]]
         from . import message_time
         if message_time.enabled(turn):
             stamps = message_time.event_times(db, ids_by_seq.values())

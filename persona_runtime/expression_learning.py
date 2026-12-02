@@ -21,7 +21,9 @@ def learning_messages(sources):
         raise ExpressionAssetError('expression_learning_prompt_boundary_changed')
     template = PROMPT.replace(optional, 'source_id 必须是本次原文片段的有效整数 id；没有对应原文依据的条目不输出。', 1)
     template = template.replace('{{', '{').replace('}}', '}')
-    items = [{'id': index, 'text': value['body']} for index, value in enumerate(sources, 1)]
+    items = [{'id': index, 'text': value['body'],
+              **({'message_origin':value['message_origin']} if 'message_origin' in value else {})}
+             for index,value in enumerate(sources,1)]
     return [{'role': 'system', 'content': '输出一个严格JSON对象。\n' + template},
             {'role': 'user', 'content': json.dumps(items, ensure_ascii=False)},
             {'role': 'user', 'content': '依据以上原文提取表达方式，返回包含candidates的JSON对象。'}]
@@ -195,7 +197,10 @@ class ExpressionLearning:
             fresh = dict(db.execute('SELECT * FROM expression_learning_jobs WHERE id=?', (job_id,)).fetchone())
             if fresh['state'] != 'prepared' or fresh['attempt_id']:
                 return {'id': job_id, 'state': fresh['state'], 'new_call': False}
-            try:checked_manifest(db, row['persona_id'], json.loads(row['source_manifest_json']))
+            try:
+                current_sources=checked_manifest(db,row['persona_id'],json.loads(row['source_manifest_json']))
+                if request['messages']!=learning_messages(current_sources):
+                    raise ExpressionAssetError('expression_learning_request_changed')
             except RuntimeErrorBase as error:
                 db.execute('UPDATE expression_learning_jobs SET state=\'stale\',error_code=?,result_json=? WHERE id=?',
                            (str(error), json.dumps({'status': 'source_or_policy_changed', 'proposals': []}), job_id))
@@ -287,7 +292,7 @@ class ExpressionLearning:
                 cursor = db.execute('SELECT last_seq FROM expression_learning_scan WHERE persona_id=? AND session_id=?', (persona_id, sid)).fetchone()
                 after = cursor[0] if cursor else 0
                 held = manual_pending(db, persona_id, sid)
-                events = [dict(r) for r in db.execute("""SELECT * FROM events WHERE persona_id=? AND session_id=?
+                events = [dict(r) for r in db.execute("""SELECT id,session_id,persona_id,user_id,role,text,created_at,seq FROM temp.chat_history_events WHERE persona_id=? AND session_id=?
                     AND role='user' AND seq>? AND seq<coalesce(
                         (SELECT min(e.seq) FROM input_batch_members m JOIN events e ON e.id=m.event_id
                          WHERE m.batch_id=?),9223372036854775807) ORDER BY seq LIMIT ?""",

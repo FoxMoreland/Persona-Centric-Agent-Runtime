@@ -24,6 +24,12 @@ def validate_used(conn,paths,pid,channel,knowledge):
         record_used(conn,paths,pid,channel,meta)
     # Older conversations remain conversations; no retrospective source verdict.
 def turn_usable(conn,turn_id):
+    from .chat_record_store import ready
+    ready(conn)
+    return conn.execute('SELECT 1 FROM temp.chat_history_events WHERE turn_id=? LIMIT 1',(turn_id,)).fetchone() is not None
+
+def public_turn_usable(conn,turn_id):
+    """Check an existing public-source receipt when reusing its knowledge record."""
     row=conn.execute('SELECT t.persona_id,t.channel,c.details_json,t.source_key,t.origin_json,t.session_id FROM turns t LEFT JOIN context_uses c ON c.turn_id=t.id WHERE t.id=? ORDER BY c.rowid DESC LIMIT 1',(turn_id,)).fetchone()
     if not row:return False
     if row[3].startswith('imported.'):

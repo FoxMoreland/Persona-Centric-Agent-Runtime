@@ -12,9 +12,7 @@ from .turn_input import load_turn_input
 def capture(db, turn, details):
     selected = turn_scope(db, turn)
     events = {item['id'] for item in load_turn_input(db, turn)}
-    from .knowledge_search_notice import read
-    notice = read(db, turn)
-    if notice:events.add(notice['event_id'])
+    # A progress notice is an operational receipt, outside the admitted chat originals.
     for group in details.get('history_groups', []):
         value = read_exact(db, selected, {'kind': 'turn', 'id': group['turn_id']})
         if value['status'] != 'found':raise ExpressionAssetError('expression_history_unavailable')
@@ -34,13 +32,13 @@ def capture(db, turn, details):
             events.update(item['id'] for item in value['members'] + value['replies'] if item.get('kind') != 'part')
     memories = {}
     for item in details.get('memories', []):
-        row = db.execute('SELECT * FROM memories WHERE id=?', (item['id'],)).fetchone()
+        row = db.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?', (item['id'],)).fetchone()
         if row:
             memories[item['id']] = fingerprint([row['text'], row['revision'], row['status'], row['source_event_id']])
             events.add(row['source_event_id'])
             events.update(r[0] for r in db.execute('SELECT event_id FROM memory_sources WHERE memory_id=?', (item['id'],)))
     summary = None
-    row = db.execute('SELECT * FROM summaries WHERE id=?', (details.get('summary_id'),)).fetchone()
+    row = db.execute('SELECT * FROM temp.chat_memory_summaries WHERE id=?', (details.get('summary_id'),)).fetchone()
     if row:
         events.update(json.loads(row['sources_json']))
         summary = {'id': row['id'], 'content_hash': fingerprint([row['items_json'], row['sources_json'], row['covered_json']])}
@@ -48,7 +46,7 @@ def capture(db, turn, details):
     relation_refs = frozen['relationship']['source_ids']
     hashes = {}
     for ident in sorted(events):
-        row = db.execute('SELECT * FROM events WHERE id=? AND persona_id=? AND user_id=?', (ident, turn['persona_id'], LOCAL_USER_ID)).fetchone()
+        row = db.execute('SELECT id,session_id,persona_id,user_id,role,text,created_at,seq FROM temp.chat_history_events WHERE id=? AND persona_id=? AND user_id=?', (ident, turn['persona_id'], LOCAL_USER_ID)).fetchone()
         if not row:raise ExpressionAssetError('expression_source_event_missing')
         hashes[ident] = fingerprint(dict(row))
     from .history_context import capture as capture_history
@@ -77,16 +75,16 @@ def validate(store, db, turn, context):
         raise ExpressionAssetError('expression_persona_changed')
     if source_blocked(db, proof['relationship_refs']):raise ExpressionAssetError('expression_relationship_withdrawn')
     for ident, digest in proof['events'].items():
-        row = db.execute('SELECT * FROM events WHERE id=? AND persona_id=? AND user_id=?', (ident, turn['persona_id'], LOCAL_USER_ID)).fetchone()
+        row = db.execute('SELECT id,session_id,persona_id,user_id,role,text,created_at,seq FROM temp.chat_history_events WHERE id=? AND persona_id=? AND user_id=?', (ident, turn['persona_id'], LOCAL_USER_ID)).fetchone()
         if not row or fingerprint(dict(row)) != digest or db.execute('SELECT 1 FROM source_exclusions WHERE event_id=?', (ident,)).fetchone():
             raise ExpressionAssetError('expression_source_event_changed')
     from .context_builders import memory_usable, summary_usable
     for ident, digest in proof['memories'].items():
-        row = db.execute('SELECT * FROM memories WHERE id=?', (ident,)).fetchone()
+        row = db.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?', (ident,)).fetchone()
         if not row or fingerprint([row['text'], row['revision'], row['status'], row['source_event_id']]) != digest or not memory_usable(db, turn, dict(row)):
             raise ExpressionAssetError('expression_memory_changed')
     if proof['summary']:
-        row = db.execute('SELECT * FROM summaries WHERE id=?', (proof['summary']['id'],)).fetchone()
+        row = db.execute('SELECT * FROM temp.chat_memory_summaries WHERE id=?', (proof['summary']['id'],)).fetchone()
         if not row or fingerprint([row['items_json'], row['sources_json'], row['covered_json']]) != proof['summary']['content_hash'] or not summary_usable(db, turn, row):
             raise ExpressionAssetError('expression_summary_source_changed')
     from .knowledge_service import validate_used

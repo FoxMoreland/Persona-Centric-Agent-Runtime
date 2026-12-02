@@ -49,7 +49,9 @@ class KnowledgeRouting:
         return PrivatePersonas(self.engine.store.paths).authorize_model(self.engine.store,persona_id,'knowledge_router',expected_provider,operation_id)
     async def execute(self,model,payload):
         from functools import partial
-        body=request(model,payload['knowledge_processing']['input'])
+        from .knowledge_web_decision import dialogue_input
+        with self.engine.store.connection() as db:
+            body=request(model,dialogue_input(db,payload['knowledge_processing']))
         if getattr(self,'transport',None):return await self.transport(model,body)
         router = getattr(getattr(self.engine,'chat',None),'decision_providers',None)
         tid = payload['knowledge_processing'].get('root_turn_id')

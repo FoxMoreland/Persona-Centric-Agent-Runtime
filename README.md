@@ -1,12 +1,14 @@
 # PCAR · 超级大肥鱼
 
-当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。 [开发基线与历史冻结清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development-baseline.md)
+当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，该检查点采用运行库结构 39。当前内测分支采用配置结构 4、运行库结构 41 和独立聊天库结构 6。 [开发基线与历史冻结清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development-baseline.md)
 
 **给你的 AI 伴侣，一个完整的一生。**
 
 PCAR（Persona-Centric Agent Runtime）是一款开源桌面 AI 伴侣工作台。**导入微信或 DeepSeek 的聊天记录，就能把熟悉的人设、说话习惯和旧对话带进 PCAR。**
 
 **最新公开包为 Windows 1.5.0 和 Android 1.4.2。** 打开工作台，填入一把 DeepSeek 官方 API Key，即可开始聊天或从记录建卡。
+
+本分支准备 Windows 1.6.0，运行库结构 41、独立聊天库结构 6。新版使用独立数据目录，旧数据库不兼容，旧会话、摘要及长期记忆不支持同步迁移。[Windows 1.6.0 更新公告](docs/Windows-1.6.0-更新公告.md)
 
 [Windows 1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) · [Android 1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2) · [从聊天记录自动建卡](#从聊天记录自动建卡) · [社区版使用指南](docs/user/社区版.md) · [下载与开始](#下载与开始)
 

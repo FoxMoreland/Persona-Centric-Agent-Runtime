@@ -250,7 +250,10 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(temporary_search.sources(self.paths.home, tid))
         payload = next(messages for messages in self.reply_inputs if messages[0]['content'] == system_asset('notice'))
         packet = json.loads(payload[1]['content'])
-        self.assertEqual(packet['current'], [{'role':'user','text':'101 102 103'}])
+        current,=packet['current']
+        self.assertEqual((current['role'],current['text']),('user','101 102 103'))
+        self.assertTrue(current['message_origin']['sender'])
+        self.assertTrue(current['message_origin']['timestamp'])
         self.assertTrue(any(row['role'] in ('persona','assistant') and row['text']=='405'
                             for row in packet['history']),packet['history'])
 

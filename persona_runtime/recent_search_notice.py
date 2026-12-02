@@ -12,11 +12,12 @@ MAX_TOKENS=96
 def packet(db, turn, base, constraints):
     from .desktop_messages import MAX_POSITION,POSITION_STRIDE,is_desktop_session,recent
     from .ordinary_materials import history_access
-    from .turn_input import load_turn_input
+    from .turn_input import speaking_members
+    from .message_origin import attach,spoken
     pid,sid=turn['persona_id'],turn['session_id']
     if not base['consent']['enabled'] or turn['channel']!='desktop' or not is_desktop_session(db,pid,sid):
         raise RuntimeErrorBase('private_cloud_provider_not_authorized')
-    members=load_turn_input(db,dict(turn))
+    members=speaking_members(db,dict(turn))
     ids=[m['id'] for m in members]
     current=db.execute("""SELECT seq FROM events WHERE session_id=? AND persona_id=?
         AND id IN (SELECT value FROM json_each(?)) AND role='user'
@@ -28,8 +29,8 @@ def packet(db, turn, base, constraints):
     with history_access(db,sid,True):
         history=recent(db,pid,[{'session_id':sid,'end':MAX_POSITION}],10,before=boundary)
     fields={'phase':'search_notice','mode':'short_answer',
-            'history':[{'role':row['role'],'text':row['text']} for row in history],
-            'current':[{'role':'user','text':row['text']} for row in members],
+            'history':[spoken(row)|{'role':row['role']} for row in attach(db,history)],
+            'current':[spoken(row,role='user') for row in members],
             'output_constraints':{key:value for key,value in constraints.items() if key!='output_fields'}}
     binding=fingerprint([ids,[r['id'] for r in history],fields])
     return fields,binding

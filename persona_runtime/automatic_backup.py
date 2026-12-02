@@ -148,10 +148,22 @@ class Backups:
 
     def _paths(self,folder,entry):
         name=_filename(entry["file"])
-        return [safe_path(self.root,folder/name),safe_path(self.root,folder/(name+".knowledge.json"))]
+        files=[safe_path(self.root,folder/name),safe_path(self.root,folder/(name+".knowledge.json"))]
+        if entry.get('chat_archive'):
+            from .chat_record_store import companion
+            files.append(safe_path(self.root,companion(files[0])))
+        return files
 
     def _verify(self,db_path,manifest_path,entry):
         info=_inspect(db_path)
+        if info['schema']>=41:
+            from .chat_record_backup import validate_pair
+            from .chat_record_store import companion
+            if not entry.get('chat_archive') or not validate_pair(db_path):
+                raise RuntimeErrorBase('chat_record_backup_invalid')
+            info['chat_sha256']=_digest(companion(db_path))
+            if 'chat_sha256' in entry and entry['chat_sha256']!=info['chat_sha256']:
+                raise RuntimeErrorBase('backup_digest_mismatch')
         manifest=_read(manifest_path)
         sha=_digest(db_path)
         if (not isinstance(manifest,dict) or manifest.get("version")!=1 or sha!=manifest.get("database_sha256") or
@@ -166,7 +178,8 @@ class Backups:
         for row in index["retired"]:
             self._check_stop()
             hashes=[row["database_sha256"],row["manifest_sha256"]]
-            identities=row.get("identities") or [None,None]
+            if row.get('chat_archive'):hashes.append(row['chat_sha256'])
+            identities=row.get("identities") or [None]*len(hashes)
             try:
                 files=self._paths(self.root,row)
                 if any(path.exists() and (not ident or _identity(path)!=ident or _digest(path)!=sha)
@@ -197,7 +210,8 @@ class Backups:
             except (OSError,ValueError):own_stage=False
             if work["phase"]=="verified":
                 targets=self._paths(self.root,entry)
-                for src,dst,key in zip(staged,targets,("database_sha256","manifest_sha256")):
+                keys=['database_sha256','manifest_sha256']+(['chat_sha256'] if entry.get('chat_archive') else [])
+                for src,dst,key in zip(staged,targets,keys,strict=True):
                     self._check_stop()
                     if dst.exists():
                         if _digest(dst)==entry[key]:continue
@@ -250,6 +264,9 @@ class Backups:
             if stopping():return
             private_directory(self.paths.home,self.root)
             entry={"file":identifier()+".sqlite3","at":now}
+            with closing(sqlite3.connect(source.as_uri()+'?mode=ro',uri=True)) as state:
+                from .chat_record_store import active as paired
+                if paired(state):entry['chat_archive']=True
             work={"instance":self.instance,"phase":"copying","entry":entry}
             journal=self.root/"pending.json"
             stage=safe_path(self.root,self.root/(".building-"+entry["file"]))
@@ -258,16 +275,18 @@ class Backups:
             atomic_json(journal,self._seal(work),durable=True)
             stage.mkdir()
             atomic_json(stage/"owner.json",self._seal({"instance":self.instance,"building":entry["file"]}),durable=True)
-            database,manifest=self._paths(stage,entry)
+            members=self._paths(stage,entry)
+            database,manifest=members[:2]
             def check(*_):
                 if stopping():raise RuntimeErrorBase("backup_paused_on_exit")
-            with closing(sqlite3.connect(source.as_uri()+"?mode=ro",uri=True)) as src,closing(sqlite3.connect(database)) as dst:
-                src.backup(dst,pages=128,progress=check,sleep=.05)
+            from .chat_record_backup import snapshot
+            snapshot(source,database,pages=128,progress=check)
             check()
             backup_manifest(database,include_empty=True)
             info=self._verify(database,manifest,entry)
-            entry.update(database_sha256=info["database_sha256"],manifest_sha256=_digest(manifest),bytes=database.stat().st_size,
-                         identities=[_identity(database),_identity(manifest)])
+            entry.update(database_sha256=info["database_sha256"],manifest_sha256=_digest(manifest),bytes=sum(p.stat().st_size for p in members),
+                         identities=[_identity(p) for p in members])
+            if entry.get('chat_archive'):entry['chat_sha256']=info['chat_sha256']
             check()
             atomic_json(journal,self._seal(work|{"phase":"verified"}),durable=True)
             self._recover(index)
@@ -314,7 +333,18 @@ class Backups:
                             if entry not in index["legacy"] or _inspect(database)["required_packages"]:raise
                             # Early snapshots of databases without a knowledge registry omitted this sidecar.
                             backup_manifest(database,include_empty=True)
-                    info=self._verify(database,manifest,entry)
+                    from .chat_record_store import companion
+                    chat=companion(database)
+                    verify_entry=entry
+                    if entry in index['legacy'] and _inspect(database)['schema']>=41:
+                        # An unsigned list supplies a name for reading, never ownership for rotation.
+                        verify_entry=entry|{'chat_archive':True}
+                        files=self._paths(self.root,verify_entry)
+                    if verify_entry.get('chat_archive'):
+                        with _source_member(files[2]) as src,chat.open('wb') as dest:
+                            shutil.copyfileobj(src,dest,1024*1024)
+                    elif chat.exists():chat.unlink()
+                    info=self._verify(database,manifest,verify_entry)
                 except (FileNotFoundError,sqlite3.DatabaseError,KeyError,TypeError,ValueError):
                     if name:raise RuntimeErrorBase("backup_invalid") from None
                     continue
@@ -339,6 +369,7 @@ class Backups:
             return result|{"directory":str(target)}
         finally:
             if stage is not None and stage.exists():
-                for member in ("runtime.sqlite3","runtime.sqlite3.knowledge.json","restore.json"):
+                from .chat_record_store import FILE
+                for member in ("runtime.sqlite3","runtime.sqlite3.knowledge.json","restore.json",FILE):
                     safe_path(stage,stage/member).unlink(missing_ok=True)
                 if not any(stage.iterdir()):stage.rmdir()

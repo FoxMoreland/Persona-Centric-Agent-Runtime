@@ -86,8 +86,10 @@ def parse_output(body,sources):
 
 def sources_for(conn,turn):
     from .references import prepare
+    from .turn_input import speaking_members
     block,_=prepare(conn,turn)  # Invalid explicit references always fail before any call.
-    sources=[{'id':m['id'],'text':m['text']} for m in load_turn_input(conn,turn)]
+    sources=[{'id':m['id'],'text':m['text'],'role':m['role'],'message_origin':m['message_origin']}
+             for m in speaking_members(conn,turn)]
     if block:sources.append({'id':'accepted-references','text':block})
     return sources
 

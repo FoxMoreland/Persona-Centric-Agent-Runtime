@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "release": "0.5.0",
+  "release": "1.6.0",
   "mode": "source",
   "roots": [
     "persona_runtime",
@@ -26,19 +26,19 @@
     "uv.lock",
     "model-assets.json"
   ],
-  "note": "The release and release_tag fields identify the previous Windows desktop distribution. Internal development uses internal_tag and development_baseline.",
+  "note": "Windows Community 1.6.0 publication. The internal development version is tracked separately.",
   "knowledge_option": "External Search/Fetch; direct material handoff",
-  "schema_version": 39,
-  "desktop_installation": "fresh 0.6 instance or explicit same-generation upgrade",
+  "schema_version": 41,
+  "desktop_installation": "new data directory; legacy database migration unsupported",
   "knowledge_output": "24-hour raw retrieval storage and knowledge extracted from displayed replies",
-  "release_tag": "v0.5",
+  "release_tag": "pcar-v1.6.0",
   "deployment_mode": "agent-assisted",
   "development_baseline": "0.6.1.dev1",
-  "candidate_version": "1.5.0",
-  "stage": "internal_workbench",
-  "previous_release_tag": "v0.4",
+  "candidate_version": "1.6.0",
+  "stage": "community_windows",
+  "previous_release_tag": "pcar-v1.5.0",
   "scene_voice": "desktop opt-in per reviewed persona; jev-1.14; one scene card; native Pro; receipt-based presentation",
-  "workbench_entry": "\u542f\u52a8PCAR-\u65b0\u7248.bat",
+  "workbench_entry": "启动PCAR-新版.bat",
   "history_import": "reviewed two-person card extraction and scoped history continuation",
   "private_reply": "pcar-private-direct-06",
   "local_knowledge": "semantic search, authorized sources, versioned facts, corrections and withdrawal",
@@ -52,5 +52,6 @@
   "configuration_version": 4,
   "internal_feature_baseline": "aea5686c438ec82fc62452adc70d29f08896153a",
   "platform": "windows",
-  "qq_integration": false
+  "qq_integration": false,
+  "chat_schema_version": 6
 }

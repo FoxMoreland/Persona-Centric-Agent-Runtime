@@ -25,9 +25,9 @@ _FILLER = re.compile(r'再?说回|回到刚才|我刚才问的|你刚才说[的�
 _SCOPES = {'session': 0, 'persona': 1, 'instance': 2}
 
 
-def enabled(db, pid):
+def enabled(db, pid, channel='desktop'):
     policy = read(db, 'policy.' + pid, POLICY)['data']
-    return policy.get('enabled') is True and 'desktop' in policy.get('channels', [])
+    return policy.get('enabled') is True and channel in policy.get('channels', [])
 
 
 def local_only(question):
