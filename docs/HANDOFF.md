@@ -2,10 +2,11 @@
 
 ## 当前交接入口
 
-- 本次工作树位于 PCAR 工作区的 worktrees/community-structure41-windows。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [本轮同步起点 HEAD](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/1c5a20433d9686c6d8badb09e76be9150d835ac9)
-- 已完成事项。Windows 1.6.0 正式发行和独立数据目录交付已完成。
-- 待处理范围。无本轮产品待办，后续发版或实例变更需另行授权。
-- 本轮授权限文档、开发约定和交付元数据。历史记录中的批准仍绑定原时点、版本及用途。
+- 上一轮跨分支文档治理已于 2026-12-02 完成。五项最高优先级规则与五分支开发基线已统一，各平台的 STATUS、交付元数据及文档入口已完成对应修订。 [上一轮完成提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/b632cf380740c62e7d0f5f5c5a75617e91c16abb)
+- 本次工作树位于 PCAR 工作区的 worktrees/community-structure41-windows。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1)
+- 本分支现状。Windows 1.6.0 社区版的文档收尾完成。Search V2 和 Search／Fetch 沿用现有会话授权，社区产品未集成 QQ。
+- 后续范围。后续发行或实例变更须另行授权。
+- 本轮为独立的 README 与 HANDOFF 文档收尾。README 旧基线清理完成。HANDOFF 交接状态整理、文档静态核验和本轮文档专项均已完成。后续其他开发任务须取得新的明确授权。
 
 [当前状态](STATUS.md) · [共同开发基线](development-baseline.md)
 
