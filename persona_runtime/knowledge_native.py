@@ -215,7 +215,7 @@ class NativeRetrieval:
         for event_id in ids:
             value = read(db, 'native.public_event.' + event_id, {})['data']
             if not value: continue
-            event = db.execute('SELECT text,persona_id,session_id FROM events WHERE id=?', (event_id,)).fetchone()
+            event = db.execute('SELECT text,persona_id,session_id FROM temp.chat_history_events WHERE id=?', (event_id,)).fetchone()
             if (not event or value.get('persona_id') != turn['persona_id'] or value.get('session_id') != turn['session_id']
                     or value.get('channel') != turn['channel'] or value.get('input_hash') != fingerprint(event[0])
                     or event[1] != turn['persona_id'] or event[2] != turn['session_id']):
@@ -335,12 +335,13 @@ class NativeRetrieval:
         from datetime import datetime, timezone, timedelta
         from .knowledge_general import PROFILE
         from .knowledge_service import read, POLICY as READER
-        from .turn_input import input_text
+        from .turn_input import input_text,speaking_members
         with self.store.connection() as db:
             reader = read(db, 'policy.' + turn['persona_id'], READER)['data']
             web = read(db, 'web.policy.' + turn['persona_id'], {'enabled': False})['data']
             policy = self.read_policy(db,turn['persona_id'])
             question = input_text(db, turn)
+            members=speaking_members(db,turn)
             from .knowledge_native_memory import previous as find_previous
             previous = find_previous(db, turn, question)
             projection = self.projection(db, turn, question, policy)
@@ -375,7 +376,9 @@ class NativeRetrieval:
             source_hints,notes_hint=decision_materials(sources,organized)
             explicit=public_query_span(question) is not None or bool(projection and not NO_QUERY.search(question)
                 and (projection.get('request_search') or projection['intent']=='read_link' and projection['url'] in question))
-            decision = call('conversation_web_decision', {'question': question, 'recent_context': [], 'today': today,
+            from .message_origin import spoken
+            decision = call('conversation_web_decision', {'question': question,
+                'question_messages':[spoken(m,role='user') for m in members], 'recent_context': [], 'today': today,
                 'decision_profile':NATIVE_DECISION_PROFILE,'explicit_public_query_requested':explicit,
                 'public_task_available':projection is not None,
                 'available_sources':source_hints,'cached_public_notes':notes_hint,

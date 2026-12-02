@@ -13,12 +13,19 @@ from .context_policy import DEFAULT_CONTEXT, values as context_values, snapshot 
 PARAMS={'schema_version':1,'quiet_ms':5000,'max_wait_ms':15000,'max_messages':20,'max_chars':12000,'max_batches':10,'max_pending_chars':120000}
 ROLLING_PARAMS={**PARAMS,'schema_version':2,'max_wait_ms':None}
 CUSTOM_PARAMS={**ROLLING_PARAMS,'schema_version':3,'manual_confirmation':False}
+FIXED_PARAMS={**PARAMS,'schema_version':4}
 MAX_QUIET_MS=3_600_000
 MANUAL_WAIT='manual_confirmation_required'
 
 def buffer_policy(policy):
     data=json.loads(policy['data_json']) if 'data_json' in policy else policy
     version=data.get('schema_version',1)
+    if version==4:
+        milliseconds=data.get('fixed_window_ms')
+        if (type(milliseconds) is not int or not 1000<=milliseconds<=60000
+                or data.get('quiet_ms')!=milliseconds or data.get('max_wait_ms')!=milliseconds):
+            raise RuntimeErrorBase('buffer_policy_invalid')
+        return {**FIXED_PARAMS,'quiet_ms':milliseconds,'max_wait_ms':milliseconds,'fixed_window_ms':milliseconds}
     if version==3:
         result={k:data.get(k,v) for k,v in CUSTOM_PARAMS.items()}
         if (type(result['quiet_ms']) is not int or not 1000<=result['quiet_ms']<=MAX_QUIET_MS
@@ -371,7 +378,11 @@ class IngressService:
         row['policy']=json.loads(row.pop('policy_json'))
         row['policy'].pop('_main_reply',None)
         row['origin']={'bot':row['bot'],'sender':row['peer']} if row['channel']=='qq' else None
-        row['members']=[dict(r) for r in conn.execute('SELECT r.id AS receipt_id,r.accepted_seq,e.id AS event_id,e.text,e.created_at FROM input_batch_members m JOIN ingress_receipts r ON r.id=m.receipt_id JOIN events e ON e.id=m.event_id WHERE m.batch_id=? ORDER BY m.member_order',(batch_id,))]
+        from .chat_record_store import ready
+        ready(conn)
+        row['members']=[dict(r) for r in conn.execute('SELECT r.id AS receipt_id,r.accepted_seq,e.id AS event_id,e.text,e.created_at,e.origin_json FROM input_batch_members m JOIN ingress_receipts r ON r.id=m.receipt_id JOIN temp.chat_history_events e ON e.id=m.event_id WHERE m.batch_id=? ORDER BY m.member_order',(batch_id,))]
+        for member in row['members']:
+            member['message_origin']=json.loads(member.pop('origin_json'))
         turn=conn.execute('SELECT id FROM turns WHERE input_batch_id=?',(batch_id,)).fetchone()
         row['turn_id']=turn[0] if turn else None
         row['status']=self.engine._view(conn,turn[0])['status'] if turn else (
@@ -403,6 +414,9 @@ class IngressService:
         allowed={'channel','text','request_id','persona_id','session_id','bot','sender','platform_message_id','platform_time','reference','public_task','lookup_span','long_requested','desktop_presentation','expected_input_policy'}
         if not isinstance(value,dict) or set(value)-allowed:raise RuntimeErrorBase('unknown_ingress_field')
         channel=value.get('channel','desktop');text=value.get('text');rid=value.get('request_id')
+        provider=self.engine.private_reply.ordinary.providers
+        if channel!='qq' and getattr(provider,'check_channel',None):
+            provider.check_channel(channel)
         require_text(text,'text');require_text(rid,'request_id')
         if 'desktop_presentation' in value:
             from .tk_notice import CONTRACT
@@ -424,6 +438,10 @@ class IngressService:
         if self.engine.draining:raise RuntimeErrorBase('service_draining')
         from .archive import target_spec
         if 'reference' in value:value={**value,'reference':target_spec(value['reference'],channel)}
+        from .quote_context import in_batch as has_quote, is_quote
+        quote = is_quote(value.get('reference')) or channel=='qq' and bool(value.get('reference'))
+        if quote and ('lookup_span' in value or 'public_task' in value):
+            raise RuntimeErrorBase('quote_cannot_request_public_lookup')
         cfg=self.config.load();bot=peer=''
         if channel=='qq':
             if 'expected_input_policy' in value:raise RuntimeErrorBase('desktop_buffer_only')
@@ -449,7 +467,16 @@ class IngressService:
             require_open(self.store.paths,cfg['instance_id'])
             # A v1 intent cannot be silently replayed through v2 after upgrade.
             if conn.execute('SELECT 1 FROM turns WHERE source_key=?',(channel+':'+rid,)).fetchone():raise RuntimeErrorBase('legacy_submission_exists')
-            pid=self.engine.service._persona(conn,value.get('persona_id'))['id']
+            person=self.engine.service._persona(conn,value.get('persona_id'))
+            pid=person['id']
+            from .models import ROLEPLAY
+            from .roleplay import TURN_MODE, admit as admit_roleplay
+            roleplay = person['spec'].get("chat_mode") == ROLEPLAY
+            if channel!='qq':
+                self.engine.require_direct_persona(channel,pid,roleplay)
+            if roleplay:
+                admit_roleplay(self.store.paths, channel, cfg["model"],
+                               public_lookup=any(key in value for key in ("public_task", "lookup_span")))
             pol=self.policy(conn,pid,channel)
             if 'expected_input_policy' in value and value['expected_input_policy']!=pol['id']:
                 raise RuntimeErrorBase('input_buffer_policy_changed')
@@ -460,21 +487,83 @@ class IngressService:
                 marker = verify_intent(conn, self.store, self.config, value, desktop_ticket)
             from .private_personas import guard_acceptance_write
             guard_acceptance_write(self.store,pid)
-            sid=self.engine._session(conn,pid,channel,value.get('session_id'),origin={'bot':bot,'sender':peer})
+            origin={'bot':bot,'sender':peer}
+            sid=self.engine._session(conn,pid,channel,value.get('session_id'),origin=origin)
+            if channel=='qq':
+                self.engine.require_direct_persona(channel,pid,roleplay,qq_scope=(pid,sid,origin))
+            if channel=='desktop':
+                from .import_history_service import must_prepare
+                if must_prepare(conn,sid):
+                    raise RuntimeErrorBase('history_preparation_pending')
             policy={**buffer_policy(pol),'id':pol['id'],'mode':pol['mode'],'reply_mode':pol['reply_mode'],'revision':pol['revision'],'context':context_snapshot(pol,conn,self.store),'expression':json.loads(pol['data_json']).get('expression') or expression_snapshot(pol['reply_mode'],pol['id'],version=1)}
             if channel == "desktop":
                 from .desktop_recovery import model_binding
                 policy["desktop_binding"] = model_binding(cfg)
                 from .private_reply_entry import selected
-                route = selected(conn,cfg['instance_id'],pid)
+                route = None if roleplay else selected(conn,cfg['instance_id'],pid)
                 if route:
                     policy["private_reply_instance"] = cfg['instance_id']
                     policy["private_reply_route"] = route
                 from .main_reply import admit, MARKER
-                if accepted_writer := admit(self.config,cfg,route):
+                if not roleplay and (accepted_writer := admit(self.config,cfg,route)):
                     policy[MARKER] = accepted_writer
                 from .desktop_turn_retry import admission_scope
                 policy["desktop_retry_contract"] = admission_scope(conn,self.config,pid,sid)
+            elif channel == 'qq':
+                from .qq_native_reply import configured,fixed_window,full_local_ready,full_local_required,pro_test
+                if not self.engine.requires_direct_route and getattr(provider,'check_channel',None):
+                    provider.check_channel(channel,qq_scope=(pid,sid,{'bot':bot,'sender':peer}))
+                full_local=full_local_required(self.store.paths)
+                if full_local and not full_local_ready(self.store.paths,cfg,pid,sid):
+                    raise RuntimeErrorBase('qq_full_local_route_not_ready')
+                if self.engine.requires_direct_route and (not configured(self.store.paths,cfg,pid) or pro_test(self.store.paths,cfg,pid,sid)):
+                    raise RuntimeErrorBase('direct_qq_binding_required')
+                if configured(self.store.paths,cfg,pid):
+                    if roleplay or ('reference' in value and not full_local):
+                        raise RuntimeErrorBase('qq_native_reply_not_ready')
+                    if full_local:
+                        from . import session_privacy
+                        from .private_reply_entry import RESEARCH, selected
+                        if (selected(conn,cfg['instance_id'],pid)!=RESEARCH
+                                or not getattr(self.engine.private_reply.ordinary.providers,'research',False)):
+                            raise RuntimeErrorBase('qq_full_local_route_not_ready')
+                        grant=session_privacy.current(conn,self.config,cfg,pid,sid,session_privacy.recipients(self.config,cfg))
+                        if not grant['enabled']:
+                            raise RuntimeErrorBase('private_cloud_provider_not_authorized')
+                        policy.update(private_reply_instance=cfg['instance_id'],private_reply_route=RESEARCH)
+                        policy['context']['qq_full_local']=True
+                        from .qq_native_reply import full_local_audience
+                        if full_local_audience(self.store.paths,cfg,pid,sid)=='owner':
+                            if getattr(provider,'audience',None)!='owner':
+                                raise RuntimeErrorBase('private_chat_owner_scope_required')
+                            policy['context']['qq_owner_private']=True
+                        from .main_reply import admit,MARKER
+                        if accepted_writer:=admit(self.config,cfg,RESEARCH):
+                            if not session_privacy.writer_consent(conn,self.config,cfg,pid,sid,accepted_writer)['enabled']:
+                                raise RuntimeErrorBase('main_reply_session_authorization_required')
+                            policy[MARKER]=accepted_writer
+                        from .qq_native_reply import public_lookup_enabled
+                        if public_lookup_enabled(self.store.paths,cfg,pid,sid):
+                            if session_privacy.public_scope(conn,self.config,cfg['instance_id'],pid,sid,grant)['enabled']:
+                                policy['context']['qq_public_lookup']=True
+                    elif pro_test(self.store.paths,cfg,pid,sid):
+                        from . import session_privacy
+                        grant = session_privacy.current(conn,self.config,cfg,pid,sid,session_privacy.recipients(self.config,cfg))
+                        if not grant['enabled']:
+                            raise RuntimeErrorBase('private_cloud_provider_not_authorized')
+                        policy['context']['qq_pro_test'] = True
+                    else:
+                        from .private_reply_entry import RESEARCH, PRIVATE_ROUTES, selected
+                        if (selected(conn,cfg['instance_id'],pid) not in PRIVATE_ROUTES
+                                or not self.engine.private_reply.ordinary.providers):
+                            raise RuntimeErrorBase('qq_native_reply_not_ready')
+                        policy.update(private_reply_instance=cfg['instance_id'], private_reply_route=RESEARCH)
+                    if (milliseconds := fixed_window(conn,sid)) is not None:
+                        policy.update(mode='natural_batch',schema_version=4,quiet_ms=milliseconds,max_wait_ms=milliseconds,
+                                      fixed_window_ms=milliseconds)
+            if roleplay:
+                policy.update(mode="legacy_per_message", reply_mode="legacy_full", context=dict(TURN_MODE),
+                              expression=expression_snapshot("legacy_full", pol["id"], version=1))
             from .en5_replay_scope import replay_request
             replay_request(self.store.paths,conn,value,pid,sid)
             if 'desktop_presentation' in value:policy['desktop_presentation']=value['desktop_presentation']
@@ -494,6 +583,13 @@ class IngressService:
             for row in conn.execute("SELECT * FROM input_batches WHERE persona_id=? AND channel=? AND bot=? AND peer=? AND state='collecting' AND scope_key!=? ORDER BY first_seq",(pid,channel,bot,peer,scope)).fetchall():self._seal(conn,dict(row),'scope_changed')
             row=held if manual else conn.execute("SELECT * FROM input_batches WHERE scope_key=? AND state='collecting'",(scope,)).fetchone()
             batch=dict(row) if row else None
+            if batch and 'reference' in value and (has_quote(conn, batch['id']) or quote and conn.execute('''
+                    SELECT 1 FROM input_references r JOIN input_batch_members m ON m.event_id=r.event_id
+                    WHERE m.batch_id=?''', (batch['id'],)).fetchone()):
+                if manual:
+                    raise RuntimeErrorBase('multiple_quote_references')
+                self._seal(conn, batch, 'capacity')
+                batch = None
             if manual:
                 count,chars=conn.execute('SELECT count(*),coalesce(sum(length(e.text)),0) FROM input_batch_members m JOIN events e ON e.id=m.event_id WHERE m.batch_id=?',
                                         (batch['id'] if batch else None,)).fetchone()
@@ -502,14 +598,18 @@ class IngressService:
             elif batch:
                 count,chars=conn.execute('SELECT count(*),coalesce(sum(length(e.text)),0) FROM input_batch_members m JOIN events e ON e.id=m.event_id WHERE m.batch_id=?',(batch['id'],)).fetchone()
                 deadline=self.clocks.get(batch['id'])
-                if (deadline and mono>=deadline[2]) or count>=20 or chars+len(text)>12000:
-                    self._seal(conn,batch,'deadline' if deadline and mono>=deadline[2] else 'capacity');batch=None
+                expired = deadline and mono>=deadline[2]
+                full = count>=policy['max_messages'] or chars+len(text)>policy['max_chars']
+                if full and not expired and policy.get('fixed_window_ms'):
+                    raise RuntimeErrorBase('buffer_full')
+                if expired or full:
+                    self._seal(conn,batch,'deadline' if expired else 'capacity');batch=None
             active=conn.execute("SELECT b.id FROM input_batches b LEFT JOIN turns t ON t.input_batch_id=b.id WHERE b.persona_id=? AND b.channel=? AND b.bot=? AND b.peer=? AND b.state!='cancelled' AND coalesce(b.seal_reason,'')!='recovery_unverified' AND (t.id IS NULL OR t.status IN ('queued','running'))",(pid,channel,bot,peer)).fetchall()
             active_ids=[r[0] for r in active]
             chars=0
             for bid in active_ids:chars+=conn.execute('SELECT coalesce(sum(length(e.text)),0) FROM input_batch_members m JOIN events e ON e.id=m.event_id WHERE m.batch_id=?',(bid,)).fetchone()[0]
             if (not batch and len(active_ids)>=10) or chars+len(text)>120000:raise RuntimeErrorBase('buffer_full')
-            if pol['mode']=='legacy_per_message' and conn.execute("SELECT count(*) FROM turns WHERE persona_id=? AND status='queued'",(pid,)).fetchone()[0]>=10:raise RuntimeErrorBase('queue_full')
+            if policy['mode']=='legacy_per_message' and conn.execute("SELECT count(*) FROM turns WHERE persona_id=? AND status='queued'",(pid,)).fetchone()[0]>=10:raise RuntimeErrorBase('queue_full')
             bid=batch['id'] if batch else identifier();eid=identifier();rawid=identifier();receipt=identifier()
             seq=conn.execute('SELECT coalesce(max(accepted_seq),0)+1 FROM ingress_receipts').fetchone()[0]
             if not batch:
@@ -534,7 +634,8 @@ class IngressService:
                 from .ordinary_materials import full_revision,history_access
                 full=channel=='desktop' and full_revision(self.store,conn,pid,sid,cfg['model'],'main')
                 with history_access(conn,sid,bool(full)):
-                    capture(conn,eid,archive_scope(pid,channel,bot,peer),value['reference'])
+                    capture(conn,eid,archive_scope(pid,channel,bot,peer),value['reference'],
+                            max_input_chars=cfg['model']['max_input_chars'])
             order=conn.execute('SELECT count(*)+1 FROM input_batch_members WHERE batch_id=?',(bid,)).fetchone()[0]
             conn.execute('INSERT INTO input_batch_members VALUES (?,?,?,?,?,?)',(bid,pid,LOCAL_USER_ID,receipt,eid,order))
             if manual:
@@ -550,7 +651,7 @@ class IngressService:
                 conn.execute('UPDATE input_batches SET last_epoch=?,deadline_epoch=?,revision=revision+1,updated_at=? WHERE id=?',(now,now+quiet if maximum is None else min(now+quiet,max_epoch),timestamp(),bid))
                 clock_updates[bid]=(first_mono,mono,deadline_mono)
                 chars=conn.execute('SELECT sum(length(e.text)) FROM input_batch_members m JOIN events e ON e.id=m.event_id WHERE m.batch_id=?',(bid,)).fetchone()[0]
-                if pol['mode']=='legacy_per_message' or order>=20 or chars>=12000:self._seal(conn,self._batch(conn,bid),'legacy' if pol['mode']=='legacy_per_message' else 'capacity')
+                if policy['mode']=='legacy_per_message' or order>=20 or chars>=12000:self._seal(conn,self._batch(conn,bid),'legacy' if policy['mode']=='legacy_per_message' else 'capacity')
             conn.execute('UPDATE ingress_receipts SET ingress_ms=? WHERE id=?',((time.perf_counter()-started)*1000,receipt))
             result=self._receipt(conn,conn.execute('SELECT * FROM ingress_receipts WHERE id=?',(receipt,)).fetchone())
             if desktop_ticket is not None:
@@ -610,14 +711,16 @@ class IngressService:
             if policy.get('context') is not None:
                 conn.execute('UPDATE turns SET context_policy_snapshot=?,selector_model_snapshot=?,execution_revision=1 WHERE id=?',(encoded(policy['context']),b['selector_model_snapshot'],tid))
                 conn.execute('UPDATE turns SET observation_model_snapshot=? WHERE id=?',(b.get('observation_model_snapshot'),tid))
-            if b['channel']=='qq':conn.execute("INSERT INTO deliveries VALUES (?,'pending',?)",(tid,timestamp()))
+            if b['channel']=='qq' and not policy.get('private_reply_instance'):
+                conn.execute("INSERT INTO deliveries VALUES (?,'pending',?)",(tid,timestamp()))
             record(conn,tid,'accepted');record(conn,tid,'queued')
+            if policy.get('private_reply_instance'):
+                from .private_reply_entry import bind, ROUTE
+                bind(conn,tid,policy['private_reply_instance'],policy.get('private_reply_route',ROUTE))
             if b['channel']=='desktop':
-                if policy.get('private_reply_instance'):
-                    from .private_reply_entry import bind, ROUTE
-                    bind(conn,tid,policy['private_reply_instance'],policy.get('private_reply_route',ROUTE))
                 if policy.get('desktop_retry_contract'):
                     conn.execute('INSERT INTO desktop_turn_checkpoints VALUES(?,?)',(tid,policy['desktop_retry_contract']))
+            if b['channel']=='desktop' or policy.get('private_reply_instance'):
                 from .desktop_recovery import register
                 register(conn,tid,self.config.load())
             conn.execute("UPDATE input_batches SET state='linked',revision=revision+1,updated_at=? WHERE id=?",(timestamp(),b['id']))
@@ -688,6 +791,9 @@ class IngressService:
         if self.monotonic() >= self.next_settlement_check:
             self.next_settlement_check = self.monotonic() + 5
             self.engine._recover_saved_replies(pending_only=True)
+        from .desktop_activation import locked
+        if locked():
+            return
         with self.store.connection(write=True) as conn:
             for row in conn.execute("SELECT * FROM input_batches WHERE state='collecting' ORDER BY first_seq").fetchall():
                 clock=self.clocks.get(row['id'])

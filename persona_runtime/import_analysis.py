@@ -156,6 +156,11 @@ class ImportAnalysis:
         try:
             row = self.library.row(ident)
             view = json.loads(row["view"])
+            from .import_markdown import parse
+            clocks={r['id']:r.get('date') for r in parse(row['raw'])['rows']}
+            require(all('timestamp' not in r or r['timestamp']==clocks[r['id']] for r in view),
+                    "存档消息时间与原始材料不一致。")
+            view=[r|{'timestamp':clocks[r['id']]} for r in view]
             drafts = json.loads(row["draft"])
             capacity = model["max_input_chars"] - len(contract["analysis_system"]) - 128
             approval=json.loads((self.library.root/"approval.json").read_bytes())

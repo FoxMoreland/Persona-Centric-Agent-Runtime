@@ -63,6 +63,9 @@ def history_allowed(db, session_id, purpose, providers=None):
             or {meta.get("self_role"), meta.get("role")} != {"A","B"}
             or not isinstance(meta.get("providers"),dict)):
         return False
+    from .models import ROLEPLAY
+    if meta.get("chat_mode") == ROLEPLAY and purpose == "jev":
+        return False
     from .ordinary_materials import session_access
     if session_access(db,session_id) and purpose in ("dialogue","jev","memory","evidence"):
         return True
@@ -161,12 +164,12 @@ def imported_time(origin, event_id, stored):
 
 
 def source_time(db, event_id):
-    row = db.execute("SELECT created_at FROM events WHERE id=?", (event_id,)).fetchone()
-    if not row or not event_id.startswith(PREFIX):
-        return row[0] if row else None
-    parts = event_id.split(".")
-    turn = db.execute("SELECT origin_json FROM turns WHERE id=?", (parts[1],)).fetchone()
-    return imported_time(json.loads(turn[0]), event_id, row[0]) if turn else None
+    from .chat_record_store import ready
+    ready(db)
+    row=db.execute("""SELECT c.recorded_at,c.source FROM chatlog.message_clocks c JOIN temp.chat_history_events e
+        ON e.id=c.event_id WHERE c.event_id=?""",(event_id,)).fetchone()
+    if not row:return None
+    return row[0] if not event_id.startswith(PREFIX) or row[1]=='imported' else None
 
 
 def group(db, turn, selected, target, audit=False, *, purpose="dialogue", providers=None):
@@ -177,7 +180,7 @@ def group(db, turn, selected, target, audit=False, *, purpose="dialogue", provid
         return {"status":"unavailable"}
     rows = [dict(r) for r in db.execute("""SELECT e.id,e.role,e.text,e.created_at,
         EXISTS(SELECT 1 FROM source_exclusions x WHERE x.event_id=e.id) AS excluded
-        FROM events e WHERE e.session_id=? AND e.persona_id=? AND e.seq BETWEEN ? AND ?
+        FROM temp.chat_history_events e WHERE e.session_id=? AND e.persona_id=? AND e.seq BETWEEN ? AND ?
         AND e.role IN ('user','persona') ORDER BY e.seq""",
         (turn["session_id"],turn["persona_id"],origin["first_seq"],origin["last_seq"]))]
     if target["kind"]=="part" or (target["kind"]=="event" and not any(r["id"]==target["id"] for r in rows)):
@@ -185,13 +188,12 @@ def group(db, turn, selected, target, audit=False, *, purpose="dialogue", provid
     blocked = not permitted or not rows or any(r["excluded"] for r in rows)
     if blocked and not audit:
         return {"status":"unavailable"}
+    from .message_time import event_times
+    times=event_times(db,[r['id'] for r in rows])
     for r in rows:
-        r.pop("excluded")
-        source = origin.get("sources", {}).get(r["id"])
-        if source:
-            r["created_at"] = source["time"]
-        elif r["created_at"] == origin["imported_at"]:
-            r["created_at"] = None
+        r.pop('excluded')
+        stamp=next(iter(times.get(r['id'],())),None)
+        r['created_at']=stamp['recorded_at'] if stamp and stamp['source']=='imported' else None
     return {"status":"found","target":target,"scope":selected,"turn_id":turn["id"],"session_id":turn["session_id"],
             "batch_id":None,"turn_status":"completed","usable":not blocked,"audit_only":bool(audit),
             "source_order":[r["id"] for r in rows],"coverage":"imported_transcript","members":[r for r in rows if r["role"]=="user"],
@@ -222,6 +224,9 @@ def page(store,persona_id,session_id,before=None,limit=80,query=None,after=None)
     with store.connection() as db:
         from .workbench_timeline import require_session
         require_session(db,persona_id,session_id)
+        from .desktop_messages import branch, branch_page
+        if branch(db, session_id):
+            return branch_page(db, persona_id, session_id, before=before, after=after, limit=limit, query=query)
         meta=read(db,META+session_id)
         if not meta:
             return {"rows":[],"before":None}
@@ -230,8 +235,8 @@ def page(store,persona_id,session_id,before=None,limit=80,query=None,after=None)
         direction="seq>? ORDER BY seq ASC" if after is not None else "seq<? ORDER BY seq DESC"
         rows = db.execute("""SELECT id,seq,role,text,created_at,EXISTS(
             SELECT 1 FROM source_exclusions x WHERE x.event_id=e.id) AS excluded FROM events e WHERE session_id=?
-            AND id LIKE 'imported.%' AND """+direction+" LIMIT ?",
-            (session_id,after or before or 2**63-1,cap+1)).fetchall()
+            AND id LIKE 'imported.%' AND (?=0 OR length(e.text)>0) AND """+direction+" LIMIT ?",
+            (session_id,bool(meta.get('portable_package')),after or before or 2**63-1,cap+1)).fetchall()
         origins = {}
         out = []
         cursor = None
@@ -244,7 +249,17 @@ def page(store,persona_id,session_id,before=None,limit=80,query=None,after=None)
             source = origins[tid].get("sources", {}).get(event["id"],{})
             event["referenceable"] = can_use and event["role"]!="note" and not event.pop("excluded",False)
             event.pop("excluded",None)
-            event["source"] = {k:v for k,v in source.items() if k != "original"}
+            event["source"] = {k:v for k,v in source.items() if k not in ("original", "quote")}
+            if source.get('quote') and not meta.get('withdrawn'):
+                from .desktop_messages import MESSAGE_KIND
+                quote = source['quote']
+                anchor = db.execute("""SELECT e.session_id,e.text,x.reason FROM events e
+                    LEFT JOIN source_exclusions x ON x.event_id=e.id WHERE e.id=? AND e.persona_id=? AND e.user_id=?""",
+                                    (quote['id'], persona_id, LOCAL_USER_ID)).fetchone() if quote['id'] else None
+                if not quote['id'] or anchor and not anchor['reason'] and quote['text'] in anchor['text']:
+                    event['quote'] = {'text': quote['text']}
+                    if anchor and history_allowed(db,anchor['session_id'],'dialogue'):
+                        event['quote'].update(target={'kind': MESSAGE_KIND, 'id': quote['id']}, session_id=anchor['session_id'])
             event["text"] = source.get("original",event["text"])
             event["role"] = source.get("role",event["role"])
             event["created_at"] = source.get("time",None if event["created_at"]==meta["imported_at"] else event["created_at"])

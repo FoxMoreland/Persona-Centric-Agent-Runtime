@@ -8,7 +8,7 @@ from .import_history import META, configured_providers, history_allowed, restore
 from .import_library import require
 from .import_markdown import SYSTEM, assign
 from .import_plan import parse_source
-from .models import LOCAL_USER_ID, timestamp
+from .models import LOCAL_USER_ID, ROLEPLAY, persona_chat_mode, timestamp
 from .persona_management import active
 from .private_personas import guard_acceptance_write
 from .scene_policy import read, save
@@ -64,6 +64,24 @@ def _source(private, request):
     return row
 
 
+PREPARED = "desktop.history.prepared."
+FINISHED = {"processed","no_memory","quarantined","partly_withdrawn","withdrawn"}
+
+
+def must_prepare(db,sid,meta=None,state=None,*,complete=True):
+    if meta is None:
+        meta=read(db,META+sid)
+    if not meta or not meta.get("prepare_before_chat") or not meta.get("organize") or meta.get("withdrawn"):
+        return False
+    if read(db,PREPARED+sid):
+        return False
+    if (state if state is not None else HistoryService._memory_state(db,sid)) in FINISHED:
+        if complete:
+            save(db,PREPARED+sid,True)
+        return False
+    return True
+
+
 class HistoryService:
     def __init__(self, store, library, publisher):
         self.store, self.library, self.publisher = store, library, publisher
@@ -78,17 +96,24 @@ class HistoryService:
         require(type(organize) is bool and type(timezone_offset) is int and -14*60<=timezone_offset<=14*60,
                 "请选择时区和本次整理用途。")
         if creation is not None:
-            require(not persona_id and isinstance(creation,dict) and set(creation)=={"plan_id","card_revision","roles","enable_scene"}
+            required = {"plan_id", "card_revision", "roles", "enable_scene"}
+            require(not persona_id and isinstance(creation,dict)
+                    and required <= set(creation) <= required | {"omit_unresolved", "scene_role"}
                     and type(creation["card_revision"]) is int and type(creation["enable_scene"]) is bool
                     and isinstance(creation["roles"],list) and all(r in ("A","B") for r in creation["roles"])
                     and len(creation["roles"])==len(set(creation["roles"])) and ("B" if self_role=="A" else "A") in creation["roles"],
                     "请选择原聊天中对方的角色卡。")
+            from .import_card_publish import validate_creation_mode
+            validate_creation_mode(creation["roles"], creation["enable_scene"], creation.get("omit_unresolved", False),
+                                   creation.get("scene_role"))
         require(creation is not None or persona_id, "请选择目标角色。")
         request=dict(ident=ident, revision=revision, self_role=self_role, mapping=mapping, overrides=overrides or {},
                      first=first,last=last,excluded=[] if excluded is None else excluded,timezone_offset=timezone_offset,
                      persona_id=persona_id,organize=organize,session_id=session_id,creation=creation)
         with self.library.db() as private:
             source=_source(private,request)
+            from .import_library import document_mode
+            mode = document_mode(private, ident)
         all_rows, rows, names=_selected(source["raw"],request)
         kinds={"A":"speaker","B":"speaker"}
         users={"user","用户"}
@@ -100,6 +125,7 @@ class HistoryService:
         with self.store.connection() as db:
             if persona_id:
                 active(db, persona_id)
+                require(persona_chat_mode(db, persona_id) == mode, "此记录与目标人格的聊天模式不同。")
                 require(self.store.current(db,required=False)==persona_id,"当前角色已切换。")
             if session_id:
                 require(persona_id,"请选择原会话的人物。")
@@ -115,6 +141,7 @@ class HistoryService:
         value={"request":request,"providers":providers,"session_id":sid,"session_revision":rev,"identity":identity}
         return value|{"token":fingerprint(value),"total":len(rows),"source_total":len(all_rows),"names":names,"participant_kinds":kinds,
                       "counts":{r:counts[r] for r in ("A","B","note")},
+                      **({"chat_mode": mode} if mode == ROLEPLAY else {}),
                       "preview_rows":[{k:v[k] for k in ("id","role","speaker","date","text")} for v in rows[-6:]]},all_rows,rows
 
     def commit(self, preview, operation_id, confirmed, creation=None):
@@ -140,7 +167,9 @@ class HistoryService:
         meta={"version":2,"revision":1,"withdrawn":False,"organize":req["organize"],"self_role":req["self_role"],
               "names":names,"participant_kinds":fresh["participant_kinds"],"selection":selection,"timezone_offset":req["timezone_offset"],"providers":fresh["providers"],
               "source_revision":req["revision"],"first":req["first"],"last":req["last"],"excluded":req["excluded"],
-              "count":len(chosen)}
+              "count":len(chosen),"prepare_before_chat":bool(req["organize"])}
+        if fresh.get("chat_mode") == ROLEPLAY:
+            meta["chat_mode"] = ROLEPLAY
         new_people=[]
         with self.store.connection(write=True) as db:
             previous=read(db,OP+operation_id)
@@ -259,7 +288,7 @@ class HistoryService:
         enqueue_imported_session(db,pid,sid)
 
     def status(self, persona_id, session_id):
-        with self.store.connection() as db:
+        with self.store.connection(write=True) as db:
             RuntimeService._owned(db,"sessions",session_id,persona_id)
             meta=read(db,META+session_id)
             if not meta:
@@ -272,17 +301,26 @@ class HistoryService:
                 memory="withdrawn"
             elif meta.get("organize"):
                 policy=db.execute("SELECT data_json FROM organization_policies WHERE persona_id=? ORDER BY revision DESC LIMIT 1",(persona_id,)).fetchone()
-                data=json.loads(policy[0]) if policy else {}
+                from .managed_organization import MEMORY_DEFAULTS
+                data={"enabled":True,"channels":["desktop","qq"],**MEMORY_DEFAULTS} | (json.loads(policy[0]) if policy else {})
                 from .config import ConfigStore
                 cfg=ConfigStore(self.store.paths).load()
                 org=cfg["organization"]
                 model=cfg["model"] if org["reuse_chat"] else org["model"]
-                if not (model.get("encrypted_key") and history_allowed(db,session_id,"memory",model) and data.get("enabled")
+                ready=True
+                if meta.get("chat_mode")==ROLEPLAY:
+                    from .roleplay_prompts import approved, official
+                    ready=bool(official(model) and approved(self.store.paths,"memory_extract"))
+                if not (ready and model.get("encrypted_key") and history_allowed(db,session_id,"memory",model) and data.get("enabled")
                         and data.get("memory_automation") and data.get("memory_backfill",True) and "desktop" in data.get("channels",[])):
                     memory="waiting_configuration"
                 else:
                     memory=self._memory_state(db,session_id)
-            return dict(meta,version=meta.get("version",1),revision=meta.get("revision",0),current_providers=models,
+            preparing=must_prepare(db,session_id,meta,memory)
+            counts=self._dispositions(db,session_id) if preparing or meta.get('portable_package') else {}
+            progress={"total":sum(counts.values()),"done":sum(counts.get(key,0) for key in
+                ("processed","no_memory","processed_with_quarantine","revoked"))}
+            return dict(meta,preparing=preparing,memory_progress=progress,version=meta.get("version",1),revision=meta.get("revision",0),current_providers=models,
                         usage_state=state,memory_state=memory,session_id=session_id,persona_id=persona_id)
 
     @staticmethod
@@ -301,17 +339,23 @@ class HistoryService:
         if states.intersection({"blocked_authorization","history_paused"}): return "waiting_configuration"
         if "waiting_quota" in states: return "waiting_quota"
         if states.intersection({"extracting","verifying","waiting","running","queued"}): return "processing"
-        dispositions=Counter(r[0] for r in db.execute("""SELECT c.disposition FROM turns t LEFT JOIN memory_coverage c ON c.turn_id=t.id
-            WHERE t.session_id=? AND t.source_key LIKE 'imported.%' AND (t.user_event_id IS NOT NULL OR t.reply_event_id IS NOT NULL)""",(sid,)))
+        dispositions=HistoryService._dispositions(db,sid)
+        if set(dispositions).intersection({"blocked_unknown","cancelled_unknown","unknown","interrupted"}):return "unknown"
         if dispositions["input_too_long"] or "blocked_input" in states: return "blocked_input"
         if 'failed' in states or dispositions['failed']:return 'failed'
         if 'cancelled' in states or dispositions['cancelled']:return 'cancelled'
         if 'stale' in states or dispositions['stale']:return 'stale'
-        if dispositions["processed_with_quarantine"]: return "quarantined"
+        if dispositions["processed_with_quarantine"] and set(dispositions)<={"processed","no_memory","processed_with_quarantine","revoked"}:
+            return "quarantined"
         if set(dispositions)=={'revoked'}:return 'withdrawn'
         if dispositions['revoked'] and set(dispositions)<={'processed','no_memory','revoked'}:return 'partly_withdrawn'
         if set(dispositions)=={'no_memory'}:return 'no_memory'
         return "processed" if dispositions and set(dispositions)<={"processed","no_memory"} else "pending"
+
+    @staticmethod
+    def _dispositions(db,sid):
+        return Counter(r[0] for r in db.execute("""SELECT c.disposition FROM turns t LEFT JOIN memory_coverage c ON c.turn_id=t.id
+            WHERE t.session_id=? AND t.source_key LIKE 'imported.%' AND (t.user_event_id IS NOT NULL OR t.reply_event_id IS NOT NULL)""",(sid,)))
 
     def update(self, persona_id, session_id, expected_revision, action, confirmed=False, expected_providers=None):
         require(type(expected_revision) is int and action in ("pause","organize","withdraw","authorize"),"历史用途操作无效。")

@@ -62,18 +62,24 @@ def _authorities(source, quote):
     matches = []
     for turn in document['turns']:
         require(type(turn) is dict)
-        for name, authority in (('members', 'user'), ('replies', 'assistant')):
+        for name, authority in (('members','user'),('replies','assistant'),('anchor',None),('before',None),
+                                ('after',None),('latest',None),('messages',None)):
             rows = turn.get(name, [])
+            if name=='anchor' and isinstance(rows,dict):
+                rows=[rows]
             require(type(rows) is list)
             for row in rows:
                 require(type(row) is dict and type(row.get('text')) is str)
-                if name == 'members': require(row.get('role', 'user') == 'user')
+                speaker=row.get('role',authority)
+                if speaker=='persona':
+                    speaker='assistant'
+                require(speaker in ('user','assistant') and (authority is None or speaker==authority))
                 count = row['text'].count(quote)
                 if count == 0:
                     # The aggregate source stores JSON strings: a valid literal
                     # span can contain the serializer's escaping of quotes/newlines.
                     count = json.dumps(row['text'], ensure_ascii=False)[1:-1].count(quote)
-                matches.extend([authority] * count)
+                matches.extend([speaker] * count)
     require(len(matches) == 1)
     return matches
 

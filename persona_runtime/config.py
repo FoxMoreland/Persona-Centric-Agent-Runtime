@@ -20,7 +20,7 @@ DEFAULTS = {
     "call_limits": {"enabled":False,"hourly":0,"daily":0},
     "organization_parallel_tasks":2,
     "qq_backend": "napcat", "snowluma_port": 5099,
-    "version": 3, "character_selector": SELECTOR_DEFAULTS, "service_port": 8765, "napcat_port": 6399,
+    "version": 4, "character_selector": SELECTOR_DEFAULTS, "service_port": 8765, "napcat_port": 6399,
     "runtime": {"revision":1,"components":{"service":True,"astrbot":False,"napcat":False},"qq_persona_id":""},
     "astrbot_port": 6285, "onebot_port": 6299, "bot_qq": "", "owner_qq": "",
     "model": {"base_url": "", "name": SPEECH_BASELINE_MODEL, "encrypted_key": "", "timeout": 60,
@@ -77,13 +77,7 @@ class ConfigStore:
             value.update(instance_id=identifier(), admin_token=protect(secrets.token_urlsafe(32)),
                          bridge_token=protect(secrets.token_urlsafe(32)))
             atomic_json(self.file, value)
-        value=self.load()
-        raw=json.loads(self.file.read_text(encoding='utf-8'))
-        if raw.get('version') in (1,2):
-            backup=self.paths.home/'backups'/('workbench-before-v3-'+identifier()+'.dpapi.json')
-            atomic_json(backup,{'format':'windows-dpapi','original':protect(self.file.read_text(encoding='utf-8'))})
-            atomic_json(self.file,value)
-        return value
+        return self.load()
 
     def load(self):
         value = json.loads(self.file.read_text(encoding="utf-8"))
@@ -92,9 +86,6 @@ class ConfigStore:
         value.setdefault("interaction", copy.deepcopy(DEFAULTS["interaction"]))
         value.setdefault("organization", copy.deepcopy(DEFAULTS["organization"]))
         value.setdefault("organization_parallel_tasks",2)
-        if value.get("version") in (1,2):
-            value["version"] = 3
-            value.setdefault('runtime',copy.deepcopy(DEFAULTS['runtime']))
         value.setdefault("character_selector", copy.deepcopy(SELECTOR_DEFAULTS))
         if "call_limits" not in value:
             value["call_limits"]=copy.deepcopy(DEFAULTS["call_limits"])
@@ -130,8 +121,8 @@ class ConfigStore:
         if (not isinstance(saved,dict) or set(saved)-{'project_hourly','background_hourly','background_daily','selector_hourly','selector_daily'}
                 or any(type(v) is not int or not 0<=v<=10000 for v in saved.values())):
             raise RuntimeErrorBase("invalid_call_limits")
-        if value.get("version") != 3:
-            raise RuntimeErrorBase("Unsupported workbench configuration version")
+        if value.get("version") != 4:
+            raise RuntimeErrorBase("pcar_legacy_configuration_incompatible")
         if value.get('qq_backend', 'napcat') not in ('napcat', 'snowluma'):
             raise RuntimeErrorBase('QQ connection must be napcat or snowluma')
         if type(value.get('snowluma_port', 5099)) is not int or not 1024 <= value.get('snowluma_port', 5099) <= 65535:
@@ -187,6 +178,8 @@ class ConfigStore:
         if type(interaction["qq_wait_seconds"]) is not int or not 5 <= interaction["qq_wait_seconds"] <= 120:
             raise RuntimeErrorBase("QQ wait notice interval must be 5 to 120 seconds")
         org = value["organization"]
+        if value.get('private_search_backend', 'native') not in ('native', 'external'):
+            raise RuntimeErrorBase('invalid_private_search_backend')
         research_account = value.get('private_research_account', 'main')
         if research_account not in ('main', 'organization', 'native_web'):
             raise RuntimeErrorBase('invalid_private_research_account')
@@ -269,7 +262,7 @@ class ConfigStore:
         value = self.load()
         allowed = {"call_limits","organization_parallel_tasks","service_port", "napcat_port", "astrbot_port", "onebot_port", "bot_qq", "owner_qq", "model", "interaction", "organization", "character_selector", "qq_backend", "snowluma_port", "private_research_account", "native_web_model"}
         allowed.add('lookup_target_model')
-        allowed.add('main_reply')
+        allowed.update(('main_reply', 'private_search_backend'))
         if not isinstance(changes, dict) or not set(changes) <= allowed:
             raise RuntimeErrorBase("Unknown configuration field")
         for key, change in changes.items():

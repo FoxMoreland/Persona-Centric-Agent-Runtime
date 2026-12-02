@@ -175,7 +175,7 @@
     .resize::after { content: ""; position: absolute; top: 47%; left: 3px; width: 2px; height: 28px; background: var(--line-strong); border-radius: 2px; }
     .collapsed .sidebar { visibility: hidden; overflow: hidden; }
     .scrim { display: none; }
-    .conversation { min-width: 0; min-height: 0; display: grid; grid-template-rows: 65px minmax(0, 1fr) auto; }
+    .conversation { min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 65px minmax(0, 1fr) auto; }
     .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(14px, 3vw, 30px); border-bottom: 1px solid var(--line); }
     .chat-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .chat-person h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; }
@@ -226,8 +226,19 @@
     .bubble.own { justify-self: end; background: var(--selected); border-end-end-radius: 5px; }
     .bubble.reply { border-end-start-radius: 5px; }
     button.bubble { border: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+    .message-with-menu { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: min(92%, 600px); }
+    .message-with-menu.own-message { justify-self: end; flex-direction: row-reverse; }
+    .message-with-menu > .bubble { max-width: 100%; min-width: 0; }
+    .message-menu { flex: none; min-width: 28px; min-height: 28px; padding: 2px; border: 0; border-radius: 6px;
+      background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+    .message-menu:hover, .message-menu:focus-visible { color: var(--text); background: var(--neutral-bubble); }
+    @media (pointer: coarse) {
+      .message-menu { min-width: 44px; min-height: 44px; }
+      .hold-actions { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    }
     .history-reference { display: flex; align-items: center; gap: .7rem; color: var(--muted); margin-bottom: 6px; }
     .history-reference span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #history-reference > button { flex: none; }
     .input-buffer { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; width: min(100%, 730px); margin: 0 auto 5px; color: var(--muted); font-size: 13px; }
     .input-buffer span { flex: 1 0 auto; }
     .input-buffer .button { min-height: 33px; padding: 4px 9px; }
@@ -252,8 +263,37 @@
     .dialog-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 13px 22px; border-top: 1px solid var(--line); background: var(--surface); }
     .dialog-foot:empty { display: none; }
     .import-original, .import-citation { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .import-range [hidden] { display: none; }
+    .import-range-warning { padding: 9px 11px; border-left: 3px solid var(--accent); background: var(--panel); }
+    .deepseek-guide { display: grid; gap: 12px; }
+    .deepseek-guide figure { margin: 0; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+    .deepseek-guide figcaption { padding: 8px 2px 0; }
+    .deepseek-guide figcaption p { margin-top: 3px; color: var(--muted); }
+    .deepseek-diagram { display: flex; min-height: 46px; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 9px; background: var(--field); border-radius: 6px; }
+    .deepseek-guide-token { padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 5px; font-size: 13px; font-weight: 600; }
+    .deepseek-guide-token.highlight { background: var(--selected); }
+    .deepseek-guide-token.archive { border-radius: 3px 9px 3px 3px; font-family: monospace; }
+    .deepseek-guide-arrow { line-height: 1; font-size: 19px; color: var(--accent); }
+    .deepseek-guide-avatar { position: relative; width: 28px; height: 28px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--selected); }
+    .deepseek-guide-avatar::before, .deepseek-guide-avatar::after { content: ""; position: absolute; background: var(--accent); left: 50%; transform: translateX(-50%); }
+    .deepseek-guide-avatar::before { width: 7px; height: 7px; top: 5px; border-radius: 50%; }
+    .deepseek-guide-avatar::after { width: 14px; height: 7px; bottom: 4px; border-radius: 8px 8px 3px 3px; }
     .import-create-actions { width:100%; display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:7px; }
     .import-create-actions label { display:flex; align-items:center; gap:5px; }
+    .import-card-toast { position: fixed; z-index: 1; inset-block-start: 14px; inset-inline: 0; inline-size: fit-content;
+      max-inline-size: calc(100vw - 28px); margin-inline: auto; padding: 9px 15px; border-radius: 10px;
+      background: var(--ink); color: var(--surface); font-weight: 600; text-align: center; overflow-wrap: anywhere;
+      pointer-events: none; box-shadow: 0 3px 12px var(--shadow); }
+    textarea[aria-invalid="true"] { border-color: var(--error); outline: 2px solid var(--error); outline-offset: 1px; }
+    dialog textarea.import-card-prompt { min-height: clamp(160px, 38dvh, 440px); line-height: 1.5; }
+    .field[hidden] { display: none; }
+    @keyframes pcar-card-field-shake {
+      25%, 75% { transform: translateX(-3px); }
+      50% { transform: translateX(3px); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .card-field-shake { animation: pcar-card-field-shake 230ms ease-out; }
+    }
     .import-template-row { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; color:var(--muted); }
     .import-conflict-dialog { width:min(460px,calc(100vw - 30px)); }
     .import-conflict-row { display:grid; gap:6px; border-left:3px solid var(--error); padding:8px 12px; background:var(--surface); overflow-wrap:anywhere; }
@@ -266,6 +306,8 @@
     .import-editor-section { min-width: 0; border-top: 1px solid var(--line); padding: 8px 0; }
     .import-editor-section[open] > summary { margin-bottom: 9px; }
     .import-editor-section pre { margin: 0; font: inherit; }
+    .filing-progress { width:100%; height:12px; accent-color:var(--accent); }
+    .filing-details { white-space:pre-line; }
     .fields { display: grid; gap: 12px; }
     .field { display: grid; gap: 5px; font-weight: 600; }
     .field :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { width: 100%; font-weight: 400; }
@@ -331,7 +373,7 @@
               <button class="rail-row" id="new-person"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>新建角色</span></button>
             </section>
             <section class="rail-section" aria-labelledby="sessions-heading">
-              <div class="section-heading"><h2 id="sessions-heading">会话</h2><button class="icon-button" id="new-session" aria-label="新建会话" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+              <div class="section-heading"><h2 id="sessions-heading">会话</h2><button class="button ghost" id="rename-session" type="button" hidden>重命名</button><button class="icon-button" id="new-session" aria-label="新建会话" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
               <label class="rail-search" id="search-box" hidden><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="session-search" type="search" placeholder="查找会话" aria-label="查找会话" autocomplete="off"></label>
               <button class="rail-row" id="import-history" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>导入历史并接着聊</span></button>
               <div class="rail-list" id="sessions"></div>
@@ -372,6 +414,7 @@
             <div id="chat-status" class="history-reference" role="status" hidden><span></span><button type="button" class="button ghost" hidden>更新模型连接</button></div>
             <div id="history-reference" class="history-reference" hidden><span></span><button type="button" class="button ghost">取消引用</button></div>
             <div id="input-buffer" class="input-buffer" hidden>
+              <button type="button" class="button ghost" id="filing-settings">知识库设置</button>
               <button type="button" class="button ghost" id="input-buffer-settings">输入缓冲</button>
               <span id="input-buffer-status" role="status"></span>
               <button type="button" class="button ghost" id="input-buffer-cancel" hidden>取消本轮</button>
@@ -394,6 +437,11 @@
       <div class="dialog-body" id="dialog-body"></div>
       <div class="dialog-foot" id="dialog-actions"></div>
     </form>
+  </dialog>
+  <dialog id="filing-complete-dialog" aria-labelledby="filing-complete-title" aria-describedby="filing-complete-summary">
+    <div class="dialog-head"><h2 id="filing-complete-title">本轮知识库整合已结束</h2></div>
+    <div class="dialog-body"><p id="filing-complete-summary"></p></div>
+    <div class="dialog-foot"><button type="button" class="button primary" id="filing-complete-close">知道了</button></div>
   </dialog>
   <dialog id="quota-dialog" aria-labelledby="quota-title" aria-describedby="quota-description">
     <div class="dialog-head"><h2 id="quota-title">已达到模型调用限额</h2></div>
@@ -538,6 +586,7 @@
       for (const person of state.people) {
         const row=listButton(person.profile.name, person.id === state.current, () => selectPerson(person), true);
         window.pcarLive?.avatar?.(row.querySelector(".avatar"),person.id);
+        window.pcarLive?.bindPersonaDelete?.(row,person);
         container.append(row);
       }
     }
@@ -546,6 +595,7 @@
       const container = byId("sessions");
       const person = currentPerson();
       byId("new-session").hidden = !person;
+      byId("rename-session").hidden = !window.pcarLive?.active || !currentSession()?.id;
       byId("import-history").hidden = !person || !window.pcarLive?.active;
       byId("search-box").hidden = !person;
       container.replaceChildren();
@@ -622,7 +672,7 @@
       const session=currentSession(), send=byId("send");
       const manual=Boolean(window.pcarLive?.active && session?.inputBuffer?.manual);
       send.textContent=manual?"加入本轮":"发送";
-      send.disabled = !ready() || session?.readOnly || !state.connected || window.pcarLive?.offline ||
+      send.disabled = !ready() || session?.readOnly || session?.historyPreparing || !state.connected || window.pcarLive?.offline ||
         window.pcarLive?.selecting || window.pcarLive?.pendingDraft || session?.sending || session?.bufferWorking || !message.value.trim();
       const longReply=byId("long-reply-send");
       longReply.hidden=!(window.pcarLive?.active && session?.longReplyAvailable);
@@ -645,7 +695,7 @@
       timeline.scrollTop = scrollToEnd ? timeline.scrollHeight : previousScroll;
       if(!scrollToEnd && reading)window.pcarLive.restore(reading);
       byId("composer").classList.toggle("off", !ready());
-      message.disabled = !ready() || Boolean(session?.readOnly) || Boolean(window.pcarLive?.selecting);
+      message.disabled = !ready() || Boolean(session?.readOnly || session?.historyPreparing) || Boolean(window.pcarLive?.selecting);
       if(message.value!==(session?.draft ?? "") && !window.pcarLive?.composing)message.value=session?.draft ?? "";
       message.placeholder = session?.readOnly ? "已封存的会话可供查阅" : ready() ? "输入消息" : "准备完成后即可输入消息";
       updateSendButton();
@@ -921,10 +971,11 @@
       const s=currentSession(); if(s){s.reference=null; if(window.pcarLive?.active)window.pcarLive.reviseDraft(s); render(); message.focus();}
     });
     byId("new-person").addEventListener("click", () => openRoleForm());
+    byId("rename-session").addEventListener("click", () => window.pcarLive?.nameSession(false));
     byId("new-session").addEventListener("click", () => {
       const person = currentPerson();
       if (!person) return;
-      if(window.pcarLive?.active)return window.pcarLive.select(person,true);
+      if(window.pcarLive?.active)return window.pcarLive.nameSession(true);
       createSession(person, "会话 " + (person.sessions.length + 1));
       byId("session-search").value = "";
       closeDrawer();

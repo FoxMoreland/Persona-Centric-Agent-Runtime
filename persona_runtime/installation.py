@@ -271,7 +271,8 @@ def register_existing(paths,*,source_root=None,frontend='tk',wake_existing=False
     file=paths.home/'config/workbench.json'
     if not file.is_file():raise ValueError('该目录没有可识别的PCAR实例，未登记。')
     data=read_json(file)
-    if data.get('version')!=3 or not data.get('instance_id'):raise ValueError('实例配置不兼容，未登记。')
+    paths.require_fresh_epoch()
+    if data.get('version')!=4 or not data.get('instance_id'):raise ValueError('实例配置不兼容，未登记。')
     if wake_existing:
         from .workbench_instance import wake_active
         if wake_active(paths):return {'woke_existing':True,'runtime_home':str(paths.home)}

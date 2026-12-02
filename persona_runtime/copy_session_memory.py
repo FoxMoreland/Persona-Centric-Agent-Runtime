@@ -81,10 +81,8 @@ def local_fact(db, mid, pid, sid):
     from .import_memory_scope import memory_source_ids
     sources=memory_source_ids(db,mid)
     return bool(sources) and all(eid and not eid.startswith('imported.') and db.execute(
-        """SELECT 1 FROM events WHERE id=? AND persona_id=? AND session_id=? AND user_id=?
-           UNION ALL SELECT 1 FROM reply_delivery_parts p JOIN turns t ON t.id=p.turn_id
-           WHERE p.id=? AND t.persona_id=? AND t.session_id=? AND p.user_id=? AND t.channel='desktop'
-           AND t.source_key NOT GLOB 'imported.*'""",(eid,pid,sid,LOCAL_USER_ID,eid,pid,sid,LOCAL_USER_ID)).fetchone()
+        """SELECT 1 FROM events WHERE id=? AND persona_id=? AND session_id=? AND user_id=?""",
+        (eid,pid,sid,LOCAL_USER_ID)).fetchone()
         for eid in sources)
 
 
@@ -105,23 +103,45 @@ def check_task(store, db, task, payload, model):
     batch=db.execute('SELECT * FROM memory_batches WHERE id=? AND persona_id=? AND session_id=?',
                      (meta.get('batch_id'),pid,sid)).fetchone()
     stage=meta.get('stage')
+    channel_ok=task['channel']=='desktop'
+    if full and task['channel']=='qq':
+        from .config import ConfigStore
+        from .qq_native_reply import full_local_ready
+        channel_ok=full_local_ready(store.paths,ConfigStore(store.paths).load(),pid,sid)
     if (not batch or stage not in ('extract','verify') or task['id']!=batch[stage+'_task_id']
-            or task['channel']!='desktop' or payload['session_id']!=sid or payload['persona_id']!=pid):
+            or not channel_ok or payload['session_id']!=sid or payload['persona_id']!=pid):
         raise RuntimeErrorBase('private_session_mismatch')
     previous=meta.get('previous_fragment')
     if previous and not db.execute("SELECT 1 FROM memory_fragments WHERE id=? AND persona_id=? AND session_id=?",
                                    (previous,pid,sid)).fetchone():
         raise RuntimeErrorBase('private_session_mismatch')
     events=[]
+    specialist_sources={}
     for ref in payload['bindings']:
-        turn=db.execute("SELECT rowid AS ordinal,* FROM turns WHERE id=? AND persona_id=? AND session_id=? AND channel='desktop'",
-                        (ref['turn_id'],pid,sid)).fetchone()
+        turn=db.execute("SELECT rowid AS ordinal,* FROM turns WHERE id=? AND persona_id=? AND session_id=? AND channel=?",
+                        (ref['turn_id'],pid,sid,task['channel'])).fetchone()
         if not turn or imported(turn) and not full:raise RuntimeErrorBase('private_session_mismatch')
         actual=source_group(db,payload['scope'],dict(turn),model=model)
         if actual['status']!='found':raise RuntimeErrorBase('source_expired')
-        for e in chronological(actual):
-            events.append({'id':e['id'],'kind':'part' if e.get('kind')=='part' else 'event',
-                           'role':e.get('role','assistant'),'text':e['text'],'turn':turn['ordinal'],'turn_id':turn['id']})
+        if meta.get('specialist'):
+            from .memory_evidence import extraction_turn
+            group,refs=extraction_turn(db,payload['scope'],sid,turn)
+            events.extend(group)
+            specialist_sources.update(refs)
+        else:
+            for e in chronological(actual):
+                events.append({'id':e['id'],'kind':'part' if e.get('kind')=='part' else 'event',
+                               'role':e.get('role','assistant'),'text':e['text'],'turn':turn['ordinal'],'turn_id':turn['id']})
+    if meta.get('specialist'):
+        saved_sources=meta['specialist']['sources']
+        comparable={key:source if 'message_origin' in saved_sources.get(key,{}) else
+                    {k:v for k,v in source.items() if k!='message_origin'}
+                    for key,source in specialist_sources.items()}
+        if saved_sources!=comparable:
+            raise RuntimeErrorBase('private_session_mismatch')
+    elif any('message_origin' in e for e in payload['events']):
+        from .message_origin import attach
+        events=attach(db,events)
     if not events or events!=payload['events']:raise RuntimeErrorBase('private_session_mismatch')
     if stage=='verify' and payload.get('proposals')!=json.loads(batch['data_json']).get('proposals'):
         raise RuntimeErrorBase('private_session_mismatch')

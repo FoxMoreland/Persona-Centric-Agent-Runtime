@@ -66,7 +66,11 @@ def _display(recipients):
 
 def writer_consent(db, config, cfg, pid, sid, accepted=None):
     from . import main_reply
-    owned(db,sid,scope(pid,'desktop'))
+    session=_owned_session(db,cfg,pid,sid)
+    if session['channel']=='qq':
+        from .qq_native_reply import full_local_ready
+        if not full_local_ready(config.paths,cfg,pid,sid):
+            raise RuntimeErrorBase('qq_session_privacy_binding_required')
     path = _witness(config,cfg,sid).with_suffix('.openrouter.json')
     saved = json.loads(path.read_bytes()) if path.is_file() else {}
     revision = saved.get('revision',0)
@@ -86,7 +90,7 @@ def update_writer_consent(store, config, persona_id, session_id, enabled, revisi
         current_state = writer_consent(db,config,cfg,persona_id,session_id)
         if current_state['revision'] != revision:
             raise RuntimeErrorBase('version_conflict')
-        if enabled and (main_reply.settings(cfg)['active'] != main_reply.HYDROGEN
+        if enabled and (main_reply.settings(cfg)['active'] not in main_reply.WRITERS
                         or not current_state['recipient_hash'] or recipient_hash!=current_state['recipient_hash']):
             raise RuntimeErrorBase('session_privacy_recipients_changed')
         atomic_json(_witness(config,cfg,session_id).with_suffix('.openrouter.json'),
@@ -103,8 +107,32 @@ def _witness(config, cfg, sid):
     return config.paths.home / 'private/session-privacy' / (fingerprint([cfg['instance_id'],sid])+'.json')
 
 
+def _owned_session(db, cfg, pid, sid):
+    row = db.execute('SELECT channel FROM session_lifecycle WHERE session_id=?', (sid,)).fetchone()
+    if not row or row['channel'] != 'qq':
+        return owned(db, sid, scope(pid, 'desktop'))
+    if (cfg.get('qq_backend') != 'snowluma' or cfg['runtime']['qq_persona_id'] != pid
+            or not cfg['bot_qq'] or not cfg['owner_qq']):
+        raise RuntimeErrorBase('qq_session_privacy_binding_required')
+    return owned(db, sid, scope(pid, 'qq', cfg['bot_qq'], cfg['owner_qq']))
+
+
+def _destinations_for_session(config, cfg, pid, session, destinations):
+    from .qq_native_reply import full_local_required,public_lookup_enabled
+    if full_local_required(config.paths):
+        if session['channel']=='qq' and public_lookup_enabled(config.paths,cfg,pid,session['session_id']):
+            return destinations
+        return {role:target for role,target in destinations.items() if role in ('main','jev','organization')}
+    if session['channel']=='qq':
+        from .qq_native_reply import pro_test
+        if pro_test(config.paths,cfg,pid,session['session_id']):
+            return {'main':destination(config,cfg['model'])}
+    return destinations
+
+
 def current(db, config, cfg, pid, sid, destinations):
-    owned(db, sid, scope(pid, 'desktop'))
+    session = _owned_session(db, cfg, pid, sid)
+    destinations = _destinations_for_session(config,cfg,pid,session,destinations)
     event = _latest(db, cfg, sid)
     path = _witness(config, cfg, sid)
     witness = json.loads(path.read_bytes()) if path.exists() else {}
@@ -125,26 +153,14 @@ def status(store, config, persona_id, session_id):
         from .private_reply_entry import retired, selected
         installed = selected(db,cfg['instance_id'],persona_id) and not retired(db,cfg['instance_id'])
         public = public_scope(db,config,cfg['instance_id'],persona_id,session_id,state)
-        from .public_lookup import VERSION as PUBLIC_LOOKUP_VERSION
-        marker=config.paths.home/'private/ordinary-reply/registration.json'
-        try:
-            registration=json.loads(marker.read_bytes()) if installed and marker.is_file() else {}
-        except (OSError,ValueError):
-            registration={}
-        public['available']=(isinstance(registration,dict) and registration.get('instance')==cfg['instance_id']
-                             and (registration.get('public_lookup_version')==PUBLIC_LOOKUP_VERSION
-                                  or registration.get('single_retrieval')=='single-retrieval-v1'))
-        if public['available'] and public['enabled'] and public['protocol']==PUBLIC_ATTRIBUTE_SCOPE:
-            public['upgrade']=public_scope(db,config,cfg['instance_id'],persona_id,session_id,state,
-                                           protocol=PUBLIC_QUESTION_SCOPE)
+        public['available']=bool(installed and PUBLIC_QUESTION_SCOPE in _public_protocols(config,cfg['instance_id']))
         result=state | {'models':models, 'candidate':bool(installed), 'public_lookup':public}
         from . import main_reply
-        if main_reply.settings(cfg)['active']==main_reply.HYDROGEN:
+        if main_reply.settings(cfg)['active'] in main_reply.WRITERS:
             result['main_reply_writer']=writer_consent(db,config,cfg,persona_id,session_id)
-        if public['available'] and registration.get('single_retrieval')=='single-retrieval-v1':
-            result['retrieval_history_turns']=cfg.get('retrieval_history_turns',50)
-            from .retrieval_egress import DIGEST
-            public['semantic_review']=registration.get('egress_review_sha256')==DIGEST
+        if public['available']:
+            from .single_retrieval import HISTORY_TURNS
+            result['retrieval_history_turns']=HISTORY_TURNS
         return result
 
 
@@ -153,17 +169,13 @@ def _public_key(instance, pid, sid):
 
 
 def _public_protocols(config, instance):
-    marker=config.paths.home/'private/ordinary-reply/registration.json'
-    try:
-        registration=json.loads(marker.read_bytes()) if marker.is_file() else {}
-    except (OSError,ValueError):
-        return ()
-    if not isinstance(registration,dict):
-        return ()
-    if registration.get('instance')==instance and (registration.get('current_public_attribute') is True
-            or registration.get('single_retrieval')=='single-retrieval-v1'):
-        return (PUBLIC_QUESTION_SCOPE,PUBLIC_ATTRIBUTE_SCOPE)
-    return (PUBLIC_SCOPE,)
+    marker=config.paths.home/'private/direct-reply-06/registration.json'
+    if marker.is_file():
+        from .ordinary_providers import ASSEMBLY_FORMAT
+        data=json.loads(marker.read_bytes())
+        if data.get('format')==ASSEMBLY_FORMAT and data.get('instance')==instance:
+            return (PUBLIC_QUESTION_SCOPE,)
+    return ()
 
 
 def public_scope(db, config, instance, pid, sid, full, *, protocol=None, historical=False):
@@ -188,6 +200,9 @@ def public_scope(db, config, instance, pid, sid, full, *, protocol=None, histori
 
 
 def _update_public(db, config, cfg, pid, sid, full, enabled, revision, scope_hash, op, protocol):
+    from .qq_native_reply import full_local_required,public_lookup_enabled
+    if enabled and full_local_required(config.paths) and not public_lookup_enabled(config.paths,cfg,pid,sid):
+        raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
     instance = cfg['instance_id']
     key = _public_key(instance,pid,sid)
     state = public_scope(db,config,instance,pid,sid,full,protocol=protocol)
@@ -227,7 +242,8 @@ def update(store, config, persona_id, session_id, enabled, revision, recipient_h
         raise RuntimeErrorBase('invalid_privacy_operation')
     with store.connection(write=True) as db:
         cfg = config.load()
-        dest = recipients(config, cfg)
+        session = _owned_session(db,cfg,persona_id,session_id)
+        dest = _destinations_for_session(config,cfg,persona_id,session,recipients(config,cfg))
         state = current(db, config, cfg, persona_id, session_id, dest)
         if protocol!=PROTOCOL:
             return _update_public(db,config,cfg,persona_id,session_id,state,enabled,revision,recipient_hash,operation_id,protocol)
@@ -251,7 +267,7 @@ def update(store, config, persona_id, session_id, enabled, revision, recipient_h
                 WHERE session_id=? AND persona_id=? AND status='interrupted' AND cancelled_at IS NULL
                 AND error_code IN ('private_cloud_provider_not_authorized','private_reply_reference_unavailable',
                                    'private_import_registration_required')
-                AND id IN (SELECT turn_id FROM private_reply_turns WHERE route IN ('maibot-private-v2','maibot-private-v3') AND instance_id=?)
+                AND id IN (SELECT turn_id FROM private_reply_turns WHERE route='pcar-direct-private-06' AND instance_id=?)
                 AND NOT EXISTS(SELECT 1 FROM private_reply_nodes n WHERE n.turn_id=turns.id)
                 AND NOT EXISTS(SELECT 1 FROM private_reply_attempts a WHERE a.turn_id=turns.id)""",
                 (timestamp(),session_id,persona_id,cfg['instance_id']))

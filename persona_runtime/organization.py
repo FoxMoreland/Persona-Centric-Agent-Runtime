@@ -44,7 +44,7 @@ def eligible_turns(conn, session_id, upper=None):
 
 
 def latest_summary(conn, session_id):
-    row = conn.execute("SELECT * FROM summaries WHERE session_id=? AND status='active' ORDER BY rowid DESC LIMIT 1", (session_id,)).fetchone()
+    row = conn.execute("SELECT * FROM temp.chat_memory_summaries WHERE session_id=? AND status='active' ORDER BY rowid DESC LIMIT 1", (session_id,)).fetchone()
     return dict(row) if row else None
 
 
@@ -55,7 +55,7 @@ class SummaryService:
     def list(self, session_id=None):
         with self.store.connection() as conn:
             persona = conn.execute("SELECT value FROM settings WHERE key='current_persona'").fetchone()[0]
-            return [dict(r) for r in conn.execute("SELECT * FROM summaries WHERE persona_id=? AND (? IS NULL OR session_id=?) ORDER BY rowid DESC", (persona, session_id, session_id))]
+            return [dict(r) for r in conn.execute("SELECT * FROM temp.chat_memory_summaries WHERE persona_id=? AND (? IS NULL OR session_id=?) ORDER BY rowid DESC", (persona, session_id, session_id))]
 
     def show(self, summary_id):
         with self.store.connection() as conn:
@@ -103,7 +103,7 @@ class CandidateService:
         from .chat import terms
         query = terms(candidate["text"])
         return [{"id": r["id"], "revision": r["revision"], "text": r["text"]} for r in conn.execute(
-            "SELECT * FROM memories WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"]))
+            "SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"]))
                 if query.intersection(terms(r["text"]))]
 
     def accept(self, candidate_id, operation_id, text=None, target_memory_id=None, expected_revision=None):
@@ -144,7 +144,7 @@ class CandidateService:
             from .automatic_memory import human_source_check
             human_source_check(conn,old,[s['event_id'] for s in sources])
         else:
-            for existing in conn.execute("SELECT * FROM memories WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"])):
+            for existing in conn.execute("SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"])):
                 if normalized(existing["text"]) == normalized(text):
                     memory_id = existing["id"]
                     break
@@ -251,6 +251,9 @@ class OrganizationEngine:
         previous = latest_summary(conn, session_id) if mode != "candidates" and not rebuild else None
         model = self.model()
         memory_enabled = self.automatic and self.automatic.is_enabled(conn,persona_id)
+        from .models import ROLEPLAY, persona_chat_mode
+        if persona_chat_mode(conn, persona_id) == ROLEPLAY and not memory_enabled:
+            raise RuntimeErrorBase("roleplay_story_memory_required")
         if previous and (previous.get('source_refs_json') or not history_scope.allowed_summary(conn,previous,model,memory_enabled)):
             previous = None  # Typed sealed sources are not legacy generated semantics.
         if start_row is None:
@@ -279,8 +282,12 @@ class OrganizationEngine:
                                   for e in chronological(source))
                     continue
                 for event_id in load_turn_sources(conn,turn):
-                    event = RuntimeService._owned(conn, "events", event_id, persona_id)
+                    event=conn.execute('SELECT * FROM temp.chat_history_events WHERE id=? AND persona_id=?',
+                                       (event_id,persona_id)).fetchone()
+                    if not event:continue
                     events.append({"id": event["id"], "role": event["role"], "text": event["text"], "turn": turn["ordinal"]})
+            from .message_origin import attach
+            events=attach(conn,events)
             payload = {"persona_id": persona_id, "user_id": LOCAL_USER_ID, "session_id": session_id,
                        "channel": channel, "mode": mode, "events": events,
                        "rows": [t["ordinal"] for t in batch], "previous": previous,
@@ -292,7 +299,7 @@ class OrganizationEngine:
             payload['output_contract'] = VERSION
             from .chat import terms
             query = terms(" ".join(e["text"] for e in events if e["role"] == "user"))
-            payload["existing_memories"] = [dict(m) for m in conn.execute("SELECT id,text,category,revision FROM memories WHERE persona_id=? AND status='active' ORDER BY updated_at DESC", (persona_id,))
+            payload["existing_memories"] = [dict(m) for m in conn.execute("SELECT id,text,category,revision FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' ORDER BY updated_at DESC", (persona_id,))
                                             if query.intersection(terms(m["text"])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]
             if sum(len(m["content"]) for m in self.messages(payload)) <= self.model()["max_input_chars"]:
                 break
@@ -529,7 +536,10 @@ class OrganizationEngine:
 
     async def worker(self):
         from .migration import migration_pending,background_allowed
+        from .answer_knowledge import tick as answer_tick
+        from .temporary_search import sweep
         from .recall_runtime import RecallRuntime
+        from .desktop_activation import locked
         import logging
         if self.maintenance_stop.is_set() and not self.draining:self.maintenance_stop=asyncio.Event()
         stop=self.maintenance_stop
@@ -538,7 +548,7 @@ class OrganizationEngine:
             while not self.draining and not stop.is_set():
                 delay=interval
                 try:
-                    if not self.chat.draining and not migration_pending(self.store.paths) and (not background or (
+                    if not self.chat.draining and not locked() and not migration_pending(self.store.paths) and (not background or (
                             not self.foreground_only and background_allowed(self.store.paths))):
                         result=await operation()
                         if result is True and name in ('foreground','background'):
@@ -557,11 +567,19 @@ class OrganizationEngine:
                     try:await asyncio.wait_for(stop.wait(),delay)
                     except TimeoutError:pass
                 else:await asyncio.sleep(0)
+        async def background_next():
+            if self.foreground_only or not background_allowed(self.store.paths):
+                return False
+            return await self.managed.run_next('background')
+
         tasks=[('model_changes',lambda:local_maintenance(self.schedule.pause_changed_models),2,False),
                ('foreground',lambda:self.managed.run_next('foreground'),.25,False),
-               ('network_routes',self.managed.check_network,1,False)]
+               ('network_routes',self.managed.check_network,1,False),
+               ('background',background_next,.5,False),
+               ('answer_knowledge',lambda:answer_tick(self),1,False),
+               ('temporary_search',lambda:asyncio.to_thread(sweep,self.store.paths.home),60,False)]
         if not self.foreground_only:
-            tasks.extend([('background',lambda:self.managed.run_next('background'),.5,True),
+            tasks.extend([
                           ('proactive',lambda:local_maintenance(self.proactive.tick),1,True),
                           ('knowledge',self.knowledge.tick,.5,True),
                           ('daily',lambda:local_maintenance(self.schedule.daily_tick),30,True),

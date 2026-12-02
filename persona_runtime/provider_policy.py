@@ -5,6 +5,13 @@ from .provider_compat import CURRENT_DEEPSEEK
 
 PRIVATE_COMPATIBLE_WRITER = ('https://e-flowcode.cc/v1', 'gemini-4-hydrogen')
 DEEPSEEK_TEXT_RELAY = 'https://e-flowcode.cc/v1'
+TYPESAFE_JEV_URL = 'https://api.typesafe.ai/v1'
+TYPESAFE_JEV_MODEL = 'jev-1.14.0'
+
+
+def is_official_typesafe_jev(model):
+    return isinstance(model, dict) and (model.get('base_url'), model.get('name')) == (
+        TYPESAFE_JEV_URL, TYPESAFE_JEV_MODEL)
 
 
 def is_deepseek_text_relay(model):
@@ -17,8 +24,8 @@ def is_private_compatible_writer(model):
 
 
 def is_openrouter_writer(model):
-    from .main_reply import URL, MODEL
-    return (model.get('base_url'), model.get('name')) == (URL, MODEL)
+    from .main_reply import URL, RESPONSE_MODELS
+    return model.get('base_url')==URL and model.get('name') in RESPONSE_MODELS
 
 
 def is_official_deepseek(model):

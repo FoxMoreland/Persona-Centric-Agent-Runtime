@@ -47,12 +47,24 @@ def _grant(db, instance, pid, sid, revision, recipients):
 
 def active(db, turn, base):
     pid = turn['persona_id']
-    if not enabled(db, base['instance'], pid):
+    if base.get('knowledge_disabled') or not enabled(db, base['instance'], pid):
         return False
     row = db.execute("""SELECT s.source_json FROM private_reply_source_sets s
         JOIN private_reply_turns p ON p.turn_id=s.turn_id JOIN turns t ON t.id=p.turn_id
-        WHERE p.turn_id=? AND p.instance_id=? AND t.persona_id=? AND t.session_id=? AND t.channel='desktop'""",
-        (turn['id'], base['instance'], pid, turn['session_id'])).fetchone()
+        WHERE p.turn_id=? AND p.instance_id=? AND t.persona_id=? AND t.session_id=? AND t.channel=?""",
+        (turn['id'], base['instance'], pid, turn['session_id'],turn['channel'])).fetchone()
+    if turn['channel'] == 'qq':
+        live = _live_privacy(db,base['instance'])
+        if not live:
+            return False
+        from .qq_native_reply import assert_bound
+        try:
+            if assert_bound(db,live[0].paths,live[1],turn) != base.get('qq_origin'):
+                return False
+        except RuntimeErrorBase:
+            return False
+    elif turn['channel'] != 'desktop':
+        return False
     return bool(row and json.loads(row[0]).get('persona_world_version') == VERSION and
                 base['consent']['enabled'] and _grant(db, base['instance'], pid, turn['session_id'],
                     base['consent']['revision'], base['consent']['recipient_hash']))
@@ -183,6 +195,10 @@ def _source_signature(source):
 
 
 def _original_sources(db, tid, work):
+    from .search_v2_knowledge import public_source_receipts
+    external = public_source_receipts(db, tid, work)
+    if external is not None:
+        return external
     result = {}
     rows = db.execute("""SELECT step,attempt_id,result_json FROM private_lookup_calls WHERE turn_id=?
         AND state='received' AND step IN ('native','search','fetch') ORDER BY rowid""", (tid,))
@@ -236,6 +252,7 @@ def inspect_turn(db, instance, pid, tid, *, live=None):
     from .private_lookup import evidence
     from .lookup_target import excluded_sources
     from . import research_contract
+    from .search_v2_knowledge import handoff as external_handoff, verification_id
     work = _authority(db, instance, pid, tid, live)
     if not work:
         return []
@@ -252,22 +269,11 @@ def inspect_turn(db, instance, pid, tid, *, live=None):
     evidence_by_id = {s['id']:s for s in reading['sources']}
     accepted = public.saved(db, public.key(tid, 'admission')) or {}
     originals = _original_sources(db, tid, work)
+    external = external_handoff(db,tid)
     excluded = excluded_sources(db, tid)
     ids = set(json.loads(commit['fact_ids']))
-    if 'items' in work:
-        from . import single_retrieval
-        assessment=single_retrieval.saved(db,tid,'readback')
-        if not assessment:
-            return []
-        ids.intersection_update(i for row in assessment['items'] for i,_ in row['facts'])
-    if not baseline:
-        ids.intersection_update(revision['facts'])
-    if request_hash:=work.get('research_request'):
-        assessment=research_contract.coverage(db,tid,'readback')
-        if (not assessment or assessment['request']!=request_hash
-                or assessment['outcome'] not in ('complete','partial')):
-            return []
-        ids.intersection_update(w['id'] for w in assessment['witnesses'])
+    if not baseline or not external:
+        return []
     rows = db.execute("""SELECT d.*,f.id AS fact_id,f.spec_json FROM local_knowledge_documents d
         JOIN local_knowledge_facts f ON f.document_id=d.id WHERE d.scope='session' AND d.persona_id=?
         AND d.session_id=? AND f.withdrawn=0 AND f.id IN (SELECT value FROM json_each(?))""",
@@ -299,7 +305,8 @@ def inspect_turn(db, instance, pid, tid, *, live=None):
         if (spec['subject'] != source['title'][:128] or spec['predicate'] != source['kind']
                 or spec['attributes'] or spec['conditions'] or spec['aliases']
                 or check.get('title') != source['title'] or check.get('source_kind') != source['kind']
-                or check.get('receipt') != tid or check.get('document') != doc['id']):
+                or check.get('receipt') != (verification_id(tid,key) if external else tid)
+                or check.get('document') != doc['id']):
             continue
         url = canonical_url(source['url'])
         body_bytes = body.encode()

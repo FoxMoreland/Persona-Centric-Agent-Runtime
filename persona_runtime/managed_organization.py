@@ -10,6 +10,8 @@ from .private_personas import provider_identity,guard_cloud_dispatch
 from .instance import current_process_identity,process_identity_alive
 
 VERSION='organization-contract-v1'
+MEMORY_DEFAULTS={'memory_automation':True,'memory_backfill':True}
+MEMORY_DEFAULTS={'memory_automation':True,'memory_backfill':True}
 TRIGGERS=('manual','daily','incremental','sealed','probe','scheduled')
 WAITING=('queued','waiting_quota')
 LANES={'background':'organization_execution','foreground':'organization_foreground_execution'}
@@ -32,9 +34,9 @@ class ManagedOrganization:
     def policy(self,db,pid,create=False):
         row=db.execute('SELECT * FROM organization_policies WHERE persona_id=? ORDER BY revision DESC LIMIT 1',(pid,)).fetchone()
         if row:
-            result=dict(row);result['data']=json.loads(result.pop('data_json'));return result
+            result=dict(row);result['data']=MEMORY_DEFAULTS | json.loads(result.pop('data_json'));return result
         cfg=self.engine.config.load()
-        data={'version':1,'enabled':True,'triggers':list(TRIGGERS),'channels':['desktop','qq'],
+        data={**MEMORY_DEFAULTS,'version':1,'enabled':True,'triggers':list(TRIGGERS),'channels':['desktop','qq'],
               'qq':{'bot':cfg['bot_qq'],'peer':cfg['owner_qq']},
               'provider':provider_identity(self.engine.model())}
         if not create:return {'id':None,'revision':0,'persona_id':pid,'data':data}
@@ -109,6 +111,8 @@ class ManagedOrganization:
         rebuild=self.rebuild_root(db,payload,request_id,trigger)
         automatic=payload.get('automatic_memory')
         purpose=[automatic['purpose'],automatic['stage'],automatic.get('previous_fragment'),digest(payload.get('proposals')),payload.get('memory_dependency_hash')] if automatic else None
+        if automatic and automatic.get('specialist'):
+            purpose.append(automatic['specialist']['digest'])
         return digest([self.scope(db,payload),payload.get('session_id'),payload['mode'],evidence,
                        payload.get('existing_memories',[]),rebuild,purpose] if automatic else
                       [self.scope(db,payload),payload.get('session_id'),payload['mode'],evidence,payload.get('existing_memories',[]),rebuild])
@@ -142,6 +146,8 @@ class ManagedOrganization:
             (task['request_id'],task['id'],digest([payload,trigger]),trigger,timestamp()))
 
     def register(self,db,payload,request_id,automatic=0,trigger=None):
+        if 'automatic_memory' in payload and payload['automatic_memory'].get('stage')!='extract':
+            raise RuntimeErrorBase('pcar_legacy_memory_chain_incompatible')
         trigger=trigger or {0:'manual',1:'incremental',2:'daily'}.get(automatic)
         if trigger not in TRIGGERS:raise RuntimeErrorBase('organization_task_type_not_supported')
         old=self.lookup(db,payload,request_id,trigger)
@@ -154,6 +160,9 @@ class ManagedOrganization:
             raise RuntimeErrorBase('organization_queue_full')
         ident=identifier();now=timestamp()
         model=self.engine.model()
+        if (payload.get('automatic_memory') or {}).get('specialist'):
+            from .memory_specialist import model_snapshot, require_role
+            model=model_snapshot(self.engine.config,require_role(self.engine.config,payload))
         if payload.get('knowledge_processing',{}).get('policy',{}).get('data',{}).get('model_source')=='main' or payload.get('external_knowledge',{}).get('model_source')=='main':model=dict(self.engine.config.load()['model'])
         if payload.get('knowledge_processing',{}).get('stage') in ('conversation_web_decision',):model=self.engine.routing.model()
         if payload.get('knowledge_processing',{}).get('stage')=='conversation_search_notice':
@@ -243,6 +252,12 @@ class ManagedOrganization:
 
     def _check(self,db,task,contract,payload,check_sources):
         if contract['data']['cancel_requested']:raise RuntimeErrorBase('cancelled_by_user')
+        from .models import ROLEPLAY, persona_chat_mode
+        if persona_chat_mode(db, task['persona_id']) == ROLEPLAY and task['mode'] != 'test':
+            from .roleplay_prompts import story_memory_contract
+            story = (payload.get('automatic_memory') or {}).get('story_prompts')
+            if not story or story != story_memory_contract(self.store.paths, json.loads(task['model_snapshot'])):
+                raise RuntimeErrorBase('roleplay_story_memory_required')
         if payload.get('proactive'):
             self.engine.proactive.check(db,task,payload)
             return
@@ -253,6 +268,23 @@ class ManagedOrganization:
         if not p['enabled'] or contract['policy_id']!=policy['id'] or contract['data']['trigger'] not in p['triggers']:
             raise RuntimeErrorBase('organization_policy_changed')
         model=json.loads(task['model_snapshot'])
+        if (payload.get('automatic_memory') or {}).get('specialist'):
+            from .memory_specialist import check_wire, model_snapshot, require_role
+            record=require_role(self.engine.config,payload)
+            if model!=model_snapshot(self.engine.config,record):
+                raise RuntimeErrorBase('memory_specialist_binding_changed')
+            from .message_origin import organization_input
+            bound=organization_input(db,payload)
+            try:
+                check_wire(record,model,self.engine.messages(bound))
+            except RuntimeErrorBase as exc:
+                # Old author-approved bytes may already have a paid response. This branch only publishes it locally.
+                received=(contract['data'].get('phase')=='received' and db.execute(
+                    'SELECT 1 FROM organization_receipts r JOIN organization_attempts a ON a.id=r.attempt_id WHERE a.task_id=?',
+                    (task['id'],)).fetchone())
+                if str(exc)!='memory_specialist_unreviewed_request' or not received:
+                    raise
+                check_wire(record,model,self.engine.messages(payload))
         main_source=payload.get('knowledge_processing',{}).get('policy',{}).get('data',{}).get('model_source')=='main' or payload.get('external_knowledge',{}).get('model_source')=='main'
         routing=payload.get('knowledge_processing',{}).get('stage') in ('conversation_web_decision',)
         if routing:
@@ -289,6 +321,10 @@ class ManagedOrganization:
                 # This physical call is complete. Only its local publication uses
                 # the renewed grant, and the original attempt keeps its provider.
                 model=current_model
+        if payload.get('knowledge_processing') or payload.get('external_knowledge'):
+            from .qq_native_reply import full_local_required
+            if full_local_required(self.store.paths):
+                raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
         if payload.get('knowledge_processing'):
             selected=self.scope(db,payload)
             if selected!=contract['scope'] or selected['channel'] not in p['channels']:
@@ -360,7 +396,11 @@ class ManagedOrganization:
     def recover(self):
         with self.store.connection(write=True) as db:
             for row in db.execute('SELECT * FROM organization_tasks WHERE id NOT IN (SELECT task_id FROM organization_contracts)').fetchall():
-                task=dict(row);p=json.loads(task['payload_json'])
+                task=dict(row)
+                # Restored summaries use a terminal provenance row without a dispatch payload.
+                if task['status']=='completed' and task['mode']=='character_package':
+                    continue
+                p=json.loads(task['payload_json'])
                 if task['status']=='completed' and p.get('private_data_erased') is True:
                     continue
                 if task['mode']=='test':p.update(persona_id=task['persona_id'],user_id=LOCAL_USER_ID,channel='desktop',mode='test',fingerprint=task['fingerprint'])
@@ -582,7 +622,7 @@ class ManagedOrganization:
             if task['id'] in required:scope=call_limits.turn_scope(required[task['id']])
             try:
                 self.check(db,task,c,payload,check_sources=False)
-                if (not any(payload.get(k) for k in ('knowledge_processing','external_knowledge','proactive'))
+                if (not memory.get('specialist') and not any(payload.get(k) for k in ('knowledge_processing','external_knowledge','proactive'))
                         and not db.execute("SELECT 1 FROM organization_attempts WHERE task_id=?",(task['id'],)).fetchone()):
                     frozen=json.loads(task['model_snapshot']);live=e.model()
                     if frozen.get('timeout')!=live['timeout'] or frozen.get('hourly_limit')!=live['hourly_limit']:
@@ -610,6 +650,11 @@ class ManagedOrganization:
                     model_call=not e.chat.direct.generation.enabled(db,payload['knowledge_processing']['root_turn_id'])
                 if reservation and model_call:
                     blocked=call_limits.capacity(db,e.config,scope,self.clock())
+                    if memory.get('specialist'):
+                        from .memory_specialist import budget_wait,require_role
+                        until=budget_wait(db,require_role(e.config,payload),self.clock())
+                        if until is not None:
+                            blocked=('memory_specialist_budget',until)
                     if blocked:
                         db.execute("UPDATE organization_reservations SET state='released' WHERE id=?",(reservation,))
                         reservation=None;denial,next_epoch=blocked
@@ -622,7 +667,8 @@ class ManagedOrganization:
                     db.execute("UPDATE organization_reservations SET state='released' WHERE id=?",(reservation,))
                     db.execute("UPDATE organization_tasks SET status='failed',error_code='provider_retries_exhausted' WHERE id=?",(task['id'],));return True
                 model=json.loads(task['model_snapshot'])
-                messages=[{'role':'user','content':'Reply with OK.'}] if task['mode']=='test' else e.messages(payload)
+                from .message_origin import organization_input
+                messages=[{'role':'user','content':'Reply with OK.'}] if task['mode']=='test' else e.messages(organization_input(db,payload))
                 native_request_meta=None
                 notice_context=None
                 if payload.get('knowledge_processing',{}).get('stage')=='conversation_search_notice':
@@ -655,7 +701,9 @@ class ManagedOrganization:
                     db.execute('INSERT INTO knowledge_control VALUES(?,?)',('knowledge.native.request.'+aid,
                         encoded({'revision':0,'data':native_request_meta})))
                 db.execute('RELEASE organization_manifest')
-                if model_call:meter=call_limits.record_call(db,scope,lane,self.clock())
+                if model_call:
+                    category='memory_specialist_extract' if memory.get('specialist') else lane
+                    meter=call_limits.record_call(db,scope,category,self.clock())
                 db.execute("UPDATE organization_reservations SET state='consumed',attempt_id=? WHERE id=?",(aid,reservation))
                 c['data']['phase']='dispatching'
             generation=slot['generation']+1;c['data']['process']=self.process
@@ -746,7 +794,8 @@ class ManagedOrganization:
                     e._publish(db,task,payload,summary,candidates)
                 if audit.get('error_code'):
                     audit.setdefault('previous_validation',[]).append({'error_code':audit.pop('error_code'),'error':audit.pop('error',{})})
-                audit['status']='published'
+                audit['status']=('partially_published' if audit.get('memory_extraction',{}).get('outcome')=='partial'
+                                 else 'published')
                 db.execute('UPDATE organization_receipts SET diagnostic_json=? WHERE attempt_id=?',(encoded(audit),aid))
                 db.execute("UPDATE organization_attempts SET status='completed',error_code=NULL WHERE id=?",(aid,))
                 db.execute("UPDATE organization_tasks SET status='completed',updated_at=? WHERE id=?",(timestamp(),task['id']))
