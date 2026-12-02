@@ -2,7 +2,6 @@
 from contextlib import closing
 from datetime import datetime
 import json
-import re
 from pathlib import Path
 import sqlite3
 import stat
@@ -103,7 +102,7 @@ def _events(paths):
 
 
 def _operations(paths):
-    result = {"database": "unavailable", "schema": None, "chat": [], "background": [], "public_search": []}
+    result = {"database": "unavailable", "schema": None, "chat": [], "background": []}
     try:
         path = _regular(paths.home, paths.directories()["database"] / "runtime.sqlite3")
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.2)) as db:
@@ -114,22 +113,18 @@ def _operations(paths):
                 result[key] = [{"at": _date(at), "status": _label(status, _STATUSES),
                                 "error": _label(error, _CODES) if error is not None else None}
                                for at, status, error in rows]
+            from .community_lookup import PROTOCOLS, outcome
+            result['public_search'] = []
+            for (value,) in db.execute("""SELECT json_extract(value,'$.data.retrieval')
+                FROM knowledge_control WHERE key LIKE 'knowledge.conversation.record.%'
+                ORDER BY rowid DESC LIMIT ?""", (_LIMIT,)):
+                if not value:
+                    continue
+                trace = json.loads(value)
+                if trace.get('executor') in PROTOCOLS:
+                    result['public_search'].append({'outcome': outcome(trace),
+                                                    'http_status': trace.get('tool_http_status')})
             result["database"] = "readable"
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='knowledge_control'").fetchone():
-                from .community_lookup import PROTOCOLS, outcome
-                rows = db.execute("""SELECT t.updated_at, json_extract(k.value,'$.data.retrieval')
-                    FROM knowledge_control k JOIN turns t ON k.key='knowledge.conversation.record.'||t.id
-                    WHERE json_extract(k.value,'$.data.retrieval.executor') IN (?,?)
-                    ORDER BY t.rowid DESC LIMIT ?""", (*PROTOCOLS, _LIMIT))
-                for at, raw in rows:
-                    retrieval = json.loads(raw)
-                    error = next(iter(retrieval.get("errors", [])), None)
-                    status = int(error[9:]) if error and re.fullmatch(r"web_http_[1-5][0-9]{2}",error) else None
-                    result["public_search"].append({"at":_date(at), "outcome":outcome(retrieval),
-                        "http_status":status, "error":_label(error,_CODES | {
-                            "community_search_consent_required","native_public_task_scope_changed",
-                            "provider_network_error","web_transport_unconfirmed","organization_effect_unknown"
-                        }) if error and status is None else None})
     except (OSError, RuntimeErrorBase, sqlite3.Error):
         pass
     return result
@@ -151,7 +146,9 @@ def _write(folder, filename, contents):
             temp.unlink(missing_ok=True)
 
 
-def export_logs(paths, service_state=None, key_state=None, *, output_folder=None, android_startup=None):
+def export_logs(paths, service_state=None, key_state=None):
+    from .deepseek_download import windows_downloads
+
     events, sources = _events(paths)
     operations = _operations(paths)
     version = sys.getwindowsversion() if sys.platform == "win32" else None
@@ -167,19 +164,15 @@ def export_logs(paths, service_state=None, key_state=None, *, output_folder=None
     contents = {"manifest.json": json.dumps(manifest, indent=2) + "\n",
                 "events.jsonl": "".join(json.dumps(event) + "\n" for event in events),
                 "recent-operations.json": json.dumps(operations, indent=2) + "\n"}
-    if android_startup is not None:
-        contents["android-startup.json"] = android_startup
     filename = "PCAR-logs-" + datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid4().hex[:10] + ".zip"
-    if output_folder is None and sys.platform == "win32":
-        from .deepseek_download import windows_downloads
-        try:
-            downloads = windows_downloads()
-            if downloads.is_absolute() and not str(downloads).startswith(chr(92)*2):
-                return _write(downloads, filename, contents)
-        except (OSError, AttributeError, RuntimeErrorBase):
-            pass
     try:
-        exports = Path(output_folder) if output_folder else safe_path(paths.home, paths.directories()["exports"])
+        downloads = windows_downloads()
+        if downloads.is_absolute() and not str(downloads).startswith(chr(92)*2):
+            return _write(downloads, filename, contents)
+    except (OSError, AttributeError, RuntimeErrorBase):
+        pass
+    try:
+        exports = safe_path(paths.home, paths.directories()["exports"])
         exports.mkdir(parents=True, exist_ok=True)
         return _write(exports, filename, contents)
     except (OSError, RuntimeErrorBase):

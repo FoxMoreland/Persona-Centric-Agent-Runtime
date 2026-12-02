@@ -201,13 +201,6 @@ def turn_card(db,row,store=None):
         from . import lookup_continuation, public_lookup, research_contract
         if progress:=research_contract.progress(db,turn):
             card['research_progress']=progress
-        if card['error_code']=='private_reply_review_rejected' and research_contract.active(db,tid):
-            latest=db.execute("""SELECT json_extract(a.usage_json,'$.lookup_attribution.error')
-                FROM private_reply_attempts a JOIN private_reply_reviews r ON r.attempt_id=a.id
-                WHERE a.turn_id=? AND a.phase='main' AND a.state='received' AND r.approved=0
-                ORDER BY a.draft DESC LIMIT 1""",(tid,)).fetchone()
-            if latest and latest[0]=='format':
-                card['error_code']='lookup_reply_format_invalid'
         if turn['status'] in ('queued','running') and research_contract.active(db,tid):
             from .call_limits import turn_scope
             wait=db.execute("""SELECT reason,next_epoch FROM model_call_waits
@@ -233,8 +226,7 @@ def turn_card(db,row,store=None):
                     card['lookup_proposal']=target['task']['question']
         if turn['status']=='completed' and turn['reply_event_id']:
             result=db.execute("""SELECT a.id,a.body,a.detail,d.contract_json FROM private_reply_attempts a
-                JOIN private_reply_decisions d ON d.id=a.decision_id JOIN private_reply_reviews v
-                ON v.attempt_id=a.id AND v.approved=1 JOIN expression_speech_units u ON u.source_id=a.id
+                JOIN private_reply_decisions d ON d.id=a.decision_id JOIN expression_speech_units u ON u.source_id=a.id
                 JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='complete'
                 WHERE a.turn_id=? AND a.phase='main'""",(tid,)).fetchone()
             if result:
@@ -262,6 +254,8 @@ def turn_card(db,row,store=None):
     from .community_lookup import PROTOCOLS, outcome
     if retrieval.get("executor") in PROTOCOLS:
         card["community_search"] = outcome(retrieval)
+        if retrieval.get('retention')=='temporary-search-v1':
+            card['has_retrieved_notes']=bool(retrieval.get('material_acquired'))
     from . import community
     if community.enabled():
         from .community_decisions import turn_view
@@ -311,7 +305,7 @@ def turn_card(db,row,store=None):
 def retrieved_notes(store,pid,sid,tid):
     from .knowledge_general import validate_record
     from .knowledge_native_memory import source_states,state_for_source
-    from .knowledge_service import POLICY,read,turn_usable
+    from .knowledge_service import POLICY,read,public_turn_usable as turn_usable
     from .archive import fingerprint
     with store.connection() as db:
         require_session(db,pid,sid)
@@ -323,9 +317,20 @@ def retrieved_notes(store,pid,sid,tid):
         excluded=db.execute("""SELECT 1 FROM source_exclusions WHERE event_id=? OR event_id IN
             (SELECT event_id FROM input_batch_members WHERE batch_id=?)""",(row['user_event_id'],row['input_batch_id'])).fetchone()
         meta=json.loads(row['details_json']).get('knowledge') or {}
-        if excluded or not policy['enabled'] or 'desktop' not in policy['channels'] or meta.get('record_id')!=tid or not turn_usable(db,tid):
+        if excluded or meta.get('record_id')!=tid or not turn_usable(db,tid):
             raise RuntimeErrorBase('retrieved_notes_unavailable')
         record=validate_record(db,pid,'desktop',meta)
+        if record.get('retention')=='temporary-search-v1':
+            from .community_search_runtime import view
+            from .config import ConfigStore
+            root=dict(db.execute('SELECT * FROM turns WHERE id=?',(tid,)).fetchone())
+            current=view(db,ConfigStore(store.paths),root,record)
+            live_ids=set(meta.get('source_ids',[]))
+            return {'notes':current['organized'].get('notes',''),
+                    'sources':[{k:s.get(k) for k in ('id','title','url')} for s in current['sources'] if s['id'] in live_ids],
+                    'expired':not current['sources']}
+        if not policy['enabled'] or 'desktop' not in policy['channels']:
+            raise RuntimeErrorBase('retrieved_notes_unavailable')
         note=record.get('organized') or {}
         retrieval=record.get('retrieval') or {}
         if (record.get('session_id')!=sid or record.get('root_turn_id')!=tid or meta.get('record_hash')!=fingerprint(record)

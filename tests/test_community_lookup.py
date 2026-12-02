@@ -221,7 +221,8 @@ class CommunitySearchTests(unittest.IsolatedAsyncioTestCase):
         from persona_runtime.chat import ChatCompletionsClient
         from persona_runtime.knowledge_web_transport import request
 
-        self.grant(protocol=AUTOMATIC)
+        with patch("persona_runtime.community.public_search_enabled", return_value=True):
+            self.grant(protocol=AUTOMATIC)
         self.choice = "web"
         with patch("persona_runtime.android_platform.IS_ANDROID", True):
             grant = status(self.store, self.config, self.pid, self.sid)["community_auto_search"]

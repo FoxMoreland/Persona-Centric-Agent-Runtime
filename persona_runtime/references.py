@@ -13,8 +13,17 @@ class ReferenceError(ValueError):
 
 def capture(conn, event_id, selected_scope, target, *, max_input_chars=None):
     from . import quote_context
-    if quote_context.is_quote(target):
-        sid = conn.execute('SELECT session_id FROM events WHERE id=?', (event_id,)).fetchone()[0]
+    from .chat_record_store import ready
+    ready(conn)
+    original=conn.execute('SELECT session_id FROM temp.chat_history_events WHERE id=?',(event_id,)).fetchone()
+    if not original:
+        raise RuntimeErrorBase('reference_unavailable')
+    sid=original[0]
+    if selected_scope['channel']=='qq' and target.get('kind')=='platform_message':
+        from . import message_window
+        bound=message_window.freeze(conn,selected_scope,sid,event_id,target,max_input_chars)
+        version=quote_context.QQ_VERSION
+    elif quote_context.is_quote(target):
         bound = quote_context.freeze(conn, selected_scope['persona_id'], sid, event_id, target,
                                      max_input_chars=max_input_chars)
         version = quote_context.VERSION
@@ -22,7 +31,6 @@ def capture(conn, event_id, selected_scope, target, *, max_input_chars=None):
         resolved = resolve(conn, selected_scope, target)
         if selected_scope['channel'] == 'desktop':
             from .desktop_messages import branch
-            sid = conn.execute('SELECT session_id FROM events WHERE id=?', (event_id,)).fetchone()[0]
             if branch(conn, sid) and resolved.get('session_id') != sid:
                 raise RuntimeErrorBase('reference_unavailable')
         bound = binding(resolved)
@@ -82,6 +90,9 @@ def prepare(conn, turn):
             message_time.annotate_events(events, times)
             proof.update(times)
         manifest['message_time_bindings'] = proof
+    from .archive import bind_reference_origins
+    for group in groups:
+        bind_reference_origins(conn,group)
     block = serialize_reference_block(groups,selections)
     manifest['reference_characters']=len(block)
     if len(block)>12000:raise ReferenceError('reference_budget_exceeded',manifest)

@@ -2,6 +2,21 @@
   "schema": 1,
   "entries": [
     {
+      "id": "release-1.6.0-android",
+      "kind": "release",
+      "version": "1.6.0",
+      "date": "2026-12-02",
+      "platforms": [
+        "android"
+      ],
+      "title": "PCAR 社区版 1.6.0 · Android",
+      "items": [
+        "使用结构 41 的运行库和独立的结构 6 聊天库。原消息、发信人、时间、窗口和引用位置一同保存。",
+        "Android 新版启用全新的应用数据目录。旧数据库不兼容，旧会话、摘要和记忆不支持同步迁移。",
+        "网页检索和临时搜索库保持关闭。Android 的联网检索将在后续修复和验收后开放。"
+      ]
+    },
+    {
       "id": "release-1.5.0",
       "kind": "release",
       "version": "1.5.0",

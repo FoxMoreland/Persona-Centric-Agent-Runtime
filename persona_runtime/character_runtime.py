@@ -16,7 +16,7 @@ from .character_policy import read, choose
 from .character_retrieval import CharacterCandidateRetriever, FALLBACK_CODES
 from .character_semantic_index import CharacterSemanticIndex, TEMPLATE_VERSION, sources
 from .models import RuntimeErrorBase
-from .turn_input import load_turn_input, input_text
+from .turn_input import speaking_members, input_text
 
 
 def validate_snapshot(conn, turn):
@@ -222,6 +222,7 @@ class CharacterRuntime:
         try:
             index=self.index(policy['config'])
             raw=index.query(version['persona_id'],version['id'],members,per_kind_limit=10)
+            members=[m['text'] if isinstance(m,dict) else m for m in members]
             if raw['version_id']!=version['id']:raise SemanticFailure('character_source_changed')
             if raw['model_fingerprint']!=policy['config']['model_fingerprint']:raise SemanticFailure('embedding_dependency_mismatch')
             result=candidates(version,members,raw['by_kind'],policy['config'],scenario)
@@ -234,10 +235,12 @@ class CharacterRuntime:
             version['persona_id'],version['id'],members,scenario=scenario,example_limit=limit)
 
     def selection(self,version,policy,members,scenario=(),limit=2):
+        query_members=members
+        members=[m['text'] if isinstance(m,dict) else m for m in members]
         if policy['mode']=='hybrid_llm':
             value=select_context(version,'\n\n'.join(members),members=members,scenario=scenario,example_limit=limit)
             value.update(requested_mode='hybrid_llm',effective_mode='lexical',degrade_reason='preview_cloud_not_called')
-            try:value['candidate_preview']=self.local_pool(version,policy,members,scenario)['payload']
+            try:value['candidate_preview']=self.local_pool(version,policy,query_members,scenario)['payload']
             except SemanticFailure as exc:value['degrade_reason']=str(exc)
             return value
         started=time.monotonic();result=None;reason=None
@@ -247,7 +250,7 @@ class CharacterRuntime:
             else:
                 done=threading.Event();box={}
                 def query():
-                    try:box['value']=self._hybrid(version,policy,members,scenario,limit)
+                    try:box['value']=self._hybrid(version,policy,query_members,scenario,limit)
                     except Exception as exc:box['error']=exc
                     finally:self.query_gate.release();done.set()
                 threading.Thread(target=query,name='pcar-character-query',daemon=True).start()
@@ -274,7 +277,8 @@ class CharacterRuntime:
         with self.store.connection() as conn:
             version=validate_snapshot(conn,turn)
             if version is None:return None
-            members=[m['text'] for m in load_turn_input(conn,turn)];text=input_text(conn,turn)
+            actual=speaking_members(conn,turn)
+            members=[m['text'] for m in actual];text=input_text(conn,turn)
         from .behavior import resolve_behavior
         contextual=(turn.get('reply_mode_snapshot') or 'legacy_full')!='legacy_full'
         scenario=[s['act'] for s in resolve_behavior(text)['signals']] if contextual and behavior_cues else []
@@ -282,10 +286,10 @@ class CharacterRuntime:
             result=selected or select_context(version,'\n\n'.join(members),members=members,scenario=scenario,example_limit=4 if contextual else 2)
             result.setdefault('requested_mode','hybrid_llm');result.setdefault('effective_mode','lexical');result.setdefault('degrade_reason','selector_not_run')
             result['config_fingerprint']=policy.get('config_fingerprint');result['policy_fingerprint']=digest(policy)
-        else:result=self.selection(version,policy,members,scenario,4 if contextual else 2)
+        else:result=self.selection(version,policy,actual,scenario,4 if contextual else 2)
         result['policy_id']=frozen_policy.get('policy_id');result['policy_revision']=frozen_policy.get('revision')
         result['algorithm']=policy.get('config',{}).get('algorithm')
-        result['_guard']=digest([turn.get('character_snapshot'),turn.get('context_policy_snapshot'),members,turn.get('reply_mode_snapshot'),turn.get('selector_model_snapshot'),turn.get('execution_revision')])
+        result['_guard']=digest([turn.get('character_snapshot'),turn.get('context_policy_snapshot'),actual,turn.get('reply_mode_snapshot'),turn.get('selector_model_snapshot'),turn.get('execution_revision')])
         result['_selection_hash']=digest(result)
         return result
 
@@ -295,8 +299,9 @@ class CharacterRuntime:
         if turn['channel']=='test':return None
         version=validate_snapshot(conn,turn)
         if version is None:return None
-        members=[m['text'] for m in load_turn_input(conn,turn)]
-        guard=digest([turn.get('character_snapshot'),turn.get('context_policy_snapshot'),members,turn.get('reply_mode_snapshot'),turn.get('selector_model_snapshot'),turn.get('execution_revision')])
+        actual=speaking_members(conn,turn)
+        members=[m['text'] for m in actual]
+        guard=digest([turn.get('character_snapshot'),turn.get('context_policy_snapshot'),actual,turn.get('reply_mode_snapshot'),turn.get('selector_model_snapshot'),turn.get('execution_revision')])
         if result and result.get('_guard')==guard and result.get('_selection_hash')==digest({k:v for k,v in result.items() if k!='_selection_hash'}):return result
         # No index access, waits or embedding are permitted on this path.
         from .behavior import resolve_behavior

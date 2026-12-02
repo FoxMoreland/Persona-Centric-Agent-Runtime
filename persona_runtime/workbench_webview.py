@@ -60,7 +60,8 @@ def workbench_html(appearance="system", accent=None):
     mode = appearance if appearance in APPEARANCE_MODES else "system"
     seed = f' data-accent="{accent.lower()}"' if isinstance(accent, str) and ACCENT.fullmatch(accent) else ""
     html = html.replace('data-appearance="system"', f'data-appearance="{mode}"{seed} data-native-workbench', 1)
-    script = "\n".join((assets / name).read_text(encoding="utf-8") for name in ("desktop.js","persona_import.js"))
+    script = "\n".join((assets / name).read_text(encoding="utf-8")
+                       for name in ("desktop.js", "persona_import.js", "announcements.js"))
     body, mark, rest = html.rpartition("</body>")
     if not mark:
         raise RuntimeErrorBase("新版工作台页面不完整。")
@@ -108,7 +109,7 @@ class DesktopControls(WorkbenchData):
         from .deepseek_browser_bridge import register
         self._require_open()
         source = Path(__file__).resolve().parents[1]
-        edition = "community" if os.environ.get("PCAR_EDITION") == "community" else "development"
+        edition = "community" if community.enabled() else "development"
         register(edition, source, Path(sys.executable).with_name("python.exe"), self._config.paths.home)
         return edition
 

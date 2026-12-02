@@ -223,7 +223,8 @@ def partition_rows(rows, key, namespace):
 
 
 def learning_rows(rows, key, namespace):
-    return learning_view(partition_rows(rows, key, namespace))
+    dates={r['id']:r.get('date') for r in rows}
+    return [item|{'timestamp':dates[item['id']]} for item in learning_view(partition_rows(rows,key,namespace))]
 
 
 def learning_view(view):

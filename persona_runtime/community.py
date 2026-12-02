@@ -19,8 +19,7 @@ def enabled():
 
 
 def public_search_enabled():
-    from .android_platform import IS_ANDROID
-    return not IS_ANDROID
+    return False
 
 
 def field_test_enabled():

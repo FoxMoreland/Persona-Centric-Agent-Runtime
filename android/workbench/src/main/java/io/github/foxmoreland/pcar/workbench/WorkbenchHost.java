@@ -97,7 +97,7 @@ final class WorkbenchHost {
     }
 
     private String home() throws IOException {
-        return context.getNoBackupFilesDir().getCanonicalFile().toPath().resolve("community-runtime").toString();
+        return context.getNoBackupFilesDir().getCanonicalFile().toPath().resolve("community-runtime-41").toString();
     }
 
     private PyObject ensureStarted() throws Exception {

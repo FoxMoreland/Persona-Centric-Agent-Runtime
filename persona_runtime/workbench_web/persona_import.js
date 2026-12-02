@@ -49,7 +49,6 @@ window.pcarLive = (() => {
       main_reply_retry_wait:"OpenRouter 正在限流，请在等待时间结束后重试。",
       main_reply_retry_unavailable:"此尝试已有回执或已达到重试上限，请核对当前记录。",
       native_public_task_invalid:"请选取可公开查找的片段，或跳过本次查找。",private_lookup_scope_changed:"本轮授权或原消息已变化，请重新核对。",
-      community_search_consent_required:"本会话的联网授权已变化，请重新确认。",
       private_lookup_confirmation_closed:"本轮查找范围已经处理。",
       invalid_model_connection:"请核对 HTTPS 接口与模型名。",session_privacy_operation_conflict:"授权操作已变化，请重新打开核对。",
       service_draining:"本机服务正在退出，已发送的消息会按原记录核对。",local_repair_active:"本机正在修复，稍后会自动返回聊天。",
@@ -62,19 +61,7 @@ window.pcarLive = (() => {
       character_history_package_too_large:"角色包超过 64 MiB，或展开后超过 256 MiB。请减少所选会话。",
       character_history_package_changed:"历史或记忆已变化，请重新预览角色包。",
       character_history_package_session_busy:"所选会话仍有待处理的消息。完成本轮后再导出。",
-      character_history_package_protected:"此角色的历史受保护，无法生成分享包。",
-      community_jev_invalid_url:"请输入有效的 HTTPS 地址。",
-      community_jev_invalid_model:"请核对 Jev 模型名。",
-      community_jev_invalid_key:"请填入该 Jev 地址的 API Key。",
-      community_jev_probe_review_required:"当前候选的 Jev 检查材料待审阅。",
-      community_jev_probe_failed:"Jev 已响应，Choice 结果未通过检查。请核对地址和模型。",
-      community_jev_http_401:"Jev 鉴权未通过，请核对 Key。",
-      community_jev_http_403:"Jev 拒绝这把 Key 访问，请核对模型权限。",
-      community_jev_http_404:"Jev 地址或模型不可用，请核对配置。",
-      community_jev_http_429:"Jev 调用受限，请稍后再检查。",
-      community_jev_settings_changed:"决策设置已更新，请重新打开并检查。",
-      community_jev_check_required:"请重新检查当前配置。",
-      community_jev_grant_changed:"Jev 接收方或授权已更新，请重新确认。"};
+      character_history_package_protected:"此角色的历史受保护，无法生成分享包。"};
     notify(bufferErrors[detail]||known[detail]||(e instanceof FormError||hostMessages.has(detail)?detail:"操作暂未完成，请稍后重试。"));
   });
   const action = (name, args={}) => api().import_action(name,args);
@@ -424,7 +411,7 @@ window.pcarLive = (() => {
       status.title=value.active ? [value.version,value.model,value.sha256].filter(Boolean).join(" · ") : value.message;
     }
     const error=el("small",null,box); error.className="error"; error.hidden=true; error.setAttribute("role","alert");
-    if(api().import_prompt_file)button(templates,"导入提示词文件",async()=>{
+    button(templates,"导入提示词文件",async()=>{
       error.hidden=true;
       try {
         const result=await api().import_prompt_file();
@@ -437,7 +424,6 @@ window.pcarLive = (() => {
     for(const d of docs)button(box,d.format+" · "+d.created.slice(0,16)+" · "+(jobs[d.status]||d.status),
       async()=>openImport(await action("status",{ident:d.id})));
   }
-
   function packageContents(box,pack){
     const total=pack.sessions.reduce((sum,s)=>sum+s.messages,0);
     const unit=pack.bytes<1048576?1024:1048576;
@@ -450,7 +436,7 @@ window.pcarLive = (() => {
     }
   }
   function reviewCharacterPackage(pack){
-    const portable=pack.format==="pcar_character_v2";
+    const portable=pack.format==="pcar_character_sessions_06";
     const card=portable?pack.card:pack, operation=newId();
     const box=panel("核对角色卡 · "+card.persona_spec.name);
     const base=groupBox(box,"基础人设与语言风格",true);
@@ -520,17 +506,6 @@ window.pcarLive = (() => {
         if(await api().live_export_package(person.id,{session_ids,main_session,expected:pack.digest}))notify("完整角色包已保存。");
       }).classList.add("primary");
     });
-  }
-
-  function recoverDocument(result){
-    if(result.error)throw new Error(result.error);
-    const data=result.value;
-    switch(result.kind){
-      case "deepseek":return chooseDeepSeek(data);
-      case "scoped_transcript":return chooseImportScope(data,openImport,home);
-      case "transcript":return openImport(data);
-      case "character":return reviewCharacterPackage(data);
-    }
   }
 
   function keyPrompt(){
@@ -640,9 +615,7 @@ window.pcarLive = (() => {
 
   async function deepseekHome(){
     const box=panel("从 DeepSeek 创建");
-    el("p",api().start_deepseek_export
-      ?"在系统浏览器完成登录和导出。PCAR 会识别下载好的官方 ZIP，再让你选择一段对话。"
-      :"在 DeepSeek 导出对话后，选择下载的 ZIP。",box);
+    el("p","在系统浏览器完成登录和导出。PCAR 会识别下载好的官方 ZIP，再让你选择一段对话。",box);
     async function openBrowser(folder){
       try{
         const ready=await api().start_deepseek_export(folder);
@@ -655,7 +628,7 @@ window.pcarLive = (() => {
     }
     button(box,"选择已下载的 ZIP",()=>manualDeepSeekZip(box));
     deepseekGuide(box).open=true;
-    const pending=api().deepseek_pending?await api().deepseek_pending():null;
+    const pending=await api().deepseek_pending();
     if(pending&&box.isConnected)button(box,"继续选择对话",()=>openDeepSeekDelivery(pending.id,true));
     else if(api().deepseek_export_waiting){
       const folder=await api().deepseek_export_waiting();
@@ -1399,14 +1372,13 @@ window.pcarLive = (() => {
     return items;
   }
 
-  const notifiedConflicts = new Map();
   function conflictWarning(items, cards, locate) {
     if (!items.length || !dialog.open) return;
     const popup=el("dialog",null,document.body);
     popup.className="import-conflict-dialog"; popup.setAttribute("role","alertdialog");
     popup.setAttribute("aria-labelledby","card-conflict-title");popup.setAttribute("aria-describedby","card-conflict-message");
     const header=el("div",null,popup);header.className="dialog-head";
-    el("h2","角色卡有严重冲突",header).id="card-conflict-title";
+    el("h2","核对角色卡冲突",header).id="card-conflict-title";
     const body=el("div",null,popup);body.className="dialog-body";
     el("p","请核对以下字段的依据，修改内容或确认保留当前值。",body).id="card-conflict-message";
     for(const issue of items){
@@ -1438,7 +1410,7 @@ window.pcarLive = (() => {
     setTimeout(focus,0);
   }
 
-  let cardToastTimer;
+  let cardToastTimer, openingCardChat=false;
   function cardNotice(message) {
     let notice=byId("import-card-toast");
     if(!notice) {
@@ -1462,7 +1434,7 @@ window.pcarLive = (() => {
       input.removeAttribute("aria-invalid");
       if(paths.includes(input.dataset.cardPath)) input.setAttribute("aria-invalid","true");
     }
-    requestAnimationFrame(()=>{
+    setTimeout(()=>{
       if(!box.isConnected||!dialog.open) return;
       for(const input of controls.filter(node=>node.getAttribute("aria-invalid")==="true")){
         input.getBoundingClientRect();
@@ -1471,7 +1443,7 @@ window.pcarLive = (() => {
       focusCardField(box,paths[0]);
       const first=controls.find(input=>input.dataset.cardPath===paths[0]);
       if(first) first.setSelectionRange(first.value.length,first.value.length);
-    });
+    },0);
   }
 
   function addConflictResolution(box, issue, save, finish, openSource) {
@@ -1506,15 +1478,13 @@ window.pcarLive = (() => {
   function openCard(data, role, job, creation={}) {
     const card=job.cards[role],other=role==="A"?"B":"A";
     const box=panel("核对角色卡 · "+role+" · "+card.spec.name);
-    const mobile=Boolean(window.pcarMobile);
     el("p",cardStates[job.state] || job.state,box);
     const blockers=cardConflicts(job.cards);
     async function locate(target,path){
       if(target===role){focusCardField(box,path);return;}
-      openCard(data,target,await save(),{...editorOptions(),focusField:path});
+      openCard(data,target,await save(),{...editorOptions(target),focusField:path});
     }
-    if(blockers.length) button(box,(mobile?"核对冲突（":"处理严重冲突（")+blockers.length+"）",
-                               ()=>conflictWarning(blockers,job.cards,locate));
+    if(blockers.length) button(box,"核对冲突（"+blockers.length+"）",()=>conflictWarning(blockers,job.cards,locate));
     if(job.stale) {
       el("p","当前显示最新草稿。",box);
       const previous=job.stale_candidate?.[role];
@@ -1530,14 +1500,13 @@ window.pcarLive = (() => {
       }
     }
     if(job.error) el("p",job.error==="invalid_receipt"?"成卡回执未通过格式校验，请手工补齐。":String(job.error),box);
-    const nav=el("div",null,box); nav.className=mobile?"tablist":"inline-actions";
-    if(mobile) {
-      for(const target of roles){
-        const tab=button(nav,"角色 "+target,target===role?()=>{}:
-          async()=>openCard(data,target,await save(),editorOptions()));
-        tab.setAttribute("aria-pressed",String(target===role));
-      }
-    } else button(nav,"暂存并查看 "+other,async()=>openCard(data,other,await save(),editorOptions()));
+    const nav=el("div",null,box); nav.className="tablist";
+    for(const target of roles){
+      const tab=button(nav,"角色 "+target,async()=>{
+        if(target!==role)openCard(data,target,await save(),editorOptions(target));
+      });
+      tab.setAttribute("aria-pressed",String(target===role));
+    }
     button(nav,"查看原画像",async()=>{
       await save(); await openPlanned(await action("status",{ident:data.id}),role,{source:true});
     });
@@ -1549,39 +1518,27 @@ window.pcarLive = (() => {
                               card_revision:current.revision,role,card:proposal});
       openCard(data,role,next,editorOptions());
     }
-    const showProposals=()=>pendingProposals(box,card,issue=>saveProposal(issue,fillProposal),false,
-                                             items=>saveProposal(items,fillTextProposals));
-    if(!mobile) showProposals();
     const base=groupBox(box,"基础人设与语言风格",true);
-    const readSpec=specForm(base,card.spec,mobile?job.required:[]);
+    const readSpec=specForm(base,card.spec,job.required);
     const relation=readField(field(base,"关系说明",card.relationship,false,"relationship"),card.relationship);
-    if(mobile) {
-      base.addEventListener("input",event=>{
-        const input=event.target;
-        if(input.matches("textarea[data-card-path]") && input.value.trim()){
-          input.removeAttribute("aria-invalid");
-          input.classList.remove("card-field-shake");
-        }
-      });
-      showProposals();
-    } else {
-      const nativePreview=groupBox(base,"预览普通发言人设正文");
-      const ordinary=el("pre",null,nativePreview); ordinary.className="import-original";
-      let previewRequest=0;
-      const refreshNative=run(async()=>{
-        const current=++previewRequest;
-        ordinary.textContent="";
-        if (!nativePreview.parentElement.open) return;
-        const preview=await action("card_preview",{spec:readSpec()});
-        if(current===previewRequest && nativePreview.isConnected) ordinary.textContent=preview;
-      });
-      nativePreview.parentElement.addEventListener("toggle",refreshNative);
-      base.addEventListener("input",()=>{nativePreview.parentElement.open=false; ++previewRequest; ordinary.textContent="";});
-    }
+    base.addEventListener("input",event=>{
+      const input=event.target;
+      if(input.matches("textarea[data-card-path]") && input.value.trim()){
+        input.removeAttribute("aria-invalid");
+        input.classList.remove("card-field-shake");
+      }
+    });
+    pendingProposals(box,card,issue=>saveProposal(issue,fillProposal),false,
+                     items=>saveProposal(items,fillTextProposals));
     const factBox=groupBox(box,"人物资料");
     const readCharacter=characterForm(factBox,card.character);
-    const materialBox=groupBox(box,"场景提示与 Jev");
+    const roleplay=data.preview?.chat_mode==="roleplay";
+    const canChooseScene=!roleplay && !window.pcarMobile;
+    const materialBox=groupBox(box,state.community?"场景提示与 Flash 判别":"场景提示与 Jev");
     const readScenes=sceneMaterial(materialBox,card);
+    const scene=canChooseScene ? check(materialBox,"核准并启用当前角色的场景提示和判别内容",Boolean(creation.scene)) : null;
+    materialBox.parentElement.hidden=!canChooseScene;
+    if(roleplay) el("p","角色扮演模式 · 剧情以原有叙述方式呈现。",box);
     cardProof(box,data,role,card,save);
     async function save(resolvedFields=[]){
       const changed={...card,spec:readSpec(),relationship:relation(),
@@ -1593,24 +1550,17 @@ window.pcarLive = (() => {
     }
     button(box,"暂存角色卡",async()=>{
       openCard(data,role,await save(),editorOptions());
-      if(mobile) cardNotice("草稿已暂存");
+      cardNotice("草稿已暂存");
     });
     const finalActions=el("div",null,byId("dialog-actions"));
     finalActions.className="import-create-actions";
-    const both=mobile?null:check(finalActions,"同时创建 A 和 B",Boolean(creation.both));
-    const mode=inputField(box,"保存后打开的会话","select");
+    const mode=inputField(box,"开聊方式","select");
     mode.add(new Option("从空白开始","empty"));
     mode.add(new Option("带历史开始","history"));
     mode.value=creation.mode||"empty";
-    function editorOptions(){return {both:Boolean(both?.checked),mode:mode.value};}
-    const roleplay=data.preview?.chat_mode==="roleplay";
-    const scene=roleplay||mobile ? null : check(materialBox,"核准已预览的场景提示和 Jev 判别，配置齐备时启用");
-    if(mobile) materialBox.parentElement.hidden=true;
-    if(roleplay) {
-      materialBox.hidden=true;
-      el("p","角色扮演模式 · 剧情以原有叙述方式呈现。",box);
-    }
+    function editorOptions(target=role){return {mode:mode.value,scene:target===role && Boolean(scene?.checked)};}
     async function openSavedChat(pid){
+      openingCardChat=true;
       try{
         await reload(pid,false);
         if(stopped || currentPerson()?.id!==pid) throw new Error("card_chat_selection_incomplete");
@@ -1619,11 +1569,13 @@ window.pcarLive = (() => {
         const saved=panel("角色已保存");
         button(saved,"打开角色 "+role+" 的聊天",()=>openSavedChat(pid)).classList.add("primary");
         return;
+      }finally{
+        openingCardChat=false;
       }
       dialog.close();
-      window.pcarMobile.chat();
+      window.pcarMobile?.chat();
     }
-    async function mobilePublish(start){
+    async function previewPublication(start){
       const result=await save(), options=editorOptions();
       const identity={ident:data.id,revision:data.revision,plan_id:data.plan.id,card_revision:result.revision};
       const preview=await action("card_review",identity);
@@ -1635,15 +1587,17 @@ window.pcarLive = (() => {
       const selected=[role];
       if(start && !peer.unavailable && !peer.saved && !peer.missing.length) selected.push(other);
       const pending=selected.filter(target=>!preview.roles[target].saved);
+      const scenes=options.scene && !current.saved && Object.keys(current.scenes).length ? current.scenes : null;
       const next={plan_id:identity.plan_id,card_revision:identity.card_revision,
-                  roles:pending,enable_scene:false,omit_unresolved:true};
+                  roles:pending,enable_scene:Boolean(scenes),omit_unresolved:true,
+                  ...(scenes?{scene_role:role}:{})};
       const back=()=>openCard(data,role,result,options);
       async function confirm(){
         if(start && options.mode==="history" && !current.saved){
           setupHistory(data,{cards:result.cards,creation:next,targetRole:role,back});
           return;
         }
-        const operation=["mobile",data.id.slice(0,32),data.revision,result.revision,pending.join("")].join(".");
+        const operation=["card",data.id,data.revision,result.revision,pending.join(""),next.scene_role||""].join(".");
         const people=pending.length?await action("card_create",{...identity,...next,operation_id:operation,confirmed:true}):[];
         if(!start){back();cardNotice("角色 "+role+" 已保存");return;}
         const pid=current.saved||people[pending.indexOf(role)];
@@ -1657,14 +1611,23 @@ window.pcarLive = (() => {
       const reviewBox=panel("预览人设提示词");
       const choosing=el("div",null,reviewBox);
       choosing.className="tablist";
+      let viewedRole=role;
+      const promptMode=scenes?inputField(reviewBox,"提示词类型","select"):null;
+      if(promptMode){
+        promptMode.add(new Option("普通聊天",""));
+        for(const key of Object.keys(scenes))promptMode.add(new Option(sceneLabels[key],key));
+        promptMode.onchange=()=>show(viewedRole);
+      }
       const prompt=field(reviewBox,"人设提示词","",false);
       prompt.readOnly=true;
       prompt.className="import-card-prompt";
       const details=el("p",null,reviewBox);
       details.className="hint";
       function show(target){
+        viewedRole=target;
         const item=preview.roles[target];
-        prompt.value=item.prompt;
+        if(promptMode) promptMode.closest("label").hidden=target!==role;
+        prompt.value=(target===role && scenes?.[promptMode?.value]) || item.prompt;
         prompt.scrollTop=0;
         details.textContent=[item.template_ready?"":"角色扮演模板待审定，框内显示本次保存的人设。",
           item.omitted.length?"已跳过 "+item.omitted.length+" 个待核对的字段。":""].filter(Boolean).join(" ");
@@ -1677,6 +1640,9 @@ window.pcarLive = (() => {
         tab.dataset.role=target;
       }
       show(role);
+      if(options.scene && !current.saved){
+        el("p",scenes?"保存时核对场景连接与用途授权。":"场景材料待核对。本次保存普通人设。",reviewBox).className="hint";
+      }
       if(start){
         const text=selected.length>1?"同时保存角色 "+other+"，进入角色 "+role+" 的聊天。":
           "进入角色 "+role+" 的聊天。"+(!peer.saved && !peer.unavailable?"角色 "+other+" 保留为草稿。":"");
@@ -1686,38 +1652,8 @@ window.pcarLive = (() => {
       button(actions,"返回编辑",back);
       button(actions,start?(options.mode==="history"?"确认并选择历史":"确认并开始聊天"):"确认保存",confirm).classList.add("primary");
     }
-    if(mobile){
-      button(finalActions,"保存角色 "+role,()=>mobilePublish(false));
-      button(finalActions,"开始聊天",()=>mobilePublish(true)).classList.add("primary");
-    } else button(finalActions,"确认创建并打开聊天",async()=>{
-      const selected=both.checked?roles:[role], enableScene=Boolean(scene?.checked);
-      const result=await save();
-      const remaining=cardConflicts(result.cards,selected);
-      if(remaining.length){
-        conflictWarning(remaining,result.cards,locate);
-        return;
-      }
-      for(const r of selected) {
-        const spec=result.cards[r].spec;
-        const missing=["name",...Object.keys(titles)].find(key=>!spec[key]?.length);
-        if(missing) {
-          if(r!==role) openCard(data,r,result,{both:both.checked});
-          const title=titles[missing]||"名称";
-          const target=[...dialogBody.querySelectorAll("label.field")].find(n=>n.firstChild?.textContent.startsWith(title));
-          target?.querySelector("textarea")?.focus();
-          throw new FormError(r+" 的「"+title+"」需要填写。");
-        }
-      }
-      if(mode.value==="history"){
-        setupHistory(data,{cards:result.cards,creation:{plan_id:data.plan.id,card_revision:result.revision,
-          roles:selected,enable_scene:enableScene},back:()=>openCard(data,role,result,editorOptions())});
-        return;
-      }
-      const request=[data.id.slice(0,32),data.revision,result.revision,selected.join(""),Number(enableScene)].join(".");
-      const ids=await action("card_create",{ident:data.id,revision:data.revision,plan_id:data.plan.id,
-        card_revision:result.revision,roles:selected,enable_scene:enableScene,operation_id:request,confirmed:true});
-      await reload(ids[both.checked && role==="B"?1:0]);
-    }).classList.add("primary");
+    button(finalActions,"保存角色 "+role,()=>previewPublication(false));
+    button(finalActions,"开始聊天",()=>previewPublication(true)).classList.add("primary");
     for(const issue of blockers.filter(i=>i.role===role)) {
       addConflictResolution(box,issue,save,next=>openCard(data,role,next,editorOptions()),
         async ref=>{
@@ -1725,12 +1661,7 @@ window.pcarLive = (() => {
           await claimSource(data,role,ref,()=>openCard(data,role,current,{...editorOptions(),focusField:issue.field}),"返回冲突字段");
         });
     }
-    const sessionKey=JSON.stringify([data.id,data.plan.id,data.revision]);
-    const currentKeys=blockers.map(item=>item.role+" "+item.field);
-    const prior=notifiedConflicts.get(sessionKey);
-    if(currentKeys.length) notifiedConflicts.set(sessionKey,new Set(currentKeys)); else notifiedConflicts.delete(sessionKey);
     if(creation.focusField) focusCardField(box,creation.focusField);
-    else if(!mobile && currentKeys.some(key=>!prior?.has(key))) conflictWarning(blockers,job.cards,locate);
   }
 
   async function openPlanned(data, role, creation={}) {
@@ -1883,8 +1814,7 @@ window.pcarLive = (() => {
     const token=++epoch;
     const result=await api().live_people();
     if(token!==epoch||stopped)return;
-    state.connected=result.connected;state.model=result.model;state.community=!!result.community;
-    if(state.community)recipientLabels.jev="DeepSeek Flash 决策";
+    state.connected=result.connected;state.model=result.model;state.community=Boolean(result.community);
     if(!reconnect)saveReading();
     state.people=result.people.filter(p=>!p.deleted).map(p=>({id:p.id,profile:{name:p.name},sessions:[]}));
     const chosen=state.people.find(p=>p.id===prefer) || state.people.find(p=>result.people.find(q=>q.id===p.id)?.selected) || state.people[0];
@@ -2413,22 +2343,9 @@ window.pcarLive = (() => {
       return node;
     };
     for(const m of t.input_members||[])if(m.text)show("user",m.text,m.id,m.timestamp);
-    const decision=t.decision_provider;
-    if(decision?.selected==="jev" && decision.actual){
-      const label=decision.fallback
-        ? (decision.outcome==="received"?"Jev 派发前不可用，本轮使用 DeepSeek Flash":"已改用 DeepSeek Flash，本轮决策未完成")
-        : decision.outcome==="unknown"?"Jev 决策结果待确认"
-        : decision.outcome==="received"?"本轮决策 · Jev":"本轮 Jev 决策未完成";
-      el("small",label,group).className="hint";
-    }
     const plans=t.desktop_publications||[];
-    const notices=plans.filter(v=>v.phase==="search_notice");
+    const notices=plans.filter(v=>["search_notice","search_recall"].includes(v.phase));
     if(t.search_notice&&!notices.some(v=>v.kind==="speech"))show("persona",t.search_notice.text,t.search_notice.event_id,t.search_notice.timestamp);
-    if(t.community_search){
-      const labels={found:"联网查找已返回资料",empty:"联网查找未取得可用资料",
-        failed:"联网查找失败",unconfirmed:"联网查找结果待确认",not_dispatched:"联网查找未派发"};
-      el("small",labels[t.community_search],group).className="hint";
-    }
     else for(const plan of notices)for(const m of plan.visible)show("persona",m.text,m.id,m.receipt_id?{recorded_at:m.presented_at,source:"presented"}:null);
     const main=plans.find(v=>v.phase==="main");
     const awaitingNotice=notices.some(plan=>plan.background_lookup && ["pending","partial"].includes(plan.state));
@@ -2446,7 +2363,7 @@ window.pcarLive = (() => {
       for(const [index,part] of parts.entries())show("persona",part,t.reply_event_id,
         parts.length===1?{recorded_at:t.reply_recorded_at,source:"event_recorded"}:null,index);
     }
-    if(!state.community && t.feedback_available)button(group,"这条不像",()=>feedback(currentPerson().id,t.id));
+    if(t.feedback_available)button(group,"这条不像",()=>feedback(currentPerson().id,t.id));
     if(t.lookup_confirmation)button(group,"确认本轮查找范围",async()=>{
       const pid=currentPerson().id,s=currentSession(),box=panel("本轮查找范围");
       const proposed=t.lookup_target_status==="needs_public_scope";
@@ -2466,20 +2383,82 @@ window.pcarLive = (() => {
       button(box,"确认并继续本轮",()=>resume(field.value.trim()));
       button(box,"跳过本次查找",()=>resume(null));
     });
-    if(t.role_long_detail)turnDetailButton(group,t,"long","查看角色长文");
-    if(!state.community)turnResearchActions(group,t);
+    if(t.retained_lookup)el("small","本轮沿用了上轮查回的资料。",group);
+    for(const [show,kind,title] of [[t.role_long_detail,"long","查看角色长文"],[t.research_detail,"research","查看本轮查找资料"]]){
+      if(show)button(group,title,async()=>{
+        const pid=currentPerson().id,s=currentSession();
+        const data=await api().live_reply_detail(pid,s.id,t.id,kind);
+        const citations=kind==="research"&&t.used_sources?await api().live_reply_detail(pid,s.id,t.id,"citations"):[];
+        if(currentPerson()?.id!==pid||currentSession()!==s)return;
+        const box=panel(title);
+        if(data.expired)el("p","搜索原文已到期。这里保留本轮可追溯的出处。",box);
+        if(citations.length){
+          const used=el("details",null,box);
+          el("summary","这条回复引用的原文",used);
+          for(const item of citations){
+            el("p",item.claim,used);el("blockquote",item.quote,used);
+            el("small",[item.title,item.url].filter(Boolean).join(" · "),used);
+          }
+        }
+        if(kind==="research" && t.public_lookup){
+          const names={native:"原生检索",search:"公开搜索",fetch:"读取网页"};
+          const states={received:"已返回",sending:"等待回执",unsent:"确认未发送",unknown:"结果待核对",failed:"失败"};
+          for(const call of t.public_lookup.calls)el("small",names[call.step]+" · "+states[call.state]+
+            (call.results!=null?" · "+call.results+" 条来源":""),box);
+          if(data.question)el("p","公开查询 · "+data.question,box);
+          if(t.public_lookup.outcome==="partial_evidence")el("p","本轮资料只覆盖了问题的一部分。",box);
+          if(data.updated_at)el("p","资料核验于 "+new Date(data.updated_at).toLocaleString(),box);
+        }
+        if(data.queries){
+          const coverage={complete:"可答",partial:"部分可答",missing:"缺资料",unconfirmed:"判断未完成",clarify:"所指待明确"};
+          const tools={not_dispatched:"仅查本地",acquired:"补查已取得资料",empty:"补查未取得资料",failed:"补查失败"};
+          for(const query of data.queries){
+            el("p",query.text,box);
+            el("small",[coverage[query.result],tools[query.tool],query.sources.length?"来源 "+query.sources.join("、"):""].filter(Boolean).join(" · "),box);
+          }
+        }else{
+          el("p",kind==="research"?data.notes:data.body,box).style.whiteSpace="pre-wrap";
+        }
+        for(const [index,source] of (data.sources||[]).entries()){
+          const item=el("details",null,box);el("summary",data.queries?(index+1)+" · "+source.title:source.title,item);
+          el("small",[source.date,source.url].filter(Boolean).join(" · "),item);
+          el("p",source.content||source.summary||"",item).style.whiteSpace="pre-wrap";
+          if(source.qualification)el("small",source.qualification,item);
+        }
+        if(data.original){
+          const old=el("details",null,box);
+          el("summary","查看本轮当时的修订",old);
+          el("p",data.original.question+" · "+new Date(data.original.at).toLocaleString(),old);
+          for(const source of data.original.sources){
+            el("small",[source.title,source.date,source.url].filter(Boolean).join(" · "),old);
+            el("p",source.text,old);
+            if(source.qualification)el("small",source.qualification,old);
+          }
+        }
+      });
+    }
+    if(t.has_retrieved_notes)button(group,"查看本轮检索资料",async()=>{
+      const pid=currentPerson().id,sid=currentSession().id;
+      const material=await api().live_retrieved_notes(pid,sid,t.id);
+      if(currentPerson()?.id!==pid||currentSession()?.id!==sid)return;
+      const box=panel("本轮检索资料");
+      if(material.expired)el("p","本轮检索原文已到期。",box);
+      const notes=el("p",material.notes,box);notes.style.whiteSpace="pre-wrap";
+      const sources=el("details",null,box);el("summary","资料来源（"+material.sources.length+"）",sources);
+      for(const source of material.sources)el("p",[source.title,source.url].filter(Boolean).join(" · "),sources);
+    });
     if(["queued","running"].includes(t.status))button(group,"停止本轮",()=>api().live_cancel(t.id));
     if(t.error_code && !(t.inline_reply && t.error_code==="desktop_presentation_unknown")){
       const labels={upstream_error:"本轮模型请求失败。",upstream_no_reply:"模型超过 180 秒未回复。",desktop_network_wait:"网络暂时不可用，消息已保存，连接恢复后会自动继续。",service_restarted:"本轮已中断，原结果待核对，可以继续聊天。",
         desktop_storage_wait:"消息已保存，正在等待本机恢复写入。",
         local_knowledge_store_unavailable:"本机知识资料暂时无法读取，本轮消息已保留。",
         local_knowledge_embedding_unavailable:"本机语义检索模型暂时不可用，本轮消息已保留。",
-        knowledge_study_failed:state.community?"资料已查回，整理请求失败。":"资料已查回，整理请求失败，可查看本轮资料。",
+        knowledge_study_failed:"资料已查回，整理请求失败，可查看本轮资料。",
         knowledge_study_unknown:"资料已查回，整理请求的回执待核对。",
-        knowledge_study_input_too_large:state.community?"资料已查回，整理模型本次可接收的空间不足。":"资料已查回，整理模型本次可接收的空间不足。可查看本轮资料。",
+        knowledge_study_input_too_large:"资料已查回，整理模型本次可接收的空间不足。可查看本轮资料。",
         desktop_connection_changed:"等待期间模型连接已更换，本轮已停止，原消息仍可查看。",
         desktop_reply_superseded:"已接收新消息，上一轮发言已结束。",
-        knowledge_repeated_notice:state.community?"资料已查回，本轮回复重复了查前提示。":"资料已查回，本轮回复重复了查前提示。可以打开检索资料。",
+        knowledge_repeated_notice:"资料已查回，本轮回复重复了查前提示。可以打开检索资料。",
         reply_bubble_limit:"本轮发言因气泡超限已停止。",
         reply_bubble_detail_required:"本轮含有无法在气泡内完整显示的内容。",
         reply_decision_required:"本轮尚未取得可用的接话决策。",
@@ -2538,77 +2517,10 @@ window.pcarLive = (() => {
         knowledge_study_insufficient:"已查回资料，正在准备回复",knowledge_study_read:"已完成本地检索，正在准备回复"};
       const renew=t.research_quota?.next_epoch*1000;
       const quotaLabel=Number.isFinite(renew)&&renew>Date.now()?"额度预计 "+new Date(renew).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})+" 恢复":"正在等待模型调用额度";
-      const stage=state.community?"":studyPhase[t.phase]||
-        (t.phase==="knowledge_search_notice"?"查前消息显示后会自动开始搜索":"");
-      el("small",t.research_quota?quotaLabel:stage||(t.phase==="knowledge_waiting_quota"?"正在等待可用额度":
+      el("small",t.research_quota?quotaLabel:studyPhase[t.phase]||(t.phase==="knowledge_waiting_quota"?"正在等待可用额度":t.phase==="knowledge_search_notice"?"查前消息显示后会自动开始搜索":
         t.status==="queued"?"已受理，正在等待回复":"正在回复"),group);
     }
     return group;
-  }
-  function turnDetailButton(group,t,kind,title){
-    button(group,title,async()=>{
-      const pid=currentPerson().id,s=currentSession();
-      const data=await api().live_reply_detail(pid,s.id,t.id,kind);
-      const citations=kind==="research"&&t.used_sources?await api().live_reply_detail(pid,s.id,t.id,"citations"):[];
-      if(currentPerson()?.id!==pid||currentSession()!==s)return;
-      const box=panel(title);
-      if(citations.length){
-        const used=el("details",null,box);
-        el("summary","这条回复引用的原文",used);
-        for(const item of citations){
-          el("p",item.claim,used);el("blockquote",item.quote,used);
-          el("small",[item.title,item.url].filter(Boolean).join(" · "),used);
-        }
-      }
-      if(kind==="research" && t.public_lookup){
-        const names={native:"原生检索",search:"公开搜索",fetch:"读取网页"};
-        const states={received:"已返回",sending:"等待回执",unsent:"确认未发送",unknown:"结果待核对",failed:"失败"};
-        for(const call of t.public_lookup.calls)el("small",names[call.step]+" · "+states[call.state]+
-          (call.results!=null?" · "+call.results+" 条来源":""),box);
-        if(data.question)el("p","公开查询 · "+data.question,box);
-        if(t.public_lookup.outcome==="partial_evidence")el("p","本轮资料只覆盖了问题的一部分。",box);
-        if(data.updated_at)el("p","资料核验于 "+new Date(data.updated_at).toLocaleString(),box);
-      }
-      if(data.queries){
-        const coverage={complete:"可答",partial:"部分可答",missing:"缺资料",unconfirmed:"判断未完成",clarify:"所指待明确"};
-        const tools={not_dispatched:"仅查本地",acquired:"补查已取得资料",empty:"补查未取得资料",failed:"补查失败"};
-        for(const query of data.queries){
-          el("p",query.text,box);
-          el("small",[coverage[query.result],tools[query.tool],query.sources.length?"来源 "+query.sources.join("、"):""].filter(Boolean).join(" · "),box);
-        }
-      }else{
-        el("p",kind==="research"?data.notes:data.body,box).style.whiteSpace="pre-wrap";
-      }
-      for(const [index,source] of (data.sources||[]).entries()){
-        const item=el("details",null,box);el("summary",data.queries?(index+1)+" · "+source.title:source.title,item);
-        el("small",[source.date,source.url].filter(Boolean).join(" · "),item);
-        el("p",source.content||source.summary||"",item).style.whiteSpace="pre-wrap";
-        if(source.qualification)el("small",source.qualification,item);
-      }
-      if(data.original){
-        const old=el("details",null,box);
-        el("summary","查看本轮当时的修订",old);
-        el("p",data.original.question+" · "+new Date(data.original.at).toLocaleString(),old);
-        for(const source of data.original.sources){
-          el("small",[source.title,source.date,source.url].filter(Boolean).join(" · "),old);
-          el("p",source.text,old);
-          if(source.qualification)el("small",source.qualification,old);
-        }
-      }
-    });
-  }
-  function turnResearchActions(group,t){
-    if(t.retained_lookup)el("small","本轮沿用了上轮查回的资料。",group);
-    if(t.research_detail)turnDetailButton(group,t,"research","查看本轮查找资料");
-    if(t.has_retrieved_notes)button(group,"查看本轮检索资料",async()=>{
-      const pid=currentPerson().id,sid=currentSession().id;
-      const material=await api().live_retrieved_notes(pid,sid,t.id);
-      if(currentPerson()?.id!==pid||currentSession()?.id!==sid)return;
-      const box=panel("本轮检索资料");
-      const notes=el("p",material.notes,box);notes.style.whiteSpace="pre-wrap";
-      const sources=el("details",null,box);el("summary","资料来源（"+material.sources.length+"）",sources);
-      for(const source of material.sources)el("p",[source.title,source.url].filter(Boolean).join(" · "),sources);
-    });
   }
   const clocks = new Map();
   function markTime(node, time) {
@@ -2762,18 +2674,11 @@ window.pcarLive = (() => {
     const automaticSearch=state.community_auto_search;
     if(automaticSearch?.available){
       const pane=groupBox(box,"自动联网授权",true);
-      el("p","决策模型判断本轮是否需要查找。需要查找时，DeepSeek 官方搜索只接收当前消息中最多 128 个字符的查询。",pane);
+      el("p","决策模型判断何时联网。查找时，DeepSeek Flash 可读取当前消息和同一会话此前最多 10 条消息来生成查前回复。正文呈现后，Flash 可提炼已发出的正文供以后召回。网页资料在本机保留 24 小时。",pane);
       button(pane,automaticSearch.enabled?"撤回自动联网授权":"允许本会话自动查找",async()=>{
         if(!sameSession())return;
         await communityGrant(person,state.session_id,automaticSearch,!automaticSearch.enabled);
         if(box.isConnected&&sameSession())await privacyPanel();
-      });
-    }
-    if(state.community_search?.enabled){
-      button(box,"撤回本会话的明确联网查找授权",async()=>{
-        if(!sameSession())return;
-        await communityGrant(person,state.session_id,state.community_search,false);
-        if(box.isConnected)dialog.close();
       });
     }
     if(state.enabled && state.candidate && (context?.available || context?.enabled)){
@@ -2912,6 +2817,120 @@ window.pcarLive = (() => {
       if(s===currentSession())render();
     }finally{s.bufferWorking=false;updateSendButton();arm(0);}
   }
+  let filingTimer=null, filingReading=false, filingView=null, filingVersion=0;
+  let filingSeen=false, filingCompletedId=null;
+  const filingCompleteDialog=byId("filing-complete-dialog");
+  const currentFilingView=()=>dialog.open && filingView?.box.isConnected ? filingView : null;
+
+  function showFilingStatus(settings){
+    const run=settings.progress;
+    if(run?.state==="complete" && run.id!==filingCompletedId){
+      filingCompletedId=run.id;
+      if(filingSeen&&run.notify!==false){
+        const cleanup=run.cleanup?"临时库清除 "+run.cleanup.removed+" 条到期记录。":"";
+        const pending=run.unfiled?"，"+run.unfiled+" 项保留原文或待核对。":"。";
+        byId("filing-complete-summary").textContent=cleanup+"长期库完成 "+run.filed+" 项整理"+pending;
+        if(!filingCompleteDialog.open)filingCompleteDialog.show();
+      }
+    }
+    filingSeen=true;
+    const view=currentFilingView();
+    if(!view)return;
+    view.settings=settings;
+    const processed=run?.processed??settings.filed;
+    const total=run?.total??(settings.filed+settings.pending+settings.in_progress+settings.retryable+settings.failed);
+    const cleaning=run?.phase==="temporary_cleanup";
+    const reconciling=run?.phase==="reconciliation";
+    view.summary.textContent=cleaning?"正在清除到期临时资料"
+      :reconciling?"正在合并长期库重复条目"
+      :total?(run?.state==="complete"?"本轮完成":"长期知识已处理")+" "+processed+" / "+total+" 项"
+      :run?.state==="complete"&&run.cleanup?"本轮整理已完成":"暂无整理任务";
+    view.bar.max=Math.max(total,1);
+    const starting=run?.state==="running" && (cleaning||reconciling||!processed)
+      && !settings.paused && !settings.waiting_for_search;
+    if(starting)view.bar.removeAttribute("value");
+    else view.bar.value=processed;
+    const details=[`当前${settings.enabled?"开启":"关闭"} · 待处理 ${settings.pending} 项`];
+    if(settings.temporary_sources!==undefined){
+      details.push("临时资料 "+settings.temporary_sources+" 条 · "+(settings.temporary_bytes/1048576).toFixed(1)+" MiB");
+      details.push("长期知识 "+settings.answer_facts+" 条 · "+settings.answer_revisions+" 个版本");
+    }
+    if(settings.in_progress)details.push(`处理中 ${settings.in_progress} 项`);
+    if(settings.retryable)details.push(`未完成归组 ${settings.retryable} 项，原文可读`);
+    if(settings.failed)details.push(`调用失败 ${settings.failed} 项`);
+    if(settings.unknown)details.push(`等待回执对账 ${settings.unknown} 笔`);
+    if(settings.raw_recall)details.push("正在使用原文召回，后台整合已暂停");
+    if(run?.cleanup)details.push("本轮已清除临时库到期记录 "+run.cleanup.removed+" 条");
+    if(settings.awaiting_manual)details.push("模型已登记。点击「立即整理」开始首次处理");
+    if(settings.waiting_for_search)details.push("前台正在联网查找，结束后继续整理");
+    else if(settings.manual_requested && !cleaning && !reconciling && !settings.in_progress && !settings.paused)
+      details.push("手动请求已入队，正在准备下一批资料");
+    if(settings.paused)details.push(settings.paused);
+    details.push("上次成功："+(settings.last_success?new Date(settings.last_success*1000).toLocaleString():"尚无记录"));
+    view.details.textContent=details.join("\n");
+    if(!view.box.inert){
+      view.runNow.disabled=!settings.can_run_now;
+      view.runNow.textContent=settings.manual_requested?"正在整理":"立即整理";
+      view.toggle.textContent=settings.enabled?"关闭整合":"开启整合";
+    }
+  }
+
+  function armFiling(ms){
+    clearTimeout(filingTimer);
+    if(active&&!stopped)filingTimer=setTimeout(pollFiling,ms);
+  }
+
+  async function pollFiling(){
+    if(filingReading)return;
+    filingReading=true;
+    const version=filingVersion;
+    try{
+      if(linkState==="online"&&!keyLocked()){
+        const settings=await api().live_filing_status();
+        if(!stopped&&version===filingVersion)showFilingStatus(settings);
+      }
+    }catch{
+      const view=currentFilingView();
+      if(view&&!stopped&&version===filingVersion)view.details.textContent="等待本机服务恢复以更新进度";
+    }finally{
+      filingReading=false;
+      armFiling(currentFilingView()?500:2000);
+    }
+  }
+
+  async function openFilingSettings(settings){
+    settings=settings||await api().live_filing_status();
+    const box=panel("后台知识整合");
+    const summary=el("p",null,box);
+    const bar=el("progress",null,box);
+    bar.className="filing-progress";
+    bar.setAttribute("aria-label","知识库整合进度");
+    const details=el("p",null,box);
+    details.className="filing-details";
+    const runNow=button(box,"立即整理",async()=>{
+      filingVersion++;
+      runNow.textContent="正在提交";
+      bar.removeAttribute("value");
+      details.textContent="正在提交手动整理请求";
+      const updated=await api().live_run_filing();
+      if(dialog.open&&box.isConnected)await openFilingSettings(updated);
+      else showFilingStatus(updated);
+    });
+    const toggle=button(box,settings.enabled?"关闭整合":"开启整合",async()=>{
+      const latest=filingView.settings;
+      const save=async()=>{filingVersion++;await api().live_set_filing(!latest.enabled,latest.revision);dialog.close();};
+      if(!latest.enabled)return save();
+      const confirmBox=panel("关闭后台知识整合？");
+      el("p","关闭可降低后台模型开销，但会显著增加重复、过时和相互冲突的资料累积并污染后续召回的风险。",confirmBox);
+      button(confirmBox,"确认关闭",save);
+      button(confirmBox,"取消",()=>dialog.close());
+    });
+    filingView={box,summary,bar,details,runNow,toggle,settings};
+    showFilingStatus(settings);
+    armFiling(500);
+  }
+  byId("filing-complete-close").onclick=()=>filingCompleteDialog.close();
+  byId("filing-settings").onclick=run(()=>openFilingSettings());
   bufferSettings.onclick=run(editInputBuffer);
   bufferConfirm.onclick=run(()=>finishBuffer("confirm"));
   bufferCancel.onclick=run(()=>finishBuffer("cancel"));
@@ -3120,28 +3139,11 @@ window.pcarLive = (() => {
     button(box,"查看字段与原话依据",async()=>openImport(await action("status",{ident:binding.document}),binding.role));
   }
   function connection(afterSave=null){
-    if(api().open_key_settings){
-      return run(async()=>{
-        if(!await api().open_key_settings())return;
-        if(typeof afterSave==="function"){
-          const latest=await api().live_people();
-          state.connected=latest.connected;state.model=latest.model;
-          await afterSave();
-        }else{
-          setStatus();
-          await reload(state.current,true,currentSession()?.id);
-        }
-      })();
-    }
-    if(state.community||keyLocked())return keySetup();
-    const box=panel(state.community?"DeepSeek 官方连接":"模型连接");
-    const model=state.community?null:el("select",null,box);
-    if(model){
-      for(const name of ["deepseek-v4-pro","deepseek-flash"])model.add(new Option(name,name));
-      model.value=state.model;
-    }
-    const key=el("input",null,box);key.type="password";key.placeholder="官方 DeepSeek API Key";
-    key.autocomplete="off";
+    if (keyLocked() || (state.community && activation)) return keySetup();
+    const box=panel(state.community?"DeepSeek 官方连接":"模型连接"),model=el("select",null,box);
+    if(activation)button(box,"验证、更换或清除官方 Key",keySetup);
+    for(const name of ["deepseek-v4-pro","deepseek-flash"])model.add(new Option(name,name));
+    model.value=state.model;const key=el("input",null,box);key.type="password";key.placeholder="官方 DeepSeek API Key";
     async function saveConnection(role,address,name,secret){
       const preview=await api().live_connection_change(role,address,name,secret);
       async function commit(){
@@ -3159,8 +3161,8 @@ window.pcarLive = (() => {
       for(const s of preview.sessions)el("p",s.name+" · "+new Date(s.created_at).toLocaleString(),review);
       button(review,"保存连接并更新授权",commit);
     }
-    button(box,"保存连接",()=>saveConnection("main","https://api.deepseek.com",
-      model?.value||"deepseek-v4-pro",key.value.trim()));
+    if(state.community)model.hidden=true;
+    button(box,"保存连接",()=>key.value && activation ? keySetup() : saveConnection("main","https://api.deepseek.com",state.community?"deepseek-v4-pro":model.value,key.value));
     if(state.community)return;
     button(box,"主回复模型",mainReplySettings);
     button(box,"配置其他接收方",()=>{
@@ -3315,9 +3317,11 @@ window.pcarLive = (() => {
       }
       state.connected=health.configured;state.model=health.model;
       if(recovering||configChanged){
-        const saved=currentPerson()?{persona_id:state.current,session_id:currentSession()?.id}:await api().live_location();
-        if(stopped)return;
-        await reload(saved?.persona_id,false,saved?.session_id,recovering);
+        if(!openingCardChat){
+          const saved=currentPerson()?{persona_id:state.current,session_id:currentSession()?.id}:await api().live_location();
+          if(stopped||openingCardChat)return;
+          await reload(saved?.persona_id,false,saved?.session_id,recovering);
+        }
       }else await refresh();
       if((!dialog.open||exportWaitingPanel?.isConnected)&&api().deepseek_pending){
         const pending=await api().deepseek_pending();
@@ -3350,7 +3354,6 @@ window.pcarLive = (() => {
       delay=Math.min(8000,Math.max(1000,delay*2));
       setStatus(reason.includes("desktop_port_occupied")?"本机服务端口由其他程序使用，PCAR 正在等待端口释放。":
                 linkState==="wrong_instance"?"正在等待原工作台实例。":linkState==="draining"?"本机服务正在结束本次运行。":
-                reason.includes("本机服务启动失败")?"本机服务启动失败，正在自动重试。":
                 "正在连接本机服务，已发送的消息会自动核对。");
     }finally{checking=false;arm(delay);}
   }
@@ -3365,10 +3368,9 @@ window.pcarLive = (() => {
       saved.textContent="正在整理本机排障日志。";
       try{
         const result=await api().export_support_logs(linkState,activation?.state ?? null);
-        if(result) saved.textContent="日志已保存，可将此 ZIP 发给排障人员。"+(result.path?"\n"+result.path:"");
-        else saved.hidden=true;
+        saved.textContent="日志已保存，可将此 ZIP 发给排障人员。\n"+result.path;
       }catch{
-        saved.textContent="保存日志失败。请检查保存位置的可用空间和写入权限。";
+        saved.textContent="保存日志失败。请检查 Windows 下载和 PCAR 数据目录是否有可用空间及写入权限。";
       }
     });
     control.dataset.supportLogs="";
@@ -3377,9 +3379,8 @@ window.pcarLive = (() => {
     const box=panel("运行与诊断");
     box.dataset.supportPanel="";
     addLogExport(box);
-    if(state.community && api().live_jev)button(box,"决策模型设置",decisionSettings);
     button(box,"模型调用限额",quotaSettings);
-    if(api().live_backups&&api().restore_backup_copy)button(box,"本机备份与恢复",backupPanel);
+    button(box,"本机备份与恢复",backupPanel);
     if(lastHealth?.quotaWaits?.length)button(box,"查看等待额度的任务",()=>quotaPrompt(lastHealth.quotaWaits,true));
     const labels={starting:"正在启动",online:"已连接",disconnected:"等待本机服务恢复",wrong_instance:"等待原实例",draining:"正在退出"};
     el("p","本机服务 · "+(labels[linkState]||"正在连接"),box);
@@ -3394,23 +3395,10 @@ window.pcarLive = (() => {
     for(const [name,item] of Object.entries(lastHealth?.maintenance||{})){
       el("p",(names[name]||"后台任务")+"将在 "+new Date(item.next_epoch*1000).toLocaleTimeString()+" 自动重试。",box);
     }
-    const session=currentSession();
-    const latest=session?.latest;
+    const latest=currentSession()?.latest;
     if(latest){
       el("p","当前会话最近一轮 · "+latest.id,box);
       if(latest.error_code)el("p","诊断代码 · "+latest.error_code,box);
-    }
-    if(state.community){
-      const turns=session?.turns?.filter(t=>t.research_detail||t.has_retrieved_notes||t.retained_lookup||t.feedback_available)||[];
-      if(turns.length){
-        const details=groupBox(box,"会话资料与反馈");
-        for(const t of turns.slice().reverse()){
-          const label=t.input_members?.[0]?.text || t.id;
-          const round=groupBox(details,label.length>40?label.slice(0,40)+"…":label);
-          turnResearchActions(round,t);
-          if(t.feedback_available)button(round,"这条不像",()=>feedback(currentPerson().id,t.id));
-        }
-      }
     }
     if(linkState!=="online" && nextCheck)el("p","下次自动检查 · "+new Date(nextCheck).toLocaleTimeString(),box);
   }
@@ -3499,7 +3487,7 @@ window.pcarLive = (() => {
       dialog.close();notify(enabled.checked?"已保存模型调用限额。":"已关闭模型调用限额。");arm(0);
     });
   }
-  function stop(){if(!stopped)saveReading();stopped=true;linkState="draining";epoch++;clearTimeout(timer);updateSendButton();}
+  function stop(){if(!stopped)saveReading();stopped=true;linkState="draining";epoch++;clearTimeout(timer);clearTimeout(filingTimer);updateSendButton();}
   function exitStatus(phase){
     stop();
     const steps={stop_admission:"正在保存本机状态。",draining:"正在等待已受理的工作完成。",logout:"正在关闭所属连接。",
@@ -3510,7 +3498,7 @@ window.pcarLive = (() => {
     byId("repair-exit").disabled=true;
     if(!repairDialog.open)repairDialog.showModal();
   }
-  function resume(){if(stopped){stopped=false;linkState="starting";arm(0);}}
+  function resume(){if(stopped){stopped=false;linkState="starting";arm(0);armFiling(0);}}
   function wake(){
     if(!active||stopped)return;
     if(linkState==="online")api().live_network_wake().catch(()=>{});
@@ -3537,7 +3525,7 @@ window.pcarLive = (() => {
     if(active)return;
     active=true;byId("sample-mode").hidden=true;
     document.querySelector('[data-menu="reset"]')?.remove();
-    setStatus("正在连接本机服务。");arm(0);
+    setStatus("正在连接本机服务。");arm(0);armFiling(0);
   }
   window.addEventListener("pagehide",stop);
   window.addEventListener("pywebviewready",run(connect),{once:true});
@@ -3546,5 +3534,5 @@ window.pcarLive = (() => {
     get selecting(){return selectionToken!==null;},get pendingDraft(){return Boolean(pendingDraft(currentSession()));},
     home:run(home),select:run(select),draw,capture,restore:restoreReading,reviseDraft,renderInputBuffer,manualEnter,bindPersonaDelete,
     avatar,appearance,send:run(send),profile:run(profile),importHistory:run(importHistory),
-    diagnostics,decisionSettings:run(decisionSettings),connection,recoverDocument:run(recoverDocument),stop,resume,wake,repairStatus,exitStatus};
+    diagnostics,connection,stop,resume,wake,repairStatus,exitStatus};
 })();

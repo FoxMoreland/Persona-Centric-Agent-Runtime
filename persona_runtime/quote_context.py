@@ -8,6 +8,7 @@ from .models import RuntimeErrorBase
 
 
 VERSION = 2
+QQ_VERSION = 3
 NEIGHBORS = 20
 LATEST = 10
 
@@ -18,60 +19,85 @@ def is_quote(target):
 
 def in_batch(db, batch_id):
     return bool(batch_id and db.execute('''SELECT 1 FROM input_references r
-        JOIN input_batch_members m ON m.event_id=r.event_id WHERE m.batch_id=? AND r.parser_version=?''',
-                                        (batch_id, VERSION)).fetchone())
+        JOIN input_batch_members m ON m.event_id=r.event_id WHERE m.batch_id=? AND r.parser_version IN (?,?)''',
+                                        (batch_id, VERSION,QQ_VERSION)).fetchone())
 
 
 def freeze(db, pid, sid, accepted_event, target, *, max_input_chars=None):
     parts = messages.segments(db, pid, sid)
-    anchor = messages.resolve(db, pid, target)
+    anchor = messages.resolve(db, pid, target,whole=True)
     part = next((p for p in parts if p['session_id'] == anchor['session_id']
                  and anchor['position'] <= p['end']), None) if anchor else None
     if not part:
         raise RuntimeErrorBase('reference_unavailable')
-    accepted = db.execute('SELECT seq,length(text) FROM events WHERE id=?', (accepted_event,)).fetchone()
+    from .chat_record_store import ready
+    ready(db)
+    accepted = db.execute('SELECT seq,length(text) FROM temp.chat_history_events WHERE id=?', (accepted_event,)).fetchone()
+    if not accepted:
+        raise RuntimeErrorBase('reference_unavailable')
     if max_input_chars is not None and len(anchor['text']) + accepted[1] > max_input_chars:
         raise RuntimeErrorBase('reference_budget_exceeded')
-    before, _ = messages.read_range(db, pid, part, limit=NEIGHBORS, before=anchor['position'])
-    after, _ = messages.read_range(db, pid, part, limit=NEIGHBORS, after=anchor['position'])
+    before, _ = messages.read_range(db, pid, part, limit=NEIGHBORS, before=anchor['position'],whole=True)
+    after, _ = messages.read_range(db, pid, part, limit=NEIGHBORS, after=anchor['position'],whole=True)
     edge = accepted[0] * messages.POSITION_STRIDE
+    after=[m for m in after if m['position']<edge]
     latest = messages.recent(db, pid, parts, LATEST, before=edge)
     seen = {m['id'] for m in [anchor, *before, *after]}
 
     def pin(row):
-        return {'target': row['target'], 'hash': fingerprint(row)}
+        return {'target': row['target'], 'hash': fingerprint(row),'whole':True}
 
-    return {'status': 'found', 'target': target, 'session': sid, 'anchor': pin(anchor),
+    from .chat_record_links import id_of
+    return {'status': 'found', 'archive_id':id_of(db), 'target': target, 'session': sid, 'anchor': pin(anchor),
             'before': [pin(m) for m in reversed(before)], 'after': [pin(m) for m in after],
             'latest': [pin(m) for m in latest if m['id'] not in seen]}
 
 
 def read(db, turn):
-    rows = db.execute('''SELECT r.binding_json,r.event_id FROM input_references r
-        JOIN input_batch_members m ON m.event_id=r.event_id WHERE m.batch_id=? AND r.parser_version=?''',
-                      (turn.get('input_batch_id'), VERSION)).fetchall()
+    rows = db.execute('''SELECT r.binding_json,r.event_id,r.parser_version FROM input_references r
+        JOIN input_batch_members m ON m.event_id=r.event_id WHERE m.batch_id=? AND r.parser_version IN (?,?)''',
+                      (turn.get('input_batch_id'), VERSION,QQ_VERSION)).fetchall()
     if not rows:
         return None
     if len(rows) != 1:
         raise RuntimeErrorBase('multiple_quote_references')
     owner = turn['persona_id']
     binding = json.loads(rows[0]['binding_json'])
-    if binding['session'] != turn['session_id']:
+    if rows[0]['parser_version']==QQ_VERSION:
+        from . import message_window
+        return message_window.restore(db,turn,rows[0]['event_id'],binding)
+    from .chat_record_links import id_of
+    if binding.get('archive_id') != id_of(db) or binding['session'] != turn['session_id']:
         raise RuntimeErrorBase('reference_source_changed')
     parts = messages.segments(db, owner, turn['session_id'])
 
     def live(saved):
-        item = messages.resolve(db, owner, saved['target'])
+        item = messages.resolve(db, owner, saved['target'],whole=True)
         if not item or fingerprint(item) != saved['hash'] or not messages.can_read(parts, item):
             raise RuntimeErrorBase('reference_source_changed')
         return item
 
-    return {'anchor': live(binding['anchor']), 'input_event_id': rows[0]['event_id'],
-            **{key: [live(item) for item in binding[key]] for key in ('before', 'after', 'latest')}}
+    from .message_origin import attach
+    return {'anchor':attach(db,[live(binding['anchor'])])[0],'input_event_id':rows[0]['event_id'],
+            **{key:attach(db,[live(item) for item in binding[key]]) for key in ('before','after','latest')}}
 
 
 def projection(message):
-    return {key: message[key] for key in ('id', 'role', 'text', 'time')}
+    row={key:message[key] for key in ('id','role','text','time')}
+    if 'message_origin' in message:
+        row['message_origin']=message['message_origin']
+    if message.get('literal_line_labels'):
+        row['literal_line_labels']=message['literal_line_labels']
+    return row
+
+
+def source_digest(window):
+    """Retain the existing accepted-window signature; live sender and clock are resolved from its bound events."""
+    def prior(row):
+        return {k:v for k,v in row.items() if k!='message_origin'}
+    from .archive import fingerprint
+    return fingerprint({**window,'anchor':prior(window['anchor']),
+                        **{k:[prior(r) for r in window[k]] for k in ('before','after','latest')}})
 
 
 def neighborhood(window):
@@ -100,7 +126,8 @@ def branch_prefix(db, turn):
     if turn['channel'] != 'desktop':
         return []
     pid, sid = turn['persona_id'], turn['session_id']
-    return messages.recent(db, pid, messages.segments(db, pid, sid, include_own=False), NEIGHBORS)
+    from .message_origin import attach
+    return attach(db,messages.recent(db,pid,messages.segments(db,pid,sid,include_own=False),NEIGHBORS))
 
 
 def branch_block(rows):
@@ -121,7 +148,7 @@ def trim(window):
     return True
 
 
-def fit_packet(packet, window, system, limit):
+def fit_packet(packet, window, system, limit, *, measure=None):
     """Fit the actual approved writer packet, retaining the quote as the first evidence item."""
     fitted = {**window, **{key: list(window[key]) for key in ('before', 'after', 'latest')}}
     anchor = fitted['anchor']
@@ -131,7 +158,8 @@ def fit_packet(packet, window, system, limit):
         receipt = manifest(fitted)['quote_window']
         packet = {**packet, 'dialogue': [projection(m) for m in neighborhood(fitted) + fitted['latest']],
                   'evidence': [projection(anchor), *preserved], 'quote_window': receipt}
-        if len(system) + len(encoded(packet)) <= limit:
+        used=measure(packet) if measure else len(system)+len(encoded(packet))
+        if used<=limit:
             return packet, receipt
         if not trim(fitted):
             if preserved:

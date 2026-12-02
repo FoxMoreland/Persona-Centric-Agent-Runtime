@@ -15,15 +15,17 @@ from .turn_input import load_turn_input
 
 ROUTE = 'maibot-private-v1'
 ORDINARY = 'maibot-private-v2'
-RESEARCH = 'maibot-private-v3'
-PRIVATE_ROUTES = (ORDINARY, RESEARCH)
-PHASES = {'main', 'search_notice'}
+RESEARCH = 'pcar-direct-private-06'
+PRIVATE_ROUTES = (RESEARCH,)
+PHASES = {'main', 'search_notice', 'search_recall'}
 ACTIONS = {'share', 'respond', 'support', 'clarify', 'close', 'change_topic'}
 MODES = {'chat', 'short_answer', 'long_detail'}
 
 
 def selected(db, instance, persona_id=None):
     record = db.execute("SELECT route FROM private_reply_instances WHERE instance_id=?", (instance,)).fetchone()
+    if record and record[0]!=RESEARCH:
+        raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
     if record and persona_id is not None:
         scope=db.execute("SELECT value FROM knowledge_control WHERE key=?",('private.reply.personas.'+instance,)).fetchone()
         if scope and persona_id not in json.loads(scope[0]):
@@ -36,7 +38,9 @@ def retired(db, instance):
                            ('private.reply.retired.' + instance,)).fetchone())
 
 
-def bind(db, turn_id, instance, route=ROUTE):
+def bind(db, turn_id, instance, route=RESEARCH):
+    if route!=RESEARCH:
+        raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
     db.execute("INSERT INTO private_reply_turns VALUES (?,?,?)", (turn_id, instance, route))
 
 
@@ -50,16 +54,10 @@ def stop(db, turn_id, reason):
 
 
 def recover(db, turn):
-    if candidate(db,turn['id'])['route'] in PRIVATE_ROUTES:
-        from .ordinary_reply import recover_turn
-        return recover_turn(db,turn)
-    attempt = db.execute("SELECT state FROM private_reply_attempts WHERE turn_id=? LIMIT 1", (turn['id'],)).fetchone()
-    if attempt is None:
-        return False
-    if attempt['state'] == 'sending':
-        db.execute("UPDATE private_reply_attempts SET state='unknown' WHERE turn_id=? AND state='sending'", (turn['id'],))
-    stop(db, turn['id'], 'reply_review_pending' if attempt['state']=='received' else 'reply_dispatch_unknown')
-    return True
+    if candidate(db,turn['id'])['route']!=RESEARCH:
+        raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+    from .ordinary_reply import recover_turn
+    return recover_turn(db,turn)
 
 
 class PrivateReplyEntry:
@@ -67,6 +65,8 @@ class PrivateReplyEntry:
         self.engine = engine
         self.store = engine.store
         self.config = engine.config
+        if transport is not None or ordinary is not None and not getattr(ordinary,'retrieval_spec',None):
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
         self.transport = transport
         from .ordinary_reply import OrdinaryReply
         self.ordinary = OrdinaryReply(self,ordinary)
@@ -90,13 +90,30 @@ class PrivateReplyEntry:
         ensure_cloud_ready(self.store.paths)
         cfg = self.config.load()
         route = candidate(db, turn_id)
-        if not route or route['instance_id'] != cfg['instance_id'] or route['route'] not in (ROUTE,*PRIVATE_ROUTES) or phase not in PHASES:
+        if not route or route['instance_id'] != cfg['instance_id'] or route['route']!=RESEARCH or phase not in PHASES:
             raise RuntimeErrorBase('private_reply_route_changed')
         if retired(db,cfg['instance_id']):
             raise RuntimeErrorBase('private_reply_candidate_retired')
         turn = dict(db.execute("SELECT * FROM turns WHERE id=?", (turn_id,)).fetchone())
-        if turn['channel']!='desktop' or turn['cancelled_at'] or turn['status']=='completed':
+        if turn['channel'] not in ('desktop','qq') or turn['cancelled_at'] or turn['status']=='completed':
             raise RuntimeErrorBase('private_reply_turn_inactive')
+        origin = None
+        from .qq_native_reply import full_local_ready,full_local_required
+        knowledge_disabled = turn['channel']=='qq' or full_local_required(self.store.paths)
+        if turn['channel'] == 'qq':
+            from .qq_native_reply import assert_bound,public_lookup_enabled
+            full_local = full_local_ready(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
+            lookup=bool(json.loads(turn['context_policy_snapshot'] or '{}').get('qq_public_lookup'))
+            if lookup and not public_lookup_enabled(self.store.paths,cfg,turn['persona_id'],turn['session_id']):
+                raise RuntimeErrorBase('qq_public_lookup_scope_changed')
+            knowledge_disabled=not lookup
+            if (phase not in ('main','search_notice') or route['route']!=RESEARCH
+                    or full_local != bool(json.loads(turn['context_policy_snapshot'] or '{}').get('qq_full_local'))
+                    ):
+                raise RuntimeErrorBase('qq_native_reply_not_ready')
+            origin = assert_bound(db,self.store.paths,cfg,turn)
+        if knowledge_disabled and phase != 'main':
+            raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
         desktop_recovery.validate_turn(db, turn)
         pid, sid = turn['persona_id'], turn['session_id']
         if (self.store.current(db,required=False)!=pid or json.loads(turn['character_snapshot'])['id']!=character_head(db,pid)['id']
@@ -107,6 +124,11 @@ class PrivateReplyEntry:
         if (model['name'],model['base_url']) != (live['name'],live['base_url']) or not same_credential(model.get('encrypted_key'),live.get('encrypted_key')):
             raise RuntimeErrorBase('private_reply_model_changed')
         grant = session_privacy.current(db,self.config,cfg,pid,sid,session_privacy.recipients(self.config,cfg))
+        if origin is not None and not grant['enabled']:
+            raise RuntimeErrorBase('private_cloud_provider_not_authorized')
+        if origin is not None and not knowledge_disabled and not session_privacy.public_scope(
+                db,self.config,cfg['instance_id'],pid,sid,grant)['enabled']:
+            raise RuntimeErrorBase('qq_public_lookup_scope_changed')
         from . import main_reply
         accepted_writer = model.get(main_reply.MARKER)
         writer_grant = None
@@ -131,6 +153,10 @@ class PrivateReplyEntry:
                     'model':fingerprint(turn['model_snapshot']), 'consent':grant}
         if writer_grant:
             contract['writer_consent'] = writer_grant
+        if origin is not None:
+            contract['qq_origin'] = origin
+        if knowledge_disabled:
+            contract['knowledge_disabled'] = True
         return turn, contract
 
     def contract(self, turn_id, phase='main'):
@@ -157,6 +183,10 @@ class PrivateReplyEntry:
             if ordinary_proof:
                 targets = targets + ordinary_proof['references']
                 allowed_facts = targets + list(ordinary_proof['selected'])
+            allowed_actions=ACTIONS
+            if ordinary_proof and any(r['selected_effect']=='unavailable' for r in ordinary_proof.get('requested_actions',())):
+                from .conversation_actions import COMPILED
+                allowed_actions=ACTIONS|COMPILED
             if (not isinstance(decision,dict) or set(decision)!=keys
                     or not isinstance(decision['targets'],list) or not decision['targets']
                     or not all(isinstance(item,str) and item in targets for item in decision['targets'])
@@ -164,7 +194,7 @@ class PrivateReplyEntry:
                     or not isinstance(decision['facts'],list)
                     or not all(isinstance(item,str) and item in allowed_facts for item in decision['facts'])
                     or not all(isinstance(decision[k],str) and decision[k].strip() for k in ('action','stance','style','mode','ending'))
-                    or decision['action'] not in ACTIONS or decision['mode'] not in MODES
+                    or decision['action'] not in allowed_actions or decision['mode'] not in MODES
                     or decision['ending'] not in ('stop','clarify')):
                 raise RuntimeErrorBase('reply_decision_required')
             draft = ordinary_proof['draft'] if ordinary_proof else 0
@@ -195,16 +225,14 @@ class PrivateReplyEntry:
     async def run(self, turn_id, phase='main'):
         with self.store.connection() as db:
             route = candidate(db,turn_id)
-        if route and route['route'] in PRIVATE_ROUTES:
-            return await self.ordinary.run(turn_id,phase)
-        from .private_transport_recovery import PrivateTransportParked
-        try:
-            return await self.dispatch(turn_id,phase)
-        except PrivateTransportParked:
-            return
+        if not route or route['route']!=RESEARCH:
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+        return await self.ordinary.run(turn_id,phase)
 
     async def dispatch(self, turn_id, phase, *, proof=None):
-        draft = proof['draft'] if proof else 0
+        if proof is None:
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+        draft = proof['draft']
         with self.store.connection(write=True) as db:
             existing = db.execute("SELECT state FROM private_reply_attempts WHERE turn_id=? AND phase=? AND draft=?", (turn_id,phase,draft)).fetchone()
             if existing:
@@ -275,7 +303,8 @@ class PrivateReplyEntry:
                     fields=('phase','elapsed_ms','connection_ms','finish_reason','http_status','request_headers_sent',
                             'response_headers_received','transport_profile','requested_model_echoed','output_characters',
                             'retry_not_before_epoch','reasoning_effort','stream','response_model','response_provider',
-                            'first_content_delta_ms','provider_terminal_error','openrouter_generation_id')
+                            'first_content_delta_ms','provider_terminal_error','openrouter_generation_id',
+                            'observed_response_model','observed_model_digest','stream_events')
                     usage=dict(error.usage or {}, transport_error={'code':str(error),
                                **{key:diagnostics[key] for key in fields if key in diagnostics}})
                     db.execute("UPDATE private_reply_attempts SET usage_json=? WHERE id=? AND state='sending'",

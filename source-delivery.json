@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "release": "0.4.0",
+  "release": "1.6.0",
   "mode": "source",
   "roots": [
     "persona_runtime",
@@ -26,18 +26,18 @@
     "uv.lock",
     "model-assets.json"
   ],
-  "note": "Source inventory only. Historical data codecs and schema-27 DDL remain for existing databases. Retired M9.B audit implementations and frozen archives are deleted and excluded from publication. The Workbench owns resident components; no detached host or system startup. Development plugins require explicit invocation.",
-  "knowledge_option": "native_two_stage_v1; separate Jev routing; visible persona preface; native deep-thinking public retrieval",
-  "schema_version": 36,
+  "note": "Android Community 1.6.0 release. Uses a fresh application data directory; legacy database migration is unsupported.",
+  "knowledge_option": "offline retrieval only; public search unavailable",
+  "schema_version": 41,
   "desktop_installation": "selected instance home; project venv; whole-business migration with fresh machine credentials and consent",
   "knowledge_output": "deepseek-flash native thinking enabled/high; per-step >=8192; persona speech profile v4; readable history retained",
-  "release_tag": "v0.4",
+  "release_tag": "pcar-v1.6.0-android",
   "deployment_mode": "agent-assisted",
   "development_baseline": "0.6.1.dev1",
-  "stage": "windows_workbench",
-  "previous_release_tag": "v0.3",
+  "stage": "community_android",
+  "previous_release_tag": "pcar-v1.4.2",
   "scene_voice": "desktop opt-in per reviewed persona; jev-1.14; one scene card; native Pro; receipt-based presentation",
-  "workbench_entry": "\u542f\u52a8PCAR-\u65b0\u7248.bat",
+  "workbench_entry": "启动PCAR-新版.bat",
   "history_import": "reviewed two-person card extraction and scoped history continuation",
   "private_reply": "per-instance reviewed assembly, J1-J6, session consent, visible search notice and phase-scoped continuation",
   "local_knowledge": "semantic search, authorized sources, versioned facts, corrections and withdrawal",
@@ -49,5 +49,7 @@
   "internal_feature_baseline": "aea5686c438ec82fc62452adc70d29f08896153a",
   "platform": "android",
   "public_web_search": false,
-  "qq_integration": false
+  "qq_integration": false,
+  "chat_schema_version": 6,
+  "candidate_version": "1.6.0"
 }

@@ -97,12 +97,15 @@ class HistoryService:
                 "请选择时区和本次整理用途。")
         if creation is not None:
             required = {"plan_id", "card_revision", "roles", "enable_scene"}
-            require(not persona_id and isinstance(creation,dict) and set(creation) in (required, required | {"omit_unresolved"})
+            require(not persona_id and isinstance(creation,dict)
+                    and required <= set(creation) <= required | {"omit_unresolved", "scene_role"}
                     and type(creation["card_revision"]) is int and type(creation["enable_scene"]) is bool
-                    and type(creation.get("omit_unresolved", False)) is bool
                     and isinstance(creation["roles"],list) and all(r in ("A","B") for r in creation["roles"])
                     and len(creation["roles"])==len(set(creation["roles"])) and ("B" if self_role=="A" else "A") in creation["roles"],
                     "请选择原聊天中对方的角色卡。")
+            from .import_card_publish import validate_creation_mode
+            validate_creation_mode(creation["roles"], creation["enable_scene"], creation.get("omit_unresolved", False),
+                                   creation.get("scene_role"))
         require(creation is not None or persona_id, "请选择目标角色。")
         request=dict(ident=ident, revision=revision, self_role=self_role, mapping=mapping, overrides=overrides or {},
                      first=first,last=last,excluded=[] if excluded is None else excluded,timezone_offset=timezone_offset,
@@ -307,7 +310,7 @@ class HistoryService:
                 ready=True
                 if meta.get("chat_mode")==ROLEPLAY:
                     from .roleplay_prompts import approved, official
-                    ready=bool(official(model) and approved(self.store.paths,"memory_extract","memory_verify"))
+                    ready=bool(official(model) and approved(self.store.paths,"memory_extract"))
                 if not (ready and model.get("encrypted_key") and history_allowed(db,session_id,"memory",model) and data.get("enabled")
                         and data.get("memory_automation") and data.get("memory_backfill",True) and "desktop" in data.get("channels",[])):
                     memory="waiting_configuration"

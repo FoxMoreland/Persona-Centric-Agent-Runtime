@@ -52,10 +52,18 @@ def safe_diagnostics(value):
         if type(item) in (int,float) and item>=0:result[key]=item
     for key in ('request_headers_sent','response_headers_received','reasoning_present','stream','stream_complete','effect_unknown','provider_terminal_error'):
         if type(value.get(key)) is bool:result[key]=value[key]
-    from .provider_compat import response_metadata
+    from .main_reply import CONTRACTS
+    from .provider_compat import response_metadata,unexpected_model_metadata
+    if value.get('transport_profile') in CONTRACTS.values() and 'observed_model_digest' in value:
+        digest=value['observed_model_digest']
+        if isinstance(digest,str) and re.fullmatch('[a-f0-9]{64}',digest):
+            result['observed_model_digest']=digest
+            label=value.get('observed_response_model')
+            if label is not None and unexpected_model_metadata(label).get('observed_model_digest')==digest:
+                result.update(unexpected_model_metadata(label))
     result.update(response_metadata({'model':value.get('response_model'),'system_fingerprint':value.get('system_fingerprint'),
                                      'provider':value.get('response_provider'),'id':value.get('openrouter_generation_id')},grok=True,
-                                    openrouter=value.get('transport_profile')=='openrouter-hydrogen-v1'))
+                                    openrouter=value.get('transport_profile') in CONTRACTS.values()))
     return result
 
 

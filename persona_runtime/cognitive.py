@@ -30,11 +30,11 @@ class CognitiveService:
             history.append(binding(found))
         memories=[]
         for item in details.get('memories',[]):
-            row=conn.execute('SELECT * FROM memories WHERE id=?',(item['id'],)).fetchone()
+            row=conn.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?',(item['id'],)).fetchone()
             sources=[r[0] for r in conn.execute('SELECT event_id FROM memory_sources WHERE memory_id=?',(item['id'],))]
             from .context_builders import memory_usable
             memories.append({'row':dict(row) if row else None,'sources':sources,'usable':memory_usable(conn,current,dict(row)) if row else False})
-        summary=conn.execute('SELECT * FROM summaries WHERE id=?',(details.get('summary_id'),)).fetchone()
+        summary=conn.execute('SELECT * FROM temp.chat_memory_summaries WHERE id=?',(details.get('summary_id'),)).fetchone()
         from .context_builders import summary_usable
         summary_valid=summary_usable(conn,current,summary) if summary else False
         from .organization_output import pending_conflicts
@@ -155,7 +155,9 @@ class CognitiveService:
         elif recall is not None:
             with self.store.connection() as conn:evidence=self.dialogue.basic_evidence(conn,turn)
         else:evidence=self.dialogue.evidence(turn)
-        knowledge={'state':'disabled','evidence':[]} if quoted else self.engine.knowledge.prepare_turn(turn)
+        pro_test = json.loads(turn.get('context_policy_snapshot') or '{}').get('qq_pro_test')
+        from .qq_native_reply import full_local_required
+        knowledge={'state':'disabled','evidence':[]} if quoted or pro_test or full_local_required(self.store.paths) else self.engine.knowledge.prepare_turn(turn)
         self.engine.scene.ensure(turn)
         with self.store.connection() as conn:
             if evidence is not None:
@@ -286,23 +288,9 @@ class CognitiveService:
             manifest['hard_constraints']+=['explicit_public_projection','native_protocol_scoped','no_unknown_replay']
             return CognitiveService.persist(conn,manifest,task=task,attempt_id=attempt_id)
         if stage=='conversation_web_decision':
-            from .knowledge_web_decision import request,VERSION
-            from . import community
-            model = json.loads(task['model_snapshot'])
-            version, source = VERSION, 'explicit_jev'
-            from .community_decisions import TURN
-            from .scene_policy import read
-            plan = read(conn, TURN+payload['knowledge_processing'].get('root_turn_id','')) if community.enabled() else None
-            if plan and plan['provider'] == 'jev':
-                body = request(model | {'name': plan['name']}, payload['knowledge_processing']['input'])
-                source = 'community_custom_jev'
-            else:
-                body = request(model, payload['knowledge_processing']['input'])
-            if source != 'community_custom_jev' and community.enabled() and model['base_url'] == community.DECISION_BASE:
-                from .community_decision import PROFILE, build
-                body = build(body, model['max_input_chars'])
-                version, source = PROFILE, 'community_official_key'
-            manifest['provider_request_contract']={'version':version,'kind':'need_web','configuration_source':source}
+            from .knowledge_web_decision import dialogue_input,request,VERSION
+            body=request(json.loads(task['model_snapshot']),dialogue_input(conn,payload['knowledge_processing']))
+            manifest['provider_request_contract']={'version':VERSION,'kind':'need_web','configuration_source':'explicit_jev'}
             if payload['knowledge_processing']['input'].get('decision_profile'):
                 manifest['provider_request_contract']['instruction_profile']=payload['knowledge_processing']['input']['decision_profile']
             manifest['native_request_hash']=fingerprint(body)

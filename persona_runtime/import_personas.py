@@ -87,12 +87,12 @@ class PersonaImports:
         await self.analysis.drain()
 
     def create_cards(self, ident, revision, plan_id, card_revision, roles, operation_id, confirmed, enable_scene=False,
-                     omit_unresolved=False):
+                     omit_unresolved=False, scene_role=None):
         require(confirmed is True, "请确认已审阅所选角色卡。")
         return self.card_publisher.create(ident=ident, revision=revision, plan_id=plan_id,
                                           card_revision=card_revision, roles=roles,
                                           operation_id=operation_id, enable_scene=enable_scene, confirmed=confirmed,
-                                          omit_unresolved=omit_unresolved)
+                                          omit_unresolved=omit_unresolved, scene_role=scene_role)
 
     def binding(self, old, version, material, enabled):
         require(type(enabled) is bool,"启用状态无效。")
