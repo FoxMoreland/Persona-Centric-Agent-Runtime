@@ -298,7 +298,7 @@ class CharacterPackTests(unittest.TestCase):
                                 if doc['coverage'] == 'imported_transcript']
                     self.assertEqual(history(), [])
                     self.use(db, self.receiver, sid)
-                    self.assertEqual(sorted(history()), ['601', '602'])
+                    self.assertEqual(history(), ['601'])
                 event = import_history.page(self.receiver, pid, sid, query='601')['rows'][0]
 
                 item = ingress.accept({'channel': 'desktop', 'persona_id': pid, 'session_id': sid,

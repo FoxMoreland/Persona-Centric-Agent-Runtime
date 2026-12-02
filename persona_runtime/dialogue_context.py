@@ -129,7 +129,9 @@ def parse_joint(text, evidence, pool, limit=4):
                     src = catalog[ref['source_id']]; quote = ref['quote']
                     require(type(quote) is str and 0 < len(quote) <= 200 and src['text'].count(quote) == 1)
                 if item['certainty'] == 'explicit':
-                    require(any(catalog[r['source_id']]['authority'] in ('user','accepted_profile') for r in item['evidence']))
+                    from .communication_consumption import _authorities
+                    require(any(a in ('user','accepted_profile') for r in item['evidence']
+                                for a in _authorities(catalog[r['source_id']],r['quote'])))
         require(raw['gap_status'] != 'needed' or bool(raw['frame']['missing_slots']))
         require(raw['gap_status'] != 'sufficient' or not raw['frame']['missing_slots'])
         parse_output(encoded(raw['selection']), pool, limit)

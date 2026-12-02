@@ -95,7 +95,12 @@ MATERIAL_ROWS="""SELECT f.id,f.document_id,f.spec_json,d.scope,d.session_id,d.sh
 def recall_rows(db, turn, base, *, ids=None, filing=True):
     """Return readable passages. Dates, scope descriptions and source kinds are metadata."""
     pid,sid=turn['persona_id'],turn['session_id']
-    if base.get('knowledge_disabled') or not library.enabled(db,pid) or ids==[]:
+    channel=turn['channel']
+    if channel=='qq':
+        origin=json.loads(turn['origin_json'] or '{}')
+        if not json.loads(turn['context_policy_snapshot'] or '{}').get('qq_public_lookup') or origin!=base.get('qq_origin'):
+            return []
+    if base.get('knowledge_disabled') or not library.enabled(db,pid,channel) or ids==[]:
         return []
     consent=base['consent']
     revision=consent['revision'] if consent['enabled'] else 0
@@ -214,20 +219,20 @@ def pinned(db, turn, base, question, ids):
     return [found[i] for i in ids]
 
 
-def rank(paths, question, rows, *, encoder=None, limit=PASSAGE_LIMIT, minimum_score=None, one_per_document=False, checkpoint=None):
+def rank(paths, question, rows, *, encoder=None, limit=PASSAGE_LIMIT, minimum_score=None, one_per_document=False, checkpoint=None, query_messages=None):
     """Rank in one local embedding space; cache derived vectors, never an authority or a verdict."""
     if not rows or not question.strip():
         return []
     with _encoder_lock:
         try:
-            return _rank(paths,question,rows,encoder,limit,minimum_score,one_per_document,checkpoint)
+            return _rank(paths,question,rows,encoder,limit,minimum_score,one_per_document,checkpoint,query_messages)
         except SemanticFailure as exc:
             raise RuntimeErrorBase('local_knowledge_embedding_unavailable') from exc
         except sqlite3.DatabaseError as exc:
             raise library.storage_error(exc) from exc
 
 
-def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_document=False, checkpoint=None):
+def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_document=False, checkpoint=None, query_messages=None):
     from .character_embedding import DIMENSION,numpy_module
     from .character_retrieval import load_config
     np=numpy_module()
@@ -235,8 +240,21 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
         checkpoint()
     encoder=encoder or provider_for(paths)
     model=encoder.identity()['fingerprint']
-    query=np.concatenate([encoder.embed_query([part])[1] for start in range(0,len(question),24000)
-                          if (part:=question[start:start+24000]).strip()])
+    from .message_origin import encoder_text
+    if query_messages:
+        query_parts=[]
+        for message in query_messages:
+            body=message['text']
+            for start in range(0,len(body),24000):
+                part=body[start:start+24000]
+                if part.strip():
+                    query_parts.extend(encoder_text(chunk['text'],message['message_origin']) for chunk in encoder.chunks(part))
+        if not query_parts:
+            return []
+        query=np.concatenate([encoder.embed_documents(query_parts[i:i+32]) for i in range(0,len(query_parts),32)])
+    else:
+        query=np.concatenate([encoder.embed_query([part])[1] for start in range(0,len(question),24000)
+                              if (part:=question[start:start+24000]).strip()])
     cutoff=load_config()['thresholds']['lore'] if minimum_score is None else minimum_score
     from .knowledge_filing import revisions_for_query
     if not checkpoint and any('_age' in r for r in rows):
@@ -244,7 +262,8 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
     docs={}
     for r in rows:
         content='\n'.join([r['title'],*r['index_labels'],r['text']])
-        key=fingerprint([model,content])
+        origin=r.get('message_origin')
+        key=fingerprint([model,content,'chat-origin-encoder-v1',origin] if origin else [model,content])
         docs.setdefault(key,(content,[]))[1].append(r)
     root=safe_path(paths.home,paths.home/'private/local-knowledge-index')
     if not root.exists():private_directory(paths.home,root)
@@ -260,7 +279,7 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
             for (key,_),vec in zip(pending,vectors):
                 scores[key].append(vec)
             pending.clear()
-        for index,(key,(content,_)) in enumerate(docs.items()):
+        for index,(key,(content,members)) in enumerate(docs.items()):
             if checkpoint and index%32==0:checkpoint()
             row=cache.execute('SELECT data FROM vectors WHERE id=?',(key,)).fetchone()
             if row and len(row[0]) and len(row[0])%(4*DIMENSION)==0:
@@ -269,9 +288,12 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
                     scores[key]=vec
                     continue
             scores[key]=[]
-            for chunk in encoder.chunks(content):
-                pending.append((key,chunk['text']))
-                if len(pending)>=(4 if checkpoint else 32):embed_pending()
+            for start in range(0,len(content),24000):
+                part=content[start:start+24000]
+                if not part.strip():continue
+                for chunk in encoder.chunks(part):
+                    pending.append((key,encoder_text(chunk['text'],members[0].get('message_origin'))))
+                    if len(pending)>=(4 if checkpoint else 32):embed_pending()
         embed_pending()
         with cache:
             for key,vec in scores.items():

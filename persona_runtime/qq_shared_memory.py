@@ -56,7 +56,7 @@ def update(store, config, persona_id, memory_id, target_session_id, enabled):
         raise RuntimeErrorBase('qq_memory_invalid_operation')
     key = _key(target_session_id,memory_id)
     with store.connection(write=True) as db:
-        memory = db.execute('SELECT * FROM memories WHERE id=? AND persona_id=? AND user_id=?',
+        memory = db.execute('SELECT * FROM temp.chat_memory_facts WHERE id=? AND persona_id=? AND user_id=?',
                             (memory_id,persona_id,LOCAL_USER_ID)).fetchone()
         session = db.execute("""SELECT l.channel,l.bot,l.peer FROM session_lifecycle l
             JOIN sessions s ON s.id=l.session_id WHERE s.id=? AND s.persona_id=? AND s.user_id=?""",

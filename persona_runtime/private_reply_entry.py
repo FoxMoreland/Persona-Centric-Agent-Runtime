@@ -98,11 +98,18 @@ class PrivateReplyEntry:
         if turn['channel'] not in ('desktop','qq') or turn['cancelled_at'] or turn['status']=='completed':
             raise RuntimeErrorBase('private_reply_turn_inactive')
         origin = None
-        from .qq_native_reply import full_local_required
+        from .qq_native_reply import full_local_ready,full_local_required
         knowledge_disabled = turn['channel']=='qq' or full_local_required(self.store.paths)
         if turn['channel'] == 'qq':
-            from .qq_native_reply import assert_bound
-            if phase != 'main' or route['route']!=RESEARCH:
+            from .qq_native_reply import assert_bound,public_lookup_enabled
+            full_local = full_local_ready(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
+            lookup=bool(json.loads(turn['context_policy_snapshot'] or '{}').get('qq_public_lookup'))
+            if lookup and not public_lookup_enabled(self.store.paths,cfg,turn['persona_id'],turn['session_id']):
+                raise RuntimeErrorBase('qq_public_lookup_scope_changed')
+            knowledge_disabled=not lookup
+            if (phase not in ('main','search_notice') or route['route']!=RESEARCH
+                    or full_local != bool(json.loads(turn['context_policy_snapshot'] or '{}').get('qq_full_local'))
+                    ):
                 raise RuntimeErrorBase('qq_native_reply_not_ready')
             origin = assert_bound(db,self.store.paths,cfg,turn)
         if knowledge_disabled and phase != 'main':
@@ -119,6 +126,9 @@ class PrivateReplyEntry:
         grant = session_privacy.current(db,self.config,cfg,pid,sid,session_privacy.recipients(self.config,cfg))
         if origin is not None and not grant['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
+        if origin is not None and not knowledge_disabled and not session_privacy.public_scope(
+                db,self.config,cfg['instance_id'],pid,sid,grant)['enabled']:
+            raise RuntimeErrorBase('qq_public_lookup_scope_changed')
         from . import main_reply
         accepted_writer = model.get(main_reply.MARKER)
         writer_grant = None
@@ -173,6 +183,10 @@ class PrivateReplyEntry:
             if ordinary_proof:
                 targets = targets + ordinary_proof['references']
                 allowed_facts = targets + list(ordinary_proof['selected'])
+            allowed_actions=ACTIONS
+            if ordinary_proof and any(r['selected_effect']=='unavailable' for r in ordinary_proof.get('requested_actions',())):
+                from .conversation_actions import COMPILED
+                allowed_actions=ACTIONS|COMPILED
             if (not isinstance(decision,dict) or set(decision)!=keys
                     or not isinstance(decision['targets'],list) or not decision['targets']
                     or not all(isinstance(item,str) and item in targets for item in decision['targets'])
@@ -180,7 +194,7 @@ class PrivateReplyEntry:
                     or not isinstance(decision['facts'],list)
                     or not all(isinstance(item,str) and item in allowed_facts for item in decision['facts'])
                     or not all(isinstance(decision[k],str) and decision[k].strip() for k in ('action','stance','style','mode','ending'))
-                    or decision['action'] not in ACTIONS or decision['mode'] not in MODES
+                    or decision['action'] not in allowed_actions or decision['mode'] not in MODES
                     or decision['ending'] not in ('stop','clarify')):
                 raise RuntimeErrorBase('reply_decision_required')
             draft = ordinary_proof['draft'] if ordinary_proof else 0
@@ -289,7 +303,8 @@ class PrivateReplyEntry:
                     fields=('phase','elapsed_ms','connection_ms','finish_reason','http_status','request_headers_sent',
                             'response_headers_received','transport_profile','requested_model_echoed','output_characters',
                             'retry_not_before_epoch','reasoning_effort','stream','response_model','response_provider',
-                            'first_content_delta_ms','provider_terminal_error','openrouter_generation_id')
+                            'first_content_delta_ms','provider_terminal_error','openrouter_generation_id',
+                            'observed_response_model','observed_model_digest','stream_events')
                     usage=dict(error.usage or {}, transport_error={'code':str(error),
                                **{key:diagnostics[key] for key in fields if key in diagnostics}})
                     db.execute("UPDATE private_reply_attempts SET usage_json=? WHERE id=? AND state='sending'",

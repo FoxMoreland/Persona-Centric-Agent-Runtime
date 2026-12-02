@@ -154,7 +154,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(resolve(db,scope(self.pid,'desktop'),target)['status'],'not_found')
             spec = {'scope':scope(self.pid,'qq','456','123'), 'session_id':sid, 'window':'recent_50'}
             result = capture_connection(db,spec,Budget())
-            self.assertEqual([row['text'] for row in result['documents'] if row['source_kind']=='qq_sent_part'],['801。'])
+            self.assertEqual([row['text'] for row in result['documents'] if row['source_kind']=='model_output'],['801。'])
         await self.submit_native_qq(sid)
         self.assertIn('801。',[row['text'] for row in self.providers.bodies[-1][1]['dialogue']])
 
@@ -397,7 +397,8 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
             incoming = db.execute('SELECT platform_message_id FROM raw_events WHERE event_id=?',
                                   (view['user_event_id'],)).fetchone()[0]
         notice = {'bot':'456','peer':'123','message_id':incoming}
-        self.assertEqual(apply(self.store,self.config,notice), {'state':'ignored'})
+        self.assertEqual(apply(self.store,self.config,notice), {'state':'transcript_withdrawn','already_applied':False})
+        self.assertTrue(apply(self.store,self.config,notice)['already_applied'])
         self.assertEqual(self.chat.get(tid)['status'],'completed')
         notice['message_id'] = '801'
         self.assertEqual(apply(self.store,self.config,notice),{'state':'withdrawn','already_applied':False})

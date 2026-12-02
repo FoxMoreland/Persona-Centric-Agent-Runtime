@@ -210,6 +210,9 @@ class CharacterCandidateRetriever:
         self.config=config_checked(config) if config is not None else load_config()
 
     def retrieve(self,persona_id,version_id,members,*,mode='hybrid',scenario=None,example_limit=2):
+        query_members=members
+        if isinstance(members,(list,tuple)):
+            members=[m.get('text') if isinstance(m,dict) else m for m in members]
         if (not persona_id or not version_id or mode not in ('lexical','hybrid') or
                 type(example_limit) is not int or example_limit not in (2,4) or
                 not isinstance(members,(list,tuple)) or not 1<=len(members)<=20 or
@@ -225,7 +228,7 @@ class CharacterCandidateRetriever:
         degraded=None;semantic={};metadata={};ranked={'lore':[],'example':[]};rejected=[]
         if mode=='hybrid':
             try:
-                response=self.index.query(persona_id,version_id,members,per_kind_limit=10)
+                response=self.index.query(persona_id,version_id,query_members,per_kind_limit=10)
                 if response['version_id']!=version_id:
                     raise SemanticFailure('character_source_changed')
                 if response['model_fingerprint']!=self.config['model_fingerprint']:

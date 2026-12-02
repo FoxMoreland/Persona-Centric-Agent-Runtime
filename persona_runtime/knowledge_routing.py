@@ -43,7 +43,9 @@ class KnowledgeRouting:
         from .private_personas import PrivatePersonas
         return PrivatePersonas(self.engine.store.paths).authorize_model(self.engine.store,persona_id,'knowledge_router',expected_provider,operation_id)
     async def execute(self,model,payload):
-        body=request(model,payload['knowledge_processing']['input'])
+        from .knowledge_web_decision import dialogue_input
+        with self.engine.store.connection() as db:
+            body=request(model,dialogue_input(db,payload['knowledge_processing']))
         if getattr(self,'transport',None):return await self.transport(model,body)
         return await execute(model,body)
     def retired(self,*args,**kwargs):raise RuntimeErrorBase('legacy_retrieval_frozen')

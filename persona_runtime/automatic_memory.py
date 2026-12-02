@@ -19,7 +19,7 @@ def facts(db,pid,selected,model=None,*,native_session=None,ordinary=False):
     from .context_builders import memory_usable
     rows=[]
     representative={'persona_id':pid,'channel':selected['channel'],'origin_json':encoded({'bot':selected['bot'],'sender':selected['peer']}),'input_batch_id':None}
-    for r in db.execute("SELECT * FROM memories WHERE persona_id=? AND status='active' ORDER BY rowid",(pid,)):
+    for r in db.execute("SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' ORDER BY rowid",(pid,)):
         m=dict(r)
         if native_session:
             from .copy_session_memory import local_fact
@@ -68,6 +68,10 @@ def validate_sources(db,payload,check_memories=True,*,model=None):
         turn=dict(row)
         r=history_scope.source_group(db,payload['scope'],turn,model=model,purpose='memory' if model is not None else 'evidence')
         if r['status']!='found' or binding(r)!=item['binding'] or r['recorded_at']!=payload['recorded_times'][item['turn_id']]:raise RuntimeErrorBase('source_expired')
+    if payload['scope']['channel']=='qq' or payload.get('automatic_memory',{}).get('specialist'):
+        from .memory_evidence import source_link
+        for event in payload['events']:
+            source_link(db,payload['scope'],payload['session_id'],event,event['text'])
     if check_memories and dependency_hash(session_facts(db,payload,model),payload)!=payload['memory_dependency_hash']:
         raise RuntimeErrorBase('automatic_memory_version_changed')
 
@@ -206,10 +210,17 @@ class AutomaticMemory:
         if revision:p['automatic_memory']['copy_session_revision']=revision
         if ordinary:p['automatic_memory']['ordinary_session']=True
         if full:p['automatic_memory']['session_privacy_revision']=full
+        from .memory_specialist import registered as specialist_role
+        specialist=specialist_role(self.engine.config,pid,sid,'extract')
+        if specialist:
+            if roleplay or not full:
+                raise RuntimeErrorBase('memory_specialist_session_consent_required')
+            p['automatic_memory']['specialist']={'digest':specialist['reviewed_digest'],
+                'system':specialist['spec']['system'],'sources':{}}
         all_memories=p['existing_memories'];p['memory_state_hash']=digest(all_memories)
         for m in all_memories:
             if m.get('valid_until') and datetime.fromisoformat(m['valid_until'])<=datetime.now(timezone.utc):p['outdated_claims'].append({k:m[k] for k in ('id','text','subject','attribute')}|{'reason':'expired','valid_until':m['valid_until']})
-        for r in db.execute("SELECT m.id,m.text,m.previous_id,f.subject,f.attribute FROM memories m JOIN memory_facts f ON f.memory_id=m.id WHERE m.persona_id=? AND m.status='superseded' AND f.scope_json=?",(pid,encoded(selected))):
+        for r in db.execute("SELECT m.id,m.text,m.previous_id,f.subject,f.attribute FROM temp.chat_memory_facts m JOIN memory_facts f ON f.memory_id=m.id WHERE m.persona_id=? AND m.status='superseded' AND f.scope_json=?",(pid,encoded(selected))):
             if revision and not local_fact(db,r['id'],pid,sid):continue
             if ordinary:
                 from .ordinary_materials import memory_in_session
@@ -223,11 +234,24 @@ class AutomaticMemory:
             if exact['status']!='found':continue
             candidate=json.loads(encoded(p));candidate['rows'].append(turn['ordinal']);candidate['bindings'].append({'turn_id':turn['id'],'binding':binding(exact)})
             candidate['recorded_times'][turn['id']]=exact['recorded_at']
-            from .import_history import chronological
-            for e in chronological(exact):
-                candidate['events'].append({'id':e['id'],'kind':'part' if e.get('kind')=='part' else 'event','role':e.get('role','assistant'),'text':e['text'],'turn':turn['ordinal'],'turn_id':turn['id']})
+            if specialist:
+                from .memory_evidence import extraction_turn
+                events,refs=extraction_turn(db,selected,sid,turn)
+                if not events:
+                    continue
+                candidate['events'].extend(events)
+                candidate['automatic_memory']['specialist']['sources'].update(refs)
+            else:
+                from .import_history import chronological
+                from .message_origin import attach
+                events=[dict(e,role=e.get('role','assistant')) for e in chronological(exact)]
+                for e in attach(db,events):
+                    candidate['events'].append({'id':e['id'],'kind':'part' if e.get('kind')=='part' else 'event',
+                        'role':e['role'],'text':e['text'],'turn':turn['ordinal'],'turn_id':turn['id'],
+                        'message_origin':e['message_origin']})
             candidate['existing_memories']=select_facts(all_memories,candidate['events'])
-            limit=self.engine.model()['max_input_chars'];source_size=sum(len(e['text']) for e in candidate['events'])
+            limit=specialist['spec']['limits']['max_input_chars'] if specialist else self.engine.model()['max_input_chars']
+            source_size=sum(len(e['text']) for e in candidate['events'])
             if source_size>limit//3:break
             while candidate['existing_memories'] and sum(len(m['content']) for m in messages(candidate))>limit:
                 candidate['existing_memories'].pop()
@@ -249,7 +273,10 @@ class AutomaticMemory:
         if not payload['rows']:return None
         history_scope.check_payload(db,payload,self.engine.model(),self.is_enabled(db,payload['persona_id']))
         purpose=payload['automatic_memory']['purpose']
-        key=digest([payload['scope'],payload['bindings'],purpose,payload['automatic_memory']['previous_fragment'],payload['outdated_claims'] if purpose=='repair' else []])
+        identity=[payload['scope'],payload['bindings'],purpose,payload['automatic_memory']['previous_fragment'],payload['outdated_claims'] if purpose=='repair' else []]
+        if specialist:=payload['automatic_memory'].get('specialist'):
+            identity.append(specialist['digest'])
+        key=digest(identity)
         existing=db.execute('SELECT * FROM memory_batches WHERE work_key=?',(key,)).fetchone()
         if existing:return dict(existing)
         # A different trigger/repair key cannot replay unknown work on its sources.
@@ -280,34 +307,54 @@ class AutomaticMemory:
         validate_sources(db,payload,check_memories=False)
         bid=payload['automatic_memory']['batch_id']
         batch=db.execute('SELECT * FROM memory_batches WHERE id=?',(bid,)).fetchone()
+        if not batch or task['id']!=batch['extract_task_id'] or batch['verify_task_id']:
+            raise RuntimeErrorBase('automatic_memory_version_changed')
         if batch['state']=='completed':
             return
-        if task['id']!=batch['extract_task_id'] or batch['verify_task_id']:
-            raise RuntimeErrorBase('automatic_memory_version_changed')
         pid,sid,selected=payload['persona_id'],payload['session_id'],payload['scope']
         now=timestamp()
+        from .memory_evidence import source_link
+        source_events={e['id']:e for e in payload['events']}
         for item in output['candidates']:
             mid=identifier()
+            metadata={'proposal_id':item['id'],'extract_task':task['id']}
+            if 'attribution' in item:
+                metadata['attribution']=item['attribution']
+            links=[source_link(db,selected,sid,source_events[s['source_id']],s['quote'],attribution=item.get('attribution'),
+                               owner='fact:'+mid) for s in item['sources']]
+            metadata['transcript_sources']=links
+            source_ids=[link['event_id'] for link in links]
             db.execute('INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
-                       (mid,pid,LOCAL_USER_ID,item['category'],item['text'],item['sources'][0]['source_id'],
+                       (mid,pid,LOCAL_USER_ID,item['category'],item['text'],source_ids[0],
                         mid,None,1,'active',now,now))
             db.execute('INSERT INTO memory_facts VALUES(?,?,?,?,?,?,NULL,NULL,?,?)',
                        (mid,pid,LOCAL_USER_ID,encoded(selected),normalized(item['subject']),normalized(item['attribute']),
-                        bid,encoded({'proposal_id':item['id'],'extract_task':task['id']})))
-            for source in item['sources']:
-                db.execute('INSERT OR IGNORE INTO memory_sources VALUES(?,?,?)',(mid,source['source_id'],source['quote']))
+                        bid,encoded(metadata)))
+            for eid,source in zip(source_ids,item['sources']):
+                db.execute('INSERT OR IGNORE INTO memory_sources VALUES(?,?,?)',(mid,eid,source['quote']))
         previous=payload['automatic_memory']['previous_fragment']
+        settlement=output.get('memory_extraction')
+        if settlement and settlement['columns']['moments']['state']=='rejected':
+            previous=None
         if previous:
             db.execute("UPDATE memory_fragments SET state='superseded' WHERE id=?",(previous,))
         if output['summary']:
+            fragment_id=identifier()
+            if payload['automatic_memory'].get('specialist'):
+                for item in output['summary']:
+                    for source in item['sources']:
+                        source_link(db,selected,sid,source_events[source['source_id']],source['quote'],
+                                    attribution=item.get('attribution'),owner='fragment:'+fragment_id+':'+item['id'])
             db.execute('INSERT INTO memory_fragments VALUES(?,?,?,?,?,?,?,?,?)',
-                       (identifier(),pid,LOCAL_USER_ID,sid,bid,previous,'active',
+                       (fragment_id,pid,LOCAL_USER_ID,sid,bid,previous,'active',
                         encoded({'payload':payload,'items':output['summary']}),now))
         db.execute("UPDATE memory_batches SET state='completed',updated_at=? WHERE id=?",(now,bid))
+        disposition=('processed_with_quarantine' if settlement else
+                     'processed' if output['candidates'] or output['summary'] else 'no_memory')
         for binding in payload['bindings']:
             db.execute("""UPDATE memory_coverage SET disposition=?,summary_state=?,updated_at=? WHERE turn_id=?
                 AND disposition!='revoked' AND source_hash=? AND (batch_id=? OR ?='repair')""",
-                ('processed' if output['candidates'] or output['summary'] else 'no_memory',
+                (disposition,
                  'available' if output['summary'] else 'no_summary',now,binding['turn_id'],binding['binding']['hash'],
                  bid,payload['automatic_memory']['purpose']))
         self.compose_summary(db,sid,selected,task_id=task['id'])
@@ -421,13 +468,29 @@ class AutomaticMemory:
                 converted=[];item_refs={};item_sources=set();item_rows=set()
                 for s in item['sources']:
                     e=events[s['source_id']];event=e['id']
-                    if e['kind']=='part':
-                        event=db.execute('SELECT t.reply_event_id FROM turns t JOIN reply_delivery_parts d ON d.turn_id=t.id WHERE d.id=?',(e['id'],)).fetchone()[0]
-                    item_refs[e['id']]={'id':e['id'],'kind':e['kind'],'hash':digest(e['text'])};item_sources.add(event);item_rows.add(e['turn'])
+                    link=None
+                    from .memory_evidence import source_link
+                    link=source_link(db,selected,sid,e,s['quote'],attribution=item.get('attribution'),
+                                     owner='fragment:'+f['id']+':'+item['id'])
+                    event=link['event_id']
+                    item_ref=item_refs.setdefault(e['id'],{'id':e['id'],'kind':e['kind'],'hash':digest(e['text'])})
+                    item_sources.add(event);item_rows.add(e['turn'])
                     converted.append({'event_id':event,'quote':s['quote']})
+                    if link:
+                        item_ref['transcript_id']=link['message_id']
+                        if 'declared_subject' in link:
+                            item_ref.setdefault('subject_citations',[]).append(link|{'fragment_id':f['id'],'proposal_id':item['id']})
                 bounded.append({'text':item['text'],'sources':converted})
                 size+=len(item['text'])
-                refs.update(item_refs);sources.update(item_sources);rows.update(item_rows)
+                for ident,ref in item_refs.items():
+                    if ident not in refs:
+                        refs[ident]=ref
+                        continue
+                    for citation in ref.get('subject_citations',()):
+                        saved=refs[ident].setdefault('subject_citations',[])
+                        if citation not in saved:
+                            saved.append(citation)
+                sources.update(item_sources);rows.update(item_rows)
             if capacity_reached or len(bounded)>=30 or size>=3000:
                 break
         bounded.reverse()

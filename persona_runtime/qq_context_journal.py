@@ -28,12 +28,15 @@ def configured_journal(paths, cfg, *, timestamp_floor=None):
         raise RuntimeErrorBase('qq_context_scope_invalid')
     if (core and core != [cfg['owner_qq']]) or cfg['owner_qq'] in policy['private']:
         raise RuntimeErrorBase('qq_context_scope_invalid')
+    pid=(cfg.get('runtime') or {}).get('qq_persona_id')
     return QQContextJournal(paths,cfg['bot_qq'],policy['groups'],policy['private'],policy['incoming_private'],
-                            core=core,startup_limit=limit,timestamp_floor=timestamp_floor)
+                            core=core,startup_limit=limit,timestamp_floor=timestamp_floor,archive_persona=pid)
 
 
 class QQContextJournal:
-    def __init__(self, paths, bot, groups, peers, incoming_peers, *, core=(), startup_limit=None, timestamp_floor=None):
+    def __init__(self, paths, bot, groups, peers, incoming_peers, *, core=(), startup_limit=None, timestamp_floor=None,archive_persona=None):
+        self.archive_persona=archive_persona
+        self.paths=paths
         self.path = paths.home / 'private/qq-context.sqlite3'
         self.path.parent.mkdir(parents=True,exist_ok=True)
         self.bot = bot
@@ -115,8 +118,13 @@ class QQContextJournal:
                 if used >= self.startup_limit:
                     return 'startup_limit'
             content = protect(json.dumps({'text': ''.join(texts), 'segment_types':segment_types},ensure_ascii=False))
+            recorded=timestamp()
             added = db.execute('INSERT OR IGNORE INTO messages VALUES (?,?,?,?,?,?,?,?,?)',
-                               (self.bot,kind,conversation,str(mid),author,direction,when,timestamp(),content)).rowcount
+                               (self.bot,kind,conversation,str(mid),author,direction,when,recorded,content)).rowcount
+            if self.archive_persona and kind=='group' and incoming and texts and all(s=='text' for s in segment_types):
+                from .chat_record_ingest import receive_group
+                from .storage import Store
+                receive_group(Store(self.paths),self.archive_persona,self.bot,conversation,author,str(mid),when,recorded,''.join(texts))
             if limited and added:
                 db.execute('''INSERT INTO startup_quota VALUES (?,?,?,?,?)
                     ON CONFLICT(account,kind,conversation) DO UPDATE

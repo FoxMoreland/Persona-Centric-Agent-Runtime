@@ -30,6 +30,13 @@ SPEECH_SYSTEMS = frozenset(('reply_system','short_answer_system','notice_system'
 
 class ReviewedPrivateChatProviders:
     """Load only per-instance direct reply assets supplied for this generation."""
+
+    requires_reviewed_role=True
+
+    def three_way_retrieval(self,base):
+        from .three_way_route import registration_path
+        return registration_path(self.config,base).is_file()
+
     no_message_review = True
     research = local_first = semantic_lookup = grounded_search = True
     study_enabled = phase_scoped_search = plain_speech_output = True
@@ -86,8 +93,13 @@ class ReviewedPrivateChatProviders:
                     or set(translate['user_fields'])!={'current','history','references','as_of'}):
                 raise RuntimeErrorBase('private_chat_review_incomplete')
         models=session_privacy.configured_models(config,cfg)
+        from . import main_reply
+        relay_routes = (main_reply.RELAY_SONNET,main_reply.RELAY_OPUS,main_reply.RELAY_GEMINI,
+                        main_reply.RELAY_ARGON,main_reply.RELAY_KIMI)
+        allowed_main = ('deepseek-v4-pro','deepseek-flash') if (
+            doc['audience']=='owner' and main_reply.settings(cfg)['active'] in relay_routes) else ('deepseek-v4-pro',)
         if (not is_official_typesafe_jev(models.get('jev')) or not is_official_deepseek(models.get('main'))
-                or models['main']['name'] not in ('deepseek-v4-pro','deepseek-flash') or cfg['organization']['reuse_chat']
+                or models['main']['name'] not in allowed_main or cfg['organization']['reuse_chat']
                 or not all(is_official_deepseek(models.get(role)) and models[role]['name']=='deepseek-flash'
                            for role in ('organization','native_web'))):
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
@@ -117,13 +129,22 @@ class ReviewedPrivateChatProviders:
         self.connections.clear()
 
     def check_channel(self, channel, *, qq_scope=None):
-        if self.audience != 'owner' or channel == 'desktop':
+        if channel=='qq':
+            from .qq_native_reply import full_local_audience
+            if not qq_scope:
+                raise RuntimeErrorBase('direct_qq_durable_ingress_required')
+            cfg=self.config.load()
+            pid,sid,origin=qq_scope
+            if not sid or origin!={'bot':cfg['bot_qq'],'sender':cfg['owner_qq']}:
+                raise RuntimeErrorBase('qq_native_binding_changed')
+            expected=full_local_audience(self.config.paths,cfg,pid,sid)
+            if expected is None:
+                raise RuntimeErrorBase('qq_full_local_route_not_ready')
+            if expected!=self.audience:
+                raise RuntimeErrorBase('private_chat_owner_scope_required')
             return
-        if channel == 'qq' and qq_scope is not None:
-            from .qq_native_reply import owner_private_scope
-            if owner_private_scope(self.config.paths, self.config.load(), *qq_scope):
-                return
-        raise RuntimeErrorBase('private_chat_owner_scope_required')
+        if self.audience=='owner' and channel!='desktop':
+            raise RuntimeErrorBase('private_chat_owner_scope_required')
 
     def check_scope(self,base):
         if base['instance']!=self.bundle['scope']['instance'] or base['persona'] not in self.bundle['scope']['personas']:
@@ -133,7 +154,7 @@ class ReviewedPrivateChatProviders:
         if fingerprint(recipients(self.config,self.config.load()))!=self.retrieval_spec['recipient']['recipient_set_at_review']:
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
         if base.get('qq_origin') is not None:
-            self.check_channel('qq', qq_scope=(base['persona'],base['session'],base['qq_origin']))
+            self.check_channel('qq',qq_scope=(base['persona'],base['session'],base['qq_origin']))
         if self.compatible_writer and not base['consent']['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
         if self.generation_route:
@@ -305,17 +326,19 @@ class ReviewedPrivateChatProviders:
         from .archive import fingerprint
         return raw,dict(usage or {},requested_model=model['name'],request_sha256=fingerprint(request))
 
-    def bind_phase_reply(self,phase):
+    def bind_phase_reply(self,phase,*,reviewed_role=None):
         if phase=='search_recall':
+            if reviewed_role is not None:
+                raise RuntimeErrorBase('private_writer_role_review_required')
             return self._recall_answer
         model=(self.notice_model() if phase=='search_notice' else None) or self._model('main')
-        return partial(self._reply,model)
+        return partial(self._reply,model,reviewed_role=reviewed_role)
 
     def bind_reply(self):
         return self.bind_phase_reply('main')
 
-    def bind_hydrogen_reply(self, accepted):
-        return partial(self._reply, self._hydrogen_model(accepted))
+    def bind_hydrogen_reply(self, accepted, *, reviewed_role=None):
+        return partial(self._reply, self._hydrogen_model(accepted), reviewed_role=reviewed_role)
 
     def _hydrogen_model(self, accepted):
         from . import main_reply
@@ -332,8 +355,14 @@ class ReviewedPrivateChatProviders:
 
     def _prepare_reply(self,model,packet):
         packet = dict(packet)
+        role=packet.pop('_reviewed_role',None)
+        history_sources=packet.pop('_history_sources',None)
+        if history_sources is not None:
+            from . import writer_history
+            packet=writer_history.materialize(packet,history_sources)
         quote = packet.pop('_accepted_quote_window', None)
         bounded_dialogue = packet.pop('_bounded_dialogue', False)
+        dialogue_groups=packet.pop('_dialogue_groups',None)
         if self.output_contract_version:
             from .private_reply_output import limits
             if packet.get('output_constraints') != limits(packet['phase'], packet['mode'],
@@ -362,17 +391,33 @@ class ReviewedPrivateChatProviders:
             # Plain text already has a single output slot. Field names are only needed for the JSON form.
             packet=packet|{'output_constraints':{key:value for key,value in packet['output_constraints'].items()
                                                 if key!='output_fields'}}
-        system=self.conversation_systems.get(template) or self.bundle[template]
+        if role is not None:
+            from .role_authority import Projection
+            if not isinstance(role,Projection):
+                raise RuntimeErrorBase('private_writer_role_review_required')
+            system=role.system
+        else:
+            system=self.conversation_systems.get(template) or self.bundle[template]
+        def visible(data):
+            from . import reply_presentation
+            if role is not None and role.layout in reply_presentation.CURRENT_USER_LAYOUTS:
+                return reply_presentation.messages(data,role,history_sources)
+            return [{'role':'system','content':system},{'role':'user','content':encoded(data)}]
+        def size(data):
+            return sum(len(row['content']) for row in visible(data))
         quote_receipt = None
         if quote:
             from .quote_context import fit_packet
-            packet, quote_receipt = fit_packet(packet, quote, system, model['max_input_chars'])
+            packet, quote_receipt = fit_packet(packet, quote, system, model['max_input_chars'],measure=size)
         elif bounded_dialogue:
             packet = {**packet, 'dialogue': list(packet['dialogue'])}
-            while packet['dialogue'] and len(system) + len(encoded(packet)) > model['max_input_chars']:
-                packet['dialogue'].pop(0)
-        messages=[{'role':'system','content':system},
-                  {'role':'user','content':encoded(packet)}]
+            groups=iter(dialogue_groups if dialogue_groups is not None else [[row['id']] for row in packet['dialogue']])
+            for group in groups:
+                if size(packet)<=model['max_input_chars']:
+                    break
+                omitted=set(group)
+                packet['dialogue']=[row for row in packet['dialogue'] if row['id'] not in omitted]
+        messages=visible(packet)
         if sum(len(m['content']) for m in messages)>model['max_input_chars']:
             raise RuntimeErrorBase('private_reply_input_budget_exceeded')
         from .provider_policy import is_private_compatible_writer
@@ -381,10 +426,29 @@ class ReviewedPrivateChatProviders:
         request,_=build_request(model,messages)
         if request.get('tools') or request.get('tool_choice'):
             raise RuntimeErrorBase('private_reply_tools_forbidden')
+        if role is not None:
+            from .role_authority import check_system,digest
+            from .provider_policy import is_anthropic_relay_writer, is_gemini_relay_writer
+            wire_messages = request.get('messages')
+            if is_anthropic_relay_writer(model):
+                wire_messages = [{'role':'system','content':request['system']},*wire_messages]
+            elif is_gemini_relay_writer(model):
+                parts = request['systemInstruction']['parts']
+                wire_messages = [{'role':'system','content':parts[0]['text']}] if len(parts)==1 else None
+            check_system(wire_messages,digest(role.system))
         return model, packet, messages, request, long, quote_receipt, bounded_dialogue
 
-    async def _reply(self,model,attempt,packet):
+    async def _reply(self,model,attempt,packet,*,reviewed_role=None):
+        role=packet.get('_reviewed_role')
+        if reviewed_role is not None and role!=reviewed_role:
+            raise RuntimeErrorBase('private_writer_role_review_required')
+        if role is not None and packet.get('phase')=='main' and packet.get('_history_sources') is None:
+            raise RuntimeErrorBase('writer_history_binding_required')
         model, packet, messages, request, long, quote_receipt, bounded_dialogue = self._prepare_reply(model, packet)
+        identity=None
+        if role is not None:
+            identity=role.identity_receipt
+            model=model|{'_qq_writer_system_sha256':identity['system_sha256']}
         from .provider_policy import is_openrouter_writer,is_anthropic_relay_writer,is_gemini_relay_writer,is_chat_relay_writer
         hydrogen = is_openrouter_writer(model)
         relay = is_anthropic_relay_writer(model)
@@ -412,7 +476,9 @@ class ReviewedPrivateChatProviders:
             usage['writer_transport'] = safe_diagnostics(getattr(response,'diagnostics',None))
         elif relay or gemini or chat_relay:
             usage['writer_transport'] = response.diagnostics
-        if self.notice_context_profiles and packet.get('phase')=='search_notice':
+        if identity is not None:
+            usage['writer_identity']=identity
+        if identity is not None or len(messages)>2 or self.notice_context_profiles and packet.get('phase')=='search_notice':
             from .archive import fingerprint
             usage['request_sha256']=fingerprint(request)
         echoed=(getattr(response,'diagnostics',None) or {}).get('requested_model_echoed')

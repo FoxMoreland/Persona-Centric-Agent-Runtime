@@ -20,6 +20,8 @@ class ChatStream:
         self.first_event_ms=None;self.first_content_delta_ms=None
         self.terminal_error=False
         self.openrouter=is_openrouter_writer(model)
+        from .main_reply import RESPONSE_MODELS
+        self.response_models=RESPONSE_MODELS.get(model.get('name'),())
         self.openrouter_accounted=False
 
     def error(self, code):
@@ -51,10 +53,12 @@ class ChatStream:
         try:value=json.loads(raw)
         except (ValueError,TypeError):self.error('provider_invalid_response')
         if not isinstance(value,dict):self.error('provider_invalid_response')
-        from .main_reply import RESPONSE_MODELS
-        if self.openrouter and value.get('model') not in (None,'',*RESPONSE_MODELS[self.model['name']]):
-            self.error('provider_unexpected_response_model')
         self.metadata.update(response_metadata(value,grok=is_grok47(self.model),openrouter=self.openrouter))
+        if self.openrouter and value.get('model') not in (None,'',*self.response_models):
+            from .provider_compat import unexpected_model_metadata
+            self.metadata.update(unexpected_model_metadata(value['model']))
+            self.terminal_error=value.get('error') is not None
+            self.error('provider_aborted' if self.terminal_error else 'provider_unexpected_response_model')
         if self.model.get('_private_writer_stream') is True and isinstance(value.get('model'),str):
             self.metadata['requested_model_echoed']=value['model']==self.model['name']
         supplied=value.get('usage')
@@ -131,10 +135,8 @@ class ChatStream:
         except UnicodeError:self.error('provider_invalid_response')
         if self.buffer or self.data:self.error('provider_invalid_response')
         if not self.done:self.error('provider_network_error')
-        if self.openrouter:
-            from .main_reply import RESPONSE_MODELS
-            if self.metadata.get('response_model') not in RESPONSE_MODELS[self.model['name']]:
-                self.error('provider_unexpected_response_model')
+        if self.openrouter and self.metadata.get('response_model') not in self.response_models:
+            self.error('provider_unexpected_response_model')
         if self.finished=='content_filter':self.error('provider_content_filtered')
         if self.finished in ('tool_calls','function_call'):self.error('provider_tool_call_not_supported')
         if self.finished in ('length','insufficient_system_resource','aborted'):

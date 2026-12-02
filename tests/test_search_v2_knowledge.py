@@ -116,7 +116,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([''.join(m['text'] for m in g['messages'][1:]) for g in packet['history']],shown[-25:])
                 self.assertEqual(packet['current'][0]['text'],text)
             texts.append(text)
-            shown.append(answer)
+            shown.append(self.providers.body)
         with self.store.connection(write=True) as db:
             prior=db.execute('SELECT user_event_id FROM turns ORDER BY rowid DESC LIMIT 1 OFFSET 1').fetchone()[0]
             db.execute('INSERT INTO source_exclusions VALUES(?,?,?,?,?)',(prior,self.pid,LOCAL_USER_ID,'901',turn['created_at']))
@@ -157,7 +157,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([m['text'] for m in packet['current']],['743','744'])
         self.assertEqual([g['messages'][0]['text'] for g in packet['history']],['741','742'])
         quote,=packet['references']
-        self.assertEqual(quote['text'],shown)
+        self.assertEqual(quote['text'],self.providers.body)
         self.assertIn(quote['ref'],[m['ref'] for m in packet['history'][0]['messages']])
         self.show(tid,'main')
 
@@ -380,6 +380,66 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_qq_unconfirmed_delivery_stays_unsettled_on_restart(self):
         await qq_fixture.OrdinaryTests.test_native_qq_lost_offer_is_never_replayed(self)
+
+    async def test_transcript_partial_qq_delivery_and_repeated_ack(self):
+        from persona_runtime.qq_native_reply import QQNativeDelivery
+        from persona_runtime.qq_recall_notice import apply
+        from persona_runtime.transcript import TranscriptService
+        sid=self.configure_native_qq()
+        self.providers.body='801。\n\n802。'
+        tid=await self.submit_native_qq(sid)
+        api=TranscriptService(self.store)
+        args=(self.pid,sid,'qq','456','123')
+        queue=QQNativeDelivery(self.store,self.config,self.out)
+        offer=queue.next('301')
+        initial=api.read(*args)['messages']
+        self.assertEqual([m['role'] for m in initial],['user','persona'])
+        self.assertEqual(initial[1]['text'],self.providers.body)
+        from persona_runtime.archive import read_exact,scope
+        def delivery():
+            with self.store.connection() as db:
+                return read_exact(db,scope(self.pid,'qq','456','123'),{'kind':'turn','id':tid})['delivery']
+        message_id=initial[1]['event_id']
+        self.assertEqual(delivery(),[{'id':message_id,'state':'not_confirmed'}])
+        ack={k:offer[k] for k in ('utterance_id','id','lease_id','body_hash')}
+        ack.update(presenter='301',state='presented',platform_message_id='801')
+        queue.result(ack)
+        self.assertTrue(queue.result(ack)['already_applied'])
+        visible=api.read(*args)['messages']
+        self.assertEqual(visible,initial)
+        self.assertEqual(delivery(),[{'id':message_id,'state':'not_confirmed'}])
+        self.assertEqual(offer['body'],'801')
+        import asyncio
+        for _ in range(40):
+            second=queue.next('301')
+            if second['state']!='waiting':
+                break
+            await asyncio.sleep(.05)
+        self.assertEqual(second['body'],'802')
+        ack={k:second[k] for k in ('utterance_id','id','lease_id','body_hash')}
+        ack.update(presenter='301',state='presented',platform_message_id='802')
+        queue.result(ack)
+        self.assertTrue(queue.result(ack)['already_applied'])
+        visible=api.read(*args)['messages']
+        self.assertEqual(delivery(),[{'id':message_id,'state':'presented'}])
+        self.assertEqual(visible,initial)
+        for mid in ('801','802'):
+            window=api.around(self.pid,sid,{'kind':'platform_message','message_id':mid},'qq','456','123')
+            self.assertEqual(window['anchor'],visible[1])
+            self.assertEqual(window['before'],[visible[0]])
+            self.assertFalse(window['after'])
+        self.assertEqual([m['text'] for m in visible],[initial[0]['text'],self.providers.body])
+        self.assertEqual(api.read(*args,message_id=visible[-1]['id'])['messages'],[visible[-1]])
+        with self.store.connection() as db:
+            self.assertGreater(db.execute('SELECT count(*) FROM delivery_speech_audit WHERE turn_id=?',(tid,)).fetchone()[0],1)
+            self.assertIsNone(db.execute("SELECT name FROM main.sqlite_schema WHERE name='transcript_entries'").fetchone())
+            saved=db.execute('SELECT role,body FROM chatlog.messages WHERE turn_id=? ORDER BY seq',(tid,)).fetchall()
+            self.assertEqual([tuple(r) for r in saved],[('user',initial[0]['text']),('persona',self.providers.body)])
+        self.reopen()
+        self.assertEqual(TranscriptService(self.store).read(*args)['messages'],visible)
+        result=apply(self.store,self.config,{'bot':'456','peer':'123','message_id':initial[0]['platform_message_id']})
+        self.assertEqual(result['state'],'transcript_withdrawn')
+        self.assertFalse(api.read(*args)['messages'])
 
     async def test_qq_without_session_consent_creates_no_delivery(self):
         await qq_fixture.OrdinaryTests.test_native_qq_without_session_consent_never_calls_provider(self)
