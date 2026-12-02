@@ -78,7 +78,7 @@ Windows 1.6.0 已实装 Search V2，并更新了联网知识库。人物会结�
 
 开发版探索 Gemini 4 Hydrogen 正文选项、Jev 决策接入和 G‑Auto。原 v0.4 和相应部署说明可继续查阅。[v0.4 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.4) · [部署与升级](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/v0.4/AGENT_INSTALL.md)
 
-当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，该检查点采用运行库结构 39。当前内测分支采用配置结构 4、运行库结构 41 和独立聊天库结构 6。 [开发基线与历史冻结清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development-baseline.md)
+当前内部开发版为 **0.6.1.dev1**，采用配置结构 4、运行库结构 41 和独立聊天库结构 6。开发从当前获得授权的有效分支及其最新核对的远端提交开始。aea5686 仅作历史检查点。 [现行开发基线与历史冻结清单](docs/development-baseline.md)
 
 Windows 和 Android 安装包按同一套正式版规则发布。开发与验收继续在内部开发版推进。[版本、发布与公告管理规则](docs/product/release-and-announcements.md)
 

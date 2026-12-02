@@ -2,10 +2,11 @@
 
 ## 当前交接入口
 
-- 本次工作树位于 PCAR 工作区的 source。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/main) · [本轮同步起点 HEAD](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/21f024fb8df1dec433dcae00768e008d2c4445f1)
-- 已完成事项。公共核心同步与双端发行说明已对齐。
-- 待处理范围。后续改代码、发布或部署需各自明确授权。
-- 本轮授权限文档、开发约定和交付元数据。历史记录中的批准仍绑定原时点、版本及用途。
+- 上一轮跨分支文档治理已于 2026-12-02 完成。五项最高优先级规则与五分支开发基线已统一，各平台的 STATUS、交付元数据及文档入口已完成对应修订。 [上一轮完成提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/e826fcd7c5c18fdc0d352b9b3733675e6c3b435a)
+- 本次工作树位于 PCAR 工作区的 source。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/main)
+- 本分支现状。公共核心与双端公开发行文档已完成治理。
+- 后续范围。后续源码开发、正式发行和部署各须明确授权。
+- 本轮为独立的 README 与 HANDOFF 文档收尾。README 旧基线清理完成。HANDOFF 交接状态整理、文档静态核验和本轮文档专项均已完成。后续其他开发任务须取得新的明确授权。
 
 [当前状态](STATUS.md) · [共同开发基线](development-baseline.md)
 
