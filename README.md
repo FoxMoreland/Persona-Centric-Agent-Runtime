@@ -8,7 +8,7 @@ PCAR（Persona-Centric Agent Runtime）是一款开源桌面 AI 伴侣工作台�
 
 **社区正式版为 Windows 1.6.0 和 Android 1.6.0。** 打开工作台，填入一把 DeepSeek 官方 API Key，即可开始聊天或从记录建卡。
 
-本分支维护 Windows 1.6.0，运行库结构 41、独立聊天库结构 6。新版使用独立数据目录，旧数据库不兼容，旧会话、摘要及长期记忆不支持同步迁移。[Windows 1.6.0 更新公告](docs/Windows-1.6.0-更新公告.md)
+本分支维护 Windows 1.6.0，运行库结构 41、独立聊天库结构 6。新版使用独立数据目录，旧数据库不兼容，旧会话、摘要及长期记忆不支持同步迁移。[Windows 1.6.0 更新公告](docs/Windows-1.6.0-更新公告.md) 本社区版未集成 QQ。 [当前状态](docs/STATUS.md)
 
 [Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) · [Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android) · [从聊天记录自动建卡](#从聊天记录自动建卡) · [社区版使用指南](docs/user/社区版.md) · [下载与开始](#下载与开始)
 

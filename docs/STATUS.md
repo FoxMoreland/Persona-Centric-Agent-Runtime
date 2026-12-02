@@ -1,10 +1,18 @@
 # 当前项目状态
 
-## 当前社区源码基线
+## 当前发行与开发状态
 
-当前社区开发使用配置结构 4、运行结构 41 和独立聊天库结构 6。旧库不兼容，从独立空库启动。Windows 继续沿用现行联网检索及会话授权。
+Windows **1.6.0** 已正式发布，社区源码采用配置结构 4、运行库结构 41 和独立聊天库结构 6。新版从独立空库启动，旧库不兼容，旧会话、摘要及长期记忆不支持同步迁移。 Windows 保留会话授权下的 Search V2 与 Search／Fetch。Windows 发行页为 GitHub Latest。 [Windows 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0)
 
-下方保留历史开发记录。
+QQ 研发已于 2026-11-27 在内测线恢复。Windows 1.6.0 社区版的产品范围不包含 QQ 集成。
+
+SnowLuma 隔离桥接用于已签收的指定私聊传输与平台回执。群聊、QQ 联网、本地知识库同步、主动外发及正式生产仍按各自窗口、环境及用途另行授权和验收。 [原恢复公告](acceptance/QQ-基础服务内部测试版-20261127.md) · [QQ 分支状态](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/qq-owner-299/docs/STATUS.md)
+
+[共同开发基线](development-baseline.md) · [本分支交接](HANDOFF.md)
+
+## 历史记录
+
+以下内容保留原记录时点。旧授权、待办和施工计划仅供查档。
 
 ## 2026-11-29 开发基线
 
