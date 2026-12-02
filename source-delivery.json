@@ -27,7 +27,7 @@
     "model-assets.json"
   ],
   "note": "Windows Community 1.6.0 publication. The internal development version is tracked separately.",
-  "knowledge_option": "External Search/Fetch; direct material handoff",
+  "knowledge_option": "Search V2 with public Search/Fetch under session authorization; direct material handoff",
   "schema_version": 41,
   "desktop_installation": "new data directory; legacy database migration unsupported",
   "knowledge_output": "24-hour raw retrieval storage and knowledge extracted from displayed replies",
@@ -52,6 +52,7 @@
   "configuration_version": 4,
   "internal_feature_baseline": "aea5686c438ec82fc62452adc70d29f08896153a",
   "platform": "windows",
+  "public_web_search": true,
   "qq_integration": false,
   "chat_schema_version": 6
 }
