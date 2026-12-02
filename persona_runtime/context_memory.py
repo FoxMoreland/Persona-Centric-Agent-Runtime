@@ -28,7 +28,7 @@ def recency(conn, memory, now):
 def quote_priorities(conn,turn,window):
     if not window:
         return {}
-    from .desktop_messages import POSITION_STRIDE, event_messages, segments
+    from .desktop_messages import POSITION_STRIDE, _whole_event, segments
     from .import_memory_scope import memory_source_ids
     anchor=window["anchor"]
     parts={p["session_id"]:p["end"] for p in segments(conn,turn["persona_id"],turn["session_id"])}
@@ -42,7 +42,7 @@ def quote_priorities(conn,turn,window):
         anchor_time=None
     # Compare the original speech time, and allow the exact source even when it has no date.
     nearby={}
-    for event in conn.execute("""SELECT e.id FROM events e WHERE e.session_id=? AND e.persona_id=? AND e.seq<=?
+    for event in conn.execute("""SELECT e.id FROM temp.chat_history_events e WHERE e.session_id=? AND e.persona_id=? AND e.seq<=?
         AND (e.id=? OR abs((julianday(e.created_at)-2440587.5)*86400 - ?)<=?)""",
         (anchor["session_id"],turn["persona_id"],end//POSITION_STRIDE,
          anchor_id,anchor_time,QUOTE_MEMORY_WINDOW_SECONDS+1)):
@@ -60,7 +60,7 @@ def quote_priorities(conn,turn,window):
         from .context_builders import portable_memory_sessions
         portable = portable_memory_sessions(conn, mid)
         for ident in memory_source_ids(conn,mid):
-            event=conn.execute("SELECT * FROM events WHERE id=?",(ident,)).fetchone()
+            event=conn.execute("SELECT * FROM temp.chat_history_events WHERE id=?",(ident,)).fetchone()
             if event is None:
                 return False
             cutoff=parts.get(event["session_id"])
@@ -71,14 +71,14 @@ def quote_priorities(conn,turn,window):
             if cutoff is None or event["seq"]>cutoff//POSITION_STRIDE:
                 return False
             if event["seq"]==cutoff//POSITION_STRIDE:
-                if any(row["position"]>cutoff for row in event_messages(conn,turn["persona_id"],event)):
+                if any(row["position"]>cutoff for row in _whole_event(conn,turn["persona_id"],event)):
                     return False
         return True
 
     result={}
-    for row in conn.execute("""SELECT m.id, e.id AS source_id FROM memories m
+    for row in conn.execute("""SELECT m.id, e.id AS source_id FROM temp.chat_memory_facts m
         JOIN memory_facts f ON f.memory_id=m.id AND f.batch_id IS NOT NULL
-        JOIN events e ON e.session_id=? AND (e.id=m.source_event_id OR EXISTS(
+        JOIN temp.chat_history_events e ON e.session_id=? AND (e.id=m.source_event_id OR EXISTS(
              SELECT 1 FROM memory_sources ms WHERE ms.memory_id=m.id AND ms.event_id=e.id))
         WHERE m.persona_id=? AND m.user_id=? AND m.status='active' AND e.id IN (SELECT value FROM json_each(?))""",
         (anchor["session_id"],turn["persona_id"],LOCAL_USER_ID,json.dumps(list(nearby)))):
@@ -99,7 +99,7 @@ def rank_memories(conn,turn,text,recent_queries,*,enforce_scope=False,pinned=Non
     previous_terms = terms(' '.join(recent_queries))
     ranked = []
     now=datetime.now(timezone.utc).timestamp()
-    sql="SELECT * FROM memories WHERE persona_id=? AND user_id=? AND status='active'"
+    sql="SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND user_id=? AND status='active'"
     args=[turn['persona_id'],LOCAL_USER_ID]
     if pinned is not None:
         sql+=" AND id IN (SELECT value FROM json_each(?))"
@@ -118,9 +118,9 @@ def rank_memories(conn,turn,text,recent_queries,*,enforce_scope=False,pinned=Non
         if not score and memory['previous_id']:
             # A current revision must accompany an old source present in raw
             # context even if the user's new query contains no matching term.
-            old=conn.execute('SELECT source_event_id FROM memories WHERE id=?',(memory['previous_id'],)).fetchone()
+            old=conn.execute('SELECT source_event_id FROM temp.chat_memory_facts WHERE id=?',(memory['previous_id'],)).fetchone()
             if old:
-                original=conn.execute('SELECT session_id FROM events WHERE id=?',(old[0],)).fetchone()
+                original=conn.execute('SELECT session_id FROM temp.chat_history_events WHERE id=?',(old[0],)).fetchone()
                 if original and original[0]==turn['session_id']:score=1
         if score or pinned is not None:
             ranked.append((score, recency(conn,memory,now), memory['id'], memory, current, history))

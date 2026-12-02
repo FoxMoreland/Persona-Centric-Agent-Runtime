@@ -14,6 +14,36 @@ from .scene_voice import require
 SOURCE = 'scene_reply'
 
 
+def visible_parts(db, publication, *, legacy=False):
+    """Read the visible prefix; expose the receipt ID only when its binding still matches."""
+    if legacy:
+        query = """SELECT v.id,v.ordinal,v.text,r.id AS receipt_id,v.presented_at
+            FROM expression_publications p JOIN expression_utterances v
+              ON v.publication_id=p.id AND v.revision=p.revision
+            LEFT JOIN expression_presentation_items i ON i.id=v.id AND i.publication_id=p.id
+                AND i.revision=p.revision AND i.ordinal=v.ordinal AND i.state='presented'
+            LEFT JOIN expression_presentation_receipts r ON r.id=v.receipt_id AND i.receipt_id=r.id
+                AND r.utterance_id=i.id AND r.body_hash=i.content_hash AND i.text=v.text AND r.lease_id=i.lease_id
+                AND r.presenter_id=i.presenter_id AND r.state='presented'
+            WHERE p.id=? ORDER BY v.ordinal"""
+    else:
+        query = """SELECT v.fragment_id AS id,v.ordinal,
+                v.text,r.id AS receipt_id,v.presented_at FROM expression_speech_publications p
+            JOIN expression_speech_visible v ON v.publication_id=p.id AND v.utterance_id=p.utterance_id
+            LEFT JOIN expression_speech_items i ON i.id=v.fragment_id AND i.publication_id=p.id
+                AND i.revision=p.revision AND i.ordinal=v.ordinal AND i.state='presented'
+            LEFT JOIN expression_speech_receipts r ON r.id=v.receipt_id AND i.receipt_id=r.id
+                AND r.fragment_id=i.id AND r.body_hash=i.body_hash AND i.text=v.text AND r.lease_id=i.lease_id
+                AND r.presenter_id=i.presenter_id AND r.state='presented'
+            WHERE p.id=? ORDER BY v.ordinal"""
+    parts = []
+    for row in db.execute(query, (publication,)):
+        if row['ordinal'] != len(parts):
+            break
+        parts.append(dict(row))
+    return parts
+
+
 def native_policy(turn):
     policy = scene_policy.frozen(turn) or import_style.frozen(turn)
     if policy:
@@ -45,7 +75,6 @@ class ScenePublication:
 
     @staticmethod
     def desktop_plans(db, turn):
-        from .message_time import visible_parts
         plans = []
         for row in db.execute("""SELECT u.id utterance_id,u.phase,u.source_kind,p.id publication_id,p.revision,p.state,
                     json_extract(v.plan_json,'$.bubble_limit') bubble_limit

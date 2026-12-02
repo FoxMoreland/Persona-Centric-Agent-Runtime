@@ -2,19 +2,18 @@
 import json
 
 def load_turn_input(conn, turn):
-    if turn.get('source_key','').startswith('imported.'):
-        origin=json.loads(turn['origin_json'])
-        return [dict(r) for r in conn.execute("""SELECT id,role,text,created_at FROM events WHERE session_id=?
-            AND persona_id=? AND seq BETWEEN ? AND ? AND role='user' ORDER BY seq""",
-            (turn['session_id'],turn['persona_id'],origin['first_seq'],origin['last_seq']))]
-    if turn.get('input_batch_id'):
-        return [dict(r) for r in conn.execute("SELECT e.id,e.role,e.text,e.created_at FROM input_batch_members m JOIN events e ON e.id=m.event_id AND e.persona_id=m.persona_id AND e.user_id=m.user_id WHERE m.batch_id=? ORDER BY m.member_order",(turn['input_batch_id'],))]
-    row=conn.execute('SELECT id,role,text,created_at FROM events WHERE id=?',(turn['user_event_id'],)).fetchone()
-    return [dict(row)] if row else []
+    from . import chat_record_store
+    return chat_record_store.turn_inputs(conn,turn)
 
 def input_text(conn, turn):
     members=load_turn_input(conn,turn)
     return render_input(members,bool(turn.get('input_batch_id')))
+
+
+def speaking_members(conn, turn):
+    """Current model input with each accepted event's own participant and clock."""
+    from .message_origin import attach
+    return attach(conn,load_turn_input(conn,turn))
 
 
 def render_input(members,batched=True):
@@ -29,7 +28,9 @@ def render_input(members,batched=True):
 def load_turn_sources(conn,turn):
     if turn.get('source_key','').startswith('imported.'):
         origin=json.loads(turn['origin_json'])
-        return [r[0] for r in conn.execute("""SELECT id FROM events WHERE session_id=? AND persona_id=?
+        from .chat_record_store import ready
+        ready(conn)
+        return [r[0] for r in conn.execute("""SELECT id FROM temp.chat_history_events WHERE session_id=? AND persona_id=?
             AND seq BETWEEN ? AND ? AND role IN ('user','persona') ORDER BY seq""",
             (turn['session_id'],turn['persona_id'],origin['first_seq'],origin['last_seq']))]
     return [m['id'] for m in load_turn_input(conn,turn)]+([turn['reply_event_id']] if turn.get('reply_event_id') else [])

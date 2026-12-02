@@ -28,7 +28,8 @@ async def prepare(flow, turn, base, material, target):
         shared=persona_world.eligible_fact_ids(db,turn,base)
         ids=[i for i,sid in shared.items() if sid!=turn['session_id']]
         passages=semantic.materials(db,turn,base,query,ids=ids)
-    ranked=await asyncio.to_thread(semantic.rank,flow.store.paths,query,passages,limit=len(passages))
+    ranked=await asyncio.to_thread(semantic.rank,flow.store.paths,query,passages,limit=len(passages),
+                                   query_messages=[material['catalog'][eid] for eid in current])
     with flow.store.connection(write=True) as db:
         bindings=_bindings(db,[fact['id'] for fact in ranked])
         topics={topic for _,topic in bindings.values() if topic}

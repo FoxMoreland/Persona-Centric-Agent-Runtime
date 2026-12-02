@@ -41,7 +41,7 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
         conn,turn,text,recent_queries,enforce_scope=quoted or evidence is not None,pinned=pinned)[:8]
     from .organization_output import pending_conflicts
     pending = [] if quoted else pending_conflicts(conn, turn, {r[3]['id'] for r in memories})
-    row = None if quoted else conn.execute("SELECT * FROM summaries WHERE session_id=? AND channel=? AND status='active' AND end_row<? ORDER BY rowid DESC LIMIT 1", (turn['session_id'], turn['channel'], ordinal)).fetchone()
+    row = None if quoted else conn.execute("SELECT * FROM temp.chat_memory_summaries WHERE session_id=? AND channel=? AND status='active' AND end_row<? ORDER BY rowid DESC LIMIT 1", (turn['session_id'], turn['channel'], ordinal)).fetchone()
     summary = dict(row) if row else None
     if pending: summary = None
     if summary and (evidence is not None or any(e.startswith('imported.') for e in json.loads(summary['sources_json']))):
@@ -62,8 +62,8 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
     if quoted:
         pass
     elif evidence is None:
-        from .knowledge_search_notice import read_many as read_search_notices
-        notices=read_search_notices(conn,turns[-10:])
+        from .output_history import admitted_outputs
+        admitted=admitted_outputs(conn,[t['id'] for t in turns[-10:]])
         for previous in turns[-10:]:
             if previous['ordinal'] in covered:continue
             if previous.get('source_key','').startswith('imported.'):
@@ -71,23 +71,19 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
                 from .archive import turn_scope
                 entry=group(conn,previous,turn_scope(conn,previous),{'kind':'turn','id':previous['id']})
                 if entry['status']=='found':
-                    speech = chronological(entry)
+                    speech = [row for row in chronological(entry) if row['role']=='user']
                     pair, _ = project_speech(speech,native_bursts)
-                    if timed:
-                        history_items.append({'group':entry,'speech_rows':speech,'native_bursts':native_bursts,
-                                              'pair':pair,'kind':'recent'})
+                    history_items.append({'group':entry,'speech_rows':speech,'native_bursts':native_bursts,
+                                          'pair':pair,'kind':'recent'})
                     history.append(pair)
                     history_rows.append(previous['ordinal'])
                 continue
-            event=conn.execute('SELECT text FROM events WHERE id=?',(previous['reply_event_id'],)).fetchone()
-            spoken=notices.get(previous['id'])
-            reply=(''+spoken['text']+'\n\n' if spoken else '')+event[0]
-            history.append([{'role':'user','content':input_text(conn,previous)},{'role':'assistant','content':reply}])
+            replies=admitted.get(previous['id'],())
+            history.append([{'role':'user','content':input_text(conn,previous)},
+                            *({'role':'assistant','content':r['body']} for r in replies)])
             history_rows.append(previous['ordinal'])
-            if timed:
-                replies = ([{'id':spoken['event_id']}] if spoken else []) + [{'id':previous['reply_event_id']}]
-                history_items.append({'group':{'turn_id':previous['id'],'members':load_turn_input(conn,previous),
-                                               'replies':replies}, 'pair':history[-1], 'kind':'recent'})
+            history_items.append({'group':{'turn_id':previous['id'],'members':load_turn_input(conn,previous),
+                                           'replies':[{'id':r['event_id']} for r in replies]}, 'pair':history[-1], 'kind':'recent'})
     else:
         used=0
         for item in evidence['items']:
@@ -102,7 +98,7 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
                 initial_removed.extend({"kind":"history_event","id":eid,"reason":"history_budget"} for eid in omitted)
                 if not pair:
                     reason = reason or "history_budget"
-            elif group['replies']:pair.append({'role':'assistant','content':'\n'.join(r['text'] for r in group['replies'])})
+            else:pair.extend({'role':'assistant','content':r['text']} for r in group['replies'])
             cost=sum(len(m['content']) for m in pair)
             if evidence['context_mode']=='working_set' and used+cost>6000:reason=reason or 'history_budget'
             if reason:
@@ -153,6 +149,13 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
                  if shared_materials is None else json.loads(shared_materials))
     turns, frozen, spec, relation_blocked, relation, state, state_active, text, reference_block, reference_manifest, memories, summary, summary_items, original_summary_items, history, history_rows, history_items, initial_removed, covered = (materials[k] for k in ('turns', 'frozen', 'spec', 'relation_blocked', 'relation', 'state', 'state_active', 'text', 'reference_block', 'reference_manifest', 'memories', 'summary', 'summary_items', 'original_summary_items', 'history', 'history_rows', 'history_items', 'initial_removed', 'covered'))
     covered = set(covered)
+    opening_history = []
+    opening=None
+    if json.loads(turn.get('context_policy_snapshot') or '{}').get('qq_pro_test') and len(history)<4:
+        from .qq_opening_archive import opening_material
+        opening = opening_material(conn,turn)
+        if opening:
+            opening_history.append({'role':'assistant','content':opening['text']})
     from .recall_runtime import selection as recall_selection,render as render_recall,accepted as recall_accepted,QUERY_VERSION
     from . import quote_context
     quote = quote_context.read(conn, turn) if reference_manifest.get('quote_window') else None
@@ -166,7 +169,16 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     from . import message_time
     from .history_context import delivery_bindings, time_block
     timed = message_time.enabled(turn)
-    current_members = load_turn_input(conn, turn) if timed else []
+    current_members = load_turn_input(conn, turn)
+    from .message_origin import event_origins
+    from .history_context import origin_block,origin_map
+    message_ids=[r['id'] for r in current_members]
+    if opening:
+        message_ids.append(opening['id'])
+    for item in history_items:
+        group=item['group']
+        message_ids.extend(r['id'] for r in group['members']+group['replies'])
+    conversation_origins=event_origins(conn,message_ids)
     stamps = message_time.event_times(conn, [e['id'] for e in current_members]) if timed else {}
     if timed:
         for item in history_items:
@@ -182,7 +194,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
             f=conn.execute('SELECT valid_from,valid_until FROM memory_facts WHERE memory_id=?',(memory['id'],)).fetchone()
             if f:
                 from .import_history import source_time
-                source_times=sorted({when for r in conn.execute('SELECT id,created_at FROM events WHERE id=? OR id IN (SELECT event_id FROM memory_sources WHERE memory_id=?)',(memory['source_event_id'],memory['id']))
+                source_times=sorted({when for r in conn.execute('SELECT id,created_at FROM temp.chat_history_events WHERE id=? OR id IN (SELECT event_id FROM memory_sources WHERE memory_id=?)',(memory['source_event_id'],memory['id']))
                                      if (when := source_time(conn,r['id']) if r['id'].startswith('imported.') else r['created_at'])})
                 memory_times.append({'id':memory['id'],'recorded_at':source_times,'valid_from':f['valid_from'],'valid_until':f['valid_until']})
     disputes=[]
@@ -304,12 +316,13 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
             *([PromptBlock('dialogue_context',experimental_context,'dialogue_pipeline','dialogue-context-v1')] if experimental_context else []),
             *experimental_blocks,
             PromptBlock('capsule',capsule_text,'decision_capsule','decision-capsule-voice-v2' if voice else 'decision-capsule-v1')]
+        blocks.append(origin_block(history_items,current_members,opening if opening_history else None,conversation_origins))
         if is_native or timed:
             bindings = delivery_bindings(history_items, stamps, current_members) if timed else None
             stamp = time_block(history_items, bindings)
             if stamp:
                 blocks.append(stamp)
-        result,assembly=assemble(blocks,[event for pair in history for event in pair],{'role':'user','content':text})
+        result,assembly=assemble(blocks,opening_history+[event for pair in history for event in pair],{'role':'user','content':text})
         assembly.update(expression_renderer=expression_renderer,format_renderer=format_renderer)
         if sum(len(m['content']) for m in result) <= limit:
             break
@@ -370,7 +383,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
             protocol=chat_contract()
             format_renderer=CHAT_RENDERER
         blocks=[PromptBlock(b.name,protocol,'reply_batch+companion_contract',format_renderer) if b.name=='reply_protocol' else b for b in blocks]
-        result,assembly=assemble(blocks,[event for pair in history for event in pair],{'role':'user','content':text})
+        result,assembly=assemble(blocks,opening_history+[event for pair in history for event in pair],{'role':'user','content':text})
         assembly.update(expression_renderer=expression_renderer,format_renderer=format_renderer)
     if is_minimal and read_companion(turn)['version']==PERSONA_VERSION:
         from .companion_persona import render as render_persona, INSTRUCTION, INSTRUCTION_VERSION, VERSION as PERSONA_RENDERER
@@ -383,7 +396,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
                 if b.name=='persona_expression' else
                 PromptBlock(b.name,'','companion_persona',PERSONA_RENDERER) if b.name=='character' else b
                 for b in blocks]
-        result,assembly=assemble(blocks,[event for pair in history for event in pair],{'role':'user','content':text})
+        result,assembly=assemble(blocks,opening_history+[event for pair in history for event in pair],{'role':'user','content':text})
         if sum(len(m['content']) for m in result)>limit:
             raise ModelError('companion_persona_input_limit_exceeded')
         assembly.update(expression_renderer=INSTRUCTION_VERSION,format_renderer=format_renderer,
@@ -395,7 +408,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
         character_body=('\n人物补充资料：\n'+'\n'.join(p['text'] for p in character_parts)) if character_parts else ''
         blocks=[PromptBlock(b.name,character_body,'companion_consumption',CONSUMER_VERSION)
                 if b.name=='character' else b for b in blocks]
-        result,assembly=assemble(blocks,[event for pair in history for event in pair],{'role':'user','content':text})
+        result,assembly=assemble(blocks,opening_history+[event for pair in history for event in pair],{'role':'user','content':text})
         consumption['final_input_hash']=assembly['input_snapshot_hash']
         assembly.update(expression_renderer=expression_renderer,format_renderer=format_renderer,
                         character_consumption=consumption)
@@ -414,7 +427,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
             if delegated_for_turn(conn,turn):
                 blocks,INSTRUCTION_VERSION=delegate_blocks(blocks,read_companion(turn)['version'])
                 punctuation_delegated=True
-        result,assembly=assemble(blocks,[event for pair in history for event in pair],{'role':'user','content':text})
+        result,assembly=assemble(blocks,opening_history+[event for pair in history for event in pair],{'role':'user','content':text})
         if sum(len(m['content']) for m in result)>limit:
             raise ModelError('companion_light_input_limit_exceeded')
         expression_renderer,format_renderer=INSTRUCTION_VERSION,FORMAT_RENDERER
@@ -439,7 +452,8 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
                 history_items,excluded=filter_history(conn,turn,history_items,evidence,reference_manifest)
                 history=[i['pair'] for i in history_items]
                 history_rows=[evidence['orders'][i['group']['turn_id']] for i in history_items]
-                blocks=[b for b in blocks if b.name!="history_recorded_at"]
+                blocks=[b for b in blocks if b.name not in ('history_recorded_at','message_origins')]
+                blocks.append(origin_block(history_items,current_members,opening if opening_history else None,conversation_origins))
                 bindings = delivery_bindings(history_items, stamps, current_members) if timed else None
                 if stamp := time_block(history_items, bindings):
                     blocks.append(stamp)
@@ -447,7 +461,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
                           'character_version':study['character_version'],'field_projected':projected,
                           'omitted_history':excluded}
         blocks,character_body=render_native(blocks,character_parts)
-        result,assembly=assemble(blocks,[event for pair in history for event in pair],{'role':'user','content':text})
+        result,assembly=assemble(blocks,opening_history+[event for pair in history for event in pair],{'role':'user','content':text})
         if sum(len(m['content']) for m in result)>limit:
             raise ModelError('companion_native_input_limit_exceeded')
         consumption['final_input_hash']=assembly['input_snapshot_hash']
@@ -471,7 +485,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
         blocks = [b for b in blocks if b.name!="history_recorded_at"]
         blocks.append(PromptBlock('reply_protocol',SEARCH_NOTICE,'knowledge_translation',NOTICE_VERSION))
         blocks.extend(time_blocks)
-        result,assembly=assemble(blocks,[event for pair in history for event in pair],{'role':'user','content':search_notice_input(text)})
+        result,assembly=assemble(blocks,opening_history+[event for pair in history for event in pair],{'role':'user','content':search_notice_input(text)})
         if sum(len(message['content']) for message in result)>limit:
             raise ModelError('context_limit_exceeded')
         format_renderer=NOTICE_VERSION
@@ -485,7 +499,8 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
         'searched_layers':recall_plan['searched_layers'],'cold_status':recall_plan['cold_status']} if recall_plan else
         {'version':'recall-runtime-v1','selection_id':None,'selected_ids':[],'fallback':'index_warming'}
         if not quote and recall_accepted(conn,turn)[0]['data']['enabled'] else None)
-    return result, {**({'message_time_bindings':bindings} if timed else {}),**({'style_study':study_record} if study_record is not None else {}),**({'recall_support':recall_meta} if recall_meta else {}),**({'companion':read_companion(turn)} if is_minimal else {}),'prompt_assembly':assembly,'input_batch_id':turn.get('input_batch_id'),'input_event_ids':[m['id'] for m in load_turn_input(conn,turn)],'raw_message_count':len(load_turn_input(conn,turn)),
+    return result, {'message_origins':origin_map(history_items,current_members,opening if opening_history else None,conversation_origins),
+                    **({'message_time_bindings':bindings} if timed else {}),**({'style_study':study_record} if study_record is not None else {}),**({'recall_support':recall_meta} if recall_meta else {}),**({'companion':read_companion(turn)} if is_minimal else {}),'prompt_assembly':assembly,'input_batch_id':turn.get('input_batch_id'),'input_event_ids':[m['id'] for m in current_members],'raw_message_count':len(current_members),
                     'references':reference_manifest, **({'branch_message_ids': [row['id'] for row in prefix]} if prefix else {}),
                     'reply_mode':reply_mode,'dialogue_voice':voice_meta,
                     'behavior':{'resolver':behavior['resolver'],'signals':[item['act'] for item in behavior['signals']],

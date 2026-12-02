@@ -21,8 +21,7 @@ def _retention_triggers(db):
         *(table+'_immutable_delete' for table in ('expression_asset_source_versions','expression_asset_versions',
             'expression_asset_supports','expression_main_receipts','expression_publication_versions',
             'expression_utterances','expression_presentation_receipts','dialogue_source_bundles','dialogue_corpus_supports')),
-        *(table+'_immutable_DELETE' for table in ('session_privacy_events','private_reply_turns','private_reply_decisions',
-            'private_reply_reviews')),
+        *(table+'_immutable_DELETE' for table in ('session_privacy_events','private_reply_turns','private_reply_decisions')),
         'knowledge_study_commits_DELETE','knowledge_study_reads_DELETE',
         'context_manifest_immutable_delete','expression_learning_immutable_delete','local_knowledge_read_retained',
         'private_reply_attempt_retained','private_reply_attempt_history','private_lookup_record_retained',
@@ -86,10 +85,12 @@ def delete_rows(db, pid, instance):
         if 'id' in columns:
             ids.update(row[0] for row in db.execute(f'''SELECT c.id FROM doomed d
                 JOIN {q(table)} c ON c.rowid=d.rid WHERE d.name=? AND typeof(c.id)='text' ''',(table,)))
-    # Include hashed consent keys and their operation receipts.
-    ids.update(fingerprint([instance,pid,sid]) for sid in sessions)
+    private_refs = {
+        prefix + fingerprint([instance,pid,sid])
+        for sid in sessions for prefix in ('community.search.consent.','private.lookup.consent.')
+    }
     for (key,) in db.execute('SELECT key FROM knowledge_control').fetchall():
-        if any(part in ids for part in key.split('.')):
+        if key in private_refs or any(part in ids for part in key.split('.')):
             db.execute('DELETE FROM knowledge_control WHERE key=?',(key,))
     db.execute("""DELETE FROM knowledge_control WHERE json_valid(value) AND (
         json_extract(value,'$.persona_id')=? OR json_extract(value,'$.data.persona_id')=?
@@ -180,7 +181,7 @@ def reclaim(store, pid, sessions, config, cfg):
             safe(root,store.paths.home).rmdir()
         for sid in sessions:
             witness = _witness(config,cfg,sid)
-            for suffix in ('.json','.public.json','.community-search.json','.community-search.automatic.json','.openrouter.json'):
+            for suffix in ('.json','.public.json','.community-search.json','.openrouter.json'):
                 safe(witness.with_suffix(suffix),store.paths.home).unlink(missing_ok=True)
         _drafts(store.paths,pid)
     except (OSError,ValueError):

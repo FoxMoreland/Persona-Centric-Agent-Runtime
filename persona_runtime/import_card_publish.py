@@ -27,6 +27,11 @@ def uses_sparse_card(db, persona_id):
     return bool((scene_policy.read(db, BINDING + persona_id) or {}).get("omit_unresolved"))
 
 
+def validate_creation_mode(roles, enable_scene, omit_unresolved, scene_role):
+    require(type(omit_unresolved) is bool and (scene_role is None or (enable_scene and scene_role in roles))
+            and (not omit_unresolved or not enable_scene or scene_role is not None), "建卡方式无效。")
+
+
 def _published_path(paths, version):
     require(scene_policy.digest(version), "角色卡版本无效。")
     return safe_path(paths.home, paths.home/"private"/"published-cards"/(version + ".json"))
@@ -76,6 +81,13 @@ class _SceneUnavailable(RuntimeErrorBase):
     """A scene prerequisite with a display-safe diagnostic."""
 
 
+def _complete_scene(asset):
+    jev = asset["jev"]
+    values = [asset["common"], jev["instruction"], *asset["scenes"].values(), *jev["criteria"].values()]
+    return (set(asset["scenes"]) == set(jev["criteria"]) == set(SCENES)
+            and all(isinstance(value, str) and value.strip() for value in values))
+
+
 def _readiness(store, db, pid, binding, asset):
     require(not unresolved_conflicts(asset), "请先手动处理角色卡的重大冲突。")
     from .dialogue_generation import DialogueGeneration
@@ -84,10 +96,7 @@ def _readiness(store, db, pid, binding, asset):
         raise _SceneUnavailable("请核对来源与当前角色卡版本。")
     if scene_policy.head(db, pid) != (binding["character_version"],binding["profile_sha256"]):
         raise _SceneUnavailable("人物设定已变化，请重新核对场景材料。")
-    jev = asset["jev"]
-    required = [asset["common"], jev["instruction"], *asset["scenes"].values(), *jev["criteria"].values()]
-    if (set(asset["scenes"]) != set(SCENES) or set(jev["criteria"]) != set(SCENES)
-            or not all(isinstance(v, str) and v.strip() for v in required)):
+    if not _complete_scene(asset):
         raise _SceneUnavailable("请补齐共通提示、五份场景和 Jev 判别内容。")
     policy = db.execute("""SELECT p.reply_mode,p.data_json FROM interaction_heads h
                            JOIN interaction_policies p ON p.id=h.version_id
@@ -220,12 +229,15 @@ class CardPublisher:
                     prompt = (story[1]["reply"] + "\n" if story else "") + encoded(material)
                 else:
                     prompt = ordinary_preview(spec, sparse=True, relationship=relation)
+                scenes = {}
+                if not saved and mode != ROLEPLAY and not unresolved_conflicts(card) and _complete_scene(card):
+                    scenes = {name: card["common"] + "\n\n" + card["scenes"][name] for name in SCENES}
                 result[role] = {"name": spec["name"], "saved": saved, "missing": missing, "omitted": omitted,
-                                "prompt": prompt, "template_ready": mode != ROLEPLAY or story is not None}
+                                "prompt": prompt, "scenes": scenes, "template_ready": mode != ROLEPLAY or story is not None}
         return {"required": list(PERSONA_REQUIRED_FIELDS), "roles": result}
 
     def create(self, ident, revision, plan_id, card_revision, roles, operation_id, enable_scene=False,
-               confirmed=False, omit_unresolved=False):
+               confirmed=False, omit_unresolved=False, scene_role=None):
         require(confirmed is True, "请确认当前版本的角色卡。")
         require(type(revision) is int and type(card_revision) is int and revision > 0 and card_revision >= 0
                 and scene_policy.digest(ident) and scene_policy.digest(plan_id), "角色卡身份或修订无效。")
@@ -233,9 +245,13 @@ class CardPublisher:
                 and len(set(roles)) == len(roles), "请选择要创建的人物。")
         require(isinstance(operation_id,str) and 0 < len(operation_id) <= 128 and type(enable_scene) is bool,
                 "创建请求无效。")
-        require(type(omit_unresolved) is bool and not (omit_unresolved and enable_scene), "建卡方式无效。")
+        validate_creation_mode(roles, enable_scene, omit_unresolved, scene_role)
         request = [ORIGIN, ident, revision, plan_id, card_revision, roles, enable_scene]
-        signature = fingerprint(request + ["omit_unresolved"] if omit_unresolved else request)
+        if omit_unresolved:
+            request.append("omit_unresolved")
+        if scene_role is not None:
+            request.append({"scene_role": scene_role})
+        signature = fingerprint(request)
         op = import_style.PREFIX+"create."+operation_id
         people = []
         with self.store.connection(write=True) as db:
@@ -247,7 +263,8 @@ class CardPublisher:
             with self.library.db() as private:
                 private.execute("BEGIN IMMEDIATE")
                 people = self.create_in_transaction(db, private, ident, revision, plan_id, card_revision, roles,
-                                                    enable_scene, omit_unresolved=omit_unresolved)
+                                                    enable_scene, omit_unresolved=omit_unresolved,
+                                                    scene_role=scene_role)
                 scene_policy.save(db,op,{"request":signature,"people":people})
                 # Keep the frozen card revision locked through the business commit.
                 db.commit()
@@ -258,11 +275,11 @@ class CardPublisher:
         return people
 
     def create_in_transaction(self, db, private, ident, revision, plan_id, card_revision, roles, enable_scene=False,
-                              *, omit_unresolved=False):
+                              *, omit_unresolved=False, scene_role=None):
         require(isinstance(roles, list) and 1 <= len(roles) <= 2 and all(r in ("A", "B") for r in roles)
                 and len(set(roles)) == len(roles) and type(enable_scene) is bool, "请选择要创建的人物。")
         require(not scene_policy.read(db, import_style.REVOKED + ident), "来源已撤回。")
-        require(type(omit_unresolved) is bool and not (omit_unresolved and enable_scene), "建卡方式无效。")
+        validate_creation_mode(roles, enable_scene, omit_unresolved, scene_role)
         from dataclasses import replace
         from .import_library import document_mode
         from .models import ROLEPLAY
@@ -298,7 +315,7 @@ class CardPublisher:
                        "character_version":char,"profile_sha256":profile,
                        **({"omit_unresolved": True} if omit_unresolved else {})}
             scene_policy.save(db,BINDING+pid,binding)
-            if enable_scene:
+            if enable_scene and (scene_role is None or role == scene_role):
                 providers, _ = _available(self.store,db,pid,binding,asset)
                 if providers:
                     _activate(self.store,db,pid,binding,asset,providers)

@@ -42,6 +42,7 @@ def delegate_blocks(blocks,companion_version):
 
 
 TERMINAL_PERIOD = 'terminal-period-v1'
+BUBBLE_EDGES = 'terminal-period-line-edges-v1'
 
 
 def trim_terminal_period(body):
@@ -58,3 +59,15 @@ def terminal_period_bubbles(body, pieces):
         emitted=trim_terminal_period(original)
         if emitted==original or emitted.strip():
             yield piece,emitted
+
+
+def outbound_bubbles(body,pieces):
+    """Remove transport separator lines at bubble edges, preserving internal text and indentation."""
+    for piece,text in terminal_period_bubbles(body,pieces):
+        leading=len(text)-len(text.lstrip(' \t\r\n'))
+        start=max(text.rfind('\r',0,leading),text.rfind('\n',0,leading))+1
+        trailing=len(text.rstrip(' \t\r\n'))
+        end=min((i for c in '\r\n' if (i:=text.find(c,trailing))!=-1),default=len(text))
+        visible=text[start:end]
+        if visible.strip():
+            yield piece,visible

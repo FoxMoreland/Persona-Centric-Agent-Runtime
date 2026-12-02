@@ -156,9 +156,9 @@ def build_manifest(conn, row):
         else:
             ordinary = read_exact(conn,selected,target)
         refs = [{'kind':'event','id':m['id'],'hash':fingerprint(m['text'])} for m in members]
-        reply = conn.execute('SELECT id,text FROM events WHERE id=?',(t['reply_event_id'],)).fetchone()
-        if reply: refs.append({'kind':'event','id':reply['id'],'hash':fingerprint(reply['text']),'role':'generated_reply'})
-        parts = [dict(p) for p in conn.execute('SELECT id,state,text_hash,platform_message_id,semantic_index,part_index,sent_at FROM reply_delivery_parts WHERE turn_id=? ORDER BY part_index',(t['id'],))]
+        for reply in conn.execute("SELECT id,digest FROM temp.chat_history_events WHERE turn_id=? AND role='persona' ORDER BY archive_seq",(t['id'],)):
+            refs.append({'kind':'event','id':reply['id'],'hash':reply['digest'],'role':'generated_reply'})
+            linked.add(reply['id'])
         legacy = conn.execute('SELECT state,updated_at FROM deliveries WHERE turn_id=?',(t['id'],)).fetchone()
         disposition = conn.execute('SELECT reason,actor,created_at FROM legacy_delivery_dispositions WHERE turn_id=?',(t['id'],)).fetchone()
         versions = {}
@@ -172,14 +172,14 @@ def build_manifest(conn, row):
             all_ids = load_turn_sources(conn, t)
             linked.update(all_ids)
             refs = [{'kind':'event', 'id':eid, 'hash':fingerprint(conn.execute(
-                'SELECT text FROM events WHERE id=?', (eid,)).fetchone()[0])} for eid in all_ids]
+                'SELECT text FROM temp.chat_history_events WHERE id=?', (eid,)).fetchone()[0])} for eid in all_ids]
         turns.append({'turn_id':t['id'],'order':t['ordinal'],'status':t['status'],'sources':refs,'member_ids':[m['id'] for m in members],
-                      'reply_event_id':t['reply_event_id'],'parts':parts,'binding':binding(ordinary),
+                      'reply_event_id':t['reply_event_id'],'delivery':ordinary.get('delivery',[]),'binding':binding(ordinary),
                       'legacy_delivery':dict(legacy) if legacy else None,'legacy_disposition':dict(disposition) if disposition else None,
                       'coverage':ordinary.get('coverage','unavailable'),'excluded_reason':None if ordinary['status']=='found' else ordinary['status'],
                       'versions':versions,'snapshot_hashes':{k:fingerprint(t.get(k)) for k in ('profile_snapshot','character_snapshot','context_policy_snapshot','reply_mode_snapshot','expression_snapshot')},
                       'context_ids':[r[0] for r in conn.execute('SELECT id FROM context_manifests WHERE turn_id=? ORDER BY rowid',(t['id'],))]})
-    loose = [{'id':e['id'],'role':e['role'],'hash':fingerprint(e['text']),'reason':'no_complete_turn'} for e in conn.execute('SELECT * FROM events WHERE session_id=? ORDER BY seq',(row['session_id'],)) if e['id'] not in linked]
+    loose = [{'id':e['id'],'role':e['role'],'hash':fingerprint(e['text']),'reason':'no_complete_turn'} for e in conn.execute('SELECT id,role,text FROM temp.chat_history_events WHERE session_id=? ORDER BY archive_seq',(row['session_id'],)) if e['id'] not in linked]
     return {'format_version':1,'pipeline_version':PIPELINE,'scope':selected,'session_id':row['session_id'],
             'activity_revision':row['activity_revision'],'turns':turns,'standalone_events':loose,'user_read':'unknown'}
 
@@ -244,6 +244,7 @@ class SessionService:
         return row
 
     def seal(self, session_id, persona_id, expected_revision, operation_id, channel='desktop', bot='', peer='', reason='manual', _automatic=False, _clock_evidence=None):
+        from .qq_native_reply import keeps_session_open
         if reason not in ('manual','idle','new_session'):raise RuntimeErrorBase('invalid_seal_reason')
         selected=scope(persona_id,channel,bot,peer); value={'session_id':session_id,'revision':expected_revision,'reason':reason}
         with self.store.connection() as conn:
@@ -255,6 +256,8 @@ class SessionService:
             row=owned(conn,session_id,selected);check_revision(row,expected_revision)
             if row['state']=='legacy_unmanaged':raise RuntimeErrorBase('legacy_session_requires_continuation')
             if row['state']=='sealed':return {'state':'sealed','session_id':session_id,'package_id':conn.execute('SELECT id FROM session_packages WHERE session_id=?',(session_id,)).fetchone()[0]}
+            if _automatic and reason=='idle' and keeps_session_open(self.store.paths,row):
+                return {'state':'active','session_id':session_id,'revision':row['revision']}
             blocked=blockers(conn,session_id)
             if blocked:return {'state':'blocked','session_id':session_id,'blockers':blocked,'revision':row['revision']}
             manifest=build_manifest(conn,row)
@@ -263,6 +266,8 @@ class SessionService:
                 digest,old=operation(conn,operation_id,'seal',selected,value)
                 if old is not None:return old
             row=owned(conn,session_id,selected);check_revision(row,expected_revision)
+            if _automatic and reason=='idle' and keeps_session_open(self.store.paths,row):
+                return {'state':'active','session_id':session_id,'revision':row['revision']}
             blocked=blockers(conn,session_id)
             if blocked:return {'state':'blocked','session_id':session_id,'blockers':blocked,'revision':row['revision']}
             result=seal_locked(conn,row,manifest,reason,_clock_evidence)
@@ -395,8 +400,9 @@ class SessionService:
             if _session_ids is not None and row['session_id'] not in _session_ids:continue
             if self.elapsed(row)<IDLE_SECONDS:continue
             try:
-                result.append(self.seal(row['session_id'],row['persona_id'],row['revision'],'idle-'+row['session_id']+'-'+str(row['revision']),
-                                        row['channel'],row['bot'],row['peer'],reason='idle',_automatic=True,_clock_evidence=_clock_evidence))
+                sealed=self.seal(row['session_id'],row['persona_id'],row['revision'],'idle-'+row['session_id']+'-'+str(row['revision']),
+                                 row['channel'],row['bot'],row['peer'],reason='idle',_automatic=True,_clock_evidence=_clock_evidence)
+                if sealed['state']!='active':result.append(sealed)
             except RuntimeErrorBase as error:
                 if str(error)!='session_version_conflict':raise
         return result

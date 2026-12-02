@@ -185,7 +185,9 @@ class AppRuntime:
                 try:atomic_json(self.paths.home/'runtime/application-error.json',{'at':timestamp(),'reason':type(error).__name__})
                 except OSError:pass
             self._background('binding',10,self.controller.ensure_binding)
-            self._background('channels',5,lambda:self.tick(('astrbot','napcat')))
+            from .community import enabled as community_enabled
+            if not community_enabled():
+                self._background('channels',5,lambda:self.tick(('astrbot','napcat')))
             self._background('disk',5,self._disk)
             self.finished.wait(2)
 

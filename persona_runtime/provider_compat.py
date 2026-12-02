@@ -105,7 +105,8 @@ def _format(model):
 def describe_request(model):
     from .provider_policy import is_openrouter_writer
     if is_openrouter_writer(model):
-        return {'version':VERSION,'profile':'openrouter-hydrogen-v1','response_format':'text',
+        from .main_reply import CONTRACTS
+        return {'version':VERSION,'profile':CONTRACTS[model['name']],'response_format':'text',
                 'thinking':'enabled','reasoning_effort':'low'}
     if '_native_web_profile' in model:
         from .deepseek_native_contract import describe
@@ -192,9 +193,9 @@ def response_metadata(data,*,grok=False,openrouter=False):
     if isinstance(data.get('model'),str) and data['model'] in CURRENT_DEEPSEEK|LEGACY_DEEPSEEK:result['response_model']=data['model']
     if grok and isinstance(data.get('model'),str) and re.fullmatch(r'grok-4\.7(?:[-._a-zA-Z0-9]{0,64})',data['model']):result['response_model']=data['model']
     if openrouter:
-        from .main_reply import MODEL
-        if data.get('model') == MODEL:
-            result['response_model'] = MODEL
+        from .main_reply import RESPONSE_MODELS
+        if any(data.get('model') in labels for labels in RESPONSE_MODELS.values()):
+            result['response_model'] = data['model']
         provider = data.get('provider')
         if isinstance(provider,str) and re.fullmatch(r'[a-zA-Z0-9 ._-]{1,64}',provider):
             result['response_provider'] = provider
@@ -205,3 +206,12 @@ def response_metadata(data,*,grok=False,openrouter=False):
     if isinstance(value,str) and re.fullmatch(r'[a-fA-F0-9]{16,128}',value):result['system_fingerprint']=value
     elif grok and isinstance(value,str) and re.fullmatch(r'fp_[a-fA-F0-9]{8,128}',value):result['system_fingerprint']=value
     return result
+
+
+def unexpected_model_metadata(label):
+    """Retain an upstream identity mismatch without logging arbitrary response text."""
+    fields={'observed_model_digest':fingerprint(label)}
+    if isinstance(label,str) and (label in ('error','unknown','unavailable') or
+            re.fullmatch(r'[a-zA-Z0-9._-]{1,64}/[a-zA-Z0-9._:-]{1,128}',label)):
+        fields['observed_response_model']=label
+    return fields

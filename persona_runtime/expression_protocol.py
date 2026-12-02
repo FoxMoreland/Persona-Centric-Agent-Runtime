@@ -66,6 +66,10 @@ def build_messages(material, fixtures, *, with_assets=True):
                  for span in material['protected']]
     current = {'当前消息': material['user'], '本轮已经说过': material['already_spoken'],
                '主稿': material['draft'], '保护片段': protected}
+    if 'current_message_origins' in material:
+        current['message_origins']={'current':material['current_message_origins'],
+                                    'history':[line['message_origin'] for line in material['history']],
+                                    'search_notice':material['notice_origins']}
     messages.append({'role': 'user', 'content': json.dumps(current, ensure_ascii=False)})
     return messages, candidates
 

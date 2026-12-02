@@ -24,6 +24,12 @@ def validate_used(conn,paths,pid,channel,knowledge):
         record_used(conn,paths,pid,channel,meta)
     # Older conversations remain conversations; no retrospective source verdict.
 def turn_usable(conn,turn_id):
+    from .chat_record_store import ready
+    ready(conn)
+    return conn.execute('SELECT 1 FROM temp.chat_history_events WHERE turn_id=? LIMIT 1',(turn_id,)).fetchone() is not None
+
+def public_turn_usable(conn,turn_id):
+    """Check an existing public-source receipt when reusing its knowledge record."""
     row=conn.execute('SELECT t.persona_id,t.channel,c.details_json,t.source_key,t.origin_json,t.session_id FROM turns t LEFT JOIN context_uses c ON c.turn_id=t.id WHERE t.id=? ORDER BY c.rowid DESC LIMIT 1',(turn_id,)).fetchone()
     if not row:return False
     if row[3].startswith('imported.'):
@@ -41,7 +47,7 @@ class KnowledgeService:
     def __init__(self,store,retriever_factory=None):
         self.store=store;self.paths=store.paths;self.processing=None;self.maintenance=None;self.closed=threading.Event()
         self.backend=None;self.readers=0;self.lock=threading.RLock()
-    def _update(self,key,data,expected_revision,operation_id,*,request=None,apply=None):
+    def _update(self,key,data,expected_revision,operation_id,*,request=None,apply=None,after_apply=None):
         require_text(operation_id,'operation_id');token=fingerprint([key,expected_revision,data if request is None else request])
         with self.store.connection(write=True) as db:
             old=db.execute('SELECT value FROM knowledge_control WHERE key=?',('knowledge.operation.'+operation_id,)).fetchone()
@@ -55,6 +61,7 @@ class KnowledgeService:
             result={'revision':expected_revision+1,'data':data}
             for name,value in (('knowledge.'+key,result),('knowledge.operation.'+operation_id,{'hash':token,'result':result})):
                 db.execute('INSERT INTO knowledge_control VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(name,json.dumps(value,ensure_ascii=False)))
+            if after_apply:after_apply(db)
             return result
     def _receipt(self,key,expected_revision,operation_id,request):
         with self.store.connection() as db:row=db.execute('SELECT value FROM knowledge_control WHERE key=?',('knowledge.operation.'+operation_id,)).fetchone()
@@ -90,6 +97,9 @@ class KnowledgeService:
             record=validate_record(db,turn['persona_id'],turn['channel'],result)
             from .community_lookup import AUTOMATIC, PROTOCOLS, automatic_request, require_consent, task_for_turn
             executor = record.get("retrieval", {}).get("executor")
+            if record.get('retention') == 'temporary-search-v1':
+                from .community_search_runtime import view
+                return view(db, self.processing.engine.config, turn, record)
             if record.get("sources") and executor in PROTOCOLS:
                 if executor == AUTOMATIC:
                     request = automatic_request(db, turn, self.processing.native)
@@ -112,6 +122,9 @@ class KnowledgeService:
             meta=json.loads(row[0]).get('knowledge',{}) if row else {}
             if meta.get('mode')!=PROFILE:return {'state':'historical','evidence':meta.get('evidence',[])}
             record=validate_record(db,persona_id,turn['channel'],meta);ids=set(meta.get('source_ids',[]))
+            if record.get('retention')=='temporary-search-v1':
+                from .community_search_runtime import view
+                record = view(db,self.processing.engine.config,dict(turn),record)
             return {'state':'ready','evidence':[{'kind':'conversation_source','article_title':s['title'],'url':s['url'],'source_name':s.get('kind'),
                 'quote':s.get('content') or s.get('summary') or ''} for s in record['sources'] if s['id'] in ids],
                 'notes':record.get('organized',{}).get('notes',''),'notes_kind':'model_synthesis',

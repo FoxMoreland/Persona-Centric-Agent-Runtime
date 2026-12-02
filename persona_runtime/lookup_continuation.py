@@ -110,7 +110,6 @@ def _origin(db,turn):
     if previous['status']=='completed' and previous['reply_event_id'] and not previous['cancelled_at']:
         answered=db.execute("""SELECT d.contract_json FROM private_reply_attempts a
             JOIN private_reply_decisions d ON a.decision_id=d.id
-            JOIN private_reply_reviews r ON r.attempt_id=a.id AND r.approved=1
             JOIN expression_speech_units u ON u.source_id=a.id AND u.phase='main'
             JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='complete'
             WHERE a.turn_id=? AND a.phase='main' AND a.state='received' AND p.canonical_event_id=?
@@ -221,9 +220,8 @@ def public_subject(db,turn,base,proof,*,config=None):
             or not research_contract.active(db,turn['id'])):
         return None
     pin=pins[0]
-    utterance=db.execute("""SELECT r.id,e.text,d.contract_json,t.id AS turn_id FROM events e
+    utterance=db.execute("""SELECT r.id,e.text,d.contract_json,t.id AS turn_id FROM temp.chat_history_events e
         JOIN turns t ON t.reply_event_id=e.id JOIN private_reply_attempts r ON r.turn_id=t.id AND r.phase='main'
-        JOIN private_reply_reviews v ON v.attempt_id=r.id AND v.approved=1
         JOIN expression_speech_units u ON u.source_id=r.id AND u.phase='main'
         JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='complete' AND p.canonical_event_id=e.id
         JOIN private_reply_decisions d ON d.id=r.decision_id

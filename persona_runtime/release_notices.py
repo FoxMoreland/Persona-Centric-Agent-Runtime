@@ -64,7 +64,9 @@ def entries(data):
             raise ValueError("invalid_announcement_content")
         if row.get("kind") == "release":
             version_parts(row.get("version"))
-            if ident != "release-" + row["version"] or {"important_until", "versions"} & row.keys():
+            common_id = "release-" + row["version"]
+            platform_id = common_id + "-" + platforms[0] if len(platforms) == 1 else None
+            if ident not in (common_id, platform_id) or {"important_until", "versions"} & row.keys():
                 raise ValueError("invalid_release_announcement")
         elif row.get("kind") == "notice":
             if not ident.startswith("notice-") or "version" in row:
@@ -147,8 +149,11 @@ class Notices:
                        and (row["kind"] == "release" or not row.get("versions") or version in row["versions"])]
         visible.sort(key=lambda row: (row["date"], row["id"]), reverse=True)
         current = "release-" + version
-        saved_versions = (ident.removeprefix("release-") for ident in seen
-                          if re.fullmatch(r"release-(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})", ident))
+        platform_id = current + "-" + self.platform
+        if any(row["id"] == platform_id for row in visible):
+            current = platform_id
+        saved_versions = (match.group(1) for ident in seen
+                          if (match := re.fullmatch(r"release-((?:0|[1-9][0-9]{0,5})\.(?:0|[1-9][0-9]{0,5})\.(?:0|[1-9][0-9]{0,5}))(?:-windows|-android)?", ident)))
         newer_read = any(version_parts(saved) > version_parts(version) for saved in saved_versions)
         startup = [row["id"] for row in visible if row["id"] not in seen and
                    ((row["id"] == current and not newer_read) or

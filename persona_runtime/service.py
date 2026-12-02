@@ -29,11 +29,20 @@ class RuntimeService:
     @staticmethod
     def _owned(conn, table: str, record_id: str, persona_id: str) -> dict:
         # table is internal, never taken from user input.
+        if table in ('events','memories','summaries'):
+            from .chat_record_store import ready
+            ready(conn)
+            table = {'events':'temp.chat_history_events','memories':'temp.chat_memory_facts',
+                     'summaries':'temp.chat_memory_summaries'}[table]
         row = conn.execute(f"SELECT * FROM {table} WHERE id=? AND persona_id=? AND user_id=?",
                            (record_id, persona_id, LOCAL_USER_ID)).fetchone()
         if not row:
             raise RuntimeErrorBase("Record not found in the selected persona and user scope")
-        return dict(row)
+        result = dict(row)
+        result.pop('rowid',None)
+        if table == 'temp.chat_history_events':
+            result['message_origin'] = json.loads(result.pop('origin_json'))
+        return result
 
     @staticmethod
     def insert_persona(conn, spec: PersonaSpec):
@@ -65,7 +74,7 @@ class RuntimeService:
         with self.store.connection() as conn:
             current = Store.current(conn, required=False)
             return [dict(row) | {"selected": row["id"] == current,'deleted':bool(row['deleted_at']),
-                    'private_protected':private.protected(row['id'],db=conn)} for row in conn.execute(
+                    'private_protected':private.protected(row['id'])} for row in conn.execute(
                 "SELECT p.id,p.name,p.format_version,p.created_at,l.copy_of,l.deleted_at,coalesce(l.revision,0) AS revision FROM personas p LEFT JOIN persona_lifecycle l ON l.persona_id=p.id WHERE (? OR l.deleted_at IS NULL) ORDER BY p.created_at,p.id",(include_deleted,))]
 
     def show_persona(self, persona_id: str | None = None) -> dict:
@@ -126,9 +135,15 @@ class RuntimeService:
         with self.store.connection() as conn:
             persona_id = self._persona(conn)["id"]
             result = self._owned(conn, "sessions", session_id, persona_id)
-            result["events"] = [dict(row) for row in conn.execute(
-                "SELECT * FROM events WHERE session_id=? AND persona_id=? AND user_id=? ORDER BY seq",
-                (session_id, persona_id, LOCAL_USER_ID))]
+            from .chat_record_store import ready
+            ready(conn)
+            result["events"] = []
+            for row in conn.execute("""SELECT seq,id,session_id,persona_id,user_id,role,text,created_at,origin_json
+                    FROM temp.chat_history_events WHERE session_id=? AND persona_id=? AND user_id=?
+                    ORDER BY archive_seq""",(session_id, persona_id, LOCAL_USER_ID)):
+                event=dict(row)
+                event['message_origin']=json.loads(event.pop('origin_json'))
+                result["events"].append(event)
             return result
 
     def append_event(self, session_id: str, role: str, text: str) -> dict:
@@ -146,7 +161,12 @@ class RuntimeService:
             conn.execute("INSERT INTO events (id, session_id, persona_id, user_id, role, text, created_at) "
                          "VALUES (?, ?, ?, ?, ?, ?, ?)",
                          (event_id, session_id, persona_id, LOCAL_USER_ID, role, text, timestamp()))
-            return self._owned(conn, "events", event_id, persona_id)
+            if role == 'user':
+                from .chat_record_ingest import accept_local_user
+                accept_local_user(conn,event_id)
+                return self._owned(conn, "events", event_id, persona_id)
+            # Manual notes and manually labelled assistant entries have an administrative receipt only.
+            return dict(conn.execute('SELECT * FROM events WHERE id=?',(event_id,)).fetchone())
 
     def add_memory(self, category: str, text: str, source_event_id: str) -> dict:
         require_text(text, "text")
@@ -173,7 +193,7 @@ class RuntimeService:
             persona_id = self._persona(conn)["id"]
             from .automatic_memory import usable_fact
             return [dict(row) for row in conn.execute(
-                "SELECT * FROM memories WHERE persona_id=? AND user_id=? AND status='active' "
+                "SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND user_id=? AND status='active' "
                 "AND instr(text, ?) > 0 ORDER BY updated_at DESC, id DESC LIMIT ?",
                 (persona_id, LOCAL_USER_ID, query, limit)) if usable_fact(conn,row)]
 
@@ -185,10 +205,11 @@ class RuntimeService:
                 fact=conn.execute('SELECT * FROM memory_facts WHERE memory_id=?',(memory_id,)).fetchone()
                 result['lifecycle']=dict(fact) if fact else None
             result["source"] = self._owned(conn, "events", result["source_event_id"], persona_id)
-            result["sources"] = [dict(r) for r in conn.execute("SELECT * FROM memory_sources WHERE memory_id=?", (memory_id,))]
+            from .chat_record_memory import citations
+            result["sources"] = citations(conn,memory_id)
             result["history"] = []
             for row in conn.execute(
-                "SELECT * FROM memories WHERE root_id=? AND persona_id=? AND user_id=? ORDER BY revision",
+                "SELECT * FROM temp.chat_memory_facts WHERE root_id=? AND persona_id=? AND user_id=? ORDER BY revision",
                 (result["root_id"], persona_id, LOCAL_USER_ID)):
                 revision = dict(row)
                 revision["source"] = self._owned(conn, "events", row["source_event_id"], persona_id)
@@ -203,7 +224,7 @@ class RuntimeService:
             if point.tzinfo is None:raise RuntimeErrorBase('invalid_memory_time')
         with self.store.connection() as conn:
             pid=self._persona(conn)['id'];result=[]
-            for row in conn.execute('SELECT * FROM memories WHERE persona_id=? AND user_id=? ORDER BY root_id,revision',(pid,LOCAL_USER_ID)):
+            for row in conn.execute('SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND user_id=? ORDER BY root_id,revision',(pid,LOCAL_USER_ID)):
                 m=dict(row);f=conn.execute('SELECT * FROM memory_facts WHERE memory_id=?',(m['id'],)).fetchone();m['lifecycle']=dict(f) if f else None
                 if at is not None:
                     start=f['valid_from'] if f and f['valid_from'] else m['created_at'];end=f['valid_until'] if f and f['valid_until'] else m['updated_at'] if m['status']!='active' else None
@@ -347,18 +368,16 @@ class RuntimeService:
         with path.open("xb"):
             pass
         try:
-            with self.store.connection() as source:
-                destination = sqlite3.connect(path)
-                try:
-                    destination.execute("PRAGMA temp_store = MEMORY")
-                    source.backup(destination)
-                    if destination.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                        raise RuntimeErrorBase("Backup integrity check failed")
-                finally:
-                    destination.close()
+            from .chat_record_backup import snapshot
+            chat=snapshot(self.store.path,path)
+            from contextlib import closing
+            with closing(sqlite3.connect(path)) as destination:
+                if destination.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise RuntimeErrorBase("Backup integrity check failed")
             from .knowledge_transfer import backup_manifest
             backup_manifest(path)
         except BaseException:
             path.unlink(missing_ok=True)
+            if 'chat' in locals() and chat is not None:chat.unlink(missing_ok=True)
             raise
-        return {"path": str(path)}
+        return {"path":str(path),**({'chat_database':str(chat)} if chat else {})}
