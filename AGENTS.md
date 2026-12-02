@@ -12,7 +12,7 @@
 
 ## 2026-11-29 开发基线
 
-当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。
+当前内部开发版为 **0.6.1.dev1**，采用配置结构 4、运行库结构 41 和独立聊天库结构 6。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。[结构 39 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)供历史查档。
 
 所有旧方案、实验、回退记录和已退役分支均冻结为只读档案。过去记录里的「当前」「最新」「待办」和实施许可只对应当时的时点。新开发禁止从旧分支起步、续做旧计划或整支回合并。需要复用旧成果时，在现行基线上逐项核对并按当前要求重新验证。 [开发基线与历史冻结清单](docs/development-baseline.md)
 

@@ -2,7 +2,7 @@
 
 ## 当前交付入口
 
-Windows 1.5.0 发行、Android 公开版与候选版、内部基线及独立 QQ 开发线的交接指针统一见[发行版本与源码对照](product/release-version-index.md)。历史交接保持原验收时点。
+Windows 与 Android 的 1.6.0 开发分支、当前公开发行和内部基线见[发行版本与源码对照](product/release-version-index.md)。正式 Android APK 签名及双端发行另行接续。历史交接保持原验收时点。
 
 ## 2026-11-29 开发基线
 

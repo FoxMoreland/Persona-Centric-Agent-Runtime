@@ -3,8 +3,9 @@
 ## 当前发行与开发状态
 
 - Windows 正式版为 **1.5.0**，安装包已绑定打包源码。47 项离线回归与安装启动验证通过。 [Windows Release](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0)
-- Android 正式版为 **1.4.2**。1.5.0 已构建，完成 16 KiB 页模拟器覆盖安装及旧记录读回，真机验收待完成。 [Android 开发线](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android)
-- 内部基线为 **0.6.1.dev1**。QQ 扩展在独立开发分支推进，已提交的主人私聊正文模型验收记录位于 **36034e8**。 [QQ 内测提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/36034e8aa3af838d8ad4bafe4fb910f1e22744d4) · [恢复研发公告](acceptance/QQ-基础服务内部测试版-20261127.md)
+- Android 正式版为 **1.4.2**。 [Android 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2)
+- Windows 与 Android 的 **1.6.0 开发版**均使用运行库结构 41 和独立聊天库结构 6。旧库不支持迁移，Android 的联网检索保持关闭。 [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android)
+- 内部开发版为 **0.6.1.dev1**，采用配置结构 4、运行库结构 41 和独立聊天库结构 6。 [内测分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) · [恢复研发公告](acceptance/QQ-基础服务内部测试版-20261127.md)
 
 [发行版本与源码对照](product/release-version-index.md)
 
