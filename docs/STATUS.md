@@ -1,5 +1,11 @@
 # 当前项目状态
 
+## 当前社区源码基线
+
+当前社区开发使用配置结构 4、运行结构 41 和独立聊天库结构 6。旧库不兼容，从独立空库启动。Windows 继续沿用现行联网检索及会话授权。
+
+下方保留历史开发记录。
+
 ## 2026-11-29 开发基线
 
 当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。
