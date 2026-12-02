@@ -34,7 +34,7 @@ def _scope_turn(selected,session=None):
 def unavailable_reason(db,kind,ref,now):
     """Explain denied/withdrawn/expired separately from an empty cold search."""
     if kind=='memory':
-        row=db.execute('SELECT * FROM memories WHERE id=?',(ref['id'],)).fetchone()
+        row=db.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?',(ref['id'],)).fetchone()
         if not row:return 'source_unavailable'
         if row['status']=='retracted':return 'source_withdrawn'
         if row['status']=='superseded':return 'source_version_changed'
@@ -66,11 +66,13 @@ def unavailable_reason(db,kind,ref,now):
 
 def material(db,kind,ref,*,now):
     """Return a live source, including scope; no index text is authoritative."""
+    from .chat_record_store import ready
+    ready(db)
     if kind=='memory':
-        row=db.execute('SELECT * FROM memories WHERE id=?',(ref['id'],)).fetchone()
+        row=db.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?',(ref['id'],)).fetchone()
         if not row or row['status']!='active':return None
         memory=dict(row)
-        event=db.execute('SELECT * FROM events WHERE id=?',(memory['source_event_id'],)).fetchone()
+        event=db.execute('SELECT * FROM temp.chat_history_events WHERE id=?',(memory['source_event_id'],)).fetchone()
         if not event:return None
         original=find_turn(db,'event',event['id'])
         selected=turn_scope(db,original) if original else make_scope(memory['persona_id'],'desktop')
@@ -78,7 +80,8 @@ def material(db,kind,ref,*,now):
         from .automatic_memory import usable_fact
         if not memory_usable(db,_scope_turn(selected,event['session_id']),memory,for_review=True):return None
         if not usable_fact(db,memory,datetime.fromtimestamp(now,timezone.utc)):return None
-        refs=[dict(r) for r in db.execute('SELECT event_id,quote FROM memory_sources WHERE memory_id=? ORDER BY event_id',(memory['id'],))]
+        from .chat_record_memory import citations
+        refs=citations(db,memory['id'])
         imported=event['id'].startswith('imported.')
         origin=max((stamp for ident in {event['id'],*(r['event_id'] for r in refs)}
                     if (stamp:=source_epoch(db,ident)) is not None),default=None) if imported else epoch(memory['created_at'])
@@ -86,7 +89,7 @@ def material(db,kind,ref,*,now):
             'origin_epoch':origin,'age_from_source':imported,'version':fingerprint([memory,refs]),
             'lineage':memory['root_id'],'source_type':'user_memory','canonical_id':memory['id']}
     elif kind=='dialogue':
-        event=db.execute('SELECT * FROM events WHERE id=?',(ref['id'],)).fetchone()
+        event=db.execute('SELECT * FROM temp.chat_history_events WHERE id=?',(ref['id'],)).fetchone()
         if not event or event['role'] not in ('user','persona'):return None
         turn=find_turn(db,'event',event['id'])
         if turn:
@@ -150,19 +153,20 @@ def material(db,kind,ref,*,now):
 def scan(db,pid,kind,cursor,limit,now,*,only_row=None,imported_session=None):
     """Keyset pagination over canonical rows, resumable even within a large page."""
     rowid,part=cursor
-    if kind=='memory':sql='SELECT rowid AS source_row,id FROM memories WHERE persona_id=? AND rowid>=? ORDER BY rowid'
-    elif kind=='dialogue':sql='SELECT rowid AS source_row,id FROM events WHERE persona_id=? AND rowid>=? ORDER BY rowid'
+    if kind=='memory':sql='SELECT rowid AS source_row,id FROM temp.chat_memory_facts WHERE persona_id=? AND rowid>=? ORDER BY rowid'
+    elif kind=='dialogue':sql='SELECT archive_seq AS source_row,id FROM temp.chat_history_events WHERE persona_id=? AND archive_seq>=? ORDER BY archive_seq'
     elif kind=='native':sql="SELECT rowid AS source_row,key,value FROM knowledge_control WHERE json_extract(value,'$.data.persona_id')=? AND (key LIKE 'knowledge.conversation.record.%' OR key LIKE 'knowledge.native.imported.%') AND rowid>=? ORDER BY rowid"
     else:raise RuntimeErrorBase('recall_kind_invalid')
     result=[];next_cursor=[rowid,part];seen=0
     # Bound row reads even when every source is withdrawn or otherwise ineligible.
     if only_row is not None:
-        sql=sql.replace(' ORDER BY rowid',' AND rowid='+str(int(only_row))+' ORDER BY rowid')
+        column='archive_seq' if kind=='dialogue' else 'rowid'
+        sql=sql.replace(' ORDER BY '+column,' AND '+column+'='+str(int(only_row))+' ORDER BY '+column)
     args = [pid,rowid]
     if imported_session is not None:
         if kind != 'dialogue':
             raise RuntimeErrorBase('recall_kind_invalid')
-        sql = sql.replace(' ORDER BY rowid', " AND session_id=? AND id LIKE 'imported.%' ORDER BY rowid")
+        sql = sql.replace(' ORDER BY archive_seq', " AND session_id=? AND id LIKE 'imported.%' ORDER BY archive_seq")
         args.append(imported_session)
     for row in db.execute(sql+' LIMIT ?',(*args,limit+1)):
         if seen>=limit: return result,next_cursor,False

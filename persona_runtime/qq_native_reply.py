@@ -15,35 +15,63 @@ def full_local_required(paths):
     return (paths.home/FULL_LOCAL_FILE).is_file()
 
 
+def keeps_session_open(paths, row):
+    """A bound internal QQ window must keep the Session named by its grant."""
+    if row['channel'] != 'qq' or not full_local_required(paths):
+        return False
+    from .config import ConfigStore
+    cfg = ConfigStore(paths).load()
+    if (row['persona_id'],row['bot'],row['peer']) != (cfg['runtime']['qq_persona_id'],cfg['bot_qq'],cfg['owner_qq']):
+        return False
+    marker = json.loads((paths.home/FULL_LOCAL_FILE).read_bytes())
+    return _binding_matches(paths,cfg,row['persona_id'],row['session_id'],marker,allow_owner=True)
+
+
+def _binding_matches(paths,cfg,pid,sid,saved,*,allow_owner=False):
+    expected = {'state':'ready','scope':'bound_private_only','web_lookup':False,'knowledge_sync':False,
+                'allow_pro_only':False,'instance':cfg['instance_id'],'persona':pid,
+                'bot':cfg['bot_qq'],'peer':cfg['owner_qq'],'session':sid}
+    if allow_owner and saved.get('audience')=='owner':
+        expected['audience']='owner'
+    return (bool(sid) and saved==expected and not (paths.home/'private/qq-pro-test.json').exists()
+            and configured(paths,cfg,pid))
+
+
 def full_local_ready(paths, cfg, persona_id, session_id=None):
-    return _full_local_binding(paths, cfg, persona_id, session_id) is not None
+    return full_local_audience(paths,cfg,persona_id,session_id) is not None
 
 
-def _full_local_binding(paths, cfg, persona_id, session_id):
+def full_local_audience(paths,cfg,persona_id,session_id=None):
     if not full_local_required(paths):
         return None
-    saved = json.loads((paths.home/FULL_LOCAL_FILE).read_bytes())
+    try:
+        saved = json.loads((paths.home/FULL_LOCAL_FILE).read_bytes())
+        if not isinstance(saved,dict):
+            raise ValueError()
+    except (OSError,ValueError):
+        raise RuntimeErrorBase('qq_full_local_binding_changed') from None
     if saved.get('state') != 'ready':
         return None
     if session_id is None:
         session_id = saved.get('session')
-    expected = {'state':'ready','scope':'bound_private_only','web_lookup':False,
-                'knowledge_sync':False,'allow_pro_only':False,'instance':cfg['instance_id'],
-                'persona':persona_id,'bot':cfg['bot_qq'],'peer':cfg['owner_qq'],
-                'session':session_id}
-    if saved.get('audience') == 'owner':
-        expected['audience'] = 'owner'
-    if (not session_id or not configured(paths,cfg,persona_id) or (paths.home/'private/qq-pro-test.json').exists()
-            or saved != expected):
+    if not _binding_matches(paths,cfg,persona_id,session_id,saved,allow_owner=True):
         raise RuntimeErrorBase('qq_full_local_binding_changed')
-    return saved
+    return saved.get('audience','general')
 
 
 def owner_private_scope(paths, cfg, persona_id, session_id, origin):
     if not session_id or origin != {'bot':cfg['bot_qq'],'sender':cfg['owner_qq']}:
         return False
-    saved = _full_local_binding(paths, cfg, persona_id, session_id)
-    return saved is not None and saved.get('audience') == 'owner'
+    return full_local_audience(paths,cfg,persona_id,session_id)=='owner'
+
+
+def public_lookup_enabled(paths,cfg,pid,sid):
+    marker=paths.home/'private/qq-public-lookup.json'
+    if not marker.is_file():
+        return False
+    expected={'instance':cfg['instance_id'],'persona':pid,'session':sid,
+              'bot':cfg['bot_qq'],'sender':cfg['owner_qq']}
+    return json.loads(marker.read_bytes())==expected and full_local_ready(paths,cfg,pid,sid)
 
 
 def fixed_window(db, session_id):
@@ -80,9 +108,9 @@ def assert_bound(db, paths, cfg, turn):
             or json.loads(turn['origin_json'] or 'null') != origin):
         raise RuntimeErrorBase('qq_native_binding_changed')
     context = json.loads(turn['context_policy_snapshot'] or '{}')
-    binding = _full_local_binding(paths, cfg, persona_id, turn['session_id'])
-    if (bool(context.get('qq_full_local')) != (binding is not None)
-            or bool(context.get('qq_owner_private')) != bool(binding and binding.get('audience') == 'owner')):
+    audience = full_local_audience(paths,cfg,persona_id,turn['session_id'])
+    if (bool(context.get('qq_full_local')) != (audience is not None)
+            or bool(context.get('qq_owner_private')) != (audience == 'owner')):
         raise RuntimeErrorBase('qq_native_binding_changed')
     owned(db, turn['session_id'], scope(persona_id, 'qq', origin['bot'], origin['sender']))
     return origin
@@ -117,9 +145,8 @@ class QQNativeDelivery:
             return {'state': 'disabled'}
         with self.store.connection() as db:
             row = db.execute("""
-                SELECT t.id AS turn_id, t.session_id, t.persona_id, t.channel, t.origin_json, t.context_policy_snapshot,
-                       u.id AS unit_id, p.id AS publication_id, p.revision, p.reason, i.ordinal, i.state,
-                       i.delay_ms
+                SELECT t.id AS turn_id, t.session_id, t.persona_id, t.channel, t.origin_json,
+                       t.context_policy_snapshot, u.id AS unit_id, p.id AS publication_id, p.revision, p.reason, i.ordinal, i.state
                 FROM expression_speech_units u
                 JOIN turns t ON t.id=u.turn_id
                 JOIN expression_speech_publications p ON p.utterance_id=u.id
@@ -135,12 +162,16 @@ class QQNativeDelivery:
                 return {'state': 'empty'}
             row = dict(row)
             origin = assert_bound(db, self.store.paths, cfg, row)
-            if row['state'] == 'pending' and row['ordinal'] and row['delay_ms']:
-                previous = db.execute('''SELECT presented_at FROM expression_speech_visible
-                    WHERE publication_id=? AND ordinal=?''', (row['publication_id'], row['ordinal']-1)).fetchone()
+            if row['state'] == 'pending':
+                previous = db.execute('''SELECT v.presented_at FROM expression_speech_visible v
+                    JOIN expression_speech_units u ON u.id=v.utterance_id
+                    JOIN turns t ON t.id=u.turn_id
+                    WHERE t.channel='qq' AND u.source_kind='maibot_private_reply'
+                      AND json_extract(t.origin_json,'$.bot')=? AND json_extract(t.origin_json,'$.sender')=?
+                    ORDER BY v.rowid DESC LIMIT 1''',(origin['bot'],origin['sender'])).fetchone()
                 if previous:
                     elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(previous[0])).total_seconds()
-                    if elapsed * 1000 < row['delay_ms']:
+                    if elapsed < 1.0:
                         return {'state': 'waiting'}
         if row['reason'] == 'qq_delivery_unknown' or row['state'] in ('offered', 'unknown'):
             return {'state': 'unsettled'}

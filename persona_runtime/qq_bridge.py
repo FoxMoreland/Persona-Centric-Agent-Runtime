@@ -82,8 +82,9 @@ def allowed_message(event, cfg):
 
 
 class QQBridge:
-    def __init__(self, paths):
+    def __init__(self, paths, *, use_console_persona=True):
         self.config = ConfigStore(paths)
+        self.use_console_persona = use_console_persona
         self.journal = SubmissionJournal(paths, "qq")
         self.receipts=paths.home/'runtime/platform-receipts'
         self.ingress_counts = Counter()
@@ -295,7 +296,8 @@ class QQBridge:
         from .qq_testing import QQTesting
         try:QQTesting(self.config.paths).check_runtime(payload['sender'])
         except RuntimeErrorBase:return False  # No reply/journal/model dispatch to a forbidden test peer.
-        persona_id=os.environ.get('PCAR_QQ_PERSONA_ID') or self.config.load()['runtime']['qq_persona_id']
+        console_persona=os.environ.get('PCAR_QQ_PERSONA_ID') if self.use_console_persona else None
+        persona_id=console_persona or self.config.load()['runtime']['qq_persona_id']
         if not persona_id:raise RuntimeErrorBase('qq_persona_binding_required')
         payload['persona_id']=persona_id
         from .qq_native_reply import configured

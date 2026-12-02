@@ -207,10 +207,16 @@ class CharacterEmbeddingProvider:
     def embed_query(self, members):
         if not isinstance(members, (list, tuple)) or not 1 <= len(members) <= 20:
             raise SemanticFailure('embedding_invalid_members')
-        parts = []
-        for index, text in enumerate(members):
-            parts.extend(c | {'member_index': index} for c in self.chunks(text))
-        return parts, self.embed_documents([c['text'] for c in parts])
+        from .message_origin import encoder_text
+        parts=[]
+        model_text=[]
+        for index,member in enumerate(members):
+            content=member['text'] if isinstance(member,dict) else member
+            origin=member.get('message_origin',member.get('message_origins')) if isinstance(member,dict) else None
+            for chunk in self.chunks(content):
+                parts.append(chunk|{'member_index':index})
+                model_text.append(encoder_text(chunk['text'],origin))
+        return parts,self.embed_documents(model_text)
 
     def diagnose(self):
         try:

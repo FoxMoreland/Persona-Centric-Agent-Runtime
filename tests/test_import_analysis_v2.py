@@ -152,7 +152,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
     async def test_approved_wire_only_and_first_receipt_replayed(self):
         packets = self.engine.preview(self.ident, self.plan)
         self.assertEqual(set(json.loads(packets[0]["wire"]["messages"][1]["content"])["records"][0]),
-                         {"id", "speaker", "start", "end", "kind", "text"})
+                         {"id", "speaker", "start", "end", "kind", "text", "timestamp"})
         self.assertEqual(packets[0]["wire_hash"], fingerprint(packets[0]["wire"]))
         await self.execute()
         self.assertFalse(self.transport.sent)

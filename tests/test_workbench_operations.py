@@ -106,7 +106,11 @@ class BackupTests(InstanceTest):
             self.assertEqual(restored['counts']['events'],2)
             with closing(sqlite3.connect(Path(restored['directory'])/'runtime.sqlite3')) as db:
                 self.assertEqual(db.execute("SELECT text FROM events WHERE id=?",(self.first,)).fetchone()[0],'642')
-        self.assertEqual(len(list(backups.root.glob('*.sqlite3'))),7)
+        from persona_runtime.chat_record_backup import validate_pair
+        primaries=[p for p in backups.root.glob('*.sqlite3') if not p.name.endswith('.chat-transcript.sqlite3')]
+        self.assertEqual(len(primaries),7)
+        self.assertEqual(len(list(backups.root.glob('*.chat-transcript.sqlite3'))),7)
+        self.assertTrue(all(validate_pair(p) for p in primaries))
         self.assertEqual(manual.read_bytes(),b'649')
 
     def test_changed_file_and_legacy_manual_file_survive_rotation(self):
@@ -176,6 +180,13 @@ class BackupTests(InstanceTest):
         atomic_json(backups.root/'index.json',unsigned)
         orphan=backups.root/'.building-manual';orphan.mkdir();(orphan/'note').write_bytes(b'648')
         (backups.root/'pending.json').write_bytes(b'647')
+        from persona_runtime.chat_record_store import companion
+        transcript=companion(backups.root/old)
+        preserved=transcript.with_suffix('.held')
+        transcript.rename(preserved)
+        with self.assertRaisesRegex(RuntimeErrorBase,'backup_invalid'):
+            backups.restore(self.base/'unsigned-incomplete',old)
+        preserved.rename(transcript)
         original=backups.restore(self.base/'unsigned',old)
         self.assertEqual(original['counts']['events'],1)
         self.assertEqual(original['required_packages'],[])
@@ -218,6 +229,10 @@ class BackupTests(InstanceTest):
         restored_store=Store(reader_paths)
         shutil.copyfile(target/'runtime.sqlite3',restored_store.path)
         service=RuntimeService(restored_store)
+        with self.assertRaisesRegex(RuntimeErrorBase,'chat_record_database_missing'):
+            service.show_session(self.sid)
+        from persona_runtime.chat_record_store import companion
+        shutil.copyfile(companion(target/'runtime.sqlite3'),companion(restored_store.path))
         self.assertEqual(service.show_session(self.sid)['events'][0]['id'],self.first)
         self.assertEqual(service.show_persona()['spec']['name'],'641')
 

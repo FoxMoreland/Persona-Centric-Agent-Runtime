@@ -60,6 +60,8 @@ class ExpressionPublication:
         else:
             db.execute('INSERT INTO expression_publications VALUES(?,?,?,?,?,?,?,?,?)',(pub_id,turn['id'],revision,kind,producer_id,'pending',reason,None,timestamp()))
         db.execute('INSERT INTO expression_publication_versions VALUES(?,?,?,?,?)',(pub_id,revision,kind,producer_id,json.dumps(asdict(plan),ensure_ascii=False)))
+        from .output_history import ensure_event
+        ensure_event(db,pub_id)
         for ordinal,bubble in enumerate(plan.bubbles):
             part=body[bubble.start:bubble.end]
             db.execute('''INSERT INTO expression_presentation_items
@@ -213,8 +215,10 @@ class ExpressionPublication:
         turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(pub['turn_id'],)).fetchone())
         event=pub['canonical_event_id']
         if body and not event:
-            event=identifier()
-            db.execute("INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES(?,?,?,?,'persona',?,?)",(event,turn['session_id'],turn['persona_id'],LOCAL_USER_ID,body,timestamp()))
+            event='model.output.'+pub['id']
+            if not db.execute('SELECT 1 FROM events WHERE id=? AND session_id=? AND persona_id=?',(event,turn['session_id'],turn['persona_id'])).fetchone():
+                event=identifier()
+                db.execute("INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES(?,?,?,?,'persona',?,?)",(event,turn['session_id'],turn['persona_id'],LOCAL_USER_ID,body,timestamp()))
             db.execute("UPDATE turns SET reply_event_id=?,status='completed',cancelled_at=NULL,updated_at=? WHERE id=?",(event,timestamp(),turn['id']))
             draft=self.runtime._draft(db,turn['id']);context=json.loads(draft['context_json'])
             from .recall_runtime import queue_feedback

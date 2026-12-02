@@ -48,9 +48,9 @@ def wants_long(messages):
     return any(LONG.search(t) for t in texts) and not any(NO_LONG.search(t) for t in texts)
 
 
-def enabled(db,pid):
+def enabled(db,pid,channel='desktop'):
     reader=read(db,'policy.'+pid,POLICY)['data']
-    return bool(reader.get('enabled') and 'desktop' in reader.get('channels',[])
+    return bool(reader.get('enabled') and channel in reader.get('channels',[])
                 and read(db,'web.policy.'+pid,{})['data'].get('enabled'))
 
 
@@ -82,6 +82,9 @@ def waiting_for_notice_display(db,tid):
 
 
 def notice_ready(db,tid):
+    channel=db.execute('SELECT channel FROM turns WHERE id=?',(tid,)).fetchone()
+    if channel and channel[0]=='qq':
+        return visible_notice(db,tid)
     if background_lookup(db,tid):
         return notice(db,tid) is not None
     row=notice(db,tid)
@@ -281,8 +284,12 @@ def confirm(store,pid,sid,tid,expected,op,text=None):
 def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
     if not origin:
         return None
-    root=db.execute("SELECT * FROM turns WHERE id=? AND persona_id=? AND session_id=? AND channel='desktop'",(origin,pid,sid)).fetchone()
+    root=db.execute("""SELECT * FROM turns WHERE id=? AND persona_id=? AND session_id=?
+        AND channel IN ('desktop','qq')""",(origin,pid,sid)).fetchone()
     if not root or root['cancelled_at'] or origin!=active_turn and not eligible(db,origin):
+        return None
+    qq=root['channel']=='qq'
+    if qq and (origin!=active_turn or not json.loads(root['context_policy_snapshot'] or '{}').get('qq_public_lookup')):
         return None
     if db.execute("""SELECT 1 FROM source_exclusions WHERE event_id IN (?,?) OR event_id IN
         (SELECT event_id FROM input_batch_members WHERE batch_id=?)""",(root['user_event_id'],root['reply_event_id'],root['input_batch_id'])).fetchone():
@@ -299,10 +306,20 @@ def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
             from .config import ConfigStore
             from .paths import RuntimePaths
             home=home_from(db)
-            if _live_base(db,ConfigStore(RuntimePaths(home)),report['owner']) is None:
+            paths=RuntimePaths(home)
+            config=ConfigStore(paths)
+            owner=report['owner']
+            if qq:
+                from .qq_native_reply import public_lookup_enabled
+                if ((owner['turn'],owner['persona'],owner['session'])!=(origin,pid,sid)
+                        or not public_lookup_enabled(paths,config.load(),pid,sid)):
+                    return None
+            if _live_base(db,config,owner) is None:
                 return None
             sources=temporary_sources(home,origin)
             notes=''
+        elif qq:
+            return None
         else:
             sources=json.loads(row['sources_json']); notes=row['notes']
         states=read(db,'private.lookup.sources.'+pid+'.'+sid,{})['data']
@@ -311,6 +328,8 @@ def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
             admitted=public_lookup.saved(db,public_lookup.key(origin,'admission')) or {}
             sources=[s for s in sources if admitted.get(s['id'],{}).get('revision')==fingerprint(s)]
             organized={}
+    elif qq:
+        return None
     else:
         data=read(db,'conversation.record.'+origin,{})['data']
         outcome=data.get('retrieval',{})
@@ -527,7 +546,7 @@ def details(store,pid,sid,tid,kind):
         for source_id,digest in proof['selected'].items():
             if db.execute("SELECT 1 FROM source_exclusions WHERE event_id=?",(source_id,)).fetchone():
                 raise RuntimeErrorBase('retrieved_notes_unavailable')
-            memory=db.execute("SELECT text,revision,status FROM memories WHERE id=?",(source_id,)).fetchone()
+            memory=db.execute("SELECT text,revision,status FROM temp.chat_memory_facts WHERE id=?",(source_id,)).fetchone()
             if memory:
                 if memory['status']!='active' or fingerprint({'id':source_id,'text':memory['text'],'role':'memory',
                                                               'revision':memory['revision']})!=digest:
@@ -581,9 +600,10 @@ def recovered_main(db,store,turn,*,fragments=False):
                     (row['publication'],row['revision'])).fetchone()
     plan=json.loads(plan[0]) if plan else {}
     from .im_punctuation import BUBBLE_EDGES,TERMINAL_PERIOD,outbound_bubbles,terminal_period_bubbles
-    projector={TERMINAL_PERIOD:terminal_period_bubbles,BUBBLE_EDGES:outbound_bubbles}.get(plan.get('outbound_punctuation'))
-    if projector:
-        expected=[part for _,part in projector(row['body'],plan['bubbles'])]
+    punctuation=plan.get('outbound_punctuation')
+    if punctuation in (TERMINAL_PERIOD,BUBBLE_EDGES):
+        project=outbound_bubbles if punctuation==BUBBLE_EDGES else terminal_period_bubbles
+        expected=[part for _,part in project(row['body'],plan['bubbles'])]
         matches=expected==[i['text'] for i in items]
     else:
         matches=''.join(i['text'] for i in items)==row['body']
@@ -664,6 +684,7 @@ def _private_origin(db,tid):
 
 
 def validate_context(db,turn,base,context,*,config=None,material=None):
+    from . import three_way_route
     tid=turn['id']; it=intent(db,tid)
     target_proof = lookup_target.for_query(db,tid)
     if target_proof:
@@ -679,16 +700,17 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
         normalized=base|{'phase':'main'}
         if (base['phase']!='search_notice' or not queued or queued['target']!=context['target']
                 or queued['basis']!=_basis(normalized,material)
-                or not enabled(db,turn['persona_id'])
+                or not enabled(db,turn['persona_id'],turn['channel'])
                 or queued['scope']!=session_privacy.public_scope(db,config,base['instance'],
                     turn['persona_id'],turn['session_id'],base['consent'])
-                or not db.execute("SELECT 1 FROM private_reply_nodes WHERE turn_id=? AND node='J4' AND state='received' AND result_json=?",
-                                  (tid,encoded('retrieve'))).fetchone()):
+                or not three_way_route.allows_web(db,turn,base)):
             raise RuntimeErrorBase('private_lookup_scope_changed')
         return
     if not it or json.loads(it['target_json'])!=context['target'] or context['phase']!=base['phase']:
         raise RuntimeErrorBase('private_lookup_scope_changed')
     aid=context.get('j4_receipt')
+    if context.get('transcript_receipts'):
+        three_way_route.memory_material(db,config,turn,base,context['transcript_receipts'])
     if aid or it['choice']=='retrieve':
         if not db.execute("""SELECT 1 FROM private_reply_nodes WHERE attempt_id=? AND turn_id=?
                 AND node='J4' AND state='received'""",(aid,tid)).fetchone():
@@ -718,7 +740,7 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
         if 'lookup_material' in context and context['lookup_material']!=single_retrieval.direct_public_material(db,config,turn):
             raise RuntimeErrorBase('private_reply_source_changed')
     if context['phase']=='search_notice':
-        if it['state']!='ready' or not enabled(db,turn['persona_id']):
+        if it['state']!='ready' or not enabled(db,turn['persona_id'],turn['channel']):
             raise RuntimeErrorBase('private_lookup_scope_changed')
         if it['origin']=='session' and (not base['consent']['enabled'] or it['consent_revision']!=base['consent']['revision']):
             raise RuntimeErrorBase('private_lookup_scope_changed')
@@ -744,9 +766,10 @@ async def _decide_lookup(flow,turn,base,mat):
 
 
 def _tool_scope(flow,db,turn,base):
+    from . import three_way_route
     tid=turn['id']
     root,actual=flow.entry._binding(db,tid,'main')
-    if actual!=base or not enabled(db,turn['persona_id']) or not notice_ready(db,tid):
+    if actual!=base or not enabled(db,turn['persona_id'],turn['channel']) or not notice_ready(db,tid):
         raise RuntimeErrorBase('private_lookup_scope_changed')
     it=intent(db,tid)
     if it['state']!='ready' or not it['query_json']:
@@ -757,8 +780,7 @@ def _tool_scope(flow,db,turn,base):
         if not read_receipt or read_receipt['outcome'] in ('hit','continued','disabled','not_requested','coverage_unconfirmed'):
             raise RuntimeErrorBase('private_lookup_scope_changed')
         choice='retrieve'
-    if it['choice']!=choice or not db.execute("""SELECT 1 FROM private_reply_nodes WHERE turn_id=? AND draft=0 AND node='J4'
-            AND state='received' AND result_json=?""",(tid,encoded(choice))).fetchone():
+    if it['choice']!=choice or not three_way_route.allows_web(db,turn,base,choice):
         raise RuntimeErrorBase('private_lookup_scope_changed')
     from .deepseek_native_contract import official_endpoint,private_research_model
     from .private_personas import guard_cloud_dispatch
@@ -818,7 +840,8 @@ def normalized_sources(turn,sources,*,by_id):
 
 
 async def prepare(flow,turn,base,material):
-    if base.get('knowledge_disabled'):
+    from . import three_way_route
+    if base.get('knowledge_disabled') and not three_way_route.requested(flow.providers,base):
         raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
     from . import single_retrieval
     tid=turn['id']
@@ -847,7 +870,20 @@ async def prepare(flow,turn,base,material):
         local=it['choice']=='none'
         if not local and (it['choice']!='retrieve' or not single_retrieval.enrolled(db,tid)):
             raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+        typed=three_way_route.enrolled(db,tid)
+        tasks=three_way_route.checked(db,turn,base) if typed and target!='wait' else []
+        refs=single_retrieval.saved(db,tid,'memory') if typed else None
+    if typed:
+        if not local:
+            context=await single_retrieval.finish(flow,turn,base,material,context)
+            if not context or context['phase']!='main':
+                return context
+        if refs is None:
+            refs=await three_way_route.prepare_memory(flow,turn,base,tasks)
+        return context|{'transcript_receipts':refs} if refs else context
     if local:
         from .answer_knowledge import context_for
-        return context | await context_for(flow,turn,base,_query_text(material,target))
+        ids=[target] if target in material['current'] else material['current']
+        return context | await context_for(flow,turn,base,_query_text(material,target),
+                                            query_messages=[material['catalog'][eid] for eid in ids])
     return await single_retrieval.finish(flow,turn,base,material,context)

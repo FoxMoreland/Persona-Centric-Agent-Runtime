@@ -95,8 +95,8 @@ def _safe_config(value):
     return result
 
 def _snapshot(source,target):
-    with closing(sqlite3.connect(source.as_uri()+'?mode=ro',uri=True)) as src,closing(sqlite3.connect(target)) as dst:
-        src.backup(dst)
+    from .chat_record_backup import snapshot
+    return snapshot(source,target)
 
 
 def _row_positions(db):
@@ -113,11 +113,15 @@ def _row_positions(db):
 
 def _sanitize_database(path):
     changes={}
-    with closing(sqlite3.connect(path)) as db,db:
+    with closing(sqlite3.connect(path.as_uri()+'?mode=rw',uri=True)) as db,db:
         db.row_factory = sqlite3.Row
         db.execute('PRAGMA trusted_schema=OFF')
         from .storage import Store
         Store._check(db)
+        from . import chat_record_store,chat_record_ingest
+        chat_record_store.attach(db,writable=True)
+        chat_record_store.check(db)
+        chat_record_store.write_mode(db)
         db.execute('PRAGMA foreign_keys=ON')
         tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for table in sorted(tables):
@@ -196,6 +200,7 @@ def _sanitize_database(path):
         if 'expression_asset_policies' in tables:
             from .expression_compat import pause as pause_expression
             changes.update(pause_expression(db))
+        chat_record_ingest.flush(db)
         if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok' or db.execute('PRAGMA foreign_key_check').fetchone():raise RuntimeErrorBase('migration_database_invalid')
         counts={t:db.execute('SELECT count(*) FROM "'+t.replace('"','""')+'"').fetchone()[0] for t in ('personas','sessions','events','memories','knowledge_control') if t in tables}
         # Rebuild pages so overwritten DPAPI values do not survive in freelists.
@@ -225,6 +230,10 @@ def export_instance(paths,name=None,*,include_corpora=()):
             if version!=SCHEMA_VERSION:raise RuntimeErrorBase('请先在原实例完成正常升级，再导出迁移包。')
             atomic_json(root/'config-public.json',_safe_config(read_json(paths.home/'config/workbench.json')))
             entries={'database.sqlite3':database,'config-public.json':root/'config-public.json'}
+            from .chat_record_store import FILE
+            from .chat_record_backup import validate_pair
+            if validate_pair(database,root/FILE):
+                entries[FILE]=root/FILE
             entries.update(migration_corpus.stage_selected(include_corpora, root))
             private=paths.home/'private/personas'
             if (private/'registry.json').exists():
@@ -261,11 +270,12 @@ def _manifest(package):
         if value.get('schema_version')!=SCHEMA_VERSION:raise RuntimeErrorBase('migration_schema_incompatible')
         names=z.namelist()
         if len(names)!=len({n.casefold() for n in names}) or set(names)!={'manifest.json',*value['files']}:raise RuntimeErrorBase('migration_package_invalid')
-        if not {'database.sqlite3','config-public.json'}<=set(value['files']):raise RuntimeErrorBase('migration_package_invalid')
+        from .chat_record_store import FILE
+        if not {'database.sqlite3','config-public.json',FILE}<=set(value['files']):raise RuntimeErrorBase('migration_package_invalid')
         for name,entry in value['files'].items():
             path=PurePosixPath(name)
             if path.is_absolute() or str(path)!=name or '..' in path.parts or '\\' in name or ':' in name:raise RuntimeErrorBase('migration_package_path_invalid')
-            if name not in ('database.sqlite3','config-public.json','jev-public.json','private/personas/registry.json') and not migration_corpus.member_allowed(name):
+            if name not in ('database.sqlite3','config-public.json','jev-public.json','private/personas/registry.json',FILE) and not migration_corpus.member_allowed(name):
                 if len(path.parts)!=4 or path.parts[:2]!=('private','personas') or path.name not in PRIVATE_FILES:raise RuntimeErrorBase('migration_package_path_invalid')
             info=z.getinfo(name)
             if (info.external_attr>>16)&0o170000==0o120000 or info.file_size!=entry['bytes']:raise RuntimeErrorBase('migration_package_invalid')
@@ -314,6 +324,9 @@ def import_instance(paths,package,*,apply=False):
                     with z.open(name) as src,dest.open('wb') as dst:shutil.copyfileobj(src,dst)
                     if digest(dest)!=entry['sha256']:raise RuntimeErrorBase('migration_package_hash_invalid')
             # Validate and sanitize the actual database, not the package's claim.
+            from .chat_record_store import FILE,companion
+            from .chat_record_backup import validate_pair
+            if not validate_pair(root/'database.sqlite3',root/FILE):raise RuntimeErrorBase('chat_record_backup_invalid')
             _sanitize_database(root/'database.sqlite3')
             migration_corpus.verify_staged(root, manifest['files'])
             public=read_json(root/'config-public.json')
@@ -328,7 +341,12 @@ def import_instance(paths,package,*,apply=False):
                                                         if not (paths.home/name).exists())
             backup=paths.home/'backups'/('before-migration-'+operation);backup.mkdir(parents=True)
             shutil.copyfile(config.file,backup/'workbench.json')
+            previous_chat=companion(previous_db)
+            if previous_chat.exists() and (not previous_db.is_file() or not validate_pair(previous_db,previous_chat)):
+                raise RuntimeErrorBase('chat_record_pair_mismatch')
             if previous_db.exists():shutil.copyfile(previous_db,backup/'runtime.sqlite3')
+            if previous_chat.exists():shutil.copyfile(previous_chat,backup/FILE)
+            marker['installs_chat_archive']=True
             for name in (*installed,'private/personas/model-grants.json'):
                 old=paths.home/name
                 if old.is_file():
@@ -346,6 +364,7 @@ def import_instance(paths,package,*,apply=False):
                 if (root/'jev-public.json').exists():
                     dest=private_directory(paths.home,paths.home/'private/knowledge-router');jev=read_json(root/'jev-public.json')
                     atomic_json(dest/'config.json',{k:jev.get(k,'') for k in ('base_url','name')}|{'encrypted_key':''})
+                os.replace(root/FILE,previous_chat)
                 os.replace(root/'database.sqlite3',previous_db);atomic_json(config.file,target_cfg)
                 marker['state']='needs_configuration';atomic_json(marker_file(paths),marker)
             except BaseException:
@@ -365,6 +384,11 @@ def _restore_empty_target(paths,value):
     for suffix in ('-wal','-shm'):safe(Path(str(database)+suffix),paths.home).unlink(missing_ok=True)
     if (backup/'runtime.sqlite3').exists():shutil.copyfile(backup/'runtime.sqlite3',database)
     else:database.unlink(missing_ok=True)
+    if value.get('installs_chat_archive'):
+        from .chat_record_store import FILE,companion
+        chat=companion(database)
+        if (backup/FILE).is_file():shutil.copyfile(backup/FILE,chat)
+        else:chat.unlink(missing_ok=True)
     shutil.copyfile(backup/'workbench.json',paths.home/'config/workbench.json')
     names=set(value.get('installed_files',[]))|set(value.get('original_private_files',[]))|{'private/personas/model-grants.json'}
     for name in names:

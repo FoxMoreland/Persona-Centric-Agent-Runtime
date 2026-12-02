@@ -164,12 +164,12 @@ def imported_time(origin, event_id, stored):
 
 
 def source_time(db, event_id):
-    row = db.execute("SELECT created_at FROM events WHERE id=?", (event_id,)).fetchone()
-    if not row or not event_id.startswith(PREFIX):
-        return row[0] if row else None
-    parts = event_id.split(".")
-    turn = db.execute("SELECT origin_json FROM turns WHERE id=?", (parts[1],)).fetchone()
-    return imported_time(json.loads(turn[0]), event_id, row[0]) if turn else None
+    from .chat_record_store import ready
+    ready(db)
+    row=db.execute("""SELECT c.recorded_at,c.source FROM chatlog.message_clocks c JOIN temp.chat_history_events e
+        ON e.id=c.event_id WHERE c.event_id=?""",(event_id,)).fetchone()
+    if not row:return None
+    return row[0] if not event_id.startswith(PREFIX) or row[1]=='imported' else None
 
 
 def group(db, turn, selected, target, audit=False, *, purpose="dialogue", providers=None):
@@ -180,7 +180,7 @@ def group(db, turn, selected, target, audit=False, *, purpose="dialogue", provid
         return {"status":"unavailable"}
     rows = [dict(r) for r in db.execute("""SELECT e.id,e.role,e.text,e.created_at,
         EXISTS(SELECT 1 FROM source_exclusions x WHERE x.event_id=e.id) AS excluded
-        FROM events e WHERE e.session_id=? AND e.persona_id=? AND e.seq BETWEEN ? AND ?
+        FROM temp.chat_history_events e WHERE e.session_id=? AND e.persona_id=? AND e.seq BETWEEN ? AND ?
         AND e.role IN ('user','persona') ORDER BY e.seq""",
         (turn["session_id"],turn["persona_id"],origin["first_seq"],origin["last_seq"]))]
     if target["kind"]=="part" or (target["kind"]=="event" and not any(r["id"]==target["id"] for r in rows)):
@@ -188,13 +188,12 @@ def group(db, turn, selected, target, audit=False, *, purpose="dialogue", provid
     blocked = not permitted or not rows or any(r["excluded"] for r in rows)
     if blocked and not audit:
         return {"status":"unavailable"}
+    from .message_time import event_times
+    times=event_times(db,[r['id'] for r in rows])
     for r in rows:
-        r.pop("excluded")
-        source = origin.get("sources", {}).get(r["id"])
-        if source:
-            r["created_at"] = source["time"]
-        elif r["created_at"] == origin["imported_at"]:
-            r["created_at"] = None
+        r.pop('excluded')
+        stamp=next(iter(times.get(r['id'],())),None)
+        r['created_at']=stamp['recorded_at'] if stamp and stamp['source']=='imported' else None
     return {"status":"found","target":target,"scope":selected,"turn_id":turn["id"],"session_id":turn["session_id"],
             "batch_id":None,"turn_status":"completed","usable":not blocked,"audit_only":bool(audit),
             "source_order":[r["id"] for r in rows],"coverage":"imported_transcript","members":[r for r in rows if r["role"]=="user"],

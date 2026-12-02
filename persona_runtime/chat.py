@@ -99,6 +99,9 @@ class ChatCompletionsClient:
             payload,wire=build_request(model,messages);url=endpoint(model)
         except ValueError as error:
             raise ModelError(str(error)) from None
+        if '_qq_writer_system_sha256' in model:
+            from .role_authority import check_system
+            check_system(payload.get('messages'),model['_qq_writer_system_sha256'])
         # One configured end-to-end budget. A hidden shorter connection cap
         # used to fail 60-second requests after five seconds of DNS/TLS work.
         budget = request_timeout(model)
@@ -183,10 +186,13 @@ class ChatCompletionsClient:
                     grok=is_grok47(model)
                     usage=usage_fields(data.get('usage'),deepseek=deepseek,grok=grok,openrouter=hydrogen)
                     if hydrogen:
-                        from .main_reply import RESPONSE_MODELS
                         message = choice['message']
                         diagnostics.update(response_metadata(data,openrouter=True),
                                            reasoning_present=any(bool(message.get(k)) for k in ('reasoning','reasoning_details','reasoning_content')))
+                        from .main_reply import RESPONSE_MODELS
+                        if data.get('model') not in RESPONSE_MODELS[model['name']]:
+                            from .provider_compat import unexpected_model_metadata
+                            diagnostics.update(unexpected_model_metadata(data.get('model')))
                         code = ('provider_unexpected_response_model' if data.get('model') not in RESPONSE_MODELS[model['name']] else
                                 'provider_tool_call_not_supported' if message.get('tool_calls') or message.get('function_call')
                                 or finish in ('tool_calls','function_call') else
@@ -438,7 +444,7 @@ class ChatEngine:
         if qq_scope is None:
             provider.check_channel(channel)
         else:
-            provider.check_channel(channel, qq_scope=qq_scope)
+            provider.check_channel(channel,qq_scope=qq_scope)
 
     async def submit(self, channel, text, request_id, session_id=None, *, test=False, origin=None, persona_id=None, test_reply_mode=None, public_task=None, lookup_span=None, long_requested=False):
         provider=self.private_reply.ordinary.providers
@@ -618,8 +624,10 @@ class ChatEngine:
         value.pop('character_snapshot',None)
         value["origin"] = json.loads(value.pop("origin_json"))
         value["usage"] = json.loads(value.pop("usage_json")) if row["usage_json"] else None
+        from .chat_record_store import ready
+        ready(conn)
         for field, output in (("user_event_id", "text"), ("reply_event_id", "reply")):
-            event = conn.execute("SELECT text FROM events WHERE id=?", (value[field],)).fetchone()
+            event = conn.execute("SELECT text FROM temp.chat_history_events WHERE id=?", (value[field],)).fetchone()
             value[output] = event[0] if event else None
         from .turn_input import input_text, load_turn_input
         if value.get("input_batch_id"):

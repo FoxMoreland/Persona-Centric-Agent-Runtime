@@ -48,7 +48,11 @@ def opening_material(db, turn):
     entry = json.loads(row[0])
     if entry['origin'] != turn_scope(db,turn):
         return None
-    row = db.execute("""SELECT id,text,created_at FROM events WHERE id=? AND session_id=? AND persona_id=?
+    row = db.execute("""SELECT id,text,created_at FROM temp.chat_history_events AS events WHERE id=? AND session_id=? AND persona_id=?
             AND role='persona' AND NOT EXISTS(SELECT 1 FROM source_exclusions WHERE event_id=events.id)""",
                      (entry['event_id'],turn['session_id'],turn['persona_id'])).fetchone()
-    return {'id':row['id'],'role':'assistant','text':row['text'],'time':row['created_at']} if row else None
+    if not row:
+        return None
+    from .message_origin import event_origins
+    return {'id':row['id'],'role':'assistant','text':row['text'],'time':row['created_at'],
+            'message_origin':event_origins(db,[row['id']])[row['id']]}

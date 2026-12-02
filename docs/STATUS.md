@@ -1,5 +1,11 @@
 # 当前项目状态
 
+## 当前 QQ 工程基线
+
+QQ 专项使用配置结构 4、运行结构 41 与独立聊天库结构 6。完整消息、发信人、时间、窗口与 Session 以聊天库为准。主人专属正文传输仍按签收的主人私聊与模型版本授权。既有中转适配仅接收它们原先审阅过的输入形状，新输入形状需另行审阅。
+
+下方为原时点的开发与验收记录。
+
 ## 2026-11-29 开发基线
 
 当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。

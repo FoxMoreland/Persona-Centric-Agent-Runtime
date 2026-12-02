@@ -19,7 +19,7 @@ from .schema_m73 import SCHEMA13, TABLES13
 from .schema_disposition import TABLES19
 from .schema_observation import TABLES20
 
-SCHEMA_VERSION = 39
+SCHEMA_VERSION = 41
 M1_TABLES = ("users", "personas", "relationships", "sessions", "events", "memories", "settings")
 M2_TABLES = M1_TABLES + ("channel_sessions", "turns", "attempts", "deliveries")
 M3_TABLES = M2_TABLES + ("request_activity", "service_notices")
@@ -150,7 +150,7 @@ class Store:
 
     def _connect(self, *, create: bool = False) -> sqlite3.Connection:
         if create:
-            conn = sqlite3.connect(self.path, timeout=self.timeout, isolation_level=None)
+            conn = sqlite3.connect(self.path.as_uri()+'?mode=rwc',uri=True,timeout=self.timeout,isolation_level=None)
         else:
             if not self.path.is_file():
                 raise RuntimeErrorBase("Database is not initialized; run db init")
@@ -159,6 +159,16 @@ class Store:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute("PRAGMA temp_store = MEMORY")
+        from . import chat_record_store as archive
+        try:
+            if archive.active(conn):
+                archive.attach(conn,writable=True)
+                archive.check(conn)
+            elif not create:
+                raise RuntimeErrorBase('chat_record_upgrade_required')
+        except BaseException:
+            conn.close()
+            raise
         return conn
 
     @staticmethod
@@ -167,6 +177,11 @@ class Store:
         if version != expected:
             raise RuntimeErrorBase(f"Incompatible database schema version {version}; expected {expected}")
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if expected == 40:
+            from .transcript_schema import check as check_transcript
+            check_transcript(conn)
+        if expected >= 41 and not {'chat_archive_link','chat_archive_work'}<=tables:
+            raise RuntimeErrorBase('chat_record_schema_incomplete')
         if expected >= 39 and not {'answer_knowledge_jobs','answer_knowledge_revisions',
                 'answer_knowledge_witnesses','answer_knowledge_control'}.issubset(tables):
             raise RuntimeErrorBase('answer_knowledge_schema_incomplete')
@@ -230,9 +245,20 @@ class Store:
     def connection(self, *, write: bool = False):
         conn = self._connect()
         try:
+            from . import chat_record_store as archive,chat_record_ingest as ingest
+            if not write and conn.execute('SELECT 1 FROM chat_archive_work LIMIT 1').fetchone():
+                archive.write_mode(conn)
+                conn.execute('BEGIN IMMEDIATE')
+                ingest.flush(conn)
+                conn.commit()
             conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             self._check(conn)
+            if write:
+                archive.write_mode(conn)
+                ingest.flush(conn)
             yield conn
+            if write:
+                ingest.flush(conn)
             conn.commit()
         except BaseException as error:
             conn.rollback()
@@ -250,6 +276,9 @@ class Store:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             conn.execute("PRAGMA foreign_keys = OFF")
             conn.execute("PRAGMA legacy_alter_table = ON")
+            if version==0:
+                from .chat_record_store import attach
+                attach(conn,create=True)
             conn.execute("BEGIN IMMEDIATE")
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -261,7 +290,6 @@ class Store:
                 execute_schema(conn, SCHEMA5)
                 conn.execute("INSERT INTO users VALUES (?, ?, ?)",
                              (LOCAL_USER_ID, "本地用户", timestamp()))
-                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             else:
                 self._check(conn)
             if version < 6:
@@ -397,6 +425,9 @@ class Store:
                 execute_schema(conn, filing_schema)
                 from .answer_knowledge import SCHEMA as answer_schema
                 execute_schema(conn, answer_schema)
+                from .chat_record_store import install
+                install(conn)
+                conn.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
                 conn.execute('UPDATE web_filing_settings SET backfill_cursor=-1')
             self._check(conn)
             conn.commit()

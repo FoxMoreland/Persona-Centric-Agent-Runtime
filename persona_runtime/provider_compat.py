@@ -219,3 +219,12 @@ def response_metadata(data,*,grok=False,openrouter=False):
     if isinstance(value,str) and re.fullmatch(r'[a-fA-F0-9]{16,128}',value):result['system_fingerprint']=value
     elif grok and isinstance(value,str) and re.fullmatch(r'fp_[a-fA-F0-9]{8,128}',value):result['system_fingerprint']=value
     return result
+
+
+def unexpected_model_metadata(label):
+    """Retain an upstream identity mismatch without logging arbitrary response text."""
+    fields={'observed_model_digest':fingerprint(label)}
+    if isinstance(label,str) and (label in ('error','unknown','unavailable') or
+            re.fullmatch(r'[a-zA-Z0-9._-]{1,64}/[a-zA-Z0-9._:-]{1,128}',label)):
+        fields['observed_response_model']=label
+    return fields

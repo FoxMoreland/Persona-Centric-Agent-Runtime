@@ -189,7 +189,7 @@ class Projection:
                             self.quotes[key] = (destination, dict(reference) if reference else None, portable)
 
     def project_event(self, event, turn, meta, end, own):
-        from .desktop_messages import POSITION_STRIDE, event_messages
+        from .desktop_messages import POSITION_STRIDE, _whole_event
         from .import_history import PREFIX
         ident = event['id']
         blocked = event['exclusion'] or ('history_withdrawn' if ident.startswith(PREFIX) and meta.get('withdrawn') else None)
@@ -208,7 +208,7 @@ class Projection:
                                   'time': detail.get('time', event['created_at']), 'speaker': detail.get('speaker', ''),
                                   'raw_time': detail.get('raw_time'), 'excluded': None})]
         if turn:
-            visible = [row for row in event_messages(self.db, self.pid, event) if row['position'] <= end]
+            visible = [row for row in _whole_event(self.db,self.pid,event) if row['position']<=end]
             if visible:
                 return [((row['target']['id'], row['target']['index']),
                          {'role': event['role'], 'text': row['text'], 'time': row['time'],
@@ -216,7 +216,7 @@ class Projection:
             # Retain a terminal user input even when that turn produced no visible reply.
             if not (own and event['role'] == 'user' and turn['status'] in ('failed', 'interrupted')):
                 return []
-        elif not own or self.db.execute("""SELECT 1 FROM raw_events WHERE event_id=? UNION ALL
+        elif event['role']=='persona' or not own or self.db.execute("""SELECT 1 FROM raw_events WHERE event_id=? UNION ALL
                 SELECT 1 FROM input_batch_members WHERE event_id=?""", (ident, ident)).fetchone():
             return []
         if event['seq'] * POSITION_STRIDE > end or not event['text'].strip():
@@ -266,22 +266,7 @@ class Projection:
         for row in usable:
             if quote in row['text']:
                 return destination, [(row['id'], quote)]
-        # Stored source quotations can span two visible reply bubbles.
-        # Use only contiguous, verbatim fragments from the displayed bubbles.
-        spans, texts, length = [], [], 0
-        for row in usable:
-            text = row['text']
-            positions = [i for i, char in enumerate(text) if not char.isspace()]
-            spans.append((length, length + len(positions), row, positions))
-            texts.append(''.join(text[i] for i in positions))
-            length += len(positions)
-        needle = ''.join(quote.split())
-        start = ''.join(texts).find(needle)
-        if not needle or start < 0:
-            return destination, []
-        stop = start + len(needle)
-        return destination, [(row['id'], row['text'][positions[max(0, start - left)]:positions[min(right, stop) - left - 1] + 1])
-                             for left, right, row, positions in spans if left < stop and right > start]
+        return destination, []
 
     def memories(self):
         selected, available = set(self.selected), self.available

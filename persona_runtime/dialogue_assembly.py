@@ -15,7 +15,7 @@ from .expression_sources import protected
 from .models import RuntimeErrorBase
 from .provider_compat import build_request
 from .provider_policy import require_generation_provider
-from .turn_input import load_turn_input, render_input
+from .turn_input import speaking_members, render_input
 
 
 @contextmanager
@@ -63,7 +63,7 @@ def live_history(db, turn, messages, details):
         user = render_input(value['members'], bool(value['batch_id']))
         spoken = '\n'.join(item['text'] for item in value['replies'])
         require(spoken and value['members'], 'history_unspoken')
-        used = db.execute('SELECT created_at FROM events WHERE id=?', (value['replies'][-1]['id'],)).fetchone()
+        used = db.execute('SELECT created_at FROM temp.chat_history_events WHERE id=?', (value['replies'][-1]['id'],)).fetchone()
         require(used, 'history_spoken_time_missing')
         wire.extend([{'role':'user','content':user}, {'role':'assistant','content':spoken}])
         rows.append(('\n'.join(m['text'] for m in value['members']), spoken, value['members'][0]['created_at'], used[0]))
@@ -113,13 +113,14 @@ class DialogueAssembly:
     def _freeze(self, db, turn, bundle_id, model, messages, phase, details):
         require(phase in ('main', 'search_notice') and messages and messages[0]['role'] == 'system'
                 and messages[-1]['role'] == 'user', 'v8_message_shape')
-        members = load_turn_input(db, turn)
+        members = speaking_members(db,turn)
         require(members and all(m['role'] == 'user' for m in members), 'current_input_missing')
         target = render_input(members, bool(turn.get('input_batch_id')))
         history = live_history(db, turn, messages, details) if phase == 'main' else []
         result = self.material(turn, bundle_id, model, messages, phase, history, target, turn['created_at'])
         result['current'] = '\n'.join(m['text'] for m in members)
         result['current_lines'] = [[m['text'], m['created_at']] for m in members]
+        result['current_message_origins']=[m['message_origin'] for m in members]
         return result
 
     @staticmethod
@@ -165,6 +166,9 @@ class DialogueAssembly:
         require(material['phase'] == 'main', 'wrong_stage')
         stamp = moment(material['accepted_at'])
         time_block = variables['time_block']['prefix'] + stamp
+        if 'current_message_origins' in material:
+            from .archive import encoded
+            time_block+='\n'+encoded({'current_message_origins':material['current_message_origins']})
         if stage == 'understanding':
             line = variables['dialogue_prompt']['line_format']
             lines = []

@@ -6,7 +6,7 @@ from . import ordinary_materials, persona_world, public_lookup, semantic_knowled
 from .archive import encoded, fingerprint
 from .knowledge_service import turn_usable
 from .models import RuntimeErrorBase
-from .turn_input import load_turn_input
+from .turn_input import speaking_members
 
 CONTEXT_VERSION = 'retrieval-context-25-v1'
 HISTORY_TURNS = 25
@@ -104,24 +104,34 @@ def reference_history(db,turn,material):
     return origins
 
 
-def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False,version=CONTEXT_VERSION):
+def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False,version=CONTEXT_VERSION,base=None):
     unified = version == CONTEXT_VERSION
     turn=dict(turn)
-    current=load_turn_input(db,turn)
+    from .message_origin import spoken
+    current=speaking_members(db,turn)
     packet={'as_of':turn['created_at'],'current':[],'history':[],'references':[]}
     events={} if event_refs is None else event_refs
     def message(row):
         ref=events.setdefault(row['id'],max(events.values(),default=0)+1)
         time=row.get('time') or row.get('created_at')
         if not time:
-            original=db.execute('SELECT created_at FROM events WHERE id=?',(row['id'],)).fetchone()
+            original=db.execute('SELECT created_at FROM temp.chat_history_events WHERE id=?',(row['id'],)).fetchone()
             time=original[0] if original else None
-        return {'ref':ref,'role':'user' if row['role']=='user' else 'persona',
-                'time':time,'text':row['text']}
+        return {'ref':ref,'time':time,**spoken(row)}
     bound=[r['id'] for r in current]+material['references']
     if db.execute('SELECT 1 FROM source_exclusions WHERE event_id IN (SELECT value FROM json_each(?))',
                   (encoded(bound),)).fetchone():
         raise RuntimeErrorBase('private_reply_source_changed')
+    from . import three_way_route
+    if three_way_route.enrolled(db,turn['id']):
+        if not base:
+            raise RuntimeErrorBase('jev_route_binding_changed')
+        by_id={row['id']:row for row in current}
+        packet['current']=[message(by_id[t['event']])|{'text':t['text']}
+                           for t in three_way_route.checked(db,turn,base) if t['route']=='web']
+        if not packet['current'] or len(encoded(packet))>limit:
+            raise RuntimeErrorBase('jev_public_projection_invalid')
+        return packet
     packet['current']=[message(row) for row in current]
     if unified or not public_only:
         packet['references']=[message(material['catalog'][ref])|{'kind':'message'} for ref in material['references']]
@@ -137,8 +147,10 @@ def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False
         complete_history = True
     elif public_only or not history_limit:
         return packet
-    history=db.execute("""SELECT t.id FROM turns t WHERE persona_id=? AND session_id=? AND channel=?
-        AND status='completed' AND cancelled_at IS NULL AND rowid<(SELECT rowid FROM turns WHERE id=?)
+    from .output_history import source_sql
+    history=db.execute(f"""SELECT t.id FROM turns t WHERE persona_id=? AND session_id=? AND channel=?
+        AND (status='completed' OR EXISTS(SELECT 1 FROM {source_sql(db)} o WHERE o.turn_id=t.id))
+        AND cancelled_at IS NULL AND rowid<(SELECT rowid FROM turns WHERE id=?)
         AND NOT EXISTS(SELECT 1 FROM source_exclusions x WHERE x.event_id IN (t.user_event_id,t.reply_event_id)
             OR x.event_id IN (SELECT m.event_id FROM input_batch_members m WHERE m.batch_id=t.input_batch_id))
         ORDER BY rowid DESC""",(turn['persona_id'],turn['session_id'],turn['channel'] if unified else 'desktop',turn['id']))
@@ -153,19 +165,6 @@ def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False
                 WHERE event_id IN (SELECT value FROM json_each(?))""",(encoded([r['id'] for r in rows]),))}
             visible=[row for row in rows if row['id'] not in excluded
                      and (complete_history or row['id'] not in material['references'])]
-            if unified and turn['channel']=='desktop':
-                from .desktop_messages import event_messages
-                bubbles=[]
-                for row in visible:
-                    if row['role']=='user':
-                        bubbles.append(row)
-                        continue
-                    event=db.execute('SELECT * FROM events WHERE id=?',(row['id'],)).fetchone()
-                    parts=event_messages(db,turn['persona_id'],event) if event else []
-                    if len(parts)==1 and parts[0]['text']==row['text'] and row['id'] in events:
-                        events.setdefault(parts[0]['id'],events[row['id']])
-                    bubbles.extend(parts or [row])
-                visible=bubbles
             if not visible:
                 continue
             if not focus or origin in focus:
@@ -223,11 +222,14 @@ def translation(raw, packet):
 
 def check_context(db,turn,base,material,plan):
     if (not base['consent']['enabled'] or fingerprint(base['consent'])!=plan['consent']
-            or not semantic.library.enabled(db,turn['persona_id'])):
+            or not semantic.library.enabled(db,turn['persona_id'],turn['channel'])):
         raise RuntimeErrorBase('private_lookup_scope_changed')
     event_refs={}
     packet=translation_input(db,turn,material,plan['budget'],event_refs=event_refs,
-                             public_only=plan.get('public_only',False),version=plan.get('context_version'))
+                             public_only=plan.get('public_only',False),version=plan.get('context_version'),base=base)
+    from . import three_way_route
+    if three_way_route.enrolled(db,turn['id']) and plan['queries']!=span_queries(packet):
+        raise RuntimeErrorBase('jev_public_projection_invalid')
     if fingerprint(packet)!=plan['context']:
         raise RuntimeErrorBase('private_lookup_scope_changed')
     if plan.get('context_version')==CONTEXT_VERSION:
@@ -346,28 +348,40 @@ def direct_public_material(db, config, turn):
     return compact
 
 
+def span_queries(packet):
+    parsed=translation({'queries':[{'text':r['text'],'refs':[r['ref']]} for r in packet['current']]},packet)
+    if parsed['issues'] or not parsed['queries']:
+        raise RuntimeErrorBase('jev_public_projection_invalid')
+    return parsed['queries']
+
+
 async def decide(flow,turn,base,material,target,web_allowed):
     from . import private_lookup
+    from . import three_way_route
     tid=turn['id']
     limit=budget(flow,'translate')
     with flow.store.connection(write=True) as db:
         if not base['consent']['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
         scope=public_scope(flow,db,turn,base)
-        if web_allowed and scope['enabled'] and scope['protocol']==session_privacy.PUBLIC_QUESTION_SCOPE and private_lookup.enabled(db,turn['persona_id']):
+        if web_allowed and scope['enabled'] and scope['protocol']==session_privacy.PUBLIC_QUESTION_SCOPE and private_lookup.enabled(db,turn['persona_id'],turn['channel']):
             from .knowledge_filing import new_search
             new_search(db,tid)
             queued=freeze(db,tid,'queued',{'target':target,'scope':scope,'basis':private_lookup._basis(base,material)})
             if not private_lookup.notice_ready(db,tid):
+                notice=private_lookup.notice(db,tid) if turn['channel']=='qq' else None
+                if notice and notice['state'] in ('complete','closed','unknown'):
+                    raise RuntimeErrorBase('search_notice_not_fully_presented')
                 return
         event_refs={}
-        packet=translation_input(db,turn,material,limit,event_refs=event_refs)
+        typed=three_way_route.enrolled(db,tid)
+        packet=translation_input(db,turn,material,limit,event_refs=event_refs,base=base)
         digest=fingerprint(packet)
         freeze(db,tid,'input',{'version':CONTEXT_VERSION,'packet':packet,'refs':event_refs,
                                'consent':fingerprint(base['consent']),'scope':scope,'sha256':digest})
     def check(db):
         live_refs={}
-        if (fingerprint(translation_input(db,turn,material,limit,event_refs=live_refs))!=digest or live_refs!=event_refs
+        if (fingerprint(translation_input(db,turn,material,limit,event_refs=live_refs,base=base))!=digest or live_refs!=event_refs
                 or public_scope(flow,db,turn,base)!=scope):
             raise RuntimeErrorBase('private_reply_source_changed')
     with flow.store.connection() as db:
@@ -375,9 +389,13 @@ async def decide(flow,turn,base,material,target,web_allowed):
     if plan is None:
         from .call_limits import CallLimitPending
         try:
-            raw=await flow._decision(tid,0,'retrieval.translate',packet,(),base,material,
-                                     structured='translate',check_evidence=check)
-            parsed=translation(raw,packet)
+            if typed:
+                queries=span_queries(packet)
+                parsed={'queries':queries,'status':'ready','issues':[]}
+            else:
+                raw=await flow._decision(tid,0,'retrieval.translate',packet,(),base,material,
+                                         structured='translate',check_evidence=check)
+                parsed=translation(raw,packet)
         except CallLimitPending as exc:
             parsed={'status':'translation_unavailable','queries':[],'issues':['quota_'+exc.reason]}
         with flow.store.connection(write=True) as db:
@@ -396,9 +414,9 @@ async def decide(flow,turn,base,material,target,web_allowed):
     with flow.store.connection() as db:
         gaps=[v['id'] for v in result['items']]
         allow_public=(web_allowed and scope['enabled'] and scope['protocol']==session_privacy.PUBLIC_QUESTION_SCOPE
-                      and private_lookup.enabled(db,turn['persona_id']))
+                      and private_lookup.enabled(db,turn['persona_id'],turn['channel']))
     allowed=gaps if allow_public else []
-    fallback=bool(allow_public and not plan['queries'])
+    fallback=bool(not typed and allow_public and not plan['queries'])
     with flow.store.connection(write=True) as db:
         _,live,actual=flow._snapshot(db,tid)
         if live!=base or actual!=material:
@@ -407,11 +425,15 @@ async def decide(flow,turn,base,material,target,web_allowed):
         facts=current_facts(db,turn,base,plan,result)
         task=None
         if allowed or fallback:
-            if scope!=public_scope(flow,db,turn,base) or not private_lookup.enabled(db,turn['persona_id']):
+            if scope!=public_scope(flow,db,turn,base) or not private_lookup.enabled(db,turn['persona_id'],turn['channel']):
                 raise RuntimeErrorBase('private_lookup_scope_changed')
             from .search_v2_protocol import public_page
             try:
-                projection,_=private_lookup.projection(db,dict(turn),material['current'],True)
+                if typed:
+                    projection=next(({'url':q['text']} for q in plan['queries']
+                                     if q['text'].startswith(('http://','https://'))),None)
+                else:
+                    projection,_=private_lookup.projection(db,dict(turn),material['current'],True)
                 url=public_page(projection['url']) if projection and projection.get('url') else None
             except RuntimeErrorBase as exc:
                 if str(exc) not in ('public_web_address_required','search_v2_public_url_required'):
@@ -526,9 +548,11 @@ def handoff(db,turn,base,plan,result):
 
 async def finish(flow,turn,base,material,context):
     from . import private_lookup
+    from . import three_way_route
     tid=turn['id']
     with flow.store.connection() as db:
         plan=saved(db,tid,'plan')
+        typed=three_way_route.enrolled(db,tid)
         batch=saved(db,tid,'batch')
         check_context(db,turn,base,material,plan)
         local=saved(db,tid,'local')
@@ -546,8 +570,8 @@ async def finish(flow,turn,base,material,context):
                 return None
     from .answer_knowledge import context_for,first_answer_in_recent_turns
     topic=' '.join(q['text'] for q in plan['queries']) or ' '.join(m['text'] for m in plan['current'])
-    memory=await context_for(flow,turn,base,topic)
-    if queued and not paper and memory and getattr(flow.providers,'can_recall_answer',lambda:False)():
+    memory={} if typed else await context_for(flow,turn,base,topic)
+    if turn['channel']=='desktop' and queued and not paper and memory and getattr(flow.providers,'can_recall_answer',lambda:False)():
         with flow.store.connection() as db:
             remembered=db.execute("""SELECT p.state FROM expression_speech_units u
                JOIN expression_speech_publications p ON p.utterance_id=u.id
@@ -574,7 +598,7 @@ async def finish(flow,turn,base,material,context):
         material=direct_public_material(db,flow.entry.config,turn) if got else None
         from .answer_knowledge import owner_for,recent_sources
         owner=owner_for(flow,db,turn,base)
-        if owner and topic.strip():
+        if not typed and owner and topic.strip():
             candidates=recent_sources(db,flow.entry.config,owner,topic,flow.store.paths.home)
             if candidates:
                 memory |= {'material_owner':owner,'previous_material':[
