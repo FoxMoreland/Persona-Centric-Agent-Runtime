@@ -1,17 +1,18 @@
 # PCAR 当前开发基线
 
-当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/aea5686c438ec82fc62452adc70d29f08896153a)，配置结构 4、SQLite 结构 39。
+当前内部开发版为 **0.6.1.dev1**，共用技术基线采用**配置结构 4、运行库结构 41、独立聊天库结构 6**。旧检查点 aea5686 的运行库结构 39 保留供查档。新工作从当前授权的有效分支及其最新已核对远端提交开始。 [内部核心开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6)
 
 ## 活跃分支
 
 | 分支 | 用途 |
 | --- | --- |
 | codex/internal-v0.6 | 内部核心开发和验收 |
-| main | 项目入口、公开文档和发行说明 |
-| community/v1.1 | Windows 社区发行维护 |
-| community/android | Android 社区发行维护 |
+| main | 公共核心源码、项目入口、公开文档和发行说明，运行库结构 41、聊天库结构 6 |
+| codex/qq-owner-299 | 内测主人私聊接入及独立验收，模型与窗口授权按 QQ 合同管理 |
+| community/v1.1 | Windows 1.6.0 社区版，支持会话授权下的联网检索，未集成 QQ |
+| community/android | Android 1.6.0 社区版，公共联网检索关闭，未集成 QQ |
 
-内测版本与社区产品版本分别标识。社区变更从内部已验收的实现移植，按平台交付。
+Windows 和 Android 的 **1.6.0** 均已发布。内测版本与社区产品版本分别标识。社区变更从内部已验收的实现适配，平台特有能力以各自状态和交付说明为准。共同代码同步以适用能力和授权为边界。
 
 ## 历史冻结
 

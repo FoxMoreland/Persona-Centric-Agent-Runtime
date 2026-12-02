@@ -1,10 +1,17 @@
 # 当前交接 · 正式工作台与 G-Auto
 
-## 当前 QQ 工程基线
+## 当前交接入口
 
-QQ 专项使用配置结构 4、运行结构 41 与独立聊天库结构 6。完整消息、发信人、时间、窗口与 Session 以聊天库为准。主人专属正文传输仍按签收的主人私聊与模型版本授权。既有中转适配仅接收它们原先审阅过的输入形状，新输入形状需另行审阅。
+- 本次工作树位于 PCAR 工作区的 worktrees/branch-sync-qq-20261202。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/qq-owner-299) · [本轮同步起点 HEAD](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/23ebfacb62ef12a2debc1b94b4610160a7349b21)
+- 已完成事项。已完成指定主人私聊验收及新库源码同步，新增模型输入形状和正式平台启用各自待批。
+- 待处理范围。群聊、联网、本地知识库同步、主动外发及正式生产仍须分别授权和验收。
+- 本轮授权限文档、开发约定和交付元数据。历史记录中的批准仍绑定原时点、版本及用途。
 
-下方为原时点的开发与验收记录。
+[当前状态](STATUS.md) · [共同开发基线](development-baseline.md)
+
+## 历史记录
+
+以下内容保留原记录时点。旧授权、待办和施工计划仅供查档。
 
 ## 2026-11-29 开发基线
 
