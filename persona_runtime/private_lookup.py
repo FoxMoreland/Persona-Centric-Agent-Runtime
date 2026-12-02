@@ -48,9 +48,9 @@ def wants_long(messages):
     return any(LONG.search(t) for t in texts) and not any(NO_LONG.search(t) for t in texts)
 
 
-def enabled(db,pid):
+def enabled(db,pid,channel='desktop'):
     reader=read(db,'policy.'+pid,POLICY)['data']
-    return bool(reader.get('enabled') and 'desktop' in reader.get('channels',[])
+    return bool(reader.get('enabled') and channel in reader.get('channels',[])
                 and read(db,'web.policy.'+pid,{})['data'].get('enabled'))
 
 
@@ -82,9 +82,15 @@ def waiting_for_notice_display(db,tid):
 
 
 def notice_ready(db,tid):
+    channel=db.execute('SELECT channel FROM turns WHERE id=?',(tid,)).fetchone()
+    if channel and channel[0]=='qq':
+        return visible_notice(db,tid)
     if background_lookup(db,tid):
         return notice(db,tid) is not None
-    return visible_notice(db,tid)
+    row=notice(db,tid)
+    return visible_notice(db,tid) or bool(row and row['state']=='complete' and not db.execute(
+        'SELECT 1 FROM expression_speech_items WHERE publication_id=? AND revision=? LIMIT 1',
+        (row['id'],row['revision'])).fetchone())
 
 
 def visible_notice(db,tid):
@@ -212,13 +218,25 @@ def edit_source(service,pid,source_id,state,expected_revision,operation_id,repla
         row=db.execute("""SELECT r.session_id,json_extract(s.value,'$.url') FROM private_lookup_records r,
             json_each(r.sources_json) s WHERE r.persona_id=? AND json_extract(s.value,'$.id')=? LIMIT 1""",
             (pid,source_id)).fetchone()
-        if not row:return None
+        if not row:
+            from .temporary_search import locate
+            from .search_v2_knowledge import handoff,_live_base
+            from .config import ConfigStore
+            hit=locate(service.paths.home,pid,source_id)
+            report=handoff(db,hit[0]) if hit else None
+            if not report or _live_base(db,ConfigStore(service.paths),report['owner']) is None:
+                return None
+            row=(report['owner']['session'],hit[1])
         key='private.lookup.sources.'+pid+'.'+row[0]
         states=read(db,key,{})['data']
     states[source_id]={'state':state,'url':row[1],'policy_revision':expected_revision+1,
                        **({'replacement':replacement.strip()} if state=='corrected' else {})}
+    def after(db):
+        from .search_v2_knowledge import record_correction
+        record_correction(db,service.paths,pid,row[0],row[1])
     return service._update(key,states,expected_revision,operation_id,
-                           request=[source_id,state,expected_revision,replacement])
+                           request=[source_id,state,expected_revision,replacement],
+                           after_apply=after if state=='corrected' else None)
 
 
 def confirm(store,pid,sid,tid,expected,op,text=None):
@@ -266,8 +284,12 @@ def confirm(store,pid,sid,tid,expected,op,text=None):
 def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
     if not origin:
         return None
-    root=db.execute("SELECT * FROM turns WHERE id=? AND persona_id=? AND session_id=? AND channel='desktop'",(origin,pid,sid)).fetchone()
+    root=db.execute("""SELECT * FROM turns WHERE id=? AND persona_id=? AND session_id=?
+        AND channel IN ('desktop','qq')""",(origin,pid,sid)).fetchone()
     if not root or root['cancelled_at'] or origin!=active_turn and not eligible(db,origin):
+        return None
+    qq=root['channel']=='qq'
+    if qq and (origin!=active_turn or not json.loads(root['context_policy_snapshot'] or '{}').get('qq_public_lookup')):
         return None
     if db.execute("""SELECT 1 FROM source_exclusions WHERE event_id IN (?,?) OR event_id IN
         (SELECT event_id FROM input_batch_members WHERE batch_id=?)""",(root['user_event_id'],root['reply_event_id'],root['input_batch_id'])).fetchone():
@@ -276,13 +298,38 @@ def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
     if row:
         if row['outcome']!='acquired':
             return None
-        sources=json.loads(row['sources_json']); notes=row['notes']
+        from .search_v2_knowledge import handoff
+        report=handoff(db,origin)
+        if report and report.get('retention')=='temporary-search-v1':
+            from .temporary_search import home_from, sources as temporary_sources
+            from .search_v2_knowledge import _live_base
+            from .config import ConfigStore
+            from .paths import RuntimePaths
+            home=home_from(db)
+            paths=RuntimePaths(home)
+            config=ConfigStore(paths)
+            owner=report['owner']
+            if qq:
+                from .qq_native_reply import public_lookup_enabled
+                if ((owner['turn'],owner['persona'],owner['session'])!=(origin,pid,sid)
+                        or not public_lookup_enabled(paths,config.load(),pid,sid)):
+                    return None
+            if _live_base(db,config,owner) is None:
+                return None
+            sources=temporary_sources(home,origin)
+            notes=''
+        elif qq:
+            return None
+        else:
+            sources=json.loads(row['sources_json']); notes=row['notes']
         states=read(db,'private.lookup.sources.'+pid+'.'+sid,{})['data']
         sources, organized=apply_source_states(states,sources,{'notes':notes})
         if public_lookup.active(db,origin) and not acquisition:
             admitted=public_lookup.saved(db,public_lookup.key(origin,'admission')) or {}
             sources=[s for s in sources if admitted.get(s['id'],{}).get('revision')==fingerprint(s)]
             organized={}
+    elif qq:
+        return None
     else:
         data=read(db,'conversation.record.'+origin,{})['data']
         outcome=data.get('retrieval',{})
@@ -429,11 +476,22 @@ def details(store,pid,sid,tid,kind):
         if kind=='draft':
             return recovered_main(db,store,dict(turn))
         if kind=='research':
+            from .search_v2_knowledge import handoff, _live_base
+            from .config import ConfigStore
+            report=handoff(db,tid)
+            if report and report.get('retention')=='temporary-search-v1':
+                if _live_base(db,ConfigStore(store.paths),report['owner']) is None or turn['cancelled_at']:
+                    raise RuntimeErrorBase('retrieved_notes_unavailable')
+                material=evidence(db,pid,sid,tid)
+                if material:
+                    return {'notes':material['notes'],'sources':material['sources'],'expired':False}
+                pointers=report.get('source_pointers',[])
+                return {'notes':'','sources':[p|{'title':p['url']} for p in pointers],
+                        'expired':bool(report['source_refs'])}
             from . import lookup_continuation, research_contract, single_retrieval
             if single_retrieval.saved(db,tid,'plan'):
                 row=db.execute("""SELECT a.*,d.contract_json,d.binding,s.source_json,s.material_hash
                     FROM private_reply_attempts a JOIN private_reply_decisions d ON d.id=a.decision_id
-                    JOIN private_reply_reviews v ON v.attempt_id=a.id AND v.approved=1
                     JOIN private_reply_source_sets s ON s.turn_id=a.turn_id
                     JOIN expression_speech_units u ON u.source_id=a.id AND u.phase='main'
                     JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='complete'
@@ -478,7 +536,7 @@ def details(store,pid,sid,tid,kind):
         if not eligible(db,tid):
             raise RuntimeErrorBase('retrieved_notes_unavailable')
         accepted=db.execute("""SELECT a.detail,d.contract_json FROM private_reply_attempts a JOIN private_reply_decisions d ON d.id=a.decision_id
-            JOIN private_reply_reviews v ON v.attempt_id=a.id AND v.approved=1 JOIN expression_speech_units u ON u.source_id=a.id
+            JOIN expression_speech_units u ON u.source_id=a.id
             JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='complete'
             WHERE a.turn_id=? AND a.phase='main'""",(tid,)).fetchone()
         if not accepted:raise RuntimeErrorBase('retrieved_notes_unavailable')
@@ -488,7 +546,7 @@ def details(store,pid,sid,tid,kind):
         for source_id,digest in proof['selected'].items():
             if db.execute("SELECT 1 FROM source_exclusions WHERE event_id=?",(source_id,)).fetchone():
                 raise RuntimeErrorBase('retrieved_notes_unavailable')
-            memory=db.execute("SELECT text,revision,status FROM memories WHERE id=?",(source_id,)).fetchone()
+            memory=db.execute("SELECT text,revision,status FROM temp.chat_memory_facts WHERE id=?",(source_id,)).fetchone()
             if memory:
                 if memory['status']!='active' or fingerprint({'id':source_id,'text':memory['text'],'role':'memory',
                                                               'revision':memory['revision']})!=digest:
@@ -518,7 +576,6 @@ def recovered_main(db,store,turn,*,fragments=False):
     row=db.execute("""SELECT a.body,a.body_sha256,a.received_at,p.id publication,p.revision,u.body_hash unit_hash,u.source_hash,p.body_hash publication_hash,
         d.contract_json,d.binding,s.source_json,s.material_hash FROM private_reply_attempts a
         JOIN private_reply_decisions d ON d.id=a.decision_id AND d.turn_id=a.turn_id
-        JOIN private_reply_reviews v ON v.attempt_id=a.id AND v.approved=1
         JOIN expression_speech_units u ON u.source_id=a.id AND u.turn_id=a.turn_id AND u.phase='main'
         JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='closed'
         JOIN private_reply_source_sets s ON s.turn_id=a.turn_id
@@ -536,8 +593,21 @@ def recovered_main(db,store,turn,*,fragments=False):
         return {'body':row['body']}
     items=[dict(r) for r in db.execute("""SELECT id,ordinal,text,body_hash FROM expression_speech_items
         WHERE publication_id=? AND revision=? ORDER BY ordinal""",(row['publication'],row['revision']))]
-    if (not items or ''.join(i['text'] for i in items)!=row['body']
+    if (not items
             or any(i['ordinal']!=n or text_hash(i['text'])!=i['body_hash'] for n,i in enumerate(items))):
+        raise RuntimeErrorBase(unavailable)
+    plan=db.execute('SELECT plan_json FROM expression_speech_versions WHERE publication_id=? AND revision=?',
+                    (row['publication'],row['revision'])).fetchone()
+    plan=json.loads(plan[0]) if plan else {}
+    from .im_punctuation import BUBBLE_EDGES,TERMINAL_PERIOD,outbound_bubbles,terminal_period_bubbles
+    punctuation=plan.get('outbound_punctuation')
+    if punctuation in (TERMINAL_PERIOD,BUBBLE_EDGES):
+        project=outbound_bubbles if punctuation==BUBBLE_EDGES else terminal_period_bubbles
+        expected=[part for _,part in project(row['body'],plan['bubbles'])]
+        matches=expected==[i['text'] for i in items]
+    else:
+        matches=''.join(i['text'] for i in items)==row['body']
+    if not matches:
         raise RuntimeErrorBase(unavailable)
     latest=db.execute("""SELECT id FROM turns WHERE persona_id=? AND session_id=? ORDER BY rowid DESC LIMIT 1""",
                       (turn['persona_id'],turn['session_id'])).fetchone()
@@ -572,7 +642,6 @@ def reply_citations(db,store,turn):
     if turn['cancelled_at'] or not eligible(db,turn['id']):
         raise RuntimeErrorBase('retrieved_notes_unavailable')
     row=db.execute("""SELECT a.*,d.contract_json,d.binding,s.source_json,s.material_hash FROM private_reply_attempts a
-        JOIN private_reply_reviews v ON v.attempt_id=a.id AND v.approved=1
         JOIN private_reply_decisions d ON a.decision_id=d.id JOIN private_reply_source_sets s ON s.turn_id=a.turn_id
         JOIN expression_speech_units u ON u.source_id=a.id AND u.phase='main' AND u.source_kind='maibot_private_reply'
         JOIN expression_speech_publications p ON p.utterance_id=u.id AND p.state='complete'
@@ -615,6 +684,7 @@ def _private_origin(db,tid):
 
 
 def validate_context(db,turn,base,context,*,config=None,material=None):
+    from . import three_way_route
     tid=turn['id']; it=intent(db,tid)
     target_proof = lookup_target.for_query(db,tid)
     if target_proof:
@@ -623,20 +693,28 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
         public_lookup.require_order(db,config,turn,base,it)
         if context.get('public_result') is not None and context['public_result']!=public_lookup.result(db,tid):
             raise RuntimeErrorBase('private_reply_source_changed')
+    if context.get('early_notice'):
+        from .single_retrieval import saved
+        from . import session_privacy
+        queued=saved(db,tid,'queued')
+        normalized=base|{'phase':'main'}
+        if (base['phase']!='search_notice' or not queued or queued['target']!=context['target']
+                or queued['basis']!=_basis(normalized,material)
+                or not enabled(db,turn['persona_id'],turn['channel'])
+                or queued['scope']!=session_privacy.public_scope(db,config,base['instance'],
+                    turn['persona_id'],turn['session_id'],base['consent'])
+                or not three_way_route.allows_web(db,turn,base)):
+            raise RuntimeErrorBase('private_lookup_scope_changed')
+        return
     if not it or json.loads(it['target_json'])!=context['target'] or context['phase']!=base['phase']:
         raise RuntimeErrorBase('private_lookup_scope_changed')
-    for node in ('J4','J5'):
-        aid=context.get(node.lower()+'_receipt')
-        key='local.J5' if node=='J5' and context.get('status')=='local_hit' else node
-        if key=='local.J5' and context.get('lookup_outcome')=='studied':key='study.J5'
-        if aid:
-            receipt=db.execute("""SELECT node FROM private_reply_nodes WHERE attempt_id=? AND turn_id=?
-                AND state='received'""",(aid,tid)).fetchone()
-            if not receipt or not (receipt[0]==key or (key in ('local.J5','study.J5')
-                    and re.fullmatch(re.escape(key)+r'\.coverage\.(?:(?:correction|compact)\.)?\d+',receipt[0]))):
-                raise RuntimeErrorBase('private_lookup_scope_changed')
-    if it['choice'] in ('web','retrieve') and not context.get('j4_receipt'):
-        raise RuntimeErrorBase('private_lookup_scope_changed')
+    aid=context.get('j4_receipt')
+    if context.get('transcript_receipts'):
+        three_way_route.memory_material(db,config,turn,base,context['transcript_receipts'])
+    if aid or it['choice']=='retrieve':
+        if not db.execute("""SELECT 1 FROM private_reply_nodes WHERE attempt_id=? AND turn_id=?
+                AND node='J4' AND state='received'""",(aid,tid)).fetchone():
+            raise RuntimeErrorBase('private_lookup_scope_changed')
     from . import single_retrieval
     plan=single_retrieval.saved(db,tid,'plan')
     if plan:
@@ -645,7 +723,7 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
         single_retrieval.check_context(db,turn,base,material,plan)
         batch=single_retrieval.saved(db,tid,'batch')
         from . import session_privacy
-        if batch['items'] and session_privacy.public_scope(db,config,base['instance'],turn['persona_id'],
+        if (batch['items'] or batch.get('fallback')) and session_privacy.public_scope(db,config,base['instance'],turn['persona_id'],
                 turn['session_id'],base['consent'],protocol=batch['scope']['protocol'],
                 historical=turn['status']=='completed')!=batch['scope']:
             raise RuntimeErrorBase('private_lookup_scope_changed')
@@ -654,18 +732,15 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
             if (context.get('retrieval')!=single_retrieval.handoff(db,turn,base,plan,result)
                     or context['facts']!=single_retrieval.current_facts(db,turn,base,plan,result)):
                 raise RuntimeErrorBase('private_reply_source_changed')
-    from . import research_contract
-    if research_contract.active(db,tid) and it['choice']=='retrieve':
-        research_contract.validate_request(db,turn,base,context['target'])
-        if not research_contract.request(db,tid) or (base['phase']=='main'
-                and context.get('assessment')!=research_contract.handoff(db,tid)):
+    if plan and context['phase']=='main':
+        if not plan.get('direct_material'):
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+        if context.get('lookup_material_ref') and context['lookup_material_ref']!=tid:
             raise RuntimeErrorBase('private_reply_source_changed')
-    if context.get('status')=='local_hit':
-        local_lookup_route.validate_hit(db,turn,it,base['consent'],context)
-    elif context['facts'] and not context.get('j5_receipt'):
-        raise RuntimeErrorBase('private_lookup_scope_changed')
+        if 'lookup_material' in context and context['lookup_material']!=single_retrieval.direct_public_material(db,config,turn):
+            raise RuntimeErrorBase('private_reply_source_changed')
     if context['phase']=='search_notice':
-        if it['state']!='ready' or not enabled(db,turn['persona_id']):
+        if it['state']!='ready' or not enabled(db,turn['persona_id'],turn['channel']):
             raise RuntimeErrorBase('private_lookup_scope_changed')
         if it['origin']=='session' and (not base['consent']['enabled'] or it['consent_revision']!=base['consent']['revision']):
             raise RuntimeErrorBase('private_lookup_scope_changed')
@@ -687,41 +762,14 @@ async def _decide_lookup(flow,turn,base,mat):
     initial={'current':[rows[i] for i in mat['current']], 'references':[rows[i] for i in mat['references']],
              'recent':[rows[i] for i in mat['recent']], 'repair':None}
     target=await flow.choice(tid,0,'J1',initial,('wait','batch',*dict.fromkeys(mat['current']+mat['references'])),base,mat)
-    if getattr(flow.providers,'local_first',False):
-        return await local_lookup_route.decide(flow,turn,base,mat,target)
-    targets=mat['current'] if target=='batch' else [target]
-    with flow.store.connection() as db:
-        allowed=enabled(db,turn['persona_id'])
-        grounded=getattr(flow.providers,'grounded_search',False)
-        task,origin=projection(db,turn,targets,base['consent']['enabled'],grounded=grounded)
-        old=_candidate_lookup(db,turn,base,_query_text(mat,target),grounded=grounded) if allowed else None
-        selected_in_composer=any(db.execute("SELECT 1 FROM knowledge_control WHERE key=?",
-            ('private.lookup.span.'+i,)).fetchone() for i in mat['current'])
-    outcome='none'
-    if allowed and target!='wait' and origin!='declined':
-        hints=[{k:s.get(k) for k in ('title','date','url')} for s in old['sources'][:8]] if old else []
-        state={'current':initial['current'],'target':targets,'available_sources':hints,
-            'explicit_request':selected_in_composer or origin=='explicit' or bool(QUERY_REQUEST.search(_query_text(mat,target))),
-            'query_available':bool(task)}
-        if grounded and old and not state['explicit_request']:
-            referent=previous_reply(mat) if refers_back(_query_text(mat,target)) else ''
-            offers=ranked(old,_query_text(mat,target)+' '+referent,grounded=True)
-            state['available_evidence']=[item['text'][:300] for item in
-                ([x for x in offers if x.get('url')][:1]+[x for x in offers if x.get('record_id')][:1])]
-        outcome=await flow.choice(tid,0,'J4',state,('web','none'),base,mat)
-    state=('ready' if task else 'waiting') if outcome=='web' else 'none'
-    with flow.store.connection(write=True) as db:
-        _,live,actual=flow._snapshot(db,tid)
-        if base!=live or mat!=actual:raise RuntimeErrorBase('private_lookup_scope_changed')
-        db.execute("""INSERT INTO private_lookup_intents VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                   (tid,encoded(target),origin,outcome,_basis(base,mat),old['origin'] if old else None,
-                    state,encoded(task) if task else None,None,base['consent']['revision']))
+    return await local_lookup_route.decide(flow,turn,base,mat,target)
 
 
 def _tool_scope(flow,db,turn,base):
+    from . import three_way_route
     tid=turn['id']
     root,actual=flow.entry._binding(db,tid,'main')
-    if actual!=base or not enabled(db,turn['persona_id']) or not notice_ready(db,tid):
+    if actual!=base or not enabled(db,turn['persona_id'],turn['channel']) or not notice_ready(db,tid):
         raise RuntimeErrorBase('private_lookup_scope_changed')
     it=intent(db,tid)
     if it['state']!='ready' or not it['query_json']:
@@ -732,8 +780,7 @@ def _tool_scope(flow,db,turn,base):
         if not read_receipt or read_receipt['outcome'] in ('hit','continued','disabled','not_requested','coverage_unconfirmed'):
             raise RuntimeErrorBase('private_lookup_scope_changed')
         choice='retrieve'
-    if it['choice']!=choice or not db.execute("""SELECT 1 FROM private_reply_nodes WHERE turn_id=? AND draft=0 AND node='J4'
-            AND state='received' AND result_json=?""",(tid,encoded(choice))).fetchone():
+    if it['choice']!=choice or not three_way_route.allows_web(db,turn,base,choice):
         raise RuntimeErrorBase('private_lookup_scope_changed')
     from .deepseek_native_contract import official_endpoint,private_research_model
     from .private_personas import guard_cloud_dispatch
@@ -769,199 +816,13 @@ def _tool_scope(flow,db,turn,base):
 
 
 async def _call(flow,turn,base,step,args=None,*,item=None):
-    tid=turn['id']
-    from . import desktop_turn_retry as turn_retry
-    send=None
-    with flow.store.connection(write=True) as db:
-        query,model=_tool_scope(flow,db,turn,base)
-        receipt_step=step
-        if item is not None:
-            from . import single_retrieval
-            translated=single_retrieval.check_item(flow,db,turn,base,item)
-            query=query|{'question':translated}
-            receipt_step=f'item.{item}.{step}'
-            single_retrieval.init_item_calls(db)
-            if step=='search' and args!={'query':translated}:
-                raise RuntimeErrorBase('private_lookup_scope_changed')
-            if step=='fetch':
-                native=db.execute("SELECT result_json FROM private_lookup_calls WHERE turn_id=? AND step=? AND state='received'",
-                                  (tid,f'item.{item}.native')).fetchone()
-                response=json.loads(native[0]) if native else {}
-                sources=normalized_sources(turn,response.get('sources',[]),by_id=False)
-                if not response.get('tool_calls') or args.get('url') not in sources:
-                    raise RuntimeErrorBase('private_lookup_scope_changed')
-        request=args if args is not None else query
-        study=step in ('organize','organize_retry')
-        if study and callable(getattr(flow.providers,'study_model',None)):
-            model=flow.providers.study_model()
-        old=db.execute("SELECT * FROM private_lookup_calls WHERE turn_id=? AND step=?",(tid,receipt_step)).fetchone()
-        if study:
-            from .knowledge_study import packet,freeze_input
-            from .knowledge_coverage import truncated_response
-            frozen=old['attempt_id'] if old else None
-            if step=='organize_retry':
-                primary=db.execute("SELECT * FROM private_lookup_calls WHERE turn_id=? AND step='organize'",(tid,)).fetchone()
-                if (not getattr(flow.providers,'structured_study',False) or not primary or primary['state'] not in ('failed','unknown')
-                        or not truncated_response(json.loads(primary['result_json'] or '{}'))):
-                    raise RuntimeErrorBase('private_lookup_scope_changed')
-                frozen=primary['attempt_id']
-            request=packet(flow,db,turn,base,query,model,attempt=frozen)
-            if step=='organize_retry' and primary['binding']!=fingerprint([base,model,'organize',request,flow.providers.version]):
-                raise RuntimeErrorBase('private_lookup_scope_changed')
-        signature=fingerprint([base,model,step,request,flow.providers.version] if study else [base,model,step,request])
-        if old:
-            if old['binding']!=signature:raise RuntimeErrorBase('private_lookup_scope_changed')
-            return old['state'],json.loads(old['result_json']) if old['result_json'] else {}
-        if study and not request['sources']:return 'empty',{}
-        aid=identifier()
-        if item is not None:
-            bind=getattr(flow.providers,'bind_retrieve',None)
-            if bind:
-                try:
-                    send,endpoint,payload=bind(step,aid,request,model)
-                except RuntimeErrorBase as exc:
-                    if str(exc)!='native_input_budget_exceeded':
-                        raise
-                    single_retrieval.freeze(db,tid,f'item.{item}.skip','native_input_budget_exceeded')
-                    return 'too_large',{}
-            else:
-                endpoint,payload=None,request
-            single_retrieval.freeze(db,tid,'wire.'+aid,{
-                'item':item,'step':step,'query_hash':fingerprint(translated),'binding':signature,
-                'endpoint':endpoint,'request_hash':fingerprint(payload)})
-        meter=gate(db,flow.store,'knowledge_study' if study else 'private_lookup',turn_scope(turn))
-        if not study and public_lookup.active(db,tid):
-            work=public_lookup.saved(db,public_lookup.key(tid,'order'))
-            public_lookup.check_step(db,work,step,request)
-            bind=getattr(flow.providers,'bind_retrieve',None)
-            if bind:
-                send,endpoint,payload=bind(step,aid,request,model)
-            else:
-                endpoint,payload=None,request
-            wire={'step':step,'order_hash':fingerprint(work),'query_hash':fingerprint(work['query']),
-                  'endpoint':endpoint,'payload_hash':fingerprint(payload),'level':'http_json' if bind else 'adapter'}
-            public_lookup.freeze(db,public_lookup.key(tid,'step.'+step),wire)
-            public_lookup.freeze(db,public_lookup.key(tid,'wire.'+aid),wire|{'attempt':aid})
-        turn_retry.start(db,tid,aid,"lookup",signature)
-        db.execute("INSERT INTO private_lookup_calls VALUES(?,?,?,?,'sending',NULL,NULL)",(tid,receipt_step,aid,signature))
-        if item is not None:
-            db.execute("INSERT INTO retrieval_item_calls VALUES(?,?,?,?,?)",(tid,item,step,fingerprint(translated),aid))
-        if study:
-            freeze_input(db,aid,request)
-            record(db,tid,'knowledge_studying')
-    try:
-        if study:
-            dispatch=model|{'_study_length_retry':True} if step=='organize_retry' else model
-            result,usage=await turn_retry.observe(flow.store,aid,flow.providers.organize(aid,request,dispatch))
-            if not isinstance(result,dict) or not isinstance(result.get('raw'),str):
-                raise RuntimeErrorBase('knowledge_study_invalid_result')
-        else:
-            result,usage=await turn_retry.observe(flow.store,aid,send() if send else flow.providers.retrieve(step,aid,request,model))
-            if not isinstance(result,dict) or not isinstance(result.get('sources'),list) or not isinstance(result.get('notes',''),str):
-                raise RuntimeErrorBase('private_lookup_invalid_result')
-        with flow.store.connection(write=True) as db:
-            turn_retry.mark(db,aid,"received")
-            db.execute("UPDATE private_lookup_calls SET state='received',result_json=?,usage_json=? WHERE attempt_id=?",
-                       (encoded(result),encoded(usage),aid))
-            if study:record(db,tid,'knowledge_study_received')
-        return 'received',result
-    except (OSError,ValueError,RuntimeErrorBase) as error:
-        diagnostics=getattr(error,'diagnostics',{}) or {}
-        native=getattr(error,'native',None)
-        state='failed' if diagnostics.get('provider_terminal_error') or (native or {}).get('outcome')=='failed' else 'unknown'
-        status=diagnostics.get('http_status')
-        if not study and diagnostics.get('read_only_tool') is True and type(status) is int and 400<=status<600:
-            state='failed'
-        audit={'code':type(error).__name__,'native':native,'diagnostics':diagnostics}
-        if study and truncated_response(audit):
-            state='failed'
-        from .private_transport_recovery import park
-        with flow.store.connection(write=True) as db:
-            if park(db,turn,aid,'lookup',signature,meter,error):
-                turn_retry.mark_error(db,aid,error,True)
-                return 'parked',{}
-            turn_retry.mark_error(db,aid,error,False)
-            db.execute("UPDATE private_lookup_calls SET state=?,result_json=?,usage_json=? WHERE attempt_id=?",
-                       (state,encoded(audit),encoded(getattr(error,'usage',None)),aid))
-        if item is not None and step=='native' and turn_retry.classify(error)[0]=='terminal':
-            raise RuntimeErrorBase('upstream_error') from error
-        return state,audit if study else {}
-    finally:
-        with flow.store.connection(write=True) as db:
-            db.execute("UPDATE private_lookup_calls SET state='unknown' WHERE attempt_id=? AND state='sending'",(aid,))
+    from .models import RuntimeErrorBase
+    raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
 
 
 async def _acquire(flow,turn,base,it):
-    from .deepseek_native_contract import supplement
-    tid=turn['id'];query=json.loads(it['query_json'])
-    from .semantic_knowledge import active
-    with flow.store.connection() as db:
-        vector=active(db,tid)
-        signed=public_lookup.active(db,tid)
-    state,result=await _call(flow,turn,base,'native')
-    if state=='parked':return False
-    sources=result.get('sources',[]) if state=='received' else []
-    notes=result.get('notes','') if state=='received' else ''
-    fetched=False
-    if state=='received' and not sources:
-        action=supplement(enabled=True,decision='web',outcome='completed',used=0,tool_calls=result.get('tool_calls'),
-                          intent='explicit_link' if query.get('url') else 'explicit_search',
-                          public_query=query['question'],url=query.get('url'))
-        if signed and action and action['tool']=='search' and action['input']['query']!=query['question']:
-            with flow.store.connection(write=True) as db:
-                public_lookup.freeze(db,public_lookup.key(tid,'fallback'),'query_exceeds_search_limit')
-            action=None
-        if action:
-            fetched=action['tool']=='fetch'
-            state,extra=await _call(flow,turn,base,action['tool'],action['input'])
-            if state=='parked':return False
-            sources=extra.get('sources',[]) if state=='received' else []
-            # A tool-free synthesis precedes this independent acquisition.
-            notes=extra.get('notes','') if state=='received' else ''
-    read_page=query.get('retain_page') or (getattr(flow.providers,'study_enabled',False) and query.get('intent')=='read_link')
-    if (state=='received' and not fetched and read_page and query.get('url')
-            and not any(s.get('url')==query['url'] and s.get('content') for s in sources if isinstance(s,dict))):
-        retention,page=await _call(flow,turn,base,'fetch',{'url':query['url']})
-        if retention=='parked':return False
-        if retention=='received':sources=[*sources,*page.get('sources',[])]
-        elif signed and retention in ('sending','unknown'):state=retention
-    elif state=='received' and result.get('sources') and not fetched and not query.get('url') and (
-            getattr(flow.providers,'structured_study',False) or vector):
-        if not any(isinstance(s,dict) and s.get('content') for s in sources):
-            for s in sources:
-                if not isinstance(s,dict):continue
-                try:target=public_url(s.get('url'))
-                except RuntimeErrorBase:continue
-                retention,page=await _call(flow,turn,base,'fetch',{'url':target})
-                if retention=='parked':return False
-                if retention=='received':sources=[*sources,*page.get('sources',[])]
-                elif signed and retention in ('sending','unknown'):state=retention
-                break
-    elif state=='received' and result.get('sources') and not fetched and not query.get('url') and getattr(flow.providers,'study_enabled',False):
-        from .knowledge_study import forward_fetch_target,forward_hints,forward_sources_have_names
-        hints=forward_hints(query['question'],notes)
-        target=forward_fetch_target(query['question'],notes,sources) if hints and not forward_sources_have_names(hints,sources) else None
-        retention='received'
-        if target:
-            retention,page=await _call(flow,turn,base,'fetch',{'url':target})
-            if retention=='parked':return False
-            pages=page.get('sources',[]) if retention=='received' else []
-            sources=[*sources,*pages]
-        if hints and retention=='received' and not forward_sources_have_names(hints,sources):
-            supplement_state,supplemented=await _call(flow,turn,base,'search',{'query':query['question'][:128]})
-            if supplement_state=='parked':return False
-            if supplement_state=='received':sources=[*sources,*supplemented.get('sources',[])]
-    verified=normalized_sources(turn,sources,by_id=vector or getattr(flow.providers,'structured_study',False))
-    outcome='acquired' if verified else 'unconfirmed' if state in ('sending','unknown') else 'unavailable'
-    if signed and state in ('sending','unknown'):
-        outcome='unconfirmed'
-    with flow.store.connection(write=True) as db:
-        _tool_scope(flow,db,turn,base)
-        db.execute("INSERT OR IGNORE INTO private_lookup_records VALUES(?,?,?,?,?,?,?,?)",
-                   (tid,turn['persona_id'],turn['session_id'],outcome,notes,encoded(list(verified.values())),
-                    None if verified else it['cached_turn'],timestamp()))
-        record(db,tid,('knowledge_selection' if signed else 'knowledge_ready') if outcome=='acquired' else 'knowledge_unavailable')
-    return True
+    from .models import RuntimeErrorBase
+    raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
 
 
 def normalized_sources(turn,sources,*,by_id):
@@ -979,158 +840,50 @@ def normalized_sources(turn,sources,*,by_id):
 
 
 async def prepare(flow,turn,base,material):
-    from . import research_contract,single_retrieval
-    from .semantic_knowledge import active
+    from . import three_way_route
+    if base.get('knowledge_disabled') and not three_way_route.requested(flow.providers,base):
+        raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
+    from . import single_retrieval
     tid=turn['id']
-    with flow.store.connection() as db:it=intent(db,tid)
+    with flow.store.connection() as db:
+        it=intent(db,tid)
     if not it:
         await _decide_lookup(flow,turn,base,material)
-    else:
-        with flow.store.connection() as db:
-            proof = lookup_target.saved(db,tid)
-        if (it['state']=='waiting' and base['consent']['enabled'] and proof
-                and proof['status']=='needs_consent'):
-            if it['binding']!=_basis(base,material):
-                raise RuntimeErrorBase('private_lookup_scope_changed')
-            target = json.loads(it['target_json'])
-            with flow.store.connection() as db:
-                catalogue = lookup_target.packet(db,turn,material,target,base['consent'])
-            resolved = await lookup_target.resolve(flow,turn,base,material,target,catalogue)
-            with flow.store.connection(write=True) as db:
-                _,live,actual=flow._snapshot(db,tid)
-                if (live!=base or actual!=material or intent(db,tid)['state']!='waiting'
-                        or lookup_target.saved(db,tid)!=proof):
-                    raise RuntimeErrorBase('private_lookup_scope_changed')
-                lookup_target.validate(db,turn,base['consent'],resolved)
-                db.execute('UPDATE knowledge_control SET value=? WHERE key=?',
-                           (encoded(resolved),lookup_target.PREFIX+tid))
-                if resolved.get('task') and not (public_lookup.active(db,tid) and resolved['status']=='resolved'):
-                    db.execute("""UPDATE private_lookup_intents SET state='ready',origin=?,query_json=?,consent_revision=?
-                        WHERE turn_id=?""",(resolved['origin'],encoded(resolved['task']),base['consent']['revision'],tid))
-    with flow.store.connection(write=True) as db:
-        it=intent(db,tid)
-        vector=active(db,tid)
-        version=db.execute('SELECT value FROM knowledge_control WHERE key=?',('private.study.version.'+tid,)).fetchone()
-        expected=flow.providers.version if getattr(flow.providers,'study_enabled',False) else None
-        if (json.loads(version[0]) if version else None)!=expected:
-            raise RuntimeErrorBase('private_chat_review_version_changed')
-        if it['binding']!=_basis(base,material):raise RuntimeErrorBase('private_lookup_scope_changed')
-        target=json.loads(it['target_json'])
-        full=base['consent']['enabled']
-        if public_lookup.active(db,tid):
-            proof=lookup_target.saved(db,tid)
-            if (it['state']=='waiting' and proof and (proof['status']=='resolved' or
-                    proof['status']=='direct' and public_lookup.link_uses_session_scope(db,tid))):
-                proposed=public_lookup.order(db,flow.entry.config,turn,base,it)
-                if proposed:
-                    db.execute("""UPDATE private_lookup_intents SET state='ready',origin=?,query_json=?,
-                        consent_revision=? WHERE turn_id=?""",(proof['origin'],encoded(proposed['query']),
-                                                               base['consent']['revision'],tid))
-                    it=intent(db,tid)
-                elif lookup_target.frozen_version(db,tid) in lookup_target.AUTOMATIC_VERSIONS:
-                    # The target can support a local read, but cannot authorize a public request.
-                    db.execute("UPDATE private_lookup_intents SET state='none' WHERE turn_id=?",(tid,))
-                    it=intent(db,tid)
-            if it['state']=='ready':
-                work=public_lookup.order(db,flow.entry.config,turn,base,it)
-                if not work:raise RuntimeErrorBase('private_lookup_scope_changed')
-                public_lookup.freeze(db,public_lookup.key(tid,'order'),work)
-        if it['state']=='waiting' and full and not lookup_target.saved(db,tid):
-            task,origin=projection(db,turn,material['current'] if target=='batch' else [target],True,
-                                   grounded=getattr(flow.providers,'grounded_search',False))
-            db.execute("UPDATE private_lookup_intents SET state=?,origin=?,query_json=?,consent_revision=? WHERE turn_id=?",
-                       ('ready' if task else 'skipped',origin,encoded(task) if task else None,base['consent']['revision'],tid))
-            it=intent(db,tid)
-        if it['state']=='waiting':
-            changed=db.execute("""UPDATE turns SET status='interrupted',error_code='private_lookup_confirmation_required'
-                WHERE id=? AND coalesce(error_code,'')!='private_lookup_confirmation_required'""",(tid,)).rowcount
-            if changed:record(db,tid,'knowledge_waiting_scope')
-            return None
-        addressed=[target] if target in material['current'] else material['current']
-        j4=db.execute("SELECT attempt_id FROM private_reply_nodes WHERE turn_id=? AND node='J4' AND state='received'",(tid,)).fetchone()
-        context={'target':target,'phase':'main','status':'ordinary','facts':[],'j4_receipt':j4[0] if j4 else None,
-                 'explicit_long':explicit_long(db,[material['catalog'][i] for i in addressed],
-                                               conversation=bool(getattr(flow.providers,'conversation_systems',None)))}
-        single=it['choice']=='retrieve' and single_retrieval.enrolled(db,tid)
-        if getattr(flow.providers,'local_first',False) and not single:
-            read_receipt=local_lookup_route.receipt(db,tid)
-            if not read_receipt:raise RuntimeErrorBase('private_lookup_scope_changed')
-            if (local_lookup_route.has_local_material(read_receipt) and
-                    (read_receipt['outcome']!='partial' or it['state'] not in ('ready','waiting'))):
-                facts=local_lookup_route.current_facts(db,turn,it,base['consent'],read_receipt)
-                return context|{'status':'local_hit','facts':facts,'j5_receipt':read_receipt['selection_id']}
-            if read_receipt['outcome']=='coverage_unconfirmed':
-                return context|{'status':'insufficient','lookup_outcome':'coverage_unconfirmed'}
-            if it['choice']=='retrieve' and it['state'] in ('none','skipped'):
-                proof=lookup_target.saved(db,tid)
-                if it['state']=='none' and proof and lookup_target.frozen_version(db,tid) in lookup_target.AUTOMATIC_VERSIONS:
-                    return context|{'status':'insufficient','lookup_outcome':'target_unresolved'}
-                return context|{'status':'insufficient' if it['state']=='none' else 'skipped'}
-        paper=db.execute("SELECT outcome FROM private_lookup_records WHERE turn_id=?",(tid,)).fetchone()
-        if not single and it['state']=='ready' and not paper:
-            if not enabled(db,turn['persona_id']):raise RuntimeErrorBase('knowledge_permission_changed')
-            pub=notice(db,tid)
-            if not pub:
-                if research_contract.request(db,tid):
-                    record(db,tid,'research_preparing_notice')
-                return context|{'phase':'search_notice','status':'before_search','explicit_long':False}
-            if not visible_notice(db,tid):
-                if pub['state'] in ('closed','unknown'):raise RuntimeErrorBase('search_notice_not_fully_presented')
+    with flow.store.connection() as db:
+        if not intent(db,tid):
+            queued=single_retrieval.saved(db,tid,'queued')
+            if not queued or notice(db,tid):
                 return None
-    if single:
-        return await single_retrieval.finish(flow,turn,base,material,context)
-    if it['state']=='ready' and not paper and not await _acquire(flow,turn,base,it):
-        return None
-    if (getattr(flow.providers,'study_enabled',False) or vector) and it['state']=='ready':
-        from .knowledge_study import finish
-        try:
-            return await finish(flow,turn,base,material,context)
-        except sqlite3.DatabaseError as exc:
-            from .local_knowledge import storage_error
-            raise storage_error(exc) from exc
-    with flow.store.connection(write=True) as db:
-        paper=db.execute("SELECT outcome FROM private_lookup_records WHERE turn_id=?",(tid,)).fetchone()
-        origin=tid if paper and paper['outcome']=='acquired' else it['cached_turn']
-        data=evidence(db,turn['persona_id'],turn['session_id'],origin,active_turn=tid) if enabled(db,turn['persona_id']) else None
-        if _private_origin(db,origin) and not full:data=None
-        if not paper and data and target!='wait':
-            outcome='skipped' if it['state']=='skipped' else 'reused'
-            db.execute("INSERT OR IGNORE INTO private_lookup_records VALUES(?,?,?,?,?,?,?,?)",
-                       (tid,turn['persona_id'],turn['session_id'],outcome,'','[]',origin,timestamp()))
-    context['status']=paper['outcome'] if paper else 'skipped' if it['state']=='skipped' else 'reused' if data else 'ordinary'
-    if getattr(flow.providers,'grounded_search',False):
-        context['lookup_outcome']=context['status']
-    if context['status']=='acquired' and not data:context['status']='unavailable'
-    task=json.loads(it['query_json'] or '{}')
-    if it['choice'] in ('web','retrieve') and task.get('url'):
-        matching=[s for s in (data or {}).get('sources',[]) if s['url']==task['url']]
-        context['requested_page']={'url':task['url'],'found':bool(matching),
-                                   'readable':any(s.get('content') for s in matching)}
-    if not data or target=='wait':return context
-    return await select_facts(flow,turn,base,material,data,context,0,None)
-
-
-async def select_facts(flow,turn,base,material,data,context,draft,reason):
-    tid=turn['id'];target=context['target']
-    context=context|{'facts':[]}
-    grounded=getattr(flow.providers,'grounded_search',False)
-    citations=[]
-    if grounded:
-        with flow.store.connection() as db:citations=research_citations(db,data)
-    question=_query_text(material,target)
-    state={'target':target,'question':question,'repair':reason}
-    referent=previous_reply(material) if grounded and context['status']=='reused' and refers_back(question) else ''
-    if referent:
-        state['previous_reply']=referent
-    candidates=ranked(data,question+(' '+referent if referent else ''),grounded=grounded,citations=citations)
-    if candidates:
-        groups={f"fact/{i}":[item] for i,item in enumerate(candidates)}
-        if len(candidates)>1:groups['first_pair']=candidates[:2]
-        groups['insufficient']=[]
-        chosen=await flow.choice(tid,draft,'J5',state|{'options':groups},
-                                 tuple(groups),base,material)
-        context['facts']=groups[chosen]
-        with flow.store.connection() as db:
-            context['j5_receipt']=db.execute("SELECT attempt_id FROM private_reply_nodes WHERE turn_id=? AND node='J5' AND draft=?",(tid,draft)).fetchone()[0]
-    if not context['facts'] and context['status'] in ('acquired','reused'):context['status']='insufficient'
-    return context|{'origin':data['origin'],'record_hash':fingerprint(data)}
+            return {'phase':'search_notice','target':queued['target'],'status':'before_search','early_notice':True,
+                    'facts':[],'explicit_long':False}
+    with flow.store.connection() as db:
+        it=intent(db,tid)
+        if it['binding']!=_basis(base,material):
+            raise RuntimeErrorBase('private_lookup_scope_changed')
+        target=json.loads(it['target_json'])
+        rows=[target] if target in material['current'] else material['current']
+        j4=db.execute("SELECT attempt_id FROM private_reply_nodes WHERE turn_id=? AND node='J4' AND state='received'",(tid,)).fetchone()
+        context={'target':target,'phase':'main','status':'ordinary','facts':[],
+                 'j4_receipt':j4[0] if j4 else None,
+                 'explicit_long':explicit_long(db,[material['catalog'][i] for i in rows],
+                                               conversation=bool(getattr(flow.providers,'conversation_systems',None)))}
+        local=it['choice']=='none'
+        if not local and (it['choice']!='retrieve' or not single_retrieval.enrolled(db,tid)):
+            raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
+        typed=three_way_route.enrolled(db,tid)
+        tasks=three_way_route.checked(db,turn,base) if typed and target!='wait' else []
+        refs=single_retrieval.saved(db,tid,'memory') if typed else None
+    if typed:
+        if not local:
+            context=await single_retrieval.finish(flow,turn,base,material,context)
+            if not context or context['phase']!='main':
+                return context
+        if refs is None:
+            refs=await three_way_route.prepare_memory(flow,turn,base,tasks)
+        return context|{'transcript_receipts':refs} if refs else context
+    if local:
+        from .answer_knowledge import context_for
+        ids=[target] if target in material['current'] else material['current']
+        return context | await context_for(flow,turn,base,_query_text(material,target),
+                                            query_messages=[material['catalog'][eid] for eid in ids])
+    return await single_retrieval.finish(flow,turn,base,material,context)

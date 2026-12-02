@@ -140,8 +140,9 @@ def project(engine, db, turn, messages, details):
     if not binding or turn.get("_search_notice") or turn.get("channel")!="desktop":
         return messages,details
     pid=turn["persona_id"]
-    from .turn_input import load_turn_input
-    query="\n".join(r["text"] for r in load_turn_input(db,turn))
+    from .turn_input import speaking_members
+    current_messages=speaking_members(db,turn)
+    query="\n".join(r['text'] for r in current_messages)
     details=details | {KEY:{"version":binding["version"],"ids":[],"act":intent(query)}}
     if binding!=snapshot(db,pid) or binding["instance"]!=str(engine.store.paths.home.resolve()):
         return messages,details
@@ -162,12 +163,14 @@ def project(engine, db, turn, messages, details):
         samples=compatible_samples(material["samples"], query, policy["disabled"])
         if not samples:
             return messages, details
-        recent=[m["content"] for m in messages[1:-1][-4:] if m["content"].strip()]
-        parts, vectors=provider.embed_query([*recent, query])
-        current_vectors, recent_vectors = [], []
-        for part, vector in zip(parts, vectors, strict=True):
-            owner = current_vectors if part["member_index"] == len(recent) else recent_vectors
-            owner.append(vector)
+        recent=[]
+        for member in details.get('message_origins',{}).get('history',[])[-4:]:
+            msg=messages[member['message_index']]
+            if msg['content'].strip():
+                recent.append({'text':msg['content'],'message_origins':member['members']})
+        _,current_vectors=provider.embed_query(current_messages)
+        recent_vectors=list(provider.embed_query(recent)[1]) if recent else []
+        current_vectors=list(current_vectors)
         sample_vectors={}
         with library.db() as source:
             for sample in samples:

@@ -9,6 +9,7 @@ from .archive import fingerprint
 from .corpus_files import CorpusError, digest
 from .import_library import encode, require
 from .import_markdown import FENCE, PLACEHOLDER, SYSTEM, assign, learning_view, parse, partition_rows
+from .models import ROLEPLAY
 
 
 VERSION = "dyadic-windows-v2"
@@ -62,7 +63,10 @@ def _personal_rows(parsed):
     rows = []
     for row in parsed["rows"]:
         original = row["original"]
-        blocks = _sections(row, parsed["format"] == "Moect Markdown")
+        if parsed.get("chat_mode") == ROLEPLAY and row["speaker"].casefold() not in SYSTEM:
+            blocks = [("body", 0, len(original))]
+        else:
+            blocks = _sections(row, parsed["format"] == "Moect Markdown")
         bodies, offsets = [], []
         position = 0
         for kind, start, end in blocks:
@@ -106,11 +110,12 @@ def source_span(record, start, end):
 
 
 def _wire_record(record):
-    return {k: record[k] for k in WIRE_FIELDS}
+    # Partition order never supplies a missing original clock.
+    return {**{k:record[k] for k in WIRE_FIELDS},'timestamp':record.get('date')}
 
 
 def wire_records(batch):
-    """Only opaque coordinates, role flags and the approved redacted text leave the host."""
+    """Project the reviewed participant, source time, coordinates and redacted text."""
     return [_wire_record(record) for record in batch["records"]]
 
 
@@ -133,7 +138,11 @@ def _sources(row):
                           json.loads(previous_overrides) if isinstance(previous_overrides, str) else previous_overrides)
         legacy = partition_rows(previous, row["secret"], document)
         expected = json.loads(archived) if isinstance(archived, str) else archived
-        require(learning_view(legacy) == expected, "存档学习范围与当前归属不一致。")
+        expected_core=[{k:v for k,v in item.items() if k!='timestamp'} for item in expected]
+        require(learning_view(legacy)==expected_core, "存档学习范围与当前归属不一致。")
+        dates={r['id']:r.get('date') for r in old['rows']}
+        require(all('timestamp' not in item or item['timestamp']==dates.get(item['id']) for item in expected),
+                "存档消息时间与原始材料不一致。")
         reserved.update(m["message_id"] for m in legacy["messages"]
                         if m["split"] in ("dev_review", "final_holdout"))
     blocked = {fragments[m["fragment_id"]] for m in data["messages"]

@@ -32,7 +32,9 @@ def valid_profiles(preset, persona_ids):
 
 
 def _valid_excerpt(row, roles, limit):
-    return (isinstance(row,dict) and set(row)=={'role','text'} and row['role'] in roles
+    from .message_origin import valid
+    return (isinstance(row,dict) and set(row)=={'role','text','message_origin'} and row['role'] in roles
+            and valid(row['message_origin'],row['role'])
             and isinstance(row['text'],str) and row['text'].strip() and len(row['text'])<=limit)
 
 
@@ -88,6 +90,7 @@ def _excerpt(row, intervals, limit, *, whole):
 
 
 def _context(material, target, order):
+    from .message_origin import spoken
     catalog=material['catalog']
     intervals={}
     for pin in order['pins']:
@@ -111,7 +114,7 @@ def _context(material, target, order):
     for key in current:
         if key in selected:
             start,end,text=selected[key]
-            snippets.append({'role':'user','text':text})
+            snippets.append(spoken(catalog[key],role='user')|{'text':text})
             bindings.append({'event':key,'span':[start,end]})
     reference=None
     reference_binding=None
@@ -123,7 +126,7 @@ def _context(material, target, order):
                 part=_excerpt(row,intervals.get(key,()),REFERENCE_CHARACTERS,whole=False)
                 if part:
                     start,end,text=part
-                    reference={'role':row['role'],'text':text}
+                    reference=spoken(row)|{'role':row['role'],'text':text}
                     reference_binding={'event':key,'span':[start,end]}
                     break
     return {'current':snippets,'reference':reference,'public_query':order['query']['question']},{

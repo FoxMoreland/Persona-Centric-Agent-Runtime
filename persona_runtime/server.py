@@ -39,7 +39,7 @@ def health_status(config, engine, organization, ingress):
                               "version": __version__, "assist_admitted": bool(getattr(engine,"assist_admission",None)), "live_admitted": bool(getattr(engine,"live_admission",None)), "decision_capsule_version":"decision-capsule-v1", "selector_configured":bool(config.load()["character_selector"]["enabled"] and config.load()["character_selector"]["name"] and config.load()["character_selector"]["base_url"]), "shadow_audit_gap":bool(HEALTH), "capabilities":["recall_runtime_v1","companion_selective_reply_v1","companion_im_text_v1","companion_native_text_v1","companion_prompt_light_v1","companion_context_rules_workbench_v1","companion_persona_workbench_v1","companion_c2_workbench_v1","companion_workbench_v1","companion_cancel_v1","evaluation_review_v1","disposition_live_candidate_v1","situation_observation_v1","author_relationship_mapping_v2","static_disposition_v1","disposition_shadow_v1","reply_bubbles_v3","rolling_quiet_v2","reply_display_messages_v1","reply_output_contract_v1","character_selection_v1","character_retrieval_v1","reply_batch_v2","reply_rhythm_v1","session_lifecycle_v1","session_package_v1","thread_manual_v1","cognitive_context_v1","archive_search_v1","working_set_preview_v1","archive_exact_v1","input_reference_v1","durable_ingress_v2","input_batch_v1","reply_batch_v1","behavior_resolver_v1","reply_delivery_parts_v1"], "buffer_pending":ingress.unresolved_count()}
 
 
-def create_app(paths, client=None, *, assist_admission=None, live_admission=None, foreground_only=False, engine_factory=None, private_chat_providers=None):
+def create_app(paths, client=None, *, assist_admission=None, live_admission=None, foreground_only=False, engine_factory=None, private_chat_providers=None, activation=None):
     config = ConfigStore(paths)
     config.initialize()
     store = Store(paths)
@@ -77,6 +77,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     archive=ArchiveService(store)
     from .archive_search import ArchiveSearchService
     archive_search=ArchiveSearchService(store)
+    from .transcript import TranscriptService
+    transcript=TranscriptService(store)
+    from .memory_recall import MemoryRecall
+    memory_recall=MemoryRecall(store)
     admin, bridge = config.token(), config.token("bridge")
 
     @web.middleware
@@ -99,6 +103,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             or request.path.startswith(("/v1/requests/", "/v1/submissions/"))
             or (request.method=="GET" and request.path.startswith(("/v2/submissions/","/v2/batches/","/v2/delivery/streams/","/v2/replies/")))
             or (request.method=="POST" and request.path.startswith(("/v2/replies/")))
+            or (request.method=='POST' and request.path in ('/v2/qq-native/next','/v2/qq-native/result','/v2/qq-native/recall'))
             or request.path=="/v2/ingress"):
             return web.json_response({"error": "forbidden"}, status=403)
         try:
@@ -106,6 +111,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             action=None
             if request.method=='POST' and request.path=='/v1/manage':
                 action=(await body(request)).get('action')
+            if activation is not None:
+                from .desktop_activation import ERROR, allowed_while_locked
+                if not allowed_while_locked(request.method, request.path, action) and activation.status()['state'] != 'verified':
+                    return web.json_response({'error': ERROR}, status=423)
             if protected_request(request.method,request.path,action):
                 try:require_open(paths,app['instance_id'])
                 except RepairInProgress:
@@ -144,11 +153,23 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         request['pcar_body']=value
         return value
 
+    def bridge_persona(request, supplied=None):
+        if request['role'] != 'bridge':
+            return supplied
+        cfg = config.load()
+        if cfg.get('qq_backend') != 'snowluma':
+            return supplied
+        bound = cfg['runtime']['qq_persona_id']
+        if not bound or supplied not in (None, bound):
+            raise web.HTTPForbidden()
+        return bound
+
     def bridge_turn(request, turn):
         if request["role"] == "bridge":
             cfg = config.load()
             if turn["channel"] != "qq" or turn["origin"] != {"sender": cfg["owner_qq"], "bot": cfg["bot_qq"]}:
                 raise web.HTTPForbidden()
+            bridge_persona(request, turn['persona_id'])
 
     async def health(request):
         if request.query.get("view")=="desktop" and request["role"]=="admin":
@@ -175,19 +196,22 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             raise RuntimeErrorBase("Desktop clients must use desktop channel")
         origin = {"sender": value["sender"], "bot": value["bot"]} if request["role"] == "bridge" else None
         options={k:value[k] for k in ('lookup_span','long_requested') if k in value}
-        result = await engine.submit(value.get("channel", "desktop"), value["text"], value["request_id"], value.get("session_id"), origin=origin, persona_id=value.get("persona_id"),public_task=value.get('public_task'),**options)
+        result = await engine.submit(value.get("channel", "desktop"), value["text"], value["request_id"], value.get("session_id"), origin=origin, persona_id=bridge_persona(request,value.get('persona_id')),public_task=value.get('public_task'),**options)
         return web.json_response(result)
 
     def bridge_batch(request,value):
         if request['role']=='bridge':
             cfg=config.load()
             if value['channel']!='qq' or value['origin']!={'sender':cfg['owner_qq'],'bot':cfg['bot_qq']}:raise web.HTTPForbidden()
+            bridge_persona(request,value['persona_id'])
 
     async def ingress_accept(request):
         value=await body(request)
         if request['role']=='bridge':
             cfg=config.load()
             if value.get('channel')!='qq' or not cfg['owner_qq'] or value.get('sender')!=cfg['owner_qq'] or value.get('bot')!=cfg['bot_qq']:raise web.HTTPForbidden()
+            bound=bridge_persona(request,value.get('persona_id'))
+            if bound is not None:value['persona_id']=bound
         elif value.get('channel','desktop')!='desktop':raise web.HTTPForbidden()
         return web.json_response(ingress.accept(value,desktop_ticket=value.pop("desktop_ticket",None)))
 
@@ -268,13 +292,15 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
 
     async def qq_pending(request):
         cfg = config.load()
+        persona_id = bridge_persona(request)
         rows = []
         with store.connection() as conn:
             for row in conn.execute("SELECT t.id FROM turns t JOIN deliveries d ON d.turn_id=t.id "
                                     "WHERE t.status='completed' AND d.state='pending' "
                                     "AND NOT EXISTS (SELECT 1 FROM reply_delivery_parts p WHERE p.turn_id=t.id) AND NOT EXISTS(SELECT 1 FROM legacy_delivery_dispositions x WHERE x.turn_id=t.id) ORDER BY t.rowid LIMIT 100"):
                 turn = engine._view(conn, row[0])
-                if turn["origin"] == {"sender": cfg["owner_qq"], "bot": cfg["bot_qq"]}:
+                if (turn["origin"] == {"sender": cfg["owner_qq"], "bot": cfg["bot_qq"]}
+                        and (persona_id is None or turn['persona_id'] == persona_id)):
                     rows.append(turn)
         return web.json_response(rows)
 
@@ -285,10 +311,26 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         return {"sender":cfg["owner_qq"],"bot":cfg["bot_qq"]}
 
     async def delivery_streams(request):
-        return web.json_response(delivery_service.pending(origin=delivery_origin(request),persona_id=request.query.get("persona_id")))
+        return web.json_response(delivery_service.pending(origin=delivery_origin(request),persona_id=bridge_persona(request,request.query.get('persona_id'))))
 
     async def delivery_stream(request):
-        return web.json_response(delivery_service.get(request.match_info["stream_id"],origin=delivery_origin(request)))
+        return web.json_response(delivery_service.get(request.match_info["stream_id"],origin=delivery_origin(request),persona_id=bridge_persona(request)))
+
+    async def qq_native_delivery(request):
+        if request['role'] != 'bridge':
+            raise web.HTTPForbidden()
+        bridge_persona(request)
+        from .qq_native_reply import QQNativeDelivery
+        from .expression_utterance_publication import SpeechPublication
+        queue = QQNativeDelivery(store,config,SpeechPublication(engine.expression.outlet))
+        value = await body(request)
+        operation = request.match_info['operation']
+        if operation == 'recall':
+            from .qq_recall_notice import apply
+            return web.json_response(apply(store,config,value))
+        if operation == 'next':
+            return web.json_response(queue.next(value['presenter']))
+        return web.json_response(queue.result(value))
 
     async def reply_parts(request):
         value=delivery_service.by_batch(request.match_info["reply_batch_id"])
@@ -296,6 +338,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         if request["role"]=="bridge":
             cfg=config.load()
             if value["channel"]!="qq" or value["origin"]!={"sender":cfg["owner_qq"],"bot":cfg["bot_qq"]}:raise web.HTTPForbidden()
+            bridge_persona(request,value['persona_id'])
         value["parts"]=[part for part in value["parts"] if part["reply_batch_id"]==request.match_info["reply_batch_id"]]
         return web.json_response(value)
 
@@ -306,7 +349,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         if request.match_info["part_id"] not in {part["id"] for part in batch["parts"] if part["reply_batch_id"]==request.match_info["reply_batch_id"]}:raise web.HTTPNotFound()
         origin=delivery_origin(request)
         return web.json_response(delivery_service.claim(stream_id,request.match_info["part_id"],value["expected_revision"],
-            value["operation_id"],persona_id=value.get("persona_id"),origin=origin,actor=request["role"],capabilities=value.get("capabilities"),sender=value.get('sender')))
+            value["operation_id"],persona_id=bridge_persona(request,value.get('persona_id')),origin=origin,actor=request["role"],capabilities=value.get("capabilities"),sender=value.get('sender')))
 
     async def delivery_result(request):
         value=await body(request);origin=delivery_origin(request);batch=delivery_service.by_batch(request.match_info["reply_batch_id"])
@@ -315,7 +358,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         stream_id=batch["id"]
         return web.json_response(delivery_service.result(stream_id,request.match_info["part_id"],
             value["claim_token"],value["state"],value["expected_revision"],value["operation_id"],
-            platform_message_id=value.get("platform_message_id"),error=value.get("error"),persona_id=value.get("persona_id"),
+            platform_message_id=value.get("platform_message_id"),error=value.get("error"),persona_id=bridge_persona(request,value.get('persona_id')),
             origin=origin,actor=request["role"],transport_done=value.get('transport_done',False)))
 
     async def delivery_resolve(request):
@@ -352,6 +395,34 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         service = engine.service
         if not isinstance(args, dict):
             raise RuntimeErrorBase("JSON object required")
+        if action == 'qq.native.memory_share':
+            from .qq_shared_memory import update
+            return web.json_response(update(store,config,**args))
+        if action == 'qq.native.context_recent':
+            from .qq_context_journal import configured_journal
+            journal = configured_journal(paths,config.load())
+            if not journal:
+                raise RuntimeErrorBase('qq_context_scope_invalid')
+            return web.json_response(journal.recent(**args))
+        if action in ('character.pack.sessions', 'character.pack.preview_export', 'character.pack.export',
+                      'character.pack.preview_import', 'character.pack.import'):
+            from .character_pack import CharacterPacks
+            from .organization import local_maintenance
+            packs = CharacterPacks(store)
+            if action in ('character.pack.preview_export', 'character.pack.export'):
+                if (action == 'character.pack.export') != (args.get('expected') is not None):
+                    raise RuntimeErrorBase('invalid_character_history_package')
+                handler = packs.export
+            else:
+                handler = {'character.pack.sessions': packs.sessions, 'character.pack.preview_import': packs.preview,
+                           'character.pack.import': packs.restore}[action]
+            return web.json_response(await local_maintenance(handler, **args))
+        if activation is not None and action == "desktop.activation.status":
+            return web.json_response(activation.status())
+        if activation is not None and action == "desktop.activation.clear":
+            return web.json_response(await activation.clear())
+        if activation is not None and action == "desktop.activation.verify":
+            return web.json_response(await activation.verify(store, **args))
         if action == 'desktop.main_reply.status':
             from .main_reply import status
             return web.json_response(status(config,config.load()))
@@ -390,6 +461,9 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         if action == "desktop.timeline.snapshot":
             from .workbench_timeline import page
             return web.json_response(await asyncio.to_thread(page,store,**args))
+        if action == 'desktop.message.position':
+            from .workbench_timeline import message_position
+            return web.json_response(await asyncio.to_thread(message_position, store, **args))
         if action == "desktop.retrieval.notes":
             from .workbench_timeline import retrieved_notes
             return web.json_response(await asyncio.to_thread(retrieved_notes,store,**args))
@@ -407,6 +481,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             applied=confirm(store,**args)
             ingress.schedule_committed()
             return web.json_response(applied)
+        if action == "desktop.browser.rename":
+            from .workbench_timeline import save_session_title
+            with store.connection(write=True) as db:
+                return web.json_response({"title":save_session_title(db,**args)})
         if action == "desktop.browser.show":
             from .workbench_timeline import selection
             return web.json_response(selection(store,**args))
@@ -424,7 +502,8 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             local={'list':imports.library.list,'status':imports.library.status,'evidence':imports.library.evidence,
                    'prepare':imports.library.prepare,'edit':imports.library.edit,'create':imports.create,
                    'card_preview':ordinary_preview,'card_status':imports.cards.status,'card_edit':imports.cards.edit,
-                   'card_create':imports.create_cards,'card_scene_status':imports.card_publisher.info,
+                   'card_create':imports.create_cards,'card_review':imports.card_publisher.review,
+                   'card_scene_status':imports.card_publisher.info,
                    'history_preview':imports.history.preview, 'history_commit':imports.history.commit,
                    'history_status':imports.history.status, 'history_update':imports.history.update,
                    'card_scene_enable':imports.card_publisher.enable,
@@ -475,6 +554,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             handlers.update({'knowledge.processing.policy.current':organization.processing.policy,
                 'knowledge.processing.policy.update':organization.processing.update_policy,
                 'knowledge.processing.show':organization.processing.show,'knowledge.general.update':organization.processing.enable_for_persona})
+            from .answer_knowledge import manage
+            handlers.update({'knowledge.filing.status':lambda:manage(store),
+                             'knowledge.filing.run_now':lambda:manage(store,manual=True),
+                             'knowledge.filing.update':lambda enabled,expected_revision:manage(store,enabled,expected_revision)})
             handlers.update({'knowledge.native.policy.current':organization.processing.native.policy,
                 'knowledge.native.policy.update':organization.processing.native.update,
                 'knowledge.native.authorization':organization.processing.native.authorization,
@@ -513,7 +596,13 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             return web.json_response(await asyncio.to_thread(handlers[action],**args))
         if action in ('context.preview','context.inspect'):
             return web.json_response(await asyncio.to_thread(getattr(engine.cognitive,action.split('.')[1]),**args))
-        search_handlers={"archive.search":archive_search.search,"archive.search-status":archive_search.status,
+        if action=='memory.recall.select':
+            return web.json_response(await memory_recall.select(**args))
+        search_handlers={"memory.claim.withdraw":memory_recall.withdraw_claim,
+                         "memory.recall.prepare":memory_recall.prepare,"memory.recall.resolve":memory_recall.resolve,
+                         "transcript.session":transcript.session,"transcript.read":transcript.read,"transcript.around":transcript.around,"transcript.clear":transcript.clear,
+                         "transcript.authorize-history":transcript.authorize_history,"transcript.withdraw":transcript.withdraw,
+                         "archive.search":archive_search.search,"archive.search-status":archive_search.status,
                          "archive.search-rebuild":archive_search.rebuild,"archive.working-set-preview":archive_search.preview}
         if action in search_handlers:
             # SQLite, tokenization and snapshot verification must not stall the
@@ -625,7 +714,8 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             return web.json_response(checked)
         if action.startswith('session.') and action not in ('session.select',):
             names={'current':sessions.current,'list':sessions.list,'show':sessions.show,'seal':sessions.seal,
-                   'reopen':sessions.reopen,'package':sessions.package,'replay':sessions.replay,'triggers':sessions.triggers,
+                   'reopen':sessions.reopen,'branch':sessions.branch,'activate_desktop':sessions.activate_desktop,
+                   'package':sessions.package,'replay':sessions.replay,'triggers':sessions.triggers,
                    'delivery.abandon':sessions.abandon_delivery,'organization.preview':session_organization.preview,
                    'organization.submit':session_organization.submit}
             name=action[len('session.'):]
@@ -675,7 +765,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             "persona.list": service.list_personas, "persona.show": service.show_persona,
             "persona.use": service.use_persona, "relationship.set": service.set_relationship,
             **{"persona."+name:getattr(PersonaManagement(store),name)
-               for name in ('inspect','clone','trash','restore')},
+               for name in ('inspect','clone','trash','restore','purge')},
             "relationship.show": service.show_relationship, "session.list": service.list_sessions,
             "session.show": service.show_session, "session.select": engine.session,
             "event.append": service.append_event,
@@ -700,6 +790,9 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         if action in ('character.index-status','character.index-prepare'):
             handler=engine.cognitive.characters.status if action.endswith('status') else engine.cognitive.characters.request_prepare
             return web.json_response(await asyncio.to_thread(handler,**args))
+        if action == 'persona.purge':
+            from .organization import local_maintenance
+            return web.json_response(await local_maintenance(handlers[action],**args))
         if action in ('character.update','character.restore','character.import'):
             return web.json_response(await asyncio.to_thread(handlers[action],**args))
         return web.json_response(handlers[action](**args))
@@ -746,6 +839,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     app.router.add_post("/v2/batches/{id}/{action:seal|resume|cancel|confirm}",batch_action)
     app.router.add_get("/v2/delivery/streams",delivery_streams)
     app.router.add_get("/v2/delivery/streams/{stream_id}",delivery_stream)
+    app.router.add_post('/v2/qq-native/{operation:next|result|recall}',qq_native_delivery)
     app.router.add_get("/v2/replies/{reply_batch_id}/parts",reply_parts)
     app.router.add_post("/v2/replies/{reply_batch_id}/parts/{part_id}/claim",delivery_claim)
     app.router.add_post("/v2/replies/{reply_batch_id}/parts/{part_id}/result",delivery_result)
@@ -780,6 +874,9 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             await asyncio.sleep(5)
 
     async def startup(_):
+        from .temporary_search import sweep
+        while await asyncio.to_thread(sweep,paths.home):
+            pass
         from .call_limits import draining as quota_draining
         quota_draining(store,False)
         from .call_limits import recover as recover_quota_waits
@@ -845,10 +942,13 @@ def pending_deliveries(store, delivery=None):
 
 
 async def serve(paths):
+    from .desktop_activation import DesktopActivation, current
     lock = InstanceLock(paths.home / "runtime" / "service.lock")
+    activation = DesktopActivation(ConfigStore(paths))
+    scope = current.set(activation)
     try:
         setup(paths, "service")
-        app = create_app(paths)
+        app = create_app(paths, activation=activation)
         runner = web.AppRunner(app, access_log=None, shutdown_timeout=65)
         await runner.setup()
         try:
@@ -857,4 +957,5 @@ async def serve(paths):
         finally:
             await runner.cleanup()
     finally:
+        current.reset(scope)
         lock.close()

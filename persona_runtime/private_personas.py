@@ -76,7 +76,7 @@ class PrivatePersonas:
         from .models import PersonaSpec
         raw=Path(package_path).read_bytes();archive=Path(archive_path).read_bytes()
         value=json.loads(raw.decode('utf-8-sig'))
-        if set(value)!={'format','persona_spec','character'} or value['format']!='pcar_character_v1':
+        if set(value)!={'format','persona_spec','character'} or value['format']!='pcar_character_06':
             raise RuntimeErrorBase('invalid_character_package')
         PersonaSpec.from_dict(value['persona_spec']);validate_character(value['character'])
         if not isinstance(relationship,str) or not relationship.strip():raise RuntimeErrorBase('private_relationship_required')
@@ -276,7 +276,7 @@ class PrivatePersonas:
         archive=safe(self.root/private_id/'source-archive.md',self.root)
         if sha(archive.read_bytes())!=record['archive_sha256']:raise RuntimeErrorBase('private_original_changed')
         if not pid:raise RuntimeErrorBase('private_persona_not_imported')
-        actual={'format':'pcar_character_v1','persona_spec':RuntimeService(store).show_persona(pid)['spec'],
+        actual={'format':'pcar_character_06','persona_spec':RuntimeService(store).show_persona(pid)['spec'],
             'character':CharacterService(store).current(pid)['data']}
         with store.connection() as db:relationship=head(db,pid,'relationship')['data']['description']
         ok=canonical(actual)==record['literary_sha256'] and canonical(relationship)==record['relationship_sha256']

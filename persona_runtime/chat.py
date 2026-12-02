@@ -71,6 +71,8 @@ class ChatCompletionsClient:
         except (OSError,TimeoutError):return False
 
     async def complete(self, model, messages):
+        from .desktop_activation import admit, unauthorized
+        admit()
         if '_native_web_profile' in model:
             from .deepseek_native_transport import DeepSeekNativeClient
             return await DeepSeekNativeClient(ssl_context=self.ssl_context).complete(model,messages)
@@ -97,6 +99,9 @@ class ChatCompletionsClient:
             payload,wire=build_request(model,messages);url=endpoint(model)
         except ValueError as error:
             raise ModelError(str(error)) from None
+        if '_qq_writer_system_sha256' in model:
+            from .role_authority import check_system
+            check_system(payload.get('messages'),model['_qq_writer_system_sha256'])
         # One configured end-to-end budget. A hidden shorter connection cap
         # used to fail 60-second requests after five seconds of DNS/TLS work.
         budget = request_timeout(model)
@@ -145,6 +150,8 @@ class ChatCompletionsClient:
                                        headers=headers, json=payload, allow_redirects=False, proxy=proxy) as response:
                     transport.update(phase='reading_body', response_headers_received=True)
                     if response.status != 200:
+                        if response.status == 401:
+                            unauthorized(model)
                         details={**diagnostic(),'http_status':response.status}
                         if hydrogen and response.status==429:
                             from .main_reply import retry_not_before
@@ -182,7 +189,11 @@ class ChatCompletionsClient:
                         message = choice['message']
                         diagnostics.update(response_metadata(data,openrouter=True),
                                            reasoning_present=any(bool(message.get(k)) for k in ('reasoning','reasoning_details','reasoning_content')))
-                        code = ('provider_unexpected_response_model' if data.get('model')!=model['name'] else
+                        from .main_reply import RESPONSE_MODELS
+                        if data.get('model') not in RESPONSE_MODELS[model['name']]:
+                            from .provider_compat import unexpected_model_metadata
+                            diagnostics.update(unexpected_model_metadata(data.get('model')))
+                        code = ('provider_unexpected_response_model' if data.get('model') not in RESPONSE_MODELS[model['name']] else
                                 'provider_tool_call_not_supported' if message.get('tool_calls') or message.get('function_call')
                                 or finish in ('tool_calls','function_call') else
                                 {'length':'provider_output_truncated','content_filter':'provider_content_filtered',
@@ -243,6 +254,9 @@ def recall(query, memories):
 class ChatEngine:
     def __init__(self, store, config, client=None, *, assist_admission=None, live_admission=None, dialogue_pipeline=None, generation_audit_sink=None, generation_executor=None, expression_runtime=None, dialogue_generation=None, private_reply_transport=None, private_chat_providers=None):
         self.store, self.config = store, config
+        from .ordinary_providers import ReviewedPrivateChatProviders
+        self.requires_direct_route = client is None and (private_chat_providers is None or
+                                                          isinstance(private_chat_providers,ReviewedPrivateChatProviders))
         self.generation_audit_sink = generation_audit_sink
         self.generation_executor = generation_executor
         self.dialogue_pipeline = dialogue_pipeline
@@ -383,7 +397,12 @@ class ChatEngine:
             raise RuntimeErrorBase('use_session_service_for_new_session')
         return select(conn,persona_id,channel,session_id,origin)
 
-    def session(self, channel="desktop", session_id=None, fresh=False, persona_id=None):
+    def session(self, channel="desktop", session_id=None, fresh=False, persona_id=None, title=None):
+        if title is not None:
+            from .workbench_timeline import session_title, save_session_title
+            if channel!="desktop" or not fresh:
+                raise RuntimeErrorBase("invalid_session_title")
+            title=session_title(title)
         from .sessions import SessionService
         if channel not in ('desktop','qq'):raise RuntimeErrorBase('Unsupported channel')
         cfg=self.config.load();origin={'bot':cfg['bot_qq'],'sender':cfg['owner_qq']} if channel=='qq' else None
@@ -399,18 +418,38 @@ class ChatEngine:
                 if result['state']!='sealed':raise RuntimeErrorBase('session_has_pending_work')
             session_id=None
         with self.store.connection(write=True) as conn:
-            return {'session_id':self._session(conn,pid,channel,session_id,origin=origin),'persona_id':pid,'channel':channel}
+            sid=self._session(conn,pid,channel,session_id,origin=origin)
+            if title:
+                save_session_title(conn,pid,sid,title)
+            return {'session_id':sid,'persona_id':pid,'channel':channel}
 
     def desktop_sessions(self):
+        from .workbench_timeline import SESSION_TITLES
         with self.store.connection() as conn:
             persona_id = self.service._persona(conn)["id"]
             return [dict(row) for row in conn.execute(
-                "SELECT s.* FROM sessions s WHERE s.persona_id=? AND s.user_id=? "
+                "SELECT s.*,json_extract(n.value,'$') AS title FROM sessions s "
+                "LEFT JOIN knowledge_control n ON n.key = ? || s.id "
+                "WHERE s.persona_id=? AND s.user_id=? "
                 "AND NOT EXISTS (SELECT 1 FROM turns t WHERE t.session_id=s.id AND t.channel='qq') "
                 "AND NOT EXISTS (SELECT 1 FROM channel_sessions c WHERE c.session_id=s.id AND c.channel='qq') "
-                "ORDER BY s.created_at", (persona_id, LOCAL_USER_ID))]
+                "ORDER BY s.created_at", (SESSION_TITLES, persona_id, LOCAL_USER_ID))]
+
+    def require_direct_persona(self, channel, persona_id, roleplay, *, qq_scope=None):
+        if not self.requires_direct_route:
+            return
+        provider=self.private_reply.ordinary.providers
+        if (roleplay or not provider or persona_id not in provider.bundle['scope']['personas']):
+            raise RuntimeErrorBase('direct_reply_assembly_required')
+        if qq_scope is None:
+            provider.check_channel(channel)
+        else:
+            provider.check_channel(channel,qq_scope=qq_scope)
 
     async def submit(self, channel, text, request_id, session_id=None, *, test=False, origin=None, persona_id=None, test_reply_mode=None, public_task=None, lookup_span=None, long_requested=False):
+        provider=self.private_reply.ordinary.providers
+        if getattr(provider,"check_channel",None):
+            provider.check_channel(channel)
         from .local_repair import require_open
         require_open(self.store.paths)
         from .migration import ensure_cloud_ready
@@ -442,6 +481,10 @@ class ChatEngine:
         if channel=='qq':
             from .qq_testing import QQTesting
             QQTesting(self.store.paths).check_runtime((origin or {}).get('sender',self.config.load()['owner_qq']))
+            if (self.store.paths.home/'private/qq-full-local-required.json').is_file():
+                raise RuntimeErrorBase('qq_full_local_route_not_ready')
+            if (self.store.paths.home / 'private/qq-native-reply.json').is_file():
+                raise RuntimeErrorBase('qq_native_ingress_v2_required')
         source_key = channel + ":" + request_id
         with self.store.connection(write=True) as conn:
             if conn.execute("SELECT 1 FROM ingress_receipts WHERE channel=? AND request_id=?",(channel,request_id)).fetchone():
@@ -462,7 +505,18 @@ class ChatEngine:
                                  or (origin is not None and previous["origin"] != origin)):
                     raise RuntimeErrorBase("submission_conflict")
                 return previous
-            persona_id = None if test else self.service._persona(conn, persona_id)["id"]
+            person = None if test else self.service._persona(conn, persona_id)
+            persona_id = person["id"] if person else None
+            from .models import ROLEPLAY
+            from .roleplay import TURN_MODE, admit as admit_roleplay
+            roleplay = bool(person and person["spec"].get("chat_mode") == ROLEPLAY)
+            if not test:
+                self.require_direct_persona(channel,person['id'],roleplay)
+                if self.requires_direct_route and channel=='qq':
+                    raise RuntimeErrorBase('direct_qq_durable_ingress_required')
+            if roleplay:
+                admit_roleplay(self.store.paths, channel, self.config.load()["model"],
+                               public_lookup=public_task is not None or lookup_span is not None)
             if channel=='qq':
                 from .expression_utterance import require_supported_channel
                 require_supported_channel(conn,persona_id,channel)
@@ -474,6 +528,10 @@ class ChatEngine:
                 raise RuntimeErrorBase("queue_full")
             if not test:
                 session_id = self._session(conn, persona_id, channel, session_id, origin=origin or ({'bot':self.config.load()['bot_qq'],'sender':self.config.load()['owner_qq']} if channel=='qq' else None))
+            if not test and channel=='desktop':
+                from .import_history_service import must_prepare
+                if must_prepare(conn,session_id):
+                    raise RuntimeErrorBase('history_preparation_pending')
             event_id = None if test else identifier()
             if event_id:
                 conn.execute("INSERT INTO events (id,session_id,persona_id,user_id,role,text,created_at) "
@@ -502,16 +560,16 @@ class ChatEngine:
                 from .character import head as character_head
                 conn.execute('UPDATE turns SET character_snapshot=? WHERE id=?',(json.dumps(character_head(conn,persona_id),ensure_ascii=False),turn_id))
                 from .context_policy import current as context_policy
-                accepted_context=context_policy(conn,persona_id,channel,self.store)
+                accepted_context=dict(TURN_MODE) if roleplay else context_policy(conn,persona_id,channel,self.store)
                 from .scene_policy import KEY as SCENE_KEY
                 from .private_reply_entry import selected, bind
-                candidate_route = channel=='desktop' and selected(conn,self.config.load()['instance_id'],persona_id)
+                candidate_route = not roleplay and channel=='desktop' and selected(conn,self.config.load()['instance_id'],persona_id)
                 if candidate_route:
                     bind(conn,turn_id,self.config.load()['instance_id'],candidate_route)
                 if channel=='desktop':
                     from .desktop_turn_retry import admission_scope
                     from .main_reply import admit, MARKER
-                    if accepted_writer := admit(self.config,self.config.load(),candidate_route):
+                    if not roleplay and (accepted_writer := admit(self.config,self.config.load(),candidate_route)):
                         model[MARKER] = accepted_writer
                         conn.execute('UPDATE turns SET model_snapshot=? WHERE id=?',(json.dumps(model),turn_id))
                     conn.execute('INSERT INTO desktop_turn_checkpoints VALUES(?,?)',
@@ -566,8 +624,10 @@ class ChatEngine:
         value.pop('character_snapshot',None)
         value["origin"] = json.loads(value.pop("origin_json"))
         value["usage"] = json.loads(value.pop("usage_json")) if row["usage_json"] else None
+        from .chat_record_store import ready
+        ready(conn)
         for field, output in (("user_event_id", "text"), ("reply_event_id", "reply")):
-            event = conn.execute("SELECT text FROM events WHERE id=?", (value[field],)).fetchone()
+            event = conn.execute("SELECT text FROM temp.chat_history_events WHERE id=?", (value[field],)).fetchone()
             value[output] = event[0] if event else None
         from .turn_input import input_text, load_turn_input
         if value.get("input_batch_id"):
@@ -598,8 +658,10 @@ class ChatEngine:
             value['reply_batch']=batch
         else:value['reply_batch']=None
         from .presentation import batch_view
+        from .models import ROLEPLAY, persona_chat_mode
+        roleplay = persona_chat_mode(conn, row["persona_id"]) == ROLEPLAY
         value['display_reply'],value['presentation']=batch_view(value['reply'],
-            value['reply_batch']['segments'] if value['reply_batch'] else None,historical=True)
+            value['reply_batch']['segments'] if value['reply_batch'] else None, historical=True, preserve=roleplay)
         from .chat_display import read as read_display
         value['display_messages']=read_display(conn,reply_batch['id']) if reply_batch else []
         if value['display_messages']:
@@ -827,8 +889,15 @@ class ChatEngine:
                 self.expression.settle_prior(latest)
                 with self.store.connection() as conn:
                     accepted_turn=dict(conn.execute('SELECT * FROM turns WHERE id=?',(turn_id,)).fetchone())
+                from .models import ROLEPLAY, persona_chat_mode
+                from .roleplay import is_turn, prepare as prepare_story
+                with self.store.connection() as conn:
+                    roleplay = persona_chat_mode(conn, accepted_turn["persona_id"]) == ROLEPLAY
+                if roleplay and not is_turn(accepted_turn):
+                    raise ModelError("roleplay_snapshot_invalid")
                 from .companion import read as companion_read
                 companion=companion_read(accepted_turn)
+                pro_test = json.loads(accepted_turn.get('context_policy_snapshot') or '{}').get('qq_pro_test')
                 from .scene_policy import frozen as scene_frozen
                 from .import_style import frozen as import_frozen, validate as validate_import
                 scene_on = bool(scene_frozen(accepted_turn) or import_frozen(accepted_turn))
@@ -847,15 +916,20 @@ class ChatEngine:
                         phase = "custom_pipeline" if self.dialogue_pipeline else "preparing"
                         desktop_recovery.transition(conn, accepted_turn, self.desktop_owner, phase)
                 with self.store.connection() as conn:
+                    from .quote_context import in_batch as has_quote
+                    quoted = has_quote(conn, accepted_turn.get('input_batch_id'))
                     retry_input = conn.execute('''SELECT p.prepared_json FROM desktop_retry_preparation p
                         JOIN desktop_stage_attempts a ON p.turn_id=a.turn_id WHERE p.turn_id=? AND a.stage='generation'
                         AND a.operation IS NOT NULL LIMIT 1''',(turn_id,)).fetchone() if accepted_turn['channel']=='desktop' else None
                 if retry_input:
                     prepared=json.loads(retry_input[0])
                     prepared["manifest"]["context_id"]=identifier()
+                elif roleplay:
+                    with self.store.connection() as conn:
+                        prepared=prepare_story(self,conn,accepted_turn)
                 elif self.dialogue_pipeline is not None:
                     prepared=await self.dialogue_pipeline.prepare(self,turn_id)
-                elif companion and companion['mode']=='minimal':
+                elif pro_test or quoted or companion and companion['mode']=='minimal':
                     prepared=await self._prepare_context(turn_id)
                 else:
                     selection=await self.selector.prepare(turn_id)
@@ -867,15 +941,16 @@ class ChatEngine:
                         return
                     model = json.loads(turn["model_snapshot"])
                     from .private_personas import guard_cloud_dispatch
-                    direct_on=self.direct.generation.enabled(conn,turn_id)
+                    direct_on=not roleplay and self.direct.generation.enabled(conn,turn_id)
                     if import_frozen(turn) and direct_on:
                         raise ModelError('import_style_route_conflict')
                     if not direct_on:guard_cloud_dispatch(self.store,turn['persona_id'],'main',model)
-                    prepared=self.cognitive.finalize(conn,turn,prepared)
+                    if not roleplay:
+                        prepared=self.cognitive.finalize(conn,turn,prepared)
                     from .expression_runtime import enabled as expression_enabled
-                    expression_on=not direct_on and expression_enabled(conn,turn_id)
+                    expression_on=not roleplay and not direct_on and expression_enabled(conn,turn_id)
                     if expression_on and import_frozen(turn):raise ModelError('import_style_route_conflict')
-                    if prepared["details"].get("import_history_sources") and not (scene_on or expression_on or direct_on):
+                    if prepared["details"].get("import_history_sources") and not (roleplay or scene_on or expression_on or direct_on):
                         from .tk_notice import required as visible_desktop
                         if visible_desktop(conn,turn):
                             origin = json.loads(turn.get("origin_json") or "null") or {}
@@ -965,6 +1040,16 @@ class ChatEngine:
                                 raise ModelError("desktop_owner_changed")
                         from .private_personas import guard_cloud_dispatch
                         guard_cloud_dispatch(self.store,turn['persona_id'],'main',model)
+                        if pro_test:
+                            from .qq_native_reply import pro_test as check_pro_scope
+                            from . import session_privacy
+                            cfg = self.config.load()
+                            if (not check_pro_scope(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
+                                    or model != cfg['model'] and any(model.get(k)!=cfg['model'].get(k)
+                                         for k in ('base_url','name','encrypted_key'))
+                                    or not session_privacy.current(conn,self.config,cfg,turn['persona_id'],turn['session_id'],
+                                                                  session_privacy.recipients(self.config,cfg))['enabled']):
+                                raise ModelError('qq_pro_test_scope_changed')
                         if scene_on:
                             if state['attempts'] or state['prior_failures']:
                                 raise ModelError('scene_first_attempt_only')
@@ -972,7 +1057,8 @@ class ChatEngine:
                             validate_import(self.store,conn,current,prepared['details'].get('import_style'))
                             from .expression_sources import validate
                             validate(self.store,conn,current,expression_context)
-                        fresh=self.cognitive.finalize(conn,current,prepared)
+                        fresh=(prepare_story(self,conn,current) if roleplay
+                               else self.cognitive.finalize(conn,current,prepared))
                         if fresh['messages']!=messages:raise ModelError('generation_retry_sources_changed')
                         if study is not None:
                             if state['attempts'] or state['prior_failures']:raise ModelError('style_study_first_attempt_only')
@@ -1153,7 +1239,9 @@ class ChatEngine:
         reply=reply_batch.text
         from dataclasses import asdict
         from .presentation import batch_view
-        visible_text, presentation=batch_view(reply,[asdict(s) for s in reply_batch.segments])
+        from .roleplay import is_turn
+        roleplay = is_turn(turn)
+        visible_text, presentation=batch_view(reply,[asdict(s) for s in reply_batch.segments], preserve=roleplay)
         from .chat_display import enabled, plan as display_plan, persist as persist_display
         display_messages=display_plan([asdict(s) for s in reply_batch.segments],turn.get('expression_snapshot')) if enabled(turn.get('expression_snapshot'),reply_batch.mode) else []
         if display_messages:
@@ -1161,7 +1249,7 @@ class ChatEngine:
             presentation['display_count']=len(display_messages)
             presentation['planned_wait_ms']=sum(m['wait_ms'] for m in display_messages)
             visible_text = '\n\n'.join(item['text'] for item in display_messages)
-        if turn["channel"] == "desktop":
+        if turn["channel"] == "desktop" and not roleplay:
             from .bubble_limits import save_display_boundaries
             save_display_boundaries(visible_text, presentation)
         with self.store.connection(write=True) as conn:

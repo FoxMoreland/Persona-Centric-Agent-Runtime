@@ -12,7 +12,7 @@ from .character_selector_protocol import messages, parse_output, apply_selection
 from .config import SELECTOR_TIMEOUT_MAX
 from .memory_policy import project_capacity_used
 from .models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
-from .turn_input import load_turn_input
+from .turn_input import speaking_members
 
 
 def probe_material(model):
@@ -158,7 +158,7 @@ class SelectorService:
                             from .history_context import references_allowed
                             if not references_allowed(conn,current,model):
                                 raise SemanticFailure('selector_reference_provider_changed')
-                        members=[m['text'] for m in load_turn_input(conn,current)]
+                        members=speaking_members(conn,current)
                         if messages(pool,members,refs,limit,model['max_input_chars'],prompt_version=prompt_version)!=payload:
                             raise RuntimeErrorBase('selector_retry_sources_changed')
                     from .call_limits import granted,turn_scope as quota_turn,CallLimitPending
@@ -214,7 +214,8 @@ class SelectorService:
             if version is None:return None
             from .references import prepare
             references,_=prepare(conn,turn)
-            members=[m['text'] for m in load_turn_input(conn,turn)]
+            spoken_members=speaking_members(conn,turn)
+            members=[m['text'] for m in spoken_members]
         limit=2 if (turn.get('reply_mode_snapshot') or 'legacy_full')=='legacy_full' else 4
         scenarios=[s['act'] for s in resolve_behavior('\n\n'.join(members))['signals']] if limit==4 else []
         fallback=select_context(version,'\n\n'.join(members),members=members,scenario=scenarios,example_limit=limit)
@@ -236,10 +237,10 @@ class SelectorService:
         try:
             model=json.loads(turn.get('selector_model_snapshot') or '{}')
             if not model.get('enabled') or not model.get('base_url') or not model.get('name'):raise SemanticFailure('selector_not_configured')
-            pool=await asyncio.wait_for(asyncio.to_thread(self.characters.local_pool,version,policy,members,scenarios),timeout=1)
+            pool=await asyncio.wait_for(asyncio.to_thread(self.characters.local_pool,version,policy,spoken_members,scenarios),timeout=1)
             if not any(pool['payload']['roots'].values()):raise SemanticFailure('no_candidates')
             prompt_version=policy['selector_contract']['prompt']
-            payload=messages(pool,members,references,limit,model['max_input_chars'],prompt_version=prompt_version)
+            payload=messages(pool,spoken_members,references,limit,model['max_input_chars'],prompt_version=prompt_version)
             with self.store.connection() as conn:
                 previous=conn.execute("""SELECT * FROM character_selection_attempts WHERE turn_id=?
                                          AND execution_revision=? AND status='completed'""",

@@ -5,7 +5,6 @@ import re
 import sqlite3
 
 from . import local_knowledge as knowledge
-from . import knowledge_coverage as coverage
 from . import semantic_knowledge as semantic
 from . import lookup_target, research_contract
 from .archive import encoded, fingerprint
@@ -131,6 +130,7 @@ def pinned_research_passages(db,turn,base,question,ids,resolution):
 async def decide(flow,turn,base,material,target):
     from .private_lookup import NO_QUERY, _basis, enabled, projection, previous_reply, refers_back
     from . import single_retrieval
+    from . import three_way_route
     tid=turn['id']
     vector=getattr(flow.providers,'semantic_lookup',True)
     with flow.store.connection() as db:
@@ -138,9 +138,10 @@ async def decide(flow,turn,base,material,target):
         current_messages=[material['catalog'][eid]['text'] for eid in material['current']]
         local_only=knowledge.local_only(question) or any(knowledge.local_only(text) for text in current_messages)
         web_declined=any(NO_QUERY.search(text) for text in current_messages)
-        permitted=knowledge.enabled(db,turn['persona_id'])
+        permitted=knowledge.enabled(db,turn['persona_id'],turn['channel'])
         contextual = lookup_target.enrolled(db,tid,flow.providers)
         single=single_retrieval.enrolled(db,tid)
+        typed=three_way_route.enrolled(db,tid)
         contract=research_contract.active(db,tid)
         target_version = lookup_target.frozen_version(db,tid)
         automatic = contextual and target_version in lookup_target.AUTOMATIC_VERSIONS
@@ -151,8 +152,15 @@ async def decide(flow,turn,base,material,target):
             for eid in material['current'])
     choice='none'
     continuation=None
-    if target!='wait' and permitted and (not NO_QUERY.search(question) or local_only):
-        state={'target':target,'question':question}
+    if typed and target!='wait':
+        queries=await three_way_route.decide(flow,turn,base,material,target)
+        if queries and permitted and not base.get('knowledge_disabled'):
+            return await single_retrieval.decide(flow,turn,base,material,target,not local_only and not web_declined)
+    elif target!='wait' and permitted and (not NO_QUERY.search(question) or local_only):
+        from .message_origin import spoken
+        current=[target] if target in material['current'] else material['current']
+        state={'target':target,'question':question,
+               'question_messages':[spoken(material['catalog'][eid],role='user') for eid in current]}
         referent=previous_reply(material) if refers_back(question) else ''
         if vector and not single:
             continuation=await _research_continuation(flow,turn,target,base,question,material)
@@ -160,6 +168,10 @@ async def decide(flow,turn,base,material,target):
                 referent=continuation[1]
         if referent:
             state['previous_reply']=referent
+            previous=next((material['catalog'][eid] for eid in reversed(material['previous_exchange'])
+                           if material['catalog'][eid]['role'] in ('assistant','persona')),None)
+            if previous and previous['text'][:300]==referent:
+                state['previous_reply_origin']=spoken(previous)['message_origin']
         if contextual:
             with flow.store.connection() as db:
                 catalogue = lookup_target.packet(db,turn,material,target,base['consent'])
@@ -172,239 +184,17 @@ async def decide(flow,turn,base,material,target):
             choice=await flow.choice(tid,0,'J4',state,('retrieve','none'),base,material)
     if single and choice=='retrieve':
         return await single_retrieval.decide(flow,turn,base,material,target,not local_only and not web_declined)
-    partial=False
-    need=None
-    assessment=None
-    outcome='not_requested' if permitted else 'disabled'
-    facts=[]
-    selected=None
-    local_query=question
-    resolution = None
-    retrieve=choice=='retrieve'
-    web_requested=retrieve and not local_only and not web_declined
-    if web_requested and public_lookup:
-        resolution = await lookup_target.resolve(flow,turn,base,material,target,catalogue)
-        if resolution.get('task'):
-            local_query = resolution['task']['question']
-    versioned=getattr(flow.providers,'knowledge_revisions',False)
-    structured=getattr(flow.providers,'structured_study',False)
-    coverage_id=None
-    plan=None
-    chosen_context=None
-    # A saved manual request retains its refresh behavior. Ordinary v4 sends assess local evidence first.
-    refresh=not local_only and (explicit_search or target_version!=lookup_target.QUOTED_TARGET_VERSION and (
-        knowledge._REFRESH.search(question) or resolution and knowledge._REFRESH.search(local_query)))
-    read_base=base|{'versioned_knowledge':versioned}
-    def lookup(db,text,*,learn=False):
-        outcome,items=knowledge.search(db,turn['persona_id'],turn['session_id'],base['consent'],text,instance=base['instance'],versioned=versioned,alternatives=True)
-        match=False
-        if structured and outcome not in ('disabled','refresh_requested'):
-            items={f['id']:f for f in items}
-            for f in coverage.warm_candidates(db,turn,read_base,text):
-                items.setdefault(f['id'],f)
-            if items:return 'hit',list(items.values())[:8],'coverage'
-        if getattr(flow.providers,'study_enabled',False):
-            from .knowledge_study import previous_answer,related_facts,preferred_dates
-            if not items:
-                items=previous_answer(db,turn,read_base,text,outcome)
-                if items:match='exact'
-                else:
-                    items=related_facts(db,turn,read_base,text,outcome)
-                    if items:match='topic'
-            if items:
-                preferred=preferred_dates(db,turn,read_base,text,items,learn=learn)
-                if learn and preferred!=items:
-                    # New date evidence can change a fallback into a direct FTS hit.
-                    return lookup(db,text)
-                items=preferred
-                outcome='hit'
-        return outcome,items,match
-    if not contract and resolution and resolution['status'] in ('ambiguous','invalid'):
-        outcome='insufficient'
-    elif retrieve and vector:
-        with flow.store.connection(write=True) as db:
-            previous=preceding_context(db,turn,target,base['consent'])
-            if not refresh:
-                semantic.import_prior_sources(db,turn,base)
-            candidates=[] if refresh else research_passages(db,turn,base,local_query,resolution=resolution)
-            if resolution:
-                candidates=lookup_target.current_enough(candidates,resolution)
-            will_need_index=not candidates and web_requested and enabled(db,turn['persona_id'])
-        anchors=[]
-        if not resolution and continuation and previous and continuation[0]==previous[0]:
-            verified={f['id']:semantic.public_material(f) for f in candidates}
-            anchors=[f for f in continuation[2][:1] if verified.get(f['id'])==f]
-        if not resolution and previous and previous[1] and previous[1]!=question and (anchors or previous[2] or refers_back(question) or candidates and
-                await asyncio.to_thread(semantic.related_questions,flow.store.paths,question,previous[1])):
-            chosen_context=[previous[0],fingerprint(previous[1])]
-            local_query=question+'\n'+previous[1]
-        if will_need_index:
-            await asyncio.to_thread(semantic.require_encoder,flow.store.paths)
-        facts=await asyncio.to_thread(semantic.rank,flow.store.paths,local_query,candidates)
-        if not contract and candidates and getattr(flow.providers,'public_lookup_version',None) and contextual:
-            from . import public_lookup, public_lookup_study
-            with flow.store.connection() as db:
-                enrolled=public_lookup.active(db,tid)
-                linked=public_lookup_study.linked_passages(db,resolution) if enrolled else set()
-            if enrolled:
-                ranked_ids={f['id'] for f in facts}
-                extra=[r for r in candidates if r['id'] in linked and r['id'] not in ranked_ids]
-                if extra:
-                    prior=await asyncio.to_thread(semantic.rank,flow.store.paths,local_query,extra,minimum_score=-1.0)
-                    facts=(facts+prior)[:semantic.PASSAGE_LIMIT]
-                def verify(db):
-                    if resolution:
-                        lookup_target.validate(db,turn,base['consent'],resolution)
-                    if semantic.pinned(db,turn,base,local_query,[f['id'] for f in facts])!=facts:
-                        raise RuntimeErrorBase('private_reply_source_changed')
-                facts,checks=await public_lookup_study.supported(flow,turn,base,material,local_query,facts,'local',verify)
-                partial=bool(facts) and not any(c['result']=='complete' for c in checks)
-        if anchors:
-            identities={(f['url'],f['text']) for f in anchors}
-            facts=(anchors+[f for f in facts if (f['url'],f['text']) not in identities])[:semantic.PASSAGE_LIMIT]
-        outcome='partial' if partial else 'hit' if facts else 'refresh_requested' if refresh else 'miss'
-        if contract:
-            need,assessment,facts=await assess_read(flow,turn,base,material,target,local_query,resolution,facts,
-                                                  chosen_context,question)
-            outcome={'complete':'hit','partial':'partial','unconfirmed':'coverage_unconfirmed',
-                     'insufficient':'insufficient' if candidates else outcome}[assessment['outcome']]
-    elif retrieve:
-        with flow.store.connection(write=True) as db:
-            local_query=resolved_query(db,turn,target,question,base['consent'],base['instance'],versioned=versioned)
-            outcome,facts,query_bound=lookup(db,local_query,learn=True)
-            if structured:
-                plan=coverage.warm_plan(db,turn,local_query,facts)
-        from .knowledge_study import asks_date_and_place,forward_question,selection_groups
-        study=getattr(flow.providers,'study_enabled',False)
-        need_pair=study and (asks_date_and_place(local_query) or forward_question(local_query))
-        if structured and facts:
-            selected,coverage_id=await coverage.select(flow,turn,base,material,local_query,facts,plan,'local')
-        elif query_bound=='topic' or len(facts)>1 or (facts and (facts[0]['qualifications'] or need_pair)):
-            groups={f'fact/{i}':[fact] for i,fact in enumerate(facts)}
-            if study:
-                groups=selection_groups(facts,local_query)
-                if query_bound=='exact' and len(facts)==2 and 'first_pair' in groups:groups={'first_pair':groups['first_pair']}
-            groups['insufficient']=[]
-            selected=[]
-            if len(groups)>1:
-                option=await flow.choice(tid,0,'J5',{'target':target,'question':question,'options':groups,'repair':None},
-                                         tuple(groups),base,material,receipt_node='local.J5')
-                selected=groups[option]
-    elif vector and continuation and not refresh:
-        facts=continuation[2]
-        outcome='continued'
-    elif vector and contract and permitted and target!='wait' and not refresh and (not web_declined or local_only):
-        from .persona_world_topics import referenced_passages
-        with flow.store.connection() as db:
-            referenced=referenced_passages(db,turn,base,question)
-        if referenced:
-            ranked=await asyncio.to_thread(semantic.rank,flow.store.paths,question,referenced)
-            if ranked:
-                linked_need,assessment,facts=await assess_read(flow,turn,base,material,target,question,None,
-                    ranked,None,question,world_reference=True)
-                if facts:
-                    need=linked_need
-                    outcome='continued'
+    if not single or choice!='none':
+        raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
     with flow.store.connection(write=True) as db:
         _,live,actual=flow._snapshot(db,tid)
         if live!=base or actual!=material:
             raise RuntimeErrorBase('private_lookup_scope_changed')
-        if need:
-            research_contract.freeze_request(db,tid,need)
-        if resolution:
-            lookup_target.validate(db,turn,base['consent'],resolution)
-            db.execute('INSERT INTO knowledge_control VALUES(?,?)',(lookup_target.PREFIX+tid,encoded(resolution)))
-        if vector and (retrieve or outcome=='continued'):
-            if chosen_context:
-                previous=preceding_context(db,turn,target,base['consent'])
-                if not previous or chosen_context!=[previous[0],fingerprint(previous[1])]:
-                    raise RuntimeErrorBase('private_reply_source_changed')
-                db.execute('INSERT INTO knowledge_control VALUES(?,?)',('private.semantic.context.'+tid,encoded(chosen_context)))
-            if outcome=='continued' and not (need and need.get('world_reference')):
-                previous=preceding_context(db,turn,target,base['consent'])
-                if not previous or not previous[1] or previous[0]!=continuation[0]:
-                    raise RuntimeErrorBase('private_reply_source_changed')
-                db.execute('INSERT INTO knowledge_control VALUES(?,?)',
-                           ('private.semantic.continued.'+tid,encoded([previous[0],fingerprint(previous[1])])))
-            if facts and pinned_research_passages(db,turn,base,local_query if resolution else question,
-                                                 [f['id'] for f in facts],resolution)!=facts:
-                raise RuntimeErrorBase('private_reply_source_changed')
-        elif retrieve:
-            current_query=resolved_query(db,turn,target,question,base['consent'],base['instance'],versioned=versioned)
-            current=lookup(db,current_query)
-            if (current_query!=local_query or current!=(outcome,facts,query_bound)
-                    or structured and plan!=coverage.warm_plan(db,turn,current_query,current[1])):
-                raise RuntimeErrorBase('private_reply_source_changed')
-        selection_id=None
-        if selected is not None:
-            choice_receipt=db.execute("""SELECT attempt_id FROM private_reply_nodes WHERE turn_id=? AND
-                node='local.J5' AND draft=0 AND state='received'""",(tid,)).fetchone()
-            selection_id=coverage_id or (choice_receipt[0] if choice_receipt else None)
-            facts=selected
-            if not facts:outcome='insufficient'
-        task=None
-        origin=None
-        state='none'
-        if web_requested and outcome not in ('hit','coverage_unconfirmed') and enabled(db,turn['persona_id']):
-            ids=material['current'] if target=='batch' else [target]
-            if resolution:
-                task, origin = resolution.get('task'), resolution.get('origin')
-            else:
-                task,origin=projection(db,turn,ids,base['consent']['enabled'],grounded=True)
-            if origin!='declined':
-                state='ready' if task else 'none' if automatic else 'waiting'
-        from . import public_lookup
-        if public_lookup.active(db,tid):
-            public_lookup.freeze(db,public_lookup.key(tid,'request'),public_lookup.request(db,turn))
-            if state=='ready' and (resolution['status']=='resolved' or public_lookup.link_uses_session_scope(db,tid)):
-                state='waiting'
-                task=origin=None
-        db.execute("""INSERT INTO private_lookup_intents VALUES(?,?,?,?,?,?,?,?,?,?)""",
-            (tid,encoded(target),origin,choice,_basis(base,material),None,state,
-             encoded(task) if task else None,None,base['consent']['revision']))
+        db.execute("INSERT INTO private_lookup_intents VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   (tid,encoded(target),None,'none',_basis(base,material),None,'none',None,None,
+                    base['consent']['revision']))
         db.execute('INSERT INTO local_knowledge_reads VALUES(?,?,?,?,?,?)',
-            (tid,fingerprint(local_query),outcome,encoded([f['id'] for f in facts]),timestamp(),selection_id))
-        if getattr(flow.providers,'study_enabled',False):
-            db.execute('INSERT INTO knowledge_control VALUES(?,?)',('private.study.version.'+tid,encoded(flow.providers.version)))
-        if versioned:
-            db.execute('INSERT INTO knowledge_control VALUES(?,?)',('private.study.revisions.'+tid,'true'))
-        if structured:
-            db.execute('INSERT INTO knowledge_control VALUES(?,?)',('private.study.structured.'+tid,'true'))
-        if vector:
-            db.execute('INSERT INTO knowledge_control VALUES(?,?)',('private.semantic.turn.'+tid,'true'))
-
-
-async def assess_read(flow,turn,base,material,target,local_query,resolution,passages,chosen_context,original,*,world_reference=False):
-    tid=turn['id']
-    with flow.store.connection() as db:
-        j4=db.execute("SELECT attempt_id FROM private_reply_nodes WHERE turn_id=? AND draft=0 AND node='J4'",(tid,)).fetchone()[0]
-    eligibility=local_query if resolution else original
-    need=research_contract.build_request(turn,base,material,target,local_query,resolution,j4,eligibility_query=eligibility)
-    if world_reference:
-        need['world_reference']=True
-    with flow.store.connection() as db:
-        passages=research_contract.restore_offer(db,tid,need,'local',passages,
-                            lambda ids:pinned_research_passages(db,turn,base,eligibility,ids,resolution))
-    def check(db):
-        fresh,live,actual=flow._snapshot(db,tid)
-        if live!=base or actual!=material:
-            raise RuntimeErrorBase('private_reply_source_changed')
-        if resolution:
-            lookup_target.validate(db,fresh,base['consent'],resolution)
-        if world_reference:
-            from .persona_world_topics import referenced_passages
-            live_ids={f['id'] for f in referenced_passages(db,fresh,base,eligibility)}
-            if any(f['id'] not in live_ids for f in passages):
-                raise RuntimeErrorBase('private_reply_source_changed')
-        if chosen_context:
-            previous=preceding_context(db,fresh,target,base['consent'])
-            if not previous or chosen_context!=[previous[0],fingerprint(previous[1])]:
-                raise RuntimeErrorBase('private_reply_source_changed')
-        if passages and pinned_research_passages(db,fresh,base,eligibility,
-                                         [p['id'] for p in passages],resolution)!=passages:
-            raise RuntimeErrorBase('private_reply_source_changed')
-    receipt=await research_contract.assess(flow,turn,base,material,need,passages,'local',check)
-    return need,receipt,research_contract.selected_facts(receipt,passages)
+                   (tid,fingerprint(question),'not_requested',encoded([]),timestamp(),None))
 
 
 async def _research_continuation(flow,turn,target,base,question,material):
@@ -426,7 +216,9 @@ async def _research_continuation(flow,turn,target,base,question,material):
             return None
         candidates=semantic.materials(db,turn,base,question,ids=_research_source_ids(db,turn,base,previous[0],original))
     try:
-        matching=await asyncio.to_thread(semantic.rank,flow.store.paths,question,candidates)
+        current=[target] if target in material['current'] else material['current']
+        matching=await asyncio.to_thread(semantic.rank,flow.store.paths,question,candidates,
+                                         query_messages=[material['catalog'][eid] for eid in current])
     except RuntimeErrorBase as exc:
         if str(exc)!='local_knowledge_embedding_unavailable':
             raise
@@ -504,64 +296,7 @@ def current_facts(db,turn,it,consent,record,*,after_commit=None):
         if [f['id'] for f in facts]!=json.loads(record['fact_ids']):
             raise RuntimeErrorBase('private_reply_source_changed')
         return facts
-    versioned=revision_mode(db,turn['id'])
-    question=resolved_query(db,turn,target,query(db,turn,target),consent,instance,versioned=versioned)
-    if record['query_hash']!=fingerprint(question):
-        raise RuntimeErrorBase('private_reply_source_changed')
-    if semantic.active(db,turn['id']):
-        proof = lookup_target.for_query(db,turn['id'])
-        need=research_contract.request(db,turn['id'])
-        eligible_query = need['eligibility_query'] if need else question if proof else query(db,turn,target)
-        facts=pinned_research_passages(db,turn,{'instance':instance,'consent':consent},eligible_query,
-                                       json.loads(record['fact_ids']),proof)
-        if len(lookup_target.current_enough(facts,proof))!=len(facts):
-            raise RuntimeErrorBase('private_reply_source_changed')
-        return facts
-    outcome,facts=knowledge.search(db,turn['persona_id'],turn['session_id'],consent,question,instance=instance,after_commit=after_commit,versioned=versioned,alternatives=True)
-    ids=json.loads(record['fact_ids'])
-    structured=db.execute('SELECT 1 FROM knowledge_control WHERE key=?',('private.study.structured.'+turn['id'],)).fetchone()
-    if structured:
-        from .knowledge_study import _bound_read
-        _,pinned=_bound_read(db,turn,{'instance':instance,'consent':consent,'versioned_knowledge':True},question,ids,
-                             after_commit=after_commit,for_selection=True)
-        found={f['id']:f for f in (pinned if after_commit else [*facts,*pinned])}
-        if not ids or not all(i in found for i in ids):
-            raise RuntimeErrorBase('private_reply_source_changed')
-        selected=[found[i] for i in ids]
-        if after_commit:
-            plan=coverage.saved_plan(db,turn['id'])
-            if not coverage.complete(plan,selected):
-                receipt=db.execute("""SELECT result_json FROM private_reply_nodes WHERE attempt_id=? AND turn_id=?
-                    AND state='received' AND node LIKE 'study.J5.coverage.%'""",(record['selection_id'],turn['id'])).fetchone()
-                if not receipt or coverage.corrections(plan,selected).get(json.loads(receipt[0]))!=selected:
-                    raise RuntimeErrorBase('private_reply_source_changed')
-        return selected
-    if after_commit and record['query_bound']:
-        from .knowledge_study import _bound_facts
-        facts=_bound_facts(db,turn,{'instance':instance,'consent':consent},question,ids,after_commit=after_commit)
-        outcome='hit' if facts else 'insufficient'
-    elif not after_commit and not facts and db.execute("SELECT 1 FROM sqlite_master WHERE name='knowledge_study_reads'").fetchone():
-        from .knowledge_study import previous_answer,related_facts
-        base={'instance':instance,'consent':consent}
-        facts=previous_answer(db,turn,base,question,outcome)
-        if not facts and record['selection_id']:facts=related_facts(db,turn,base,question,outcome)
-        if facts:outcome='hit'
-    found={f['id']:f for f in facts}
-    if versioned and facts and any(i not in found for i in ids):
-        # A later corroboration can change the preferred citation without invalidating the old one.
-        supported={ident for f in facts for e in f.get('evidence',[]) for ident in e['receipts']}
-        from .knowledge_study import _bound_facts
-        base={'instance':instance,'consent':consent,'versioned_knowledge':True}
-        for ident in ids:
-            if ident in supported and ident not in found:
-                verified=_bound_facts(db,turn,base,question,[ident],after_commit=after_commit)
-                found.update((f['id'],f) for f in verified)
-    if not after_commit and facts and any(i not in found for i in ids):
-        from .knowledge_study import preferred_dates
-        found.update((f['id'],f) for f in preferred_dates(db,turn,{'instance':instance,'consent':consent},question,facts))
-    if outcome!='hit' or not ids or not all(i in found for i in ids):
-        raise RuntimeErrorBase('private_reply_source_changed')
-    return [found[i] for i in ids]
+    raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
 
 
 def validate_hit(db,turn,it,consent,context):

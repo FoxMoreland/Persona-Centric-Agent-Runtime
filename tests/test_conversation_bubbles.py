@@ -22,6 +22,12 @@ class ConversationBubbles(unittest.TestCase):
             self.assertTrue(any(cluster in chunk for chunk in chunks))
             self.assertLessEqual(max(map(len,chunks)),75)
         self.assertEqual(self.pieces('甲。\n乙。'), ['甲。\n','乙。'])
+        from persona_runtime.im_punctuation import outbound_bubbles
+        for padding in ('\n\n','\r\n\r\n','\n  \n'):
+            body='701。'+padding+'702。'
+            plan=frames(body)
+            self.assertEqual(''.join(body[p['start']:p['end']] for p in plan),body)
+            self.assertEqual([text for _,text in outbound_bubbles(body,plan)],['701','702'])
 
     def test_no_stranded_final_punctuation_or_whitespace(self):
         for suffix in ('。','\n',' '):

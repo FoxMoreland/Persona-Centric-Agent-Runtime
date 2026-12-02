@@ -51,7 +51,39 @@ class RuntimePaths:
             "components": self.home / "components",
         }
 
+    def require_fresh_epoch(self) -> None:
+        """Reject previous instance state before creating or touching runtime files."""
+        from contextlib import closing
+        import json
+        import sqlite3
+        from .models import RuntimeErrorBase
+        from .storage import SCHEMA_VERSION
+
+        if any((self.home / path).exists() for path in (
+                "private/ordinary-reply/registration.json","private/ordinary-reply/retired.json",
+                "runtime/en5-experience.json")):
+            raise RuntimeErrorBase("pcar_legacy_private_assembly_incompatible")
+        config = self.home / "config/workbench.json"
+        if config.exists():
+            value = json.loads(config.read_text(encoding="utf-8"))
+            if value.get("version") != 4:
+                raise RuntimeErrorBase("pcar_legacy_configuration_incompatible")
+        database = self.home / "data/database/runtime.sqlite3"
+        if database.exists():
+            with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                has_objects = db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            if version == 37 and SCHEMA_VERSION == 38:
+                raise RuntimeErrorBase('当前是 0.6.0 结构 37 实例，请先停写并使用 knowledge_filing_admin upgrade 升级。')
+            if version in (39,40) and SCHEMA_VERSION == 41:
+                raise RuntimeErrorBase('请先停写并使用 chat_record_admin upgrade 迁入独立聊天记录库。')
+            if version == -40:
+                raise RuntimeErrorBase('聊天记录库升级尚未结束，请使用 chat_record_admin upgrade 恢复进度并迁入独立聊天记录库。')
+            if version != SCHEMA_VERSION and (version != 0 or has_objects):
+                raise RuntimeErrorBase("pcar_legacy_database_incompatible")
+
     def initialize(self) -> None:
+        self.require_fresh_epoch()
         # Never silently fall back to the system drive.
         if not Path(self.home.anchor).exists():
             raise OSError(f"Storage drive is unavailable: {self.home.anchor}")
