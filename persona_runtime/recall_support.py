@@ -264,7 +264,7 @@ class RecallSupport:
                     raise RuntimeErrorBase('recall_selection_identity_invalid')
                 if kind=='supported_recall':
                     quote=evidence.get('source_quote','')
-                    reply=db.execute('SELECT text FROM events WHERE id=?',(root['reply_event_id'],)).fetchone()
+                    reply=db.execute('SELECT text FROM temp.chat_history_events WHERE id=?',(root['reply_event_id'],)).fetchone()
                     if not isinstance(quote,str) or len(quote.strip())<2 or quote not in data['text'] or not reply or quote not in reply[0]:
                         raise RuntimeErrorBase('recall_output_evidence_required')
             alpha=policy.ALPHAS[kind] if status=='completed' else 0.0

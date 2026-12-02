@@ -44,7 +44,7 @@ def eligible_turns(conn, session_id, upper=None):
 
 
 def latest_summary(conn, session_id):
-    row = conn.execute("SELECT * FROM summaries WHERE session_id=? AND status='active' ORDER BY rowid DESC LIMIT 1", (session_id,)).fetchone()
+    row = conn.execute("SELECT * FROM temp.chat_memory_summaries WHERE session_id=? AND status='active' ORDER BY rowid DESC LIMIT 1", (session_id,)).fetchone()
     return dict(row) if row else None
 
 
@@ -55,7 +55,7 @@ class SummaryService:
     def list(self, session_id=None):
         with self.store.connection() as conn:
             persona = conn.execute("SELECT value FROM settings WHERE key='current_persona'").fetchone()[0]
-            return [dict(r) for r in conn.execute("SELECT * FROM summaries WHERE persona_id=? AND (? IS NULL OR session_id=?) ORDER BY rowid DESC", (persona, session_id, session_id))]
+            return [dict(r) for r in conn.execute("SELECT * FROM temp.chat_memory_summaries WHERE persona_id=? AND (? IS NULL OR session_id=?) ORDER BY rowid DESC", (persona, session_id, session_id))]
 
     def show(self, summary_id):
         with self.store.connection() as conn:
@@ -103,7 +103,7 @@ class CandidateService:
         from .chat import terms
         query = terms(candidate["text"])
         return [{"id": r["id"], "revision": r["revision"], "text": r["text"]} for r in conn.execute(
-            "SELECT * FROM memories WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"]))
+            "SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"]))
                 if query.intersection(terms(r["text"]))]
 
     def accept(self, candidate_id, operation_id, text=None, target_memory_id=None, expected_revision=None):
@@ -144,7 +144,7 @@ class CandidateService:
             from .automatic_memory import human_source_check
             human_source_check(conn,old,[s['event_id'] for s in sources])
         else:
-            for existing in conn.execute("SELECT * FROM memories WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"])):
+            for existing in conn.execute("SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"])):
                 if normalized(existing["text"]) == normalized(text):
                     memory_id = existing["id"]
                     break
@@ -282,8 +282,12 @@ class OrganizationEngine:
                                   for e in chronological(source))
                     continue
                 for event_id in load_turn_sources(conn,turn):
-                    event = RuntimeService._owned(conn, "events", event_id, persona_id)
+                    event=conn.execute('SELECT * FROM temp.chat_history_events WHERE id=? AND persona_id=?',
+                                       (event_id,persona_id)).fetchone()
+                    if not event:continue
                     events.append({"id": event["id"], "role": event["role"], "text": event["text"], "turn": turn["ordinal"]})
+            from .message_origin import attach
+            events=attach(conn,events)
             payload = {"persona_id": persona_id, "user_id": LOCAL_USER_ID, "session_id": session_id,
                        "channel": channel, "mode": mode, "events": events,
                        "rows": [t["ordinal"] for t in batch], "previous": previous,
@@ -295,7 +299,7 @@ class OrganizationEngine:
             payload['output_contract'] = VERSION
             from .chat import terms
             query = terms(" ".join(e["text"] for e in events if e["role"] == "user"))
-            payload["existing_memories"] = [dict(m) for m in conn.execute("SELECT id,text,category,revision FROM memories WHERE persona_id=? AND status='active' ORDER BY updated_at DESC", (persona_id,))
+            payload["existing_memories"] = [dict(m) for m in conn.execute("SELECT id,text,category,revision FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' ORDER BY updated_at DESC", (persona_id,))
                                             if query.intersection(terms(m["text"])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]
             if sum(len(m["content"]) for m in self.messages(payload)) <= self.model()["max_input_chars"]:
                 break

@@ -57,7 +57,7 @@ def parse(conn, payload, text, audit=None):
             if not isinstance(ident, str) or ident not in frozen:
                 raise OutputError(field, 'supplied memory ID', 'unknown_id_or_type')
             old = frozen[ident]
-            live = conn.execute('SELECT * FROM memories WHERE id=? AND persona_id=? AND user_id=?',
+            live = conn.execute('SELECT * FROM temp.chat_memory_facts WHERE id=? AND persona_id=? AND user_id=?',
                                 (ident, payload['persona_id'], payload.get('user_id', LOCAL_USER_ID))).fetchone()
             if (not live or live['status'] != 'active' or live['revision'] != old.get('revision')
                     or live['text'] != old['text']):

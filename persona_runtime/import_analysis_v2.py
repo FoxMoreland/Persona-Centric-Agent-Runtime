@@ -45,7 +45,9 @@ def _descriptor(model, system, role, batch_id, stage, records):
 def _merge_input(observation):
     item = {key: observation[key] for key in ("id", "field", "value", "scope", "kind")}
     item["evidence"] = [
-        {k: ref[k] for k in ("id", "start", "end", "quote")} for ref in observation["evidence"]
+        {**{k:ref[k] for k in ("id","start","end","quote")},
+         "speaker":ref.get("speaker"),"timestamp":ref.get("date")}
+        for ref in observation["evidence"]
     ]
     return item
 

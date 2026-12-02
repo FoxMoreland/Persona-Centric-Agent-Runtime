@@ -8,11 +8,16 @@ from .security import protect
 
 DS = 'ds_pro'
 HYDROGEN = 'openrouter_hydrogen'
+ARGON = 'openrouter_gemini_4_argon'
 URL = 'https://openrouter.ai/api/v1'
 MODEL = 'google/gemini-4-hydrogen'
 DEFAULTS = {'active': DS, 'enabled': False, 'encrypted_key': '', 'review': None}
 MARKER = '_main_reply'
 CONTRACT = 'openrouter-hydrogen-v1'
+ARGON_MODEL = 'google/gemini-4-argon'
+WRITERS = {HYDROGEN:MODEL, ARGON:ARGON_MODEL}
+CONTRACTS = {MODEL:CONTRACT, ARGON_MODEL:'openrouter-gemini-4-argon-v1'}
+RESPONSE_MODELS = {MODEL:(MODEL,), ARGON_MODEL:(ARGON_MODEL,'google/gemini-4-argon-20261013')}
 
 
 def settings(cfg):
@@ -21,8 +26,9 @@ def settings(cfg):
 
 def validate(value):
     review = value.get('review') if isinstance(value, dict) else None
-    if (not isinstance(value, dict) or set(value) != set(DEFAULTS)
-            or value['active'] not in (DS, HYDROGEN) or type(value['enabled']) is not bool
+    if (not isinstance(value, dict) or set(value) not in (set(DEFAULTS),set(DEFAULTS)|{'writer'})
+            or value.get('writer',HYDROGEN) not in WRITERS
+            or value['active'] not in (DS,value.get('writer',HYDROGEN)) or type(value['enabled']) is not bool
             or not isinstance(value['encrypted_key'], str)
             or review is not None and not re.fullmatch('[a-f0-9]{64}', review if isinstance(review,str) else '')):
         raise RuntimeErrorBase('main_reply_configuration_invalid')
@@ -46,14 +52,14 @@ def registered_bundle(config, cfg):
 
 
 def writer(cfg, *, stream=True):
-    return dict(base_url=URL, name=MODEL, encrypted_key=settings(cfg)['encrypted_key'],
+    return dict(base_url=URL, name=WRITERS[settings(cfg).get('writer',HYDROGEN)], encrypted_key=settings(cfg)['encrypted_key'],
                 timeout=180, max_tokens=8192, max_input_chars=cfg['model']['max_input_chars'],
                 hourly_limit=cfg['model']['hourly_limit'], _openrouter_stream=stream)
 
 
 def review_binding(cfg, digest):
     limits = {key:value for key,value in writer(cfg).items() if key!='hourly_limit'}
-    return fingerprint([cfg['instance_id'], digest, CONTRACT, limits])
+    return fingerprint([cfg['instance_id'], digest, CONTRACTS[limits['name']], limits])
 
 
 def available(config, cfg):
@@ -90,6 +96,8 @@ def update(config, cfg, change):
         if not same_credential(value['encrypted_key'], new_key):
             value.update(encrypted_key=new_key, review=None)
     value.update({k:change[k] for k in ('active','enabled') if k in change})
+    if change.get('active') in WRITERS and change['active']!=value.get('writer',HYDROGEN):
+        value.update(writer=change['active'],review=None)
     if 'reviewed_bundle' in change:
         digest = registered_bundle(config,cfg)
         if not digest or change['reviewed_bundle'] != digest or not value['encrypted_key']:
@@ -97,7 +105,7 @@ def update(config, cfg, change):
         validate_assembly(config,cfg,digest)
         value['review'] = review_binding(cfg,digest)
     validate(value)
-    if change.get('active')==HYDROGEN:
+    if change.get('active') in WRITERS:
         digest=available(config,cfg)
         if not digest:
             raise RuntimeErrorBase('main_reply_assembly_unavailable')
@@ -117,7 +125,8 @@ def binding(config, cfg):
     digest = available(config,cfg)
     if not digest:
         raise RuntimeErrorBase('main_reply_assembly_unavailable')
-    return {'bundle':digest,'writer':fingerprint([CONTRACT,writer(cfg)])}
+    model=writer(cfg)
+    return {'bundle':digest,'writer':fingerprint([CONTRACTS[model['name']],model])}
 
 
 def resolve(config, cfg, accepted):
@@ -130,7 +139,7 @@ def status(config, cfg):
     value = settings(cfg)
     return {'active':value['active'], 'enabled':value['enabled'],
             'has_key':bool(value['encrypted_key']), 'ready':bool(available(config,cfg)),
-            'bundle':registered_bundle(config,cfg), 'endpoint':URL, 'model':MODEL}
+            'bundle':registered_bundle(config,cfg), 'endpoint':URL, 'model':writer(cfg)['name']}
 
 
 def retry_not_before(value):
@@ -158,7 +167,7 @@ def cli():
     parser.add_argument('--home',required=True,type=Path)
     parser.add_argument('--key',action='store_true',help='Read the candidate key from a masked local prompt.')
     parser.add_argument('--reviewed-bundle',help='Approve this exact existing bundle for the candidate writer.')
-    parser.add_argument('--select',choices=(DS,HYDROGEN))
+    parser.add_argument('--select',choices=(DS,*WRITERS))
     parser.add_argument('--authorize-persona',help='Record the selected protected persona’s approved writer recipient.')
     args = parser.parse_args()
     config = ConfigStore(RuntimePaths(args.home.resolve()))

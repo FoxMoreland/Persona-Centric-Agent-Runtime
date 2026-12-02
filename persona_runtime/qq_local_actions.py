@@ -17,7 +17,13 @@ class SnowLumaLocalActions:
     def __init__(self, paths, cfg):
         if not enabled(paths,cfg):
             raise RuntimeErrorBase('qq_pro_test_scope_changed')
-        record = json.loads((paths.home/'private/qq-core-history.json').read_bytes())
+        transport = paths.home/'private/qq-local-actions.json'
+        if transport.is_file():
+            record = json.loads(transport.read_bytes())
+            if (record.get('instance'),record.get('bot'))!=(cfg['instance_id'],cfg['bot_qq']):
+                raise RuntimeErrorBase('qq_local_actions_unavailable')
+        else:
+            record = json.loads((paths.home/'private/qq-core-history.json').read_bytes())
         port = record['port']
         if type(port) is not int or not 1 <= port <= 65535:
             raise RuntimeErrorBase('qq_local_actions_unavailable')

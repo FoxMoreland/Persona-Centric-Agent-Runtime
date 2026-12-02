@@ -32,6 +32,8 @@ def context(targets):
                 origins = [s for s in origins if s != 'recent']
             if origins:
                 entry = {'role':item['role'], 'source':origins, 'text':item['text']}
+                if 'message_origin' in item:
+                    entry['message_origin']=item['message_origin']
                 if item.get("message_times"):
                     entry["message_times"] = item["message_times"]
                 elif item.get("imported_history") and item.get("recorded_at"):

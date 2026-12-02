@@ -29,10 +29,16 @@ def apply(store, config, value):
         raise RuntimeErrorBase('qq_recall_scope_invalid')
     with store.connection(write=True) as db:
         selected = scope(pid,'qq',bot,peer)
-        incoming = db.execute('''SELECT 1 FROM raw_events
+        incoming = db.execute('''SELECT event_id FROM raw_events
             WHERE persona_id=? AND user_id=? AND channel=? AND bot=? AND peer=? AND platform_message_id=?''',
-                              (*selected.values(),mid)).fetchone()
+                              (*selected.values(),mid)).fetchall()
         if incoming:
+            if len(incoming)==1:
+                from .chat_record_store import ready
+                ready(db)
+                inserted=db.execute('INSERT OR IGNORE INTO chatlog.withdrawals VALUES(?,?)',
+                                    (incoming[0]['event_id'],timestamp())).rowcount
+                return {'state':'transcript_withdrawn','already_applied':not inserted}
             return {'state':'ignored'}
         opening = db.execute('''SELECT e.id FROM events e JOIN knowledge_control k
             ON k.key='qq.first.confirmed.'||e.session_id

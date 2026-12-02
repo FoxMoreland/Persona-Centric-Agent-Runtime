@@ -17,6 +17,9 @@ sources为[{"source_id":"输入ID","quote":"精确原文片段"}]。id在本批�
 def messages(payload):
     if payload['automatic_memory']['stage']!='extract':
         raise RuntimeErrorBase('pcar_legacy_memory_chain_incompatible')
+    if specialist:=payload['automatic_memory'].get('specialist'):
+        from .memory_specialist import messages as build, extraction_data
+        return build('extract',specialist['system'],extraction_data(payload))
     data={k:payload.get(k) for k in ('events','existing_memories','outdated_claims')}
     data.update(purpose=payload['automatic_memory']['purpose'],recorded_times=payload.get('recorded_times',{}))
     story = payload['automatic_memory'].get('story_prompts')
@@ -37,15 +40,28 @@ def quotes(payload,sources,user=False,empty=False,*,summary_index=None,audit=Non
         event=allowed.get(source_id)
         if event is None and summary_index is not None:
             matches=[row for row in allowed.values() if quote in row['text']]
-            if len(matches)!=1:fail()
+            if len(matches)!=1:
+                if audit is not None:
+                    audit['invalid_source']={'id':source_id,'reason':'summary_reference_unresolved','matches':len(matches)}
+                fail()
             event=matches[0]
             source['source_id']=event['id']
             if audit is not None:
-                audit['normalizations'].append({
+                audit.setdefault('normalizations',[]).append({
                     'path':f'summary[{summary_index}].sources[{index}].source_id',
                     'reason':'unknown_source_id_resolved_by_unique_exact_quote',
                 })
-        if not event or quote not in event['text'] or user and (event['role']!='user' or event.get('kind','event')!='event'):fail()
+        reason=None
+        if not event:
+            reason='source_id_unknown'
+        elif quote not in event['text']:
+            reason='quote_not_in_source'
+        elif user and (event['role']!='user' or event.get('kind','event')!='event'):
+            reason='source_is_not_user_event'
+        if reason:
+            if audit is not None:
+                audit['invalid_source']={'id':source_id,'reason':reason}
+            fail()
     return sources
 
 
@@ -61,6 +77,9 @@ def date(value):
 def parse(payload,text,audit=None):
     try:data=json.loads(text)
     except (ValueError,TypeError):fail()
+    if payload['automatic_memory'].get('specialist'):
+        from .memory_specialist import publication
+        return publication(payload,data,audit)
     if not isinstance(data,dict) or type(data.get('format_version')) is not int or data['format_version']!=3:fail()
     stage=payload['automatic_memory']['stage']
     roleplay = bool(payload['automatic_memory'].get('story_prompts'))

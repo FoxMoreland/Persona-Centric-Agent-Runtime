@@ -120,7 +120,7 @@ def context_authority(db, config, turn, base, proof, requested):
             (session_privacy.PUBLIC_ATTRIBUTE_SCOPE,session_privacy.PUBLIC_QUESTION_SCOPE)
             and pins[0].get('role')=='subject' and pins[0]['ref'] not in current
             and all(p.get('role')=='attribute' and p['ref'] in current for p in pins[1:])):
-        event=db.execute("SELECT text FROM events WHERE id=? AND role='user'",(pins[0]['ref'],)).fetchone()
+        event=db.execute("SELECT text FROM temp.chat_history_events WHERE id=? AND role='user'",(pins[0]['ref'],)).fetchone()
         if event:
             subject=event[0][pins[0]['start']:pins[0]['end']]
             origin=public_subject_origin(db,turn,base['consent'],subject)
@@ -166,7 +166,7 @@ def context_authority(db, config, turn, base, proof, requested):
         ref = pin['ref']
         if ref.startswith('r/'):
             continue
-        row = db.execute('SELECT text,role FROM events WHERE id=?',(ref,)).fetchone()
+        row = db.execute('SELECT text,role FROM temp.chat_history_events WHERE id=?',(ref,)).fetchone()
         if not row:
             return None
         value = row[0][pin['start']:pin['end']].strip()

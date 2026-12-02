@@ -53,7 +53,20 @@ def summary_usable(conn,turn,summary):
         for f in conn.execute('SELECT m.source_event_id,f.valid_until FROM memory_facts f JOIN memories m ON m.id=f.memory_id WHERE f.persona_id=? AND f.valid_until IS NOT NULL',(turn['persona_id'],)):
             until=datetime.fromisoformat(f['valid_until'])
             if until<=datetime.now(timezone.utc) and datetime.fromisoformat(summary['created_at'])<until and f['source_event_id'] in json.loads(summary['sources_json']):return False
+        fragment_items={}
         for ref in refs:
+            if ref.get('transcript_id'):
+                from .transcript import read_messages
+                sid=turn.get('session_id') or summary['session_id']
+                rows=read_messages(conn,selected['persona_id'],sid,selected['channel'],selected['bot'],selected['peer'],
+                                   message_id=ref['transcript_id'])['messages']
+                if len(rows)!=1 or rows[0]['digest']!=ref['hash']:
+                    return False
+                if 'subject_citations' in ref:
+                    from .memory_evidence import summary_subjects_match
+                    if not summary_subjects_match(conn,selected['persona_id'],rows[0],ref['subject_citations'],fragment_items):
+                        return False
+                continue
             result=read_exact(conn,selected,{'kind':ref['kind'],'id':ref['id']})
             if result['status']!='found':return False
             source=next((e for e in result['members']+result['replies'] if e['id']==ref['id']),None)
@@ -79,9 +92,15 @@ def memory_usable(conn,turn,memory,*,for_review=False,purpose='dialogue',provide
     ids.update(r[0] for r in conn.execute('SELECT event_id FROM memory_sources WHERE memory_id=?',(memory['id'],)))
     selected=turn_scope(conn,turn)
     for ident in ids:
-        event=conn.execute('SELECT * FROM events WHERE id=? AND persona_id=? AND user_id=?',
+        event=conn.execute('SELECT * FROM temp.chat_history_events WHERE id=? AND persona_id=? AND user_id=?',
                            (ident,turn['persona_id'],selected['user_id'])).fetchone()
         if not event:return False
+        if selected['channel']=='qq' and ident==memory['source_event_id']:
+            fact=conn.execute('SELECT * FROM memory_facts WHERE memory_id=? AND batch_id IS NOT NULL',(memory['id'],)).fetchone()
+            if fact:
+                from .memory_evidence import fact_visible
+                if not fact_visible(conn,fact,selected,turn.get('session_id') or event['session_id']):
+                    return False
         source=find_turn(conn,'event',ident)
         if source:
             if source['status']!='completed' or turn_scope(conn,source)!=selected:return False

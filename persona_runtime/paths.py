@@ -73,8 +73,15 @@ class RuntimePaths:
             with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
                 version = db.execute("PRAGMA user_version").fetchone()[0]
                 has_objects = db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            from .community import enabled as community_enabled
+            if community_enabled() and version != SCHEMA_VERSION and (version != 0 or has_objects):
+                raise RuntimeErrorBase('社区版新版需要全新数据目录。旧数据库不兼容，也不支持迁移。')
             if version == 37 and SCHEMA_VERSION == 38:
                 raise RuntimeErrorBase('当前是 0.6.0 结构 37 实例，请先停写并使用 knowledge_filing_admin upgrade 升级。')
+            if version in (39,40) and SCHEMA_VERSION == 41:
+                raise RuntimeErrorBase('请先停写并使用 chat_record_admin upgrade 迁入独立聊天记录库。')
+            if version == -40:
+                raise RuntimeErrorBase('聊天记录库升级尚未结束，请使用 chat_record_admin upgrade 恢复进度并迁入独立聊天记录库。')
             if version != SCHEMA_VERSION and (version != 0 or has_objects):
                 raise RuntimeErrorBase("pcar_legacy_database_incompatible")
 

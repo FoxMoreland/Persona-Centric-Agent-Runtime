@@ -23,12 +23,14 @@ def target(value):
 
 
 def branch(db, sid):
-    row = db.execute('SELECT value FROM knowledge_control WHERE key=?', (BRANCH_PREFIX + sid,)).fetchone()
-    return json.loads(row[0]) if row else None
+    from .chat_record_store import ready
+    ready(db)
+    row = db.execute('SELECT branch_json FROM chatlog.sessions WHERE session_id=?',(sid,)).fetchone()
+    return json.loads(row[0]) if row and row[0] else None
 
 
 def is_desktop_session(db, pid, sid):
-    return bool(db.execute('''SELECT 1 FROM session_lifecycle WHERE session_id=? AND persona_id=?
+    return bool(db.execute('''SELECT 1 FROM chatlog.sessions WHERE session_id=? AND persona_id=?
         AND user_id=? AND channel='desktop' AND bot='' AND peer='' ''', (sid, pid, LOCAL_USER_ID)).fetchone())
 
 
@@ -114,20 +116,48 @@ def event_messages(db, pid, event):
     return rows
 
 
-def resolve(db, pid, reference):
+def _whole_event(db,pid,event):
+    from .transcript import read_messages
+    row=read_messages(db,pid,event['session_id'],message_id='event:'+event['id'])['messages']
+    if len(row)!=1:
+        return []
+    msg=row[0]
+    return [{'id':event['id'],'event_id':event['id'],'session_id':event['session_id'],
+             'position':event['seq']*POSITION_STRIDE,'target':{'kind':MESSAGE_KIND,'id':event['id'],'index':0},
+             'role':'user' if msg['role']=='user' else 'assistant','text':msg['text'],'time':msg['recorded_at']}]
+
+
+
+def resolve(db, pid, reference, *, whole=False):
     reference = target(reference)
     ident = reference['id']
-    event = db.execute('SELECT * FROM events WHERE id=? AND persona_id=? AND user_id=?',
+    if whole:
+        from .chat_record_store import ready
+        from .archive import encoded
+        ready(db)
+        found=db.execute("""SELECT e.* FROM temp.chat_history_events e WHERE e.persona_id=? AND e.user_id=?
+            AND e.channel='desktop' AND (e.id=? OR e.id IN (SELECT event_id FROM chatlog.reference_ids
+            WHERE namespace='local' AND identifier=?))""",(pid,LOCAL_USER_ID,ident,ident)).fetchall()
+        if len(found)!=1:return None
+        event=found[0]
+        if reference['index'] and not db.execute("""SELECT 1 FROM chatlog.reference_ids WHERE session_id=?
+                AND event_id=? AND namespace='display_index' AND identifier=?""",
+                (event['session_id'],event['id'],encoded([event['id'],reference['index']]))).fetchone():
+            return None
+        return next(iter(_whole_event(db,pid,event)),None)
+    event_table='main.events'
+    event = db.execute('SELECT * FROM '+event_table+' WHERE id=? AND persona_id=? AND user_id=?',
                        (ident, pid, LOCAL_USER_ID)).fetchone()
     if not event:
-        event = db.execute('''SELECT e.* FROM expression_speech_visible v
-            JOIN expression_speech_publications p ON p.id=v.publication_id JOIN events e ON e.id=p.canonical_event_id
+        event = db.execute(f'''SELECT e.* FROM expression_speech_visible v
+            JOIN expression_speech_publications p ON p.id=v.publication_id JOIN {event_table} e ON e.id=coalesce(p.canonical_event_id,'model.output.'||p.id)
             WHERE v.fragment_id=? AND e.persona_id=? AND e.user_id=? UNION ALL
             SELECT e.* FROM expression_utterances v JOIN expression_publications p ON p.id=v.publication_id
-                JOIN events e ON e.id=p.canonical_event_id WHERE v.id=? AND e.persona_id=? AND e.user_id=?''',
+                JOIN {event_table} e ON e.id=p.canonical_event_id WHERE v.id=? AND e.persona_id=? AND e.user_id=?''',
                            (ident, pid, LOCAL_USER_ID, ident, pid, LOCAL_USER_ID)).fetchone()
     if event:
-        return next((row for row in event_messages(db, pid, event) if row['target'] == reference), None)
+        rows=event_messages(db,pid,event)
+        return next((row for row in rows if row['target'] == reference), None)
     return None
 
 
@@ -135,7 +165,7 @@ def can_read(parts, message):
     return any(part['session_id'] == message['session_id'] and message['position'] <= part['end'] for part in parts)
 
 
-def read_range(db, pid, part, *, limit, before=None, after=None, query=None):
+def read_range(db, pid, part, *, limit, before=None, after=None, query=None, whole=False):
     """An indexed range in one physical session, with message-granular cursors."""
     forward = after is not None
     bound = after if forward else min(part['end'] + 1, before if before is not None else MAX_POSITION)
@@ -146,8 +176,12 @@ def read_range(db, pid, part, *, limit, before=None, after=None, query=None):
     max_scan = 1000 if query else max(128, limit * 4)
     last_position = None
     more = True
+    if whole:
+        from .chat_record_store import ready
+        ready(db)
+    event_table='temp.chat_history_events' if whole else 'main.events'
     while scanned < max_scan and len(filled) < limit:
-        batch = db.execute(f'''SELECT * FROM events WHERE session_id=? AND persona_id=? AND user_id=?
+        batch = db.execute(f'''SELECT * FROM {event_table} WHERE session_id=? AND persona_id=? AND user_id=?
             AND role IN ('user','persona')
             AND seq {relation} ? AND seq<=? ORDER BY seq {direction} LIMIT ?''',
                            (part['session_id'], pid, LOCAL_USER_ID, edge // POSITION_STRIDE,
@@ -157,7 +191,7 @@ def read_range(db, pid, part, *, limit, before=None, after=None, query=None):
             break
         for event in batch:
             scanned += 1
-            messages = event_messages(db, pid, event)
+            messages=_whole_event(db,pid,event) if whole else event_messages(db,pid,event)
             # Cursor must also advance past local rows that are ineligible to quote.
             last_position = event['seq'] * POSITION_STRIDE + (POSITION_STRIDE - 1 if forward else 0)
             for msg in messages if forward else reversed(messages):
@@ -176,10 +210,10 @@ def read_range(db, pid, part, *, limit, before=None, after=None, query=None):
     return filled, last_position if more else None
 
 
-def recent(db, pid, parts, limit, *, before=None):
+def recent(db, pid, parts, limit, *, before=None, whole=True):
     result = []
     for part in reversed(parts):
-        rows, _ = read_range(db, pid, part, limit=limit-len(result), before=before)
+        rows, _ = read_range(db, pid, part, limit=limit-len(result), before=before,whole=whole)
         result.extend(rows)
         if len(result) == limit:
             break

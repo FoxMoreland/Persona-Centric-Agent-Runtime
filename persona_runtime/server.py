@@ -79,6 +79,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     archive=ArchiveService(store)
     from .archive_search import ArchiveSearchService
     archive_search=ArchiveSearchService(store)
+    from .transcript import TranscriptService
+    transcript=TranscriptService(store)
+    from .memory_recall import MemoryRecall
+    memory_recall=MemoryRecall(store)
     admin, bridge = config.token(), config.token("bridge")
 
     @web.middleware
@@ -602,7 +606,13 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             return web.json_response(await asyncio.to_thread(handlers[action],**args))
         if action in ('context.preview','context.inspect'):
             return web.json_response(await asyncio.to_thread(getattr(engine.cognitive,action.split('.')[1]),**args))
-        search_handlers={"archive.search":archive_search.search,"archive.search-status":archive_search.status,
+        if action=='memory.recall.select':
+            return web.json_response(await memory_recall.select(**args))
+        search_handlers={"memory.claim.withdraw":memory_recall.withdraw_claim,
+                         "memory.recall.prepare":memory_recall.prepare,"memory.recall.resolve":memory_recall.resolve,
+                         "transcript.session":transcript.session,"transcript.read":transcript.read,"transcript.around":transcript.around,"transcript.clear":transcript.clear,
+                         "transcript.authorize-history":transcript.authorize_history,"transcript.withdraw":transcript.withdraw,
+                         "archive.search":archive_search.search,"archive.search-status":archive_search.status,
                          "archive.search-rebuild":archive_search.rebuild,"archive.working-set-preview":archive_search.preview}
         if action in search_handlers:
             # SQLite, tokenization and snapshot verification must not stall the

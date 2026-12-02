@@ -30,11 +30,11 @@ class CognitiveService:
             history.append(binding(found))
         memories=[]
         for item in details.get('memories',[]):
-            row=conn.execute('SELECT * FROM memories WHERE id=?',(item['id'],)).fetchone()
+            row=conn.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?',(item['id'],)).fetchone()
             sources=[r[0] for r in conn.execute('SELECT event_id FROM memory_sources WHERE memory_id=?',(item['id'],))]
             from .context_builders import memory_usable
             memories.append({'row':dict(row) if row else None,'sources':sources,'usable':memory_usable(conn,current,dict(row)) if row else False})
-        summary=conn.execute('SELECT * FROM summaries WHERE id=?',(details.get('summary_id'),)).fetchone()
+        summary=conn.execute('SELECT * FROM temp.chat_memory_summaries WHERE id=?',(details.get('summary_id'),)).fetchone()
         from .context_builders import summary_usable
         summary_valid=summary_usable(conn,current,summary) if summary else False
         from .organization_output import pending_conflicts
@@ -288,8 +288,8 @@ class CognitiveService:
             manifest['hard_constraints']+=['explicit_public_projection','native_protocol_scoped','no_unknown_replay']
             return CognitiveService.persist(conn,manifest,task=task,attempt_id=attempt_id)
         if stage=='conversation_web_decision':
-            from .knowledge_web_decision import request,VERSION
-            body=request(json.loads(task['model_snapshot']),payload['knowledge_processing']['input'])
+            from .knowledge_web_decision import dialogue_input,request,VERSION
+            body=request(json.loads(task['model_snapshot']),dialogue_input(conn,payload['knowledge_processing']))
             manifest['provider_request_contract']={'version':VERSION,'kind':'need_web','configuration_source':'explicit_jev'}
             if payload['knowledge_processing']['input'].get('decision_profile'):
                 manifest['provider_request_contract']['instruction_profile']=payload['knowledge_processing']['input']['decision_profile']
