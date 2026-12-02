@@ -26,7 +26,7 @@
     "uv.lock",
     "model-assets.json"
   ],
-  "note": "The release and release_tag fields identify the previous Windows desktop distribution. Internal development uses internal_tag and development_baseline.",
+  "note": "The release and release_tag fields identify the previous Windows desktop distribution. Internal development uses internal_tag and development_baseline. The internal_tag is a historical checkpoint; follow the current authorized branch for development.",
   "knowledge_option": "External Search/Fetch; direct material handoff",
   "schema_version": 41,
   "desktop_installation": "runtime schema 41 plus chat schema 6; scoped internal deployment",

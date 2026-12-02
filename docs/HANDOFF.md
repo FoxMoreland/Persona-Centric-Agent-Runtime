@@ -1,5 +1,18 @@
 # 当前交接 · 正式工作台与 G-Auto
 
+## 当前交接入口
+
+- 本次工作树位于 PCAR 工作区的 worktrees/branch-sync-core-20261202。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) · [本轮同步起点 HEAD](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/4deef2fa41b59617afc957ef234722e300061b2e)
+- 已完成事项。已完成独立聊天库及内测工作台、299、203 的本机切换。
+- 待处理范围。未签收的体验项目和 QQ 真实平台操作按对应授权另行验收。
+- 本轮授权限文档、开发约定和交付元数据。历史记录中的批准仍绑定原时点、版本及用途。
+
+[当前状态](STATUS.md) · [共同开发基线](development-baseline.md)
+
+## 历史记录
+
+以下内容保留原记录时点。旧授权、待办和施工计划仅供查档。
+
 ## 2026-12-02 先验收 QQ 人格注入
 
 QQ 人格注入候选的断网核验完成。A33、A35、A37 各一份原 Argon 首答已逐字入库并得到作者本回合读感签收，精确请求和原稿摘要见 `qq-writer-identity-20261202/actual-firsts/三份读感签收.json`。A34 与此前 v3 的整份请求逐字段一致，真实原稿已复用，含耳尾确认。此次只增加这三笔正文，无 QQ 外发。
