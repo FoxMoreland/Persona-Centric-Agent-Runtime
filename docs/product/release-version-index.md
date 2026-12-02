@@ -29,7 +29,7 @@ Windows 1.6.0 是 GitHub Latest。Android 1.6.0 在独立发行页提供下载�
 | Windows 社区 | 1.6.0 正式版，运行库结构 41、聊天库结构 6 | [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [06abd47](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/06abd4740e0295ac74492402803353b08f5eb3ab) |
 | Android 社区 | 1.6.0，versionCode 14，运行库结构 41、聊天库结构 6。已使用原发行签名并通过模拟器覆盖安装。联网检索关闭，判定需要联网时直接显示拒绝 | [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [f41849a](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/f41849a65a5806bc4de6b07a368620e46b4dd1db) |
 | 内部核心 | 0.6.1.dev1，配置结构 4、运行库结构 41、聊天库结构 6 | [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) |
-| QQ 内测扩展 | 0.6.1.dev1 基线上独立推进，已有主人私聊正文模型验收提交 | [验收提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/36034e8aa3af838d8ad4bafe4fb910f1e22744d4) |
+| QQ 主人私聊内测 | 0.6.1.dev1，已验收指定主人私聊，已对齐运行库 41 与聊天库 6 | [当前状态](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/qq-owner-299/docs/STATUS.md) · [2026-11-29 原验收提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/36034e8aa3af838d8ad4bafe4fb910f1e22744d4) |
 
 社区 1.6.0 从独立的空库启动，旧数据库不兼容，旧会话、摘要及长期记忆不支持同步迁移。上述开发状态与已发布版本分别记录。QQ 扩展按独立内测范围验收。 [作者授权恢复 QQ 研发的原公告](../acceptance/QQ-基础服务内部测试版-20261127.md)
 

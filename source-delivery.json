@@ -26,7 +26,7 @@
     "uv.lock",
     "model-assets.json"
   ],
-  "note": "Source inventory. The release and release_tag fields record the historical v0.4 desktop archive. Current public downloads use the platform tags recorded in public_release_tags.",
+  "note": "Source inventory. The release and release_tag fields record the historical v0.4 desktop archive. Current public downloads use the platform tags recorded in public_release_tags. The internal_tag is a historical checkpoint; follow the current authorized branch for development.",
   "knowledge_option": "External Search/Fetch; direct material handoff",
   "schema_version": 41,
   "desktop_installation": "configuration 4; runtime schema 41; independent chat schema 6; platform installation scope is documented separately",

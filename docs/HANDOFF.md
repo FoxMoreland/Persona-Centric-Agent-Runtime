@@ -1,8 +1,17 @@
 # 当前交接 · 正式工作台与 G-Auto
 
-## 当前交付入口
+## 当前交接入口
 
-Windows 与 Android 的 1.6.0 开发分支、当前公开发行和内部基线见[发行版本与源码对照](product/release-version-index.md)。Android 1.6.0 已用原发行密钥签名，并在 16 KiB 模拟器完成覆盖安装和冷启动。双端 1.6.0 已分平台发行，Windows 为 GitHub Latest。历史交接保持原验收时点。
+- 本次工作树位于 PCAR 工作区的 source。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/main) · [本轮同步起点 HEAD](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/21f024fb8df1dec433dcae00768e008d2c4445f1)
+- 已完成事项。公共核心同步与双端发行说明已对齐。
+- 待处理范围。后续改代码、发布或部署需各自明确授权。
+- 本轮授权限文档、开发约定和交付元数据。历史记录中的批准仍绑定原时点、版本及用途。
+
+[当前状态](STATUS.md) · [共同开发基线](development-baseline.md)
+
+## 历史记录
+
+以下内容保留原记录时点。旧授权、待办和施工计划仅供查档。
 
 ## 2026-11-29 开发基线
 

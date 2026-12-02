@@ -2,12 +2,19 @@
 
 ## 当前发行与开发状态
 
-- Windows 正式版为 **1.6.0**，为 GitHub Latest。 [Windows 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0)
-- Android 正式版为 **1.6.0**，沿用原发行签名。联网检索与临时搜索库关闭，判定需要联网时直接显示拒绝。 [Android 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
-- 两端均使用运行库结构 41 和独立聊天库结构 6，旧库不支持同步迁移。
-- 内部开发版为 **0.6.1.dev1**，采用配置结构 4、运行库结构 41 和独立聊天库结构 6。 [内测分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) · [恢复研发公告](acceptance/QQ-基础服务内部测试版-20261127.md)
+Windows **1.6.0** 和 Android **1.6.0** 已分别发布，Windows 为 GitHub Latest。Windows 保留会话授权下的 Search V2。Android 公共联网检索和临时搜索库关闭，需要联网时直接拒绝。两端均无 QQ 集成，旧库不支持同步迁移。 [Windows 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) · [Android 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
-[发行版本与源码对照](product/release-version-index.md)
+内部开发版本为 **0.6.1.dev1**。公共核心与内部基线使用配置结构 4、运行库结构 41、独立聊天库结构 6。
+
+QQ 研发已于 2026-11-27 恢复，沿 QQ 主人私聊专项内测分支推进。公开主干提供通用源码和现行说明，两端 1.6.0 社区正式版均未集成 QQ。
+
+SnowLuma 隔离桥接用于已签收的指定私聊传输与平台回执。群聊、QQ 联网、本地知识库同步、主动外发及正式生产仍按各自窗口、环境及用途另行授权和验收。 [原恢复公告](acceptance/QQ-基础服务内部测试版-20261127.md) · [QQ 分支状态](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/qq-owner-299/docs/STATUS.md)
+
+[共同开发基线](development-baseline.md) · [本分支交接](HANDOFF.md)
+
+## 历史记录
+
+以下内容保留原记录时点。旧授权、待办和施工计划仅供查档。
 
 ## 2026-11-29 开发基线
 

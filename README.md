@@ -10,6 +10,8 @@ PCAR（Persona-Centric Agent Runtime）是一款开源 AI 伴侣工作台。**�
 
 [下载 Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0/PCAR-1.6.0-Windows-x64-Setup.exe) · [下载 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) · [正式版使用指南](docs/user/社区版.md) · [历史发行与源码对照](docs/product/release-version-index.md)
 
+QQ 自 2026-11-27 恢复独立内测研发。Windows 和 Android 的社区正式版均未集成 QQ。 [现行 QQ 接入政策](docs/QQ接口开发暂停政策.md)
+
 Windows 1.6.0 已实装 Search V2，并更新了联网知识库。人物会结合刚才的对话先接一句，优先使用符合问题时间的资料。原始资料在本机保留 24 小时，长期库整理人物已经显示的回复。 [Windows 1.6.0 更新说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0)
 
 ## 从聊天记录自动建卡
