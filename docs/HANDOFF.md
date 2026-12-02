@@ -2,7 +2,7 @@
 
 ## 当前交付入口
 
-Windows 与 Android 的 1.6.0 开发分支、当前公开发行和内部基线见[发行版本与源码对照](product/release-version-index.md)。正式 Android APK 签名及双端发行另行接续。历史交接保持原验收时点。
+Windows 与 Android 的 1.6.0 开发分支、当前公开发行和内部基线见[发行版本与源码对照](product/release-version-index.md)。Android 1.6.0 已用原发行证书签名，并在 16 KiB 模拟器完成覆盖安装和冷启动。双端公开发行待完成。历史交接保持原验收时点。
 
 ## 2026-11-29 开发基线
 

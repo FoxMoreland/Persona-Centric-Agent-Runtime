@@ -25,7 +25,7 @@ Windows 1.5.0 是 GitHub Latest。Android 1.4.2 继续提供公开下载。版�
 | 路线 | 版本和状态 | 对应源码 |
 | --- | --- | --- |
 | Windows 社区 | 1.6.0 开发版，运行库结构 41、聊天库结构 6 | [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [0b777bc](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/0b777bcb8dc421c7f90cedacfbcb98a04217f588) |
-| Android 社区 | 1.6.0 开发版，versionCode 14，运行库结构 41、聊天库结构 6，联网检索关闭 | [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [3542f04](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/3542f04b5ac9b7a48409c7dd6ec6adf1c24b3520) |
+| Android 社区 | 1.6.0，versionCode 14，运行库结构 41、聊天库结构 6。已签名并通过模拟器覆盖安装，待公开发行。联网检索关闭，判定需要联网时直接显示拒绝 | [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [f41849a](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/f41849a65a5806bc4de6b07a368620e46b4dd1db) |
 | 内部核心 | 0.6.1.dev1，配置结构 4、运行库结构 41、聊天库结构 6 | [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) |
 | QQ 内测扩展 | 0.6.1.dev1 基线上独立推进，已有主人私聊正文模型验收提交 | [验收提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/36034e8aa3af838d8ad4bafe4fb910f1e22744d4) |
 
