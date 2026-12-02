@@ -130,6 +130,7 @@ def pinned_research_passages(db,turn,base,question,ids,resolution):
 async def decide(flow,turn,base,material,target):
     from .private_lookup import NO_QUERY, _basis, enabled, projection, previous_reply, refers_back
     from . import single_retrieval
+    from . import three_way_route
     tid=turn['id']
     vector=getattr(flow.providers,'semantic_lookup',True)
     with flow.store.connection() as db:
@@ -137,9 +138,10 @@ async def decide(flow,turn,base,material,target):
         current_messages=[material['catalog'][eid]['text'] for eid in material['current']]
         local_only=knowledge.local_only(question) or any(knowledge.local_only(text) for text in current_messages)
         web_declined=any(NO_QUERY.search(text) for text in current_messages)
-        permitted=knowledge.enabled(db,turn['persona_id'])
+        permitted=knowledge.enabled(db,turn['persona_id'],turn['channel'])
         contextual = lookup_target.enrolled(db,tid,flow.providers)
         single=single_retrieval.enrolled(db,tid)
+        typed=three_way_route.enrolled(db,tid)
         contract=research_contract.active(db,tid)
         target_version = lookup_target.frozen_version(db,tid)
         automatic = contextual and target_version in lookup_target.AUTOMATIC_VERSIONS
@@ -150,8 +152,15 @@ async def decide(flow,turn,base,material,target):
             for eid in material['current'])
     choice='none'
     continuation=None
-    if target!='wait' and permitted and (not NO_QUERY.search(question) or local_only):
-        state={'target':target,'question':question}
+    if typed and target!='wait':
+        queries=await three_way_route.decide(flow,turn,base,material,target)
+        if queries and permitted and not base.get('knowledge_disabled'):
+            return await single_retrieval.decide(flow,turn,base,material,target,not local_only and not web_declined)
+    elif target!='wait' and permitted and (not NO_QUERY.search(question) or local_only):
+        from .message_origin import spoken
+        current=[target] if target in material['current'] else material['current']
+        state={'target':target,'question':question,
+               'question_messages':[spoken(material['catalog'][eid],role='user') for eid in current]}
         referent=previous_reply(material) if refers_back(question) else ''
         if vector and not single:
             continuation=await _research_continuation(flow,turn,target,base,question,material)
@@ -159,6 +168,10 @@ async def decide(flow,turn,base,material,target):
                 referent=continuation[1]
         if referent:
             state['previous_reply']=referent
+            previous=next((material['catalog'][eid] for eid in reversed(material['previous_exchange'])
+                           if material['catalog'][eid]['role'] in ('assistant','persona')),None)
+            if previous and previous['text'][:300]==referent:
+                state['previous_reply_origin']=spoken(previous)['message_origin']
         if contextual:
             with flow.store.connection() as db:
                 catalogue = lookup_target.packet(db,turn,material,target,base['consent'])
@@ -203,7 +216,9 @@ async def _research_continuation(flow,turn,target,base,question,material):
             return None
         candidates=semantic.materials(db,turn,base,question,ids=_research_source_ids(db,turn,base,previous[0],original))
     try:
-        matching=await asyncio.to_thread(semantic.rank,flow.store.paths,question,candidates)
+        current=[target] if target in material['current'] else material['current']
+        matching=await asyncio.to_thread(semantic.rank,flow.store.paths,question,candidates,
+                                         query_messages=[material['catalog'][eid] for eid in current])
     except RuntimeErrorBase as exc:
         if str(exc)!='local_knowledge_embedding_unavailable':
             raise

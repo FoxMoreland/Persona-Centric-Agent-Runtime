@@ -35,6 +35,21 @@ def child(root, name):
     return path
 
 
+def source_clocks(db, parse_id):
+    """Use each corpus message's original clock, independent of the containing fragment."""
+    from datetime import datetime, timezone
+    from .message_origin import ZONE
+    return {ident:datetime.fromtimestamp(epoch,timezone.utc).astimezone(ZONE).isoformat()
+            for ident,epoch in db.execute('SELECT id,created_epoch FROM corpus_messages WHERE parse_id=?',(parse_id,))
+            if type(epoch) in (int,float)}
+
+
+def corpus_origin(role, timestamp):
+    if role not in ('A','B'):
+        raise CorpusError('corpus_learning_source_evidence_changed')
+    return {'sender':'HUMAN_'+role,'timestamp':timestamp,'time_source':'corpus_recorded' if timestamp else 'unknown'}
+
+
 def load_approved_bundle(corpus, approval_path, preview_root):
     preview_root = Path(preview_root).resolve()
     approval_path = Path(approval_path)
@@ -74,6 +89,7 @@ def load_approved_bundle(corpus, approval_path, preview_root):
     fragments = {r['id']: r for r in payload['fragments']}
     with corpus.connection() as db:
         proof = corpus._source_proof(db, view['parse_id'])
+        clocks=source_clocks(db,view['parse_id'])
         corpus_id = db.execute('SELECT corpus_id FROM corpus_meta').fetchone()[0]
     permitted = {r.get('position'): r for r in approval['batches'] if isinstance(r, dict)}
     if set(permitted) != {1, 2}:
@@ -108,7 +124,8 @@ def load_approved_bundle(corpus, approval_path, preview_root):
             sources.append({'source_id': fingerprint([corpus_id,view['id'],row['message_id']]),
                             'revision': 1, 'view_id': view['id'], 'view_message_id': row['message_id'],
                             'kind': 'private_corpus_view', 'body': row['text'], 'content_hash': row['text_hash'],
-                            'speaker': 'HUMAN_'+row['role'], 'blacklisted': False})
+                            'speaker': 'HUMAN_'+row['role'], 'blacklisted': False,
+                            'message_origin':corpus_origin(row['role'],clocks.get(row['message_id']))})
         if {m['role'] for m in maps} != {'A', 'B'} or packet.get('messages') != learning_messages(sources):
             raise CorpusError('corpus_learning_messages_changed')
         request = wire.get('request')

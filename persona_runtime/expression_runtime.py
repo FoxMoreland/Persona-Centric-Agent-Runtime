@@ -148,15 +148,20 @@ class ExpressionRuntime:
                 role['expression_style'] = frozen['expression']['data']['style']
                 context = json.loads(draft['context_json']);history = []
                 selected = turn_scope(db, turn)
+                from .message_origin import event_origins,receipt_origins
+                from .turn_input import speaking_members
                 for item in context['details'].get('history_groups', [])[-2:]:
                     group = read_exact(db, selected, {'kind':'turn','id':item['turn_id']})
                     if group['status'] != 'found':raise ExpressionAssetError('expression_history_unavailable')
-                    history.extend({'speaker':'user','text':m['text']} for m in group['members'])
-                    history.extend({'speaker':'assistant','text':m['text']} for m in group['replies'])
+                    origins=event_origins(db,[m['id'] for m in group['members']+group['replies']])
+                    for side,speaker in (('members','user'),('replies','assistant')):
+                        history.extend({'speaker':speaker,'text':m['text'],'message_origin':origins[m['id']]} for m in group[side])
                 from .knowledge_search_notice import read
                 notice = read(db, turn)
                 material = {'persona':turn['persona_id'],'role_projection':role,'user':input_text(db,turn),'history':history,
-                            'already_spoken':[notice['text']] if notice else [],'draft':draft['body'],'protected':protected(draft['body'])}
+                            'already_spoken':[notice['text']] if notice else [],'draft':draft['body'],'protected':protected(draft['body']),
+                            'current_message_origins':[m['message_origin'] for m in speaking_members(db,turn)],
+                            'notice_origins':list(receipt_origins(db,[notice['event_id']]).values()) if notice else []}
         if protocol==PERSONA_PROFILE:
             snapshot=None;fixtures={}
             try:messages=persona_messages(material['voice'],material['draft'])

@@ -14,6 +14,7 @@ from pathlib import Path
 from persona_runtime.corpus_files import CorpusError,digest
 from persona_runtime.corpus_store import encoded,fingerprint,outside_repository
 from persona_runtime.expression_learning import learning_messages
+from persona_runtime.corpus_learning_bundle import corpus_origin,source_clocks
 from persona_runtime.provider_compat import build_request
 from persona_runtime.corpus_learning_review import export_learning_review
 
@@ -44,7 +45,7 @@ def select_six(candidates):
     return list(best)
 
 
-def collect_candidates(payload,relations,used_message_ids):
+def collect_candidates(payload,relations,used_message_ids,clocks=None):
     by_id={r['message_id']:r for r in payload['messages']}
     used_groups={f['group_id'] for f in payload['fragments'] if set(f['message_ids'])&set(used_message_ids)}
     references={r['source_id']:r['target_id'] for r in relations if r['kind']=='reply' and r['state']=='resolved'}
@@ -55,7 +56,8 @@ def collect_candidates(payload,relations,used_message_ids):
         if not all(r['target_candidate'] and not r['flags'] and not r['redactions'] for r in rows):continue
         if {r['role'] for r in rows}!={'A','B'}:continue
         if any(references.get(i) and references[i] not in ids for i in ids):continue
-        messages=learning_messages([{'body':r['text']} for r in rows])
+        messages=learning_messages([{'body':r['text'],'message_origin':corpus_origin(r['role'],(clocks or {}).get(r['message_id']))}
+                                    for r in rows])
         if len(json.dumps(messages,ensure_ascii=False))>12000:continue
         roles=Counter(r['role'] for r in rows)
         result.append({'fragment_id':fragment['id'],'group_id':fragment['group_id'],
@@ -97,7 +99,8 @@ def freeze_coverage(corpus,learning,scope_path,baseline_preview,previous_state,o
     payload=corpus.load_version(view['id'])
     with corpus.connection() as db:
         relations=[dict(r) for r in db.execute('SELECT * FROM corpus_relations WHERE parse_id=? ORDER BY source_id,kind',(view['parse_id'],))]
-    candidates=collect_candidates(payload,relations,used);selected=select_six(candidates)
+        clocks=source_clocks(db,view['parse_id'])
+    candidates=collect_candidates(payload,relations,used,clocks);selected=select_six(candidates)
     baseline=json.loads((Path(baseline_preview)/'manifest.private.json').read_text(encoding='utf-8'))
     if baseline['view_id']!=view['id'] or baseline['view_payload_hash']!=view['payload_hash']:
         raise CorpusError('coverage_baseline_view_changed')

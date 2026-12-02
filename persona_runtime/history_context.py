@@ -68,9 +68,36 @@ def references_allowed(db,turn,recipient):
     return True
 
 
+def _spoken_groups(item):
+    from itertools import groupby
+    if 'speech_rows' in item:
+        rows=item['speech_rows']
+        if item['native_bursts']:
+            return [list(group) for _,group in groupby(rows,key=lambda r:'user' if r['role']=='user' else ('assistant',r['id']))]
+        return [[r] for r in rows]
+    group=item['group']
+    return [group['members'],*([r] for r in group['replies'])]
+
+
+def origin_map(history_items, current, opening, origins):
+    # Each element covers one API conversation message. Several inbound events can share that message.
+    groups=[[opening]] if opening else []
+    for item in history_items:
+        groups.extend(_spoken_groups(item))
+    return {'history':[{'message_index':i,'members':[origins[r['id']] for r in group]}
+                       for i,group in enumerate(groups,1)],
+            'current':[origins[r['id']] for r in current]}
+
+
+def origin_block(history_items, current, opening, origins):
+    from .archive import encoded
+    from .prompt_assembly import PromptBlock
+    mapping=origin_map(history_items,current,opening,origins)
+    return PromptBlock('message_origins','\n'+encoded({'message_origins':mapping}),'chat_archive','message-origin-v1')
+
+
 def delivery_bindings(history_items, stamps, current):
     """Index the members that survived final history and budget filters."""
-    from itertools import groupby
     result = []
     position = 1
 
@@ -81,12 +108,7 @@ def delivery_bindings(history_items, stamps, current):
                 result.append(dict(entry, event_id=event["id"], member_index=member, **location))
 
     for item in history_items:
-        if "speech_rows" in item:
-            rows = item["speech_rows"]
-            groups = (group for _, group in groupby(rows, key=lambda e: e["role"])) if item["native_bursts"] else ([e] for e in rows)
-        else:
-            group = item["group"]
-            groups = [group["members"], group["replies"]]
+        groups=_spoken_groups(item)
         for offset, events in enumerate(groups):
             add(events, position + offset)
         position += len(item["pair"])
@@ -117,10 +139,11 @@ def time_block(history_items, bindings=None):
     return None
 
 def project_speech(rows, native_bursts):
-    """Render retained bubbles in order and map every original time to its message."""
+    """Render complete source messages and keep their timestamps separate from the text."""
     from itertools import groupby
     from .turn_input import render_input
-    groups = groupby(rows, key=lambda e: e["role"]) if native_bursts else ((r["role"], [r]) for r in rows)
+    groups = (groupby(rows,key=lambda e:'user' if e['role']=='user' else ('assistant',e['id']))
+              if native_bursts else ((r["role"],[r]) for r in rows))
     pair, dates = [], []
     for speaker, events in groups:
         events = list(events)

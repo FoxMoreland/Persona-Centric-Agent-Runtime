@@ -10,7 +10,8 @@ from .import_history import chronological, history_allowed
 from .knowledge_routing import configured_model
 from .models import RuntimeErrorBase
 from .session_privacy import current, destination, recipients
-from .turn_input import load_turn_input
+from .transcript import intake_boundary, message_position, read_messages
+from .turn_input import speaking_members
 
 _access = ContextVar('private_history_access', default=None)
 
@@ -47,7 +48,7 @@ def full_revision(store, db, pid, sid, model, role):
 def memory_in_session(db, mid, pid, sid):
     from .import_memory_scope import memory_source_ids
     ids = memory_source_ids(db,mid)
-    return bool(ids) and all(db.execute("""SELECT 1 FROM events WHERE id=? AND persona_id=? AND session_id=?""",
+    return bool(ids) and all(db.execute("""SELECT 1 FROM temp.chat_history_events WHERE id=? AND persona_id=? AND session_id=?""",
                                         (event,pid,sid)).fetchone() for event in ids)
 
 
@@ -69,54 +70,64 @@ def memory_access(store,db,payload,model):
         yield
 
 
-def _dialogue(db, turn, tid, jev, full):
-    from .import_history import group
+def _prior_originals(db, turn, tid, jev, full, boundary):
     source = db.execute("SELECT * FROM turns WHERE id=? AND persona_id=? AND session_id=?",
                         (tid,turn['persona_id'],turn['session_id'])).fetchone()
-    if not source or source['status'] != 'completed':
+    if not source:
         return []
     source = dict(source)
-    target = {'kind':'turn','id':tid}
     scope = turn_scope(db,turn)
-    imported = source['source_key'].startswith('imported.')
-    if imported:
-        if not full and not history_allowed(db,turn['session_id'],'jev',jev):
-            return []
-        result = group(db,source,scope,target)
-    else:
-        result = read_exact(db,scope,target)
-    if result.get('status') != 'found':
+    if source['source_key'].startswith('imported.') and not full and not history_allowed(db,turn['session_id'],'jev',jev):
         return []
-    rows = []
-    for event in chronological(result):
-        role=event.get('role','assistant')
-        if role != 'user' and not imported:
-            if not (turn['channel']=='qq' and event.get('kind')=='part' and event.get('state')=='sent') and not _confirmed(db,tid,event):
-                continue
-        rows.append({'id':event['id'],'role':role,'text':event['text'],
-                     'time':event.get('created_at') or source['created_at']})
-    return rows
+    page=read_messages(db,scope['persona_id'],turn['session_id'],scope['channel'],scope['bot'],scope['peer'],
+                       turn_id=tid,as_of=boundary['recorded_at'],limit=500)
+    if page['next'] is not None:
+        raise RuntimeErrorBase('memory_recall_scan_budget')
+    cutoff = message_position(boundary)
+    return [row for row in page['messages'] if row['event_id'] and row['session_id'] == turn['session_id']
+            and message_position(row) < cutoff]
+
+
+def _dialogue_item(row):
+    return {'id':row['event_id'], 'role':'user' if row['role']=='user' else 'assistant', 'text':row['text'],
+            'time':row['recorded_at'], 'message_origin':row['message_origin'],
+            **({'literal_line_labels':row['literal_line_labels']} if row.get('literal_line_labels') else {})}
+
+
+def _dialogue(db, turn, tid, jev, full, *, boundary=None):
+    if boundary is None:
+        boundary = intake_boundary(db, turn, [m['id'] for m in speaking_members(db, turn)])
+    rows = _prior_originals(db, turn, tid, jev, full, boundary)
+    return [_dialogue_item(row) for row in sorted(rows, key=message_position)]
+
+
+def _recent_dialogue(db, turn, jev, full, boundary, frozen):
+    if not frozen:
+        candidates = (r[0] for r in db.execute("""
+            SELECT t.id FROM turns t WHERE t.session_id=? AND t.persona_id=? AND t.channel=?
+            AND t.rowid<(SELECT rowid FROM turns WHERE id=?)
+            AND EXISTS(SELECT 1 FROM chatlog.messages m WHERE m.turn_id=t.id AND m.retired=0)
+            ORDER BY t.rowid DESC""", (turn['session_id'],turn['persona_id'],turn['channel'],turn['id'])))
+    else:
+        candidates = frozen['history']
+    groups, originals = [], []
+    for tid in candidates:
+        rows = _prior_originals(db, turn, tid, jev, full, boundary)
+        if rows:
+            groups.append(tid)
+            originals.extend(rows)
+            if not frozen and len(groups)==4:
+                break
+    return groups, sorted(originals, key=message_position)
 
 
 def _confirmed(db,tid,event):
-    from .tk_notice import already_presented
-    if event.get('kind')=='search_notice' and already_presented(db,tid):
-        return True
-    for pubs, visible in (('expression_speech_publications','expression_speech_visible'),
-                          ('expression_publications','expression_utterances')):
-        pub=db.execute(f"SELECT id FROM {pubs} WHERE canonical_event_id=?",(event['id'],)).fetchone()
-        if pub:
-            parts=db.execute(f"SELECT ordinal,text FROM {visible} WHERE publication_id=? ORDER BY ordinal",(pub[0],))
-            prefix=[]
-            for ordinal,text in parts:
-                if ordinal!=len(prefix):
-                    break
-                prefix.append(text)
-            return bool(prefix) and ''.join(prefix)==event['text']
-    return False
+    from .output_history import admitted_outputs,delivery_state
+    return any(r['event_id']==event['id'] and r['body']==event['text'] and delivery_state(db,r['publication_id'])=='presented'
+               for r in admitted_outputs(db,[tid]).get(tid,()))
 
 
-def collect(entry, db, turn, contract, frozen=None):
+def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False):
     from .chat import terms
     from .references import prepare, ReferenceError
     from .profile import model_persona_data, source_blocked
@@ -130,32 +141,25 @@ def collect(entry, db, turn, contract, frozen=None):
     profile = json.loads(turn['profile_snapshot'])
     if any(source_blocked(db,item['source_ids']) for item in profile.values()):
         raise RuntimeErrorBase('private_reply_source_changed')
-    current_rows = load_turn_input(db,turn)
+    current_rows = speaking_members(db,turn)
     current_ids = [e['id'] for e in current_rows]
-    catalog = {e['id']:{'id':e['id'],'text':e['text'],'role':'user','time':e['created_at']} for e in current_rows}
+    boundary = intake_boundary(db, turn, current_ids)
+    catalog = {e['id']:{'id':e['id'],'text':e['text'],'role':'user','time':e['created_at'],
+                        'message_origin':e['message_origin'],
+                        **({'literal_line_labels':e['literal_line_labels']} if e.get('literal_line_labels') else {})} for e in current_rows}
     recent_ids, refs, memory_ids, quoted_memory_ids = [], [], [], []
     previous_exchange = []
     writer_history = []
     quote = None
     with history_access(db,sid,full):
         quote = quote_context.read(db, turn)
-        history = frozen['history'] if frozen else [] if quote else [r[0] for r in db.execute("""SELECT id FROM turns WHERE session_id=? AND persona_id=? AND channel=?
-            AND status='completed' AND rowid<(SELECT rowid FROM turns WHERE id=?) ORDER BY rowid DESC LIMIT 4""",
-            (sid,pid,turn['channel'],turn['id']))]
-        if turn['channel']=='qq' and not quote and len(history)<4:
-            from .qq_opening_archive import opening_material
-            opening = opening_material(db,turn)
-            if opening and (not frozen or opening['id'] in frozen['admitted_ids']):
-                catalog[opening['id']] = opening
-                recent_ids.append(opening['id'])
-                if not history:
-                    previous_exchange.append(opening['id'])
-        for previous in reversed(history):
-            for item in _dialogue(db,turn,previous,jev,full):
-                catalog[item['id']] = item
-                recent_ids.append(item['id'])
-                if previous==history[0]:
-                    previous_exchange.append(item['id'])
+        history, originals = ([], []) if quote and not frozen else _recent_dialogue(db,turn,jev,full,boundary,frozen)
+        for row in originals:
+            item = _dialogue_item(row)
+            catalog[item['id']] = item
+            recent_ids.append(item['id'])
+            if row['turn_id']==history[0]:
+                previous_exchange.append(item['id'])
         legacy_refs = []
         if quote:
             anchor = quote['anchor']
@@ -171,7 +175,7 @@ def collect(entry, db, turn, contract, frozen=None):
             legacy_refs = manifest['references']
         for ref in legacy_refs:
             target = ref['target']
-            rows = _dialogue(db,turn,ref['turn_id'],jev,full)
+            rows = _dialogue(db,turn,ref['turn_id'],jev,full,boundary=boundary)
             accepted=json.loads(db.execute("SELECT binding_json FROM input_references WHERE event_id=?",
                                 (ref['input_event_id'],)).fetchone()[0])
             retained=set(accepted['member_ids']+accepted['reply_ids'])
@@ -186,14 +190,15 @@ def collect(entry, db, turn, contract, frozen=None):
         from .context_memory import quote_order, quote_priorities, recency
         from time import time
         now=time()
-        pinned=quote_priorities(db,turn,quote) if not frozen or frozen.get('quoted_memories') else {}
+        pinned=(quote_priorities(db,turn,quote) if not transcript_only and turn['channel']=='desktop'
+                and (not frozen or frozen.get('quoted_memories')) else {})
         if frozen and quote:
             pinned={mid:distance for mid,distance in pinned.items() if mid in frozen.get('quoted_memories',())}
         frozen_order={mid:i for i,mid in enumerate(frozen['memories'])} if frozen else {}
         memories = []
         selection = (" AND m.id IN (SELECT value FROM json_each(?))" if frozen else "")
         parameters = (pid,sid,sid,sid,json.dumps(frozen['memories'])) if frozen else (pid,sid,sid,sid)
-        memory_query="""SELECT m.* FROM memories m JOIN events e ON e.id=m.source_event_id
+        memory_query="""SELECT m.* FROM temp.chat_memory_facts m JOIN temp.chat_history_events e ON e.id=m.source_event_id
                 LEFT JOIN memory_facts f ON f.memory_id=m.id
                 WHERE m.persona_id=? AND (e.session_id=? OR EXISTS(
                   SELECT 1 FROM json_each(f.data_json,'$.portable_sessions') WHERE value=?) OR EXISTS(
@@ -204,7 +209,7 @@ def collect(entry, db, turn, contract, frozen=None):
             parameters=(*parameters,json.dumps(list(pinned)))
         else:
             memory_query+=" ORDER BY m.rowid DESC LIMIT 128"
-        for row in db.execute(memory_query,parameters):
+        for row in (() if transcript_only else db.execute(memory_query,parameters)):
             item = dict(row)
             from .qq_shared_memory import readable
             if not (full and readable(db,entry,turn,item)):
@@ -232,7 +237,7 @@ def collect(entry, db, turn, contract, frozen=None):
                   AND cancelled_at IS NULL AND (user_event_id IS NOT NULL OR reply_event_id IS NOT NULL)
                   AND rowid < (SELECT rowid FROM turns WHERE id=?) ORDER BY rowid DESC LIMIT 50''', (sid, pid, turn['id']))]
             for previous in reversed(ids):
-                for item in _dialogue(db, turn, previous, jev, full):
+                for item in _dialogue(db, turn, previous, jev, full, boundary=boundary):
                     catalog[item['id']] = item
                     writer_history.append(item['id'])
         else:

@@ -72,8 +72,8 @@ def upgrade(paths, instance_id):
         raise RuntimeErrorBase('answer_knowledge_instance_mismatch')
     with _offline(paths), closing(sqlite3.connect(target.as_uri()+'?mode=rw',uri=True)) as db:
         version=db.execute('PRAGMA user_version').fetchone()[0]
-        if version==39:
-            Store._check(db)
+        if version in (39,40):
+            Store._check(db,expected=version)
             return None
         Store._check(db,expected=38)
         if db.execute("SELECT 1 FROM private_reply_turns WHERE instance_id<>? LIMIT 1",(instance_id,)).fetchone():
@@ -114,7 +114,7 @@ def upgrade(paths, instance_id):
                 _retire_web(db)
                 execute_schema(db,SCHEMA)
                 db.execute('PRAGMA user_version=39')
-                Store._check(db)
+                Store._check(db,expected=39)
                 if db.execute('PRAGMA foreign_key_check').fetchone():
                     raise RuntimeErrorBase('answer_knowledge_upgrade_invalid')
             db.execute('VACUUM')

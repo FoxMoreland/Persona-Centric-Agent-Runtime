@@ -10,6 +10,22 @@ STAGE='conversation_web_decision'
 NATIVE_DECISION_PROFILE='jev-native-public-request-v2'
 LEGACY_NATIVE_DECISION_PROFILE='jev-native-public-request-v1'
 
+
+def dialogue_input(db,processing):
+    """Materialize genuine participants and timestamps for queued jobs created before this projection."""
+    values=processing['input']
+    if 'question' not in values:
+        return values
+    from .turn_input import input_text,speaking_members
+    from .message_origin import spoken
+    root=db.execute('SELECT * FROM turns WHERE id=?',(processing.get('root_turn_id'),)).fetchone()
+    if root is None or input_text(db,dict(root))!=values['question']:
+        raise RuntimeErrorBase('message_origin_source_changed')
+    messages=[spoken(m,role='user') for m in speaking_members(db,dict(root))]
+    if 'question_messages' in values and values['question_messages']!=messages:
+        raise RuntimeErrorBase('message_origin_source_changed')
+    return values|{'question_messages':messages}
+
 def request(model,inputs):
     body={'model':model['name'],'state':inputs,'questions':{'route':{'type':'choice',
         'instructions':'只判断本轮是否需要新增公开联网资料。结合当前问题、必要前文和已有资料状态选择web或none。'

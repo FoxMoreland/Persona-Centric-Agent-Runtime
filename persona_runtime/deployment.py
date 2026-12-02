@@ -191,7 +191,10 @@ def write_component_config(paths):
     data["provider_settings"]["enable"] = False
     data["disable_metrics"] = True
     data["provider"], data["provider_sources"] = [], []
-    data["platform_settings"].update(enable_id_white_list=True, id_whitelist=["persona-onebot:FriendMessage:" + cfg["owner_qq"]] if cfg["owner_qq"] else [],
+    from .qq_private_routes import ordinary_routes
+    peers = [cfg['owner_qq']] if cfg['owner_qq'] else []
+    peers.extend(route.peer for route in ordinary_routes(paths,cfg))
+    data["platform_settings"].update(enable_id_white_list=True, id_whitelist=["persona-onebot:FriendMessage:" + peer for peer in peers],
                                      id_whitelist_log=False)
     transport = transport_token(paths, cfg)
     data["platform"] = [{"id": "persona-onebot", "type": "aiocqhttp", "enable": bool(cfg["owner_qq"] and cfg["bot_qq"]),

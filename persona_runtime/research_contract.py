@@ -48,10 +48,11 @@ def build_request(turn,base,material,target,query,resolution,j4,*,eligibility_qu
 
 
 def assessment_wire(need,turn,material,passages):
+    from .message_origin import spoken
     sources=[{k:fact[k] for k in ('id','title','text','date','source_kind','kind',
                                    'qualification','qualifications','valid_from','valid_until')
               if k in fact} for fact in passages]
-    return {'version':VERSION,'question':[material['catalog'][i]['text'] for i,_ in need['inputs']],
+    return {'version':VERSION,'question':[spoken(material['catalog'][i],role='user') for i,_ in need['inputs']],
             'resolved_query':need['query'],'precision':need['precision'],
             'as_of':turn['created_at'],'sources':sources}
 

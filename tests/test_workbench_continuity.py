@@ -4,7 +4,7 @@ from unittest.mock import patch
 import unittest
 
 from persona_runtime import workbench_timeline as timeline
-from persona_runtime.models import RuntimeErrorBase, LOCAL_USER_ID
+from persona_runtime.models import RuntimeErrorBase, LOCAL_USER_ID, timestamp
 from persona_runtime.progress import record
 from persona_runtime.workbench_import import WorkbenchData
 from tests import test_desktop_recovery as fixture
@@ -42,11 +42,12 @@ class ContinuityTests(unittest.IsolatedAsyncioTestCase):
             for n in range(count):
                 mark=str(80000+n)
                 event="event-"+mark
+                at=timestamp()
                 db.execute("INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES(?,?,?,?,'user',?,?)",
-                           (event,self.sid,self.pid,LOCAL_USER_ID,mark,"2026-01-01"))
+                           (event,self.sid,self.pid,LOCAL_USER_ID,mark,at))
                 db.execute("""INSERT INTO turns(id,source_key,persona_id,session_id,channel,user_event_id,status,model_snapshot,created_at,updated_at)
                            VALUES(?,?,?,?,'desktop',?,'completed','{}',?,?)""",
-                           (mark,mark,self.pid,self.sid,event,mark,mark))
+                           (mark,mark,self.pid,self.sid,event,at,at))
                 record(db,mark,"persisted")
 
     def test_bidirectional_pages_and_incremental_old_turn(self):

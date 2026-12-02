@@ -81,7 +81,7 @@ def policy(db, pid):
 def _event(db, pid, selected, event_id):
     if selected['channel'] != 'desktop':
         raise ExpressionAssetError('expression_event_learning_channel_unsupported')
-    row = db.execute('SELECT * FROM events WHERE id=? AND persona_id=? AND user_id=?', (event_id, pid, LOCAL_USER_ID)).fetchone()
+    row = db.execute('SELECT id,session_id,persona_id,user_id,role,text,created_at,seq FROM temp.chat_history_events WHERE id=? AND persona_id=? AND user_id=?', (event_id, pid, LOCAL_USER_ID)).fetchone()
     if not row or row['role'] != 'user':
         raise ExpressionAssetError('expression_self_or_nonuser_source')
     if db.execute('SELECT 1 FROM source_exclusions WHERE event_id=?', (event_id,)).fetchone():
@@ -114,6 +114,8 @@ def source(db, pid, selected, source_id, revision=None, permission='use'):
         body, current = _event(db, pid, selected, ref['event_id'])
         if body != version['body'] or current != ref['canonical_hash']:
             raise ExpressionAssetError('expression_canonical_source_changed')
+        from .message_origin import event_origins
+        version['message_origin']=event_origins(db,[ref['event_id']])[ref['event_id']]
     return version | {'persona_id': pid, 'scope_key': key, 'scope': selected}
 
 

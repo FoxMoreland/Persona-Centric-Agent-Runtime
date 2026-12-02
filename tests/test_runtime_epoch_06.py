@@ -65,10 +65,12 @@ class RuntimeEpoch(unittest.TestCase):
         from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
         check=ReviewedPrivateChatProviders.check_channel
         check(SimpleNamespace(audience='owner'),'desktop')
-        for channel in ('qq','group','unknown'):
+        for channel in ('group','unknown'):
             with self.subTest(channel=channel), self.assertRaisesRegex(RuntimeErrorBase,'owner_scope_required'):
                 check(SimpleNamespace(audience='owner'),channel)
-        check(SimpleNamespace(audience='general'),'qq')
+        for audience in ('owner','general'):
+            with self.subTest(audience=audience), self.assertRaisesRegex(RuntimeErrorBase,'direct_qq_durable_ingress_required'):
+                check(SimpleNamespace(audience=audience),'qq')
 
     def test_old_route_cannot_bind_or_resume(self):
         from persona_runtime.private_reply_entry import bind,selected

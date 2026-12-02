@@ -1,4 +1,4 @@
-"""Minimal owner-only adapter; all model calls belong to Persona Runtime."""
+"""Route verified QQ private chats to isolated Persona Runtime instances."""
 import asyncio
 import time
 from contextlib import suppress
@@ -16,15 +16,16 @@ from persona_runtime.qq_native_reply import configured as native_qq_configured
 from persona_runtime.qq_native_reply import pro_test
 from persona_runtime.qq_local_actions import SnowLumaLocalActions, enabled as local_actions_enabled
 from persona_runtime.qq_recall_notice import notice as recall_notice
+from persona_runtime.qq_private_routes import ordinary_routes
 
 
-@register("astrbot_plugin_persona_runtime", "Persona Runtime", "本人好友私聊人格桥接", "0.7.4")
-class PersonaRuntimePlugin(Star):
-    def __init__(self, context):
-        super().__init__(context)
-        self.paths = RuntimePaths.from_environment()
-        self.config = ConfigStore(self.paths)
-        self.bridge = QQBridge(self.paths)
+class PrivateBridge:
+    def __init__(self, context, paths, ordinary=None):
+        self.context = context
+        self.paths = paths
+        self.config = ConfigStore(paths)
+        self.configuration = ordinary.configuration if ordinary else self.config.load
+        self.bridge = QQBridge(paths,use_console_persona=ordinary is None)
         self.health_task = None
         self.delivery_task = None
         self.delivery_wakeup = asyncio.Event()
@@ -32,7 +33,6 @@ class PersonaRuntimePlugin(Star):
         self.published_ingress_counts = None
 
     async def initialize(self):
-        setup(self.paths, "astrbot")
         if self.bridge.observed_noise.get('observe_only',False):
             return
         # AstrBot's default log broker must not persist raw chat or third-party errors.
@@ -60,7 +60,7 @@ class PersonaRuntimePlugin(Star):
         delay=.5
         while True:
             try:
-                cfg = self.config.load()
+                cfg = self.configuration()
                 enabled = cfg.get('qq_backend', 'napcat') != 'snowluma' or cfg['runtime']['components']['napcat']
                 if enabled and cfg["owner_qq"] and cfg["bot_qq"]:
                     await self.bridge.flush_receipts()
@@ -115,15 +115,11 @@ class PersonaRuntimePlugin(Star):
         await heartbeat_loop(self.paths,self.config,lambda:self.context.platform_manager.platform_insts,
                              client_for=self.platform_client)
 
-    @filter.event_message_type(filter.EventMessageType.ALL, priority=10000)
     async def receive(self, event):
-        if event.platform_meta.name != "aiocqhttp":
-            return
-        event.stop_event()
         if self.bridge.observed_noise.get('observe_only',False):
             return
         try:
-            cfg = self.config.load()
+            cfg = self.configuration()
             client = event.bot
             if cfg.get('qq_backend', 'napcat') == 'snowluma':
                 if local_actions_enabled(self.paths,cfg):
@@ -161,3 +157,38 @@ class PersonaRuntimePlugin(Star):
             self.health_task.cancel()
             with suppress(asyncio.CancelledError):
                 await self.health_task
+
+
+@register("astrbot_plugin_persona_runtime", "Persona Runtime", "本人好友私聊人格桥接", "0.7.4")
+class PersonaRuntimePlugin(Star):
+    def __init__(self, context):
+        super().__init__(context)
+        paths = RuntimePaths.from_environment()
+        self.primary = PrivateBridge(context,paths)
+        routes = ordinary_routes(paths,self.primary.config.load())
+        self.ordinary = [PrivateBridge(context,route.paths,route) for route in routes]
+
+    async def initialize(self):
+        setup(self.primary.paths,"astrbot")
+        for bridge in [self.primary,*self.ordinary]:
+            await bridge.initialize()
+
+    @filter.event_message_type(filter.EventMessageType.ALL, priority=10000)
+    async def receive(self,event):
+        if event.platform_meta.name!='aiocqhttp':
+            return
+        event.stop_event()
+        if not self.primary.bridge.observed_noise.get('observe_only',False):
+            for bridge in self.ordinary:
+                try:
+                    cfg = bridge.configuration()
+                except (OSError,ValueError):
+                    continue
+                if event_type(event,cfg)=='authorized_private' or recall_notice(event,cfg):
+                    await bridge.receive(event)
+                    return
+        await self.primary.receive(event)
+
+    async def terminate(self):
+        for bridge in [self.primary,*self.ordinary]:
+            await bridge.terminate()

@@ -88,7 +88,9 @@ def candidates(version, members, semantic, config, scenario=()):
 
 
 def messages(pool, members, references, example_limit, max_chars, *, prompt_version='character-selector-v1'):
-    body={'members':[{'index':i,'text':text} for i,text in enumerate(members)],
+    from .message_origin import spoken
+    body={'members':[{'index':i,**spoken(row if isinstance(row,dict) else {'text':row},role='user')}
+                     for i,row in enumerate(members)],
           'references':references,'candidates':pool['payload'],'example_limit':example_limit}
     result=[{'role':'system','content':prompt_for(prompt_version)},{'role':'user','content':encode(body)}]
     if sum(len(m['content']) for m in result)>max_chars:raise SemanticFailure('selector_input_budget')

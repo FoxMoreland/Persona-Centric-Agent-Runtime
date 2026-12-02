@@ -93,7 +93,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(raw.endswith('。'))
                 self.assertEqual(shown,raw[:-1])
                 saved=db.execute("SELECT e.text FROM turns t JOIN events e ON e.id=t.reply_event_id WHERE t.id=?",(tid,)).fetchone()[0]
-                self.assertEqual(saved,shown)
+                self.assertEqual(saved,self.providers.body)
             with patch.object(answer_knowledge,'asset',return_value=('JSON',{'name':'deepseek-flash',
                'base_url':'https://api.deepseek.com','max_tokens':8192,'max_input_chars':24000})):
                 await answer_knowledge.tick(engine)
@@ -102,7 +102,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             client.complete.assert_awaited_once()
             with self.store.connection() as db:
                 owner=search_v2_knowledge.handoff(db,tid)['owner']
-                self.assertEqual([r['text'] for r in answer_knowledge.rows(db,self.config,owner)],[shown])
+                self.assertEqual([r['text'] for r in answer_knowledge.rows(db,self.config,owner)],[self.providers.body])
             self.sent.clear()
             followup=await self.submit('701')
             self.show(followup,'search_notice')
@@ -216,11 +216,11 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                     owner=search_v2_knowledge.handoff(db,turn)['owner']
                     state=answer_knowledge.rows(db,self.config,owner)
                 self.assertEqual(len(state),1)
-                self.assertEqual(state[0]['text'],number)
+                self.assertEqual(state[0]['text'],number+'。')
                 origin.append(state[0])
         with self.store.connection() as db:
             self.assertEqual([row['text'] for row in answer_knowledge.rows(
-                db,self.config,owner,as_of=origin[0]['date'])],['801'])
+                db,self.config,owner,as_of=origin[0]['date'])],['801。'])
             self.assertEqual(db.execute('SELECT count(DISTINCT family) FROM answer_knowledge_revisions').fetchone()[0],1)
 
 
@@ -243,7 +243,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             recovered['revision'],[[i['id'],i['body_hash']] for i in recovered['items']]),{'confirmed':True})
         with self.store.connection() as db:
             saved=db.execute("SELECT e.text FROM turns t JOIN events e ON e.id=t.reply_event_id WHERE t.id=?",(tid,)).fetchone()
-            self.assertEqual(saved[0],'701')
+            self.assertEqual(saved[0],'701。')
 
     async def test_a_single_period_does_not_create_an_empty_bubble(self):
         self.providers.route='none'
@@ -358,9 +358,15 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             tid=await self.submit('701')
             self.providers.contextual_notice.assert_awaited_once()
             request,_=self.providers.contextual_notice.await_args.args
-            self.assertEqual(request['current'],[{'role':'user','text':'701'}])
+            current,=request['current']
+            self.assertEqual((current['role'],current['text']),('user','701'))
+            self.assertEqual(current['message_origin']['role'],'user')
+            self.assertTrue(current['message_origin']['sender'])
+            self.assertTrue(current['message_origin']['timestamp'])
+            self.assertEqual({r['message_origin']['role'] for r in request['history']},{'user','persona'})
+            self.assertTrue(all(r['message_origin']['timestamp'] for r in request['history']))
             self.assertEqual([x['text'] for x in request['history']],
-                             [v for i in range(711,716) for v in (str(i),'730')])
+                             [v for i in range(711,716) for v in (str(i),'730。')])
             self.assertFalse(self.sent)
             self.assertEqual(self.show(tid,'search_notice'),'731')
             await self.continue_turn(tid)

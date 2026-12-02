@@ -66,7 +66,11 @@ def _display(recipients):
 
 def writer_consent(db, config, cfg, pid, sid, accepted=None):
     from . import main_reply
-    owned(db,sid,scope(pid,'desktop'))
+    session=_owned_session(db,cfg,pid,sid)
+    if session['channel']=='qq':
+        from .qq_native_reply import full_local_ready
+        if not full_local_ready(config.paths,cfg,pid,sid):
+            raise RuntimeErrorBase('qq_session_privacy_binding_required')
     path = _witness(config,cfg,sid).with_suffix('.openrouter.json')
     saved = json.loads(path.read_bytes()) if path.is_file() else {}
     revision = saved.get('revision',0)
@@ -86,7 +90,7 @@ def update_writer_consent(store, config, persona_id, session_id, enabled, revisi
         current_state = writer_consent(db,config,cfg,persona_id,session_id)
         if current_state['revision'] != revision:
             raise RuntimeErrorBase('version_conflict')
-        if enabled and (main_reply.settings(cfg)['active'] != main_reply.HYDROGEN
+        if enabled and (main_reply.settings(cfg)['active'] not in main_reply.WRITERS
                         or not current_state['recipient_hash'] or recipient_hash!=current_state['recipient_hash']):
             raise RuntimeErrorBase('session_privacy_recipients_changed')
         atomic_json(_witness(config,cfg,session_id).with_suffix('.openrouter.json'),
@@ -114,8 +118,10 @@ def _owned_session(db, cfg, pid, sid):
 
 
 def _destinations_for_session(config, cfg, pid, session, destinations):
-    from .qq_native_reply import full_local_required
+    from .qq_native_reply import full_local_required,public_lookup_enabled
     if full_local_required(config.paths):
+        if session['channel']=='qq' and public_lookup_enabled(config.paths,cfg,pid,session['session_id']):
+            return destinations
         return {role:target for role,target in destinations.items() if role in ('main','jev','organization')}
     if session['channel']=='qq':
         from .qq_native_reply import pro_test
@@ -150,7 +156,7 @@ def status(store, config, persona_id, session_id):
         public['available']=bool(installed and PUBLIC_QUESTION_SCOPE in _public_protocols(config,cfg['instance_id']))
         result=state | {'models':models, 'candidate':bool(installed), 'public_lookup':public}
         from . import main_reply
-        if main_reply.settings(cfg)['active']==main_reply.HYDROGEN:
+        if main_reply.settings(cfg)['active'] in main_reply.WRITERS:
             result['main_reply_writer']=writer_consent(db,config,cfg,persona_id,session_id)
         if public['available']:
             from .single_retrieval import HISTORY_TURNS
@@ -194,8 +200,8 @@ def public_scope(db, config, instance, pid, sid, full, *, protocol=None, histori
 
 
 def _update_public(db, config, cfg, pid, sid, full, enabled, revision, scope_hash, op, protocol):
-    from .qq_native_reply import full_local_required
-    if enabled and full_local_required(config.paths):
+    from .qq_native_reply import full_local_required,public_lookup_enabled
+    if enabled and full_local_required(config.paths) and not public_lookup_enabled(config.paths,cfg,pid,sid):
         raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
     instance = cfg['instance_id']
     key = _public_key(instance,pid,sid)

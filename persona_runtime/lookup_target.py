@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from .archive import encoded, find_turn, fingerprint
 from .knowledge_native import NO_QUERY, SENSITIVE_QUERY
 from .knowledge_native_memory import eligible
-from .knowledge_service import read, turn_usable
+from .knowledge_service import read, public_turn_usable as turn_usable
 from .models import RuntimeErrorBase
 
 VERSION = 'lookup-target-v1'
@@ -192,6 +192,8 @@ def packet(db, turn, material, target, consent, *, compact=False, recent_window=
             if times:
                 entry['message_times'] = [dict(t,end=min(t['end'],len(entry['text']))) if 'end' in t else t
                                           for t in times]
+            if 'message_origin' in row:
+                entry['message_origin']=row['message_origin']
             fields.append(entry)
     # Explicit references lead the catalogue even when several later topics intervened.
     origins = []
@@ -637,7 +639,7 @@ def validate(db, turn, consent, proof):
                     with history_access(db,turn['session_id'],consent['enabled']):
                         if not history_allowed(db,turn['session_id'],'dialogue'):
                             raise RuntimeErrorBase('private_reply_source_changed')
-                row = db.execute("""SELECT text FROM events WHERE id=? AND NOT EXISTS
+                row = db.execute("""SELECT text FROM temp.chat_history_events AS events WHERE id=? AND NOT EXISTS
                     (SELECT 1 FROM source_exclusions WHERE event_id=?)""", (ref,ref)).fetchone()
                 if row:
                     fields.append({'ref':ref,'text':row[0],'revision':fingerprint(row[0])})

@@ -1,5 +1,6 @@
 """Create a desktop delivery plan from an intact private-chat reply."""
 from unicodedata import category
+import re
 
 from .bubble_limits import MAX_BUBBLE_CHARS
 from .chat_display import protected_ranges
@@ -7,6 +8,22 @@ from .expression_contract import ProtectedSpan
 from .expression_protocol import bubble_plan
 from .expression_sources import protected
 from .scene_style import PAUSES, STOPS
+
+PARAGRAPH=re.compile(r'(?:\r\n|\r(?!\n)|\n)[ \t]*(?:\r\n|\r(?!\n)|\n)+')
+
+
+def paragraph_ranges(body,pieces):
+    breaks={m.end() for m in PARAGRAPH.finditer(body) if m.end()<len(body)}
+    if not breaks:
+        return pieces
+    spans=[ProtectedSpan(**s) for s in protected(body)]
+    guarded=protected_ranges(body)+[(s.start,s.end) for s in spans]
+    ends={p['end'] for p in pieces}
+    cuts={i for i in breaks-ends if not any(a<i<b for a,b in guarded)}
+    if not cuts:
+        return pieces
+    offsets=[0,*sorted(ends|cuts)]
+    return bubble_plan(body,spans,[body[a:b] for a,b in zip(offsets,offsets[1:])])
 
 
 def frames(body):
@@ -29,13 +46,16 @@ def frames(body):
 
     stops = {m.end() for m in STOPS.finditer(body)}
     pauses = {m.end() for m in PAUSES.finditer(body)}
+    paragraphs={m.end() for m in PARAGRAPH.finditer(body)}
     pieces = []
     start = 0
     closing = '，。！？；：、,.!?;:）)]}」』”'
     while start < len(body):
         limit = min(start + MAX_BUBBLE_CHARS, len(body))
         legal = [i for i in range(start+1, limit+1) if safe[i]]
-        lines = [i for i in legal if body[i-1] == '\n' and body[start:i].strip()]
+        lines = [i for i in legal if i in paragraphs and body[start:i].strip()]
+        if not lines:
+            lines=[i for i in legal if body[i-1]=='\n' and body[start:i].strip()]
         if lines:
             end = lines[0]
         elif limit == len(body):

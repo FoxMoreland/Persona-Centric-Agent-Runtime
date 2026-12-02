@@ -89,14 +89,21 @@ def collect(engine, tid, attachment):
         count = sum(r['kind']=='summary_item' for r in plan['removed'])
         mat['summary_items'] = mat['summary_items'][count:]
         sources = []
-        def add(ident, kind, text, authority, version='1', created_at=''):
-            sources.append({'id':ident,'kind':kind,'text':text,'hash':fingerprint(text),'authority':authority,'version':str(version),'created_at':created_at})
+        from .message_origin import event_origins
+        def add(ident, kind, text, authority, version='1', created_at='', message_origin=None):
+            row={'id':ident,'kind':kind,'text':text,'hash':fingerprint(text),'authority':authority,'version':str(version),'created_at':created_at}
+            if message_origin is not None:
+                row['message_origin']=message_origin
+            sources.append(row)
         members = load_turn_input(db,turn)
-        for m in members: add('current:'+m['id'],'current',m['text'],'user',created_at=m.get('created_at',''))
+        events=[m['id'] for m in members]
+        events.extend(m['id'] for item in mat['history_items'] for key in ('members','replies') for m in item['group'][key])
+        origins=event_origins(db,events)
+        for m in members: add('current:'+m['id'],'current',m['text'],'user',created_at=m.get('created_at',''),message_origin=origins[m['id']])
         for i in mat['history_items']:
             for speaker,key in (('user','members'),('assistant','replies')):
-                for m in i['group'][key]: add('history:'+m['id'],'history',m['text'],speaker,created_at=m.get('created_at',''))
-        if mat['reference_block']: add('references:accepted','reference',mat['reference_block'],'user',fingerprint(mat['reference_manifest']))
+                for m in i['group'][key]: add('history:'+m['id'],'history',m['text'],speaker,created_at=m.get('created_at',''),message_origin=origins[m['id']])
+        if mat['reference_block']: add('references:accepted','reference',mat['reference_block'],'referenced_messages',fingerprint(mat['reference_manifest']))
         for name,v in mat['frozen'].items():
             if name=='state' or name=='relationship' and mat['relation_blocked']: continue
             add('profile:'+name,'profile',encoded(v['data']),'accepted_profile',v['id'])

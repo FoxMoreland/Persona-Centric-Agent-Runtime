@@ -147,7 +147,7 @@ class SessionOrganization:
         if not p:raise RuntimeErrorBase('session_not_sealed')
         manifest=json.loads(p['manifest_json']);completed=set();previous=None;coverage_gaps=[]
         if not rebuild:
-            prev=conn.execute("SELECT * FROM summaries WHERE session_id=? AND status='active' ORDER BY rowid DESC LIMIT 1",(session_id,)).fetchone()
+            prev=conn.execute("SELECT * FROM temp.chat_memory_summaries WHERE session_id=? AND status='active' ORDER BY rowid DESC LIMIT 1",(session_id,)).fetchone()
             if prev:
                 candidate=dict(prev)
                 if not candidate['source_refs_json']:candidate=legacy_previous(conn,selected,manifest,candidate)
@@ -182,14 +182,16 @@ class SessionOrganization:
         for t,r in groups[:10]:
             proposal=json.loads(encoded(base));proposal['rows'].append(t['order']);proposal['bindings'].append({'turn_id':t['turn_id'],'binding':t['binding']})
             from .import_history import chronological
-            for e in chronological(r):
+            from .message_origin import attach
+            for e in attach(conn,[dict(item,role=item.get('role','assistant')) for item in chronological(r)]):
                 kind='part' if e.get('kind')=='part' else 'event';role=e.get('role','assistant')
                 ref={'kind':kind,'id':e['id'],'hash':fingerprint(e['text']), 'event_id':t['reply_event_id'] if kind=='part' else e['id']}
                 proposal['source_refs'].append(ref)
-                proposal['events'].append({'id':e['id'],'kind':kind,'role':role,'text':e['text'],'state':e.get('state','recorded'),'turn':t['order']})
+                proposal['events'].append({'id':e['id'],'kind':kind,'role':role,'text':e['text'],'state':e.get('state','recorded'),
+                                           'turn':t['order'],'message_origin':e['message_origin']})
             from .chat import terms
             query=terms(' '.join(e['text'] for e in proposal['events'] if e['role']=='user'))
-            proposal['existing_memories']=[dict(m) for m in conn.execute("SELECT id,text,category,revision FROM memories WHERE persona_id=? AND user_id=? AND status='active' ORDER BY updated_at DESC",(selected['persona_id'],LOCAL_USER_ID)) if query.intersection(terms(m['text'])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]
+            proposal['existing_memories']=[dict(m) for m in conn.execute("SELECT id,text,category,revision FROM temp.chat_memory_facts WHERE persona_id=? AND user_id=? AND status='active' ORDER BY updated_at DESC",(selected['persona_id'],LOCAL_USER_ID)) if query.intersection(terms(m['text'])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]
             from .organization_output import VERSION
             proposal['output_contract']=VERSION
             if sum(len(m['content']) for m in messages(proposal))>self.engine.model()['max_input_chars']:break
