@@ -28,6 +28,7 @@
   ],
   "note": "Android Community 1.6.0 release. Uses a fresh application data directory; legacy database migration is unsupported.",
   "knowledge_option": "offline retrieval only; public search unavailable",
+  "configuration_version": 4,
   "schema_version": 41,
   "desktop_installation": "selected instance home; project venv; whole-business migration with fresh machine credentials and consent",
   "knowledge_output": "deepseek-flash native thinking enabled/high; per-step >=8192; persona speech profile v4; readable history retained",
