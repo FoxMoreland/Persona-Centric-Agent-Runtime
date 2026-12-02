@@ -1,6 +1,6 @@
 # PCAR 发行版本与源码对照
 
-Windows 1.5.0 是 GitHub Latest。Android 1.4.2 继续提供公开下载。版本名称按三段编号显示，历史标签和附件保留原有下载地址。内部版本、平台源码标签、公开 Release 和已安装程序的版本分别核对。
+Windows 1.6.0 是 GitHub Latest。Android 1.6.0 在独立发行页提供下载。版本名称按三段编号显示，历史标签和附件保留原有下载地址。内部版本、平台源码标签、公开 Release 和已安装程序的版本分别核对。
 
 ## 已发布版本
 
@@ -17,15 +17,17 @@ Windows 1.5.0 是 GitHub Latest。Android 1.4.2 继续提供公开下载。版�
 | 1.3.0 | Windows x64、Android ARM64 | [pcar-v1.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.3.0) | [pcar-v1.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.3.0) · [pcar-v1.3.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.3.0-android) | 历史双端发行 |
 | 1.4.0 | Windows x64、Android ARM64 | [pcar-v1.4.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.0) | [pcar-v1.4.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.0) · [pcar-v1.4.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.0-android) | 历史双端发行 |
 | 1.4.1 | Windows x64、Android ARM64 | [pcar-v1.4.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.1) | [pcar-v1.4.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.1) · [pcar-v1.4.1-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.1-android) | 历史双端发行 |
-| 1.4.2 | Windows x64、Android ARM64 | [pcar-v1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2) | [pcar-v1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.2) · [pcar-v1.4.2-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.2-android) | Android 当前公开下载 |
-| 1.5.0 | Windows x64 | [pcar-v1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) | [pcar-v1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.5.0) | GitHub Latest |
+| 1.4.2 | Windows x64、Android ARM64 | [pcar-v1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2) | [pcar-v1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.2) · [pcar-v1.4.2-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.4.2-android) | 历史双端发行 |
+| 1.5.0 | Windows x64 | [pcar-v1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) | [pcar-v1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.5.0) | 历史 Windows 包 |
+| 1.6.0 | Windows x64 | [pcar-v1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) | [pcar-v1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.6.0) | GitHub Latest |
+| 1.6.0 | Android ARM64 | [pcar-v1.6.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android) | [pcar-v1.6.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.6.0-android) | 当前 Android 发行 |
 
 ## 当前开发与验收指针
 
 | 路线 | 版本和状态 | 对应源码 |
 | --- | --- | --- |
-| Windows 社区 | 1.6.0 开发版，运行库结构 41、聊天库结构 6 | [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [0b777bc](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/0b777bcb8dc421c7f90cedacfbcb98a04217f588) |
-| Android 社区 | 1.6.0，versionCode 14，运行库结构 41、聊天库结构 6。已签名并通过模拟器覆盖安装，待公开发行。联网检索关闭，判定需要联网时直接显示拒绝 | [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [f41849a](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/f41849a65a5806bc4de6b07a368620e46b4dd1db) |
+| Windows 社区 | 1.6.0 正式版，运行库结构 41、聊天库结构 6 | [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [06abd47](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/06abd4740e0295ac74492402803353b08f5eb3ab) |
+| Android 社区 | 1.6.0，versionCode 14，运行库结构 41、聊天库结构 6。已使用原发行签名并通过模拟器覆盖安装。联网检索关闭，判定需要联网时直接显示拒绝 | [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [f41849a](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/f41849a65a5806bc4de6b07a368620e46b4dd1db) |
 | 内部核心 | 0.6.1.dev1，配置结构 4、运行库结构 41、聊天库结构 6 | [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) |
 | QQ 内测扩展 | 0.6.1.dev1 基线上独立推进，已有主人私聊正文模型验收提交 | [验收提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/36034e8aa3af838d8ad4bafe4fb910f1e22744d4) |
 

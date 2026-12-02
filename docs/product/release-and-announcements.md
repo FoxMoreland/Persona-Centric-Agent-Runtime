@@ -65,6 +65,12 @@ Codex 按规则判断 `y` 和 `z`，同步更新发布记录并注明归类理�
 3. 实现首页公告中心、历史公告、已读状态与独立通知更新。
 4. 用一个正式版候选批次验收安装、升级、跳版本、离线启动、重复启动和公告查看，再按本规则公开发布。
 
+## 社区版 1.6.0 双端发行
+
+1.6.0 因独立聊天记录库和旧库兼容边界变化升次版本。两端分别发布安装包、校验值和适用平台的公告。新版以运行库结构 41 和聊天库结构 6 从空库启动，旧会话、摘要及长期记忆不支持同步迁移。
+
+Windows x64 沿用 Search V2 与会话授权，使用无签名安装器，设为 GitHub Latest。Android ARM64 沿用原签名，版号 14，联网检索和临时搜索库关闭。 [Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) · [Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
+
 ## 社区版 1.5.0 双端构建
 
 | 交付 | Windows x64 | Android ARM64 |
