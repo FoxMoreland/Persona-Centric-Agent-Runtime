@@ -2,10 +2,11 @@
 
 ## 当前交接入口
 
-- 本次工作树位于 PCAR 工作区的 worktrees/branch-sync-qq-20261202。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/qq-owner-299) · [本轮同步起点 HEAD](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/23ebfacb62ef12a2debc1b94b4610160a7349b21)
-- 已完成事项。已完成指定主人私聊验收及新库源码同步，新增模型输入形状和正式平台启用各自待批。
-- 待处理范围。群聊、联网、本地知识库同步、主动外发及正式生产仍须分别授权和验收。
-- 本轮授权限文档、开发约定和交付元数据。历史记录中的批准仍绑定原时点、版本及用途。
+- 上一轮跨分支文档治理已于 2026-12-02 完成。五项最高优先级规则与五分支开发基线已统一，各平台的 STATUS、交付元数据及文档入口已完成对应修订。 [上一轮完成提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/f1699a3dac9635810c77e77a9bc1b33da6d661ea)
+- 本次工作树位于 PCAR 工作区的 worktrees/branch-sync-qq-20261202。 [当前远端分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/qq-owner-299)
+- 本分支现状。指定主人私聊的收发、作者语感及正文模型已在批准范围签收。本分支仍为专项内测，窗口、模型和输入形状按原签收约束。
+- 后续范围。群聊、QQ 联网、本地知识库同步、主动外发及正式生产均须分别授权和验收。
+- 本轮为独立的 README 与 HANDOFF 文档收尾。README 现行基线已核验，沿用原文。HANDOFF 交接状态整理、文档静态核验和本轮文档专项均已完成。后续其他开发任务须取得新的明确授权。
 
 [当前状态](STATUS.md) · [共同开发基线](development-baseline.md)
 
