@@ -21,20 +21,43 @@ input:focus,textarea:focus{outline:2px solid #a54f34}textarea{resize:vertical}bu
 <form id="form" autocomplete="off">
 <label>角色名<input id="name" maxlength="60" required></label>
 <label>人设与相处方式<textarea id="character" rows="6" maxlength="12000" required></textarea></label>
-<label>DeepSeek 官方 API Key<input type="password" id="key" maxlength="512" autocomplete="new-password" required></label>
-<small>密钥由当前 Windows 用户加密保存。聊天使用 DeepSeek Flash，按官方账户计费，需开启 Windows 系统代理。</small>
-<label class="accept"><input type="checkbox" id="consent" required> 同意聊天时将人设、当前发言、近期对话和相关回忆交给 DeepSeek 生成回复。</label>
+<label>正文 API Key（默认 DeepSeek）<input type="password" id="key" maxlength="2048" autocomplete="new-password" required></label>
+<details style="margin:12px 0"><summary style="cursor:pointer;color:#903d2b">高级设置 · 自定义模型与 Jev</summary>
+<label>正文服务 URL<input id="base_url" autocomplete="off" type="url" required value="https://api.deepseek.com"></label>
+<label>正文模型<input id="model_name" required maxlength="200" value="deepseek-flash"></label>
+<small>支持 OpenAI 兼容的 Chat Completions 接口。可填基础地址或完整的 /chat/completions 地址。远程使用 HTTPS，回环地址可用 HTTP。</small>
+<label class="jevSwitch"><input type="checkbox" id="jev_enabled"> 启用 Jev 动作判断</label>
+<div id="jev_config" hidden>
+<label>Jev 服务 URL<input id="jev_url" autocomplete="off" type="url" value="https://api.typesafe.ai/v1"></label>
+<label>Jev 模型<input id="jev_model" maxlength="200" value="jev-1.14.0"></label>
+<label>Jev API Key<input id="jev_key" type="password" autocomplete="new-password" maxlength="2048"></label>
+<small>使用 SystemOne 协议。仅发送本轮输入、前两条用户发言和必要现场。Jev 独立判断动作，未绑定游戏时可在这里查看判断结果。</small>
+</div></details>
+<small>密钥由当前 Windows 用户加密保存。按所选服务计费，远程服务需开启 Windows 系统代理。</small>
+<label class="accept"><input type="checkbox" id="consent" required> 同意将人设、当前发言、近期对话和相关回忆交给所选正文服务，并在启用 Jev 时按上述范围发送动作判断所需内容。</label>
 <button type="submit">保存并打开工作台</button><p id="result" role="status"></p>
 </form></main>
 <script>
 const token=location.hash.slice(1),$=id=>document.getElementById(id);
-history.replaceState(null,'',location.pathname);
+history.replaceState(null,'',location.pathname);document.querySelector('details').addEventListener('invalid',e=>e.currentTarget.open=true,true);
+function providerValues(){
+ return {key:$("key").value,base_url:$("base_url").value.trim(),model:$("model_name").value.trim(),
+ jev_enabled:$("jev_enabled").checked,jev_url:$("jev_url").value.trim(),jev_model:$("jev_model").value.trim(),jev_key:$("jev_enabled").checked?$("jev_key").value:"",consent:$("consent").checked};
+}
+function syncJev(){
+ const enabled=$("jev_enabled").checked;
+ $("jev_config").hidden=!enabled;
+ for(const id of ["jev_url","jev_model","jev_key"]){
+   const el=$(id);el.disabled=!enabled;el.required=enabled&&(id!=="jev_key"||!el.placeholder)
+ }
+}
+$("jev_enabled").onchange=syncJev;syncJev();
 $('form').onsubmit=async e=>{
  e.preventDefault();const btn=document.querySelector("button");btn.disabled=true;$('result').textContent="正在创建本机实例…";
  try{
   const r=await fetch('/start',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
     headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-    body:JSON.stringify({name:$('name').value,character:$('character').value,key:$('key').value,consent:$('consent').checked})});
+    body:JSON.stringify({name:$('name').value,character:$('character').value,...providerValues()})});
   if(!r.ok)throw Error();
   $('form').reset();$('result').textContent="已保存。工作台将打开新页面，可以关闭本页。";
  }catch{btn.disabled=false;$('result').textContent="请检查填写内容和本机数据目录。若连接已过期，请重新打开 PCAR。"}

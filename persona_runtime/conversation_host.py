@@ -156,12 +156,17 @@ class Desktop:
                 "unread": not path.exists(),
                 "entries": json.loads(self.announcements.read_bytes())["entries"],
             }
+        if method in ("models", "save_models"):
+            from .community_models import change_settings, describe
+
+            self.client.check_read()
+            return describe(self.work) if method == "models" else change_settings(self.work, **args)
         if method == "open":
             s = self._settings()
             return self.status() | {
                 "draft": s["draft"],
                 "draft_revision": s["draft_revision"],
-                "public_desktop": bool(self.work.pair.get("live", {}).get("desktop_only")),
+                "public_desktop": bool(self.work.pair.get("live", {}).get("community")),
                 "announcements": self.announcements is not None,
             }
         if method == "startup":

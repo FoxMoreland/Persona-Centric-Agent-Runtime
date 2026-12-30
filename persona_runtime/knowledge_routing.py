@@ -11,7 +11,9 @@ def configured_model(paths):
     except (OSError,ValueError):raise RuntimeErrorBase('jev_configuration_required') from None
     try:
         parsed=urlsplit(value['base_url'])
-        if (parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
+        local_jev=(parsed.scheme=='http' and parsed.hostname in ('localhost','127.0.0.1','::1')
+                   and value.get('community_local') is True)
+        if ((parsed.scheme!='https' and not local_jev) or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
                 or not isinstance(value['name'],str) or not value['name'].strip()
                 or not isinstance(value['encrypted_key'],str) or not value['encrypted_key']):raise ValueError()
     except (KeyError,ValueError,TypeError):raise RuntimeErrorBase('jev_configuration_required') from None

@@ -34,4 +34,4 @@ PCAR 的旧私聊引擎在内部仍使用一个受授权的 desktop 会话作为
 
 本版本重点测试见 `tests/test_unified_conversation.py`、`tests/test_conversation_host.py`、`tests/test_conversation_memory.py`。WineFox 的人物、试聊文本、实机报告和密钥保留在 PCAR 源码树之外。配套验收器位于本项目同级的 `WineFox-Dev/UC`。真实模型输入沿用已审阅的 v10 角色与现场资料。
 
-正式安装版由 `persona_runtime.community_launch` 初始化。未设置本地适配器的用户通过浏览器填写自己的角色名、人设与 DeepSeek 官方 Key，按单一接收方授权。双模型与游戏能力仅在已单独配置的授权实例中启用。
+正式安装版由 `persona_runtime.community_launch` 初始化。未设置本地适配器的用户通过浏览器填写自己的角色名、人设与 DeepSeek 官方 Key，按单一接收方授权。可以在管理区授权自定义正文接收方和可选 Jev 服务，聊天提交与模型更新共用持久事务边界。自定义 Jev 使用 SystemOne 的 action 和 count 两个 choice 字段。游戏操作仍要求独立配对的单人世界。

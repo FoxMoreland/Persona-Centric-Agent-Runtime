@@ -128,11 +128,17 @@ def proxy_target():
     return parsed.port
 
 
-def session_pins(config, cfg, *, desktop_only=False):
+def session_pins(config, cfg, *, desktop_only=False, community=False):
     from .knowledge_routing import configured_model
     from .session_privacy import destination
 
     main = cfg["model"]
+    if community:
+        entries={"main": main}
+        if not desktop_only:
+            entries["jev"]=configured_model(config.paths)
+        require(all(m["encrypted_key"] for m in entries.values()),"missing_provider_key")
+        return fingerprint(["community-2", {r:[m["name"],destination(config,m)] for r,m in entries.items()}])
     if desktop_only:
         require((main["base_url"],main["name"])==(DS_URL,DS_NAME) and main["encrypted_key"],"desktop_provider_changed")
         return fingerprint(["desktop",DS_NAME,destination(config,main)])
@@ -153,7 +159,7 @@ def check_profile(config, cfg, auth):
     require(
         type(auth) is dict
         and auth.get("type") == PROFILE
-        and auth.get("providers") == session_pins(config, cfg, desktop_only=auth.get("desktop_only",False))
+        and auth.get("providers") == session_pins(config, cfg, desktop_only=auth.get("desktop_only",False),community=auth.get("community",False))
         and (auth.get("unified") or not (cfg["owner_qq"] or cfg["bot_qq"] or cfg["runtime"]["qq_persona_id"]))
         and not any(v for k, v in cfg["runtime"]["components"].items() if k != "service")
         and not cfg["organization"]["daily_enabled"]
@@ -167,18 +173,20 @@ def check_profile(config, cfg, auth):
 
 class Transport:
     desktop_only = False
+    community = False
 
-    def __init__(self, config, texts, *, desktop_only=False):
+    def __init__(self, config, texts, *, desktop_only=False,community=False):
         from .knowledge_routing import configured_model
         from .scene_jev import JevTransport
 
         self.config = config
         self.texts = texts
         self.desktop_only = desktop_only
+        self.community = community
         self.jev = None if desktop_only else JevTransport(configured_model(config.paths))
         self.ds = None
         self.path = config.paths.home / "private/winefox-calls.jsonl"
-        self.binding = session_pins(config, config.load(), desktop_only=desktop_only)
+        self.binding = session_pins(config,config.load(),desktop_only=desktop_only,community=community)
 
     def record(self, event):
         try:
@@ -195,12 +203,18 @@ class Transport:
 
     async def request(self, role, tid, payload):
         cfg = self.config.load()
-        require(session_pins(self.config, cfg, desktop_only=self.desktop_only) == self.binding, "winefox_provider_changed")
+        require(session_pins(self.config,cfg,desktop_only=self.desktop_only,community=self.community) == self.binding, "winefox_provider_changed")
         began = time.monotonic()
-        proxy = outbound_proxy(DS_URL)
-        proxy_target()
         is_jev = role == "decision"
-        model = JEV if is_jev else DS_NAME
+        if self.community:
+            model = self.jev.model["name"] if is_jev else cfg["model"]["name"]
+            target=cfg["model"]["base_url"].rstrip("/")+"/chat/completions"
+            proxy=None if is_jev else outbound_proxy(target)
+        else:
+            proxy = outbound_proxy(DS_URL)
+            proxy_target()
+            target=DS_URL+"/chat/completions"
+            model = JEV if is_jev else DS_NAME
         record = {
             "kind": role,
             "model": model,
@@ -229,7 +243,7 @@ class Transport:
                     )
                 key = unprotect(cfg["model"]["encrypted_key"])
                 async with self.ds.post(
-                    DS_URL + "/chat/completions",
+                    target,
                     json=payload,
                     proxy=proxy,
                     allow_redirects=False,
@@ -266,7 +280,7 @@ class Transport:
 
     async def decide(self, tid, frame):
         questions = {k: dict(type="choice", **v) for k, v in self.texts.rules.items() if k != "writer"}
-        return await self.request("decision", tid, {"model": JEV, "state": frame, "questions": questions})
+        return await self.request("decision", tid, {"model": self.jev.model["name"] if self.community else JEV, "state": frame, "questions": questions})
 
     async def speak(self, tid, frame):
         messages = [
@@ -301,6 +315,10 @@ class Transport:
         if location:
             messages.append({"role": "system", "content": location})
         messages.extend(message(m) for m in frame["current"])
-        return await self.request(
-            "writer", tid, {"model": DS_NAME, "thinking": {"type": "disabled"}, "messages": messages}
-        )
+        if self.community:
+            model=self.config.load()["model"]
+            payload={"model":model["name"],"messages":messages}
+            if urlsplit(model["base_url"]).hostname=="api.deepseek.com" and model["name"]==DS_NAME:
+                payload["thinking"]={"type":"disabled"}
+            return await self.request("writer",tid,payload)
+        return await self.request("writer",tid,{"model":DS_NAME,"thinking":{"type":"disabled"},"messages":messages})

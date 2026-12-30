@@ -295,7 +295,7 @@ class EmbodiedDecisions:
         require(texts.digest == auth["edition"], "winefox_edition_changed")
         self.version = texts.digest
         self.retrieval_spec = {"phases": {}}
-        self.client = transport or Transport(config, texts, desktop_only=auth.get("desktop_only",False))
+        self.client = transport or Transport(config, texts, desktop_only=auth.get("desktop_only",False),community=auth.get("community",False))
         self.plans = None
         self.jobs = set()
 
@@ -409,7 +409,7 @@ class EmbodiedDecisions:
                 plan = self.select(answer) if self.plans else None
                 data = {"choice": answer, "usage": usage, "plan": plan}
                 if not self.plans:
-                    code="idle" if action=="idle" else "unavailable"
+                    code=("classified" if self.auth.get("community") else "idle" if action=="idle" else "unavailable")
                 elif plan["intent"] == "chat":
                     code = "idle"
                 else:

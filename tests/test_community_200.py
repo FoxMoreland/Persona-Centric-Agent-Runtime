@@ -72,3 +72,133 @@ class Community(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(RuntimeErrorBase):
             initialize(self.paths, "700", "701", "7100", False)
         self.assertFalse(self.paths.home.exists())
+
+    async def test_scope_and_reconfiguration(self):
+        from unittest.mock import patch
+
+        from persona_runtime.community_models import change_settings, describe
+
+        initialize(self.paths, "700", "701", "7100", True)
+        work = open_work(self.paths, None)
+        work.provider.attach(work)
+        old = describe(work)
+        base = dict(
+            revision=old["revision"],
+            consent=True,
+            key="",
+            base_url="https://example.org/v1",
+            model="custom",
+            jev_enabled=False,
+        )
+        with self.assertRaisesRegex(RuntimeErrorBase, "new_key_required"):
+            await change_settings(work, **base)
+        self.assertEqual(describe(work), old)
+        with self.assertRaises(RuntimeErrorBase):
+            await change_settings(work, **(base | {"consent": False, "key": "3100"}))
+        with self.assertRaises(RuntimeErrorBase):
+            await change_settings(work, **(base | {"base_url": "http://example.org", "key": "3100"}))
+        with patch("persona_runtime.community_models.Transport", side_effect=ValueError):
+            with self.assertRaises(ValueError):
+                await change_settings(work, **(base | {"key": "3100"}))
+        self.assertEqual(describe(work), old)
+        work.client("desktop").check_read()
+        data = await change_settings(work, **(base | {"key": "3100"}))
+        self.assertEqual(data["model"], "custom")
+        self.assertNotIn("3100", str(data))
+        with self.assertRaisesRegex(RuntimeErrorBase, "settings_changed"):
+            await change_settings(work, **base)
+        await work.close()
+        reopened = open_work(self.paths, None)
+        self.assertEqual(describe(reopened), data)
+        await reopened.close()
+
+    async def test_two_independent_transports(self):
+        import asyncio
+
+        from aiohttp import web
+
+        from persona_runtime.community_models import change_settings, describe
+
+        calls = []
+
+        async def writer(request):
+            data = await request.json()
+            calls.append(("w", request.path, request.headers["Authorization"], data))
+            return web.json_response(
+                {"model": data["model"], "choices": [{"message": {"content": " 801\n… "}}]}
+            )
+
+        async def route(request):
+            data = await request.json()
+            calls.append(("j", request.path, request.headers["Authorization"], data))
+            answers = {}
+            for name, question in data["questions"].items():
+                selection = "sit" if name == "action" else "none"
+                answers[name] = {
+                    "choice": selection,
+                    "type": "choice",
+                    "probabilities": {x: int(x == selection) for x in question["criteria"]},
+                }
+            return web.json_response({"model": data["model"], "answers": answers})
+
+        urls = []
+        for path, fn in (("/compat/chat/completions", writer), ("/jev/systemone", route)):
+            app = web.Application()
+            app.router.add_post(path, fn)
+            runner = web.AppRunner(app, access_log=None)
+            await runner.setup()
+            self.addAsyncCleanup(runner.cleanup)
+            await web.TCPSite(runner, "127.0.0.1", 0).start()
+            urls.append("http://127.0.0.1:" + str(runner.addresses[0][1]) + path)
+        initialize(
+            self.paths,
+            "700",
+            "701",
+            "7100",
+            True,
+            base_url=urls[0],
+            model="custom-a",
+            jev_enabled=True,
+            jev_url=urls[1],
+            jev_key="7101",
+            jev_model="custom-jev",
+        )
+        work = open_work(self.paths, None)
+        self.addAsyncCleanup(work.close)
+        work.provider.attach(work)
+
+        async def speak(n):
+            client = work.client("desktop")
+            receipt = client.submit(n, n)
+            batch = work.ingress.get(receipt["batch_id"])
+            work.ingress.action(batch["id"], "seal", batch["revision"], identifier(), work.pid)
+            await work.chat.wait()
+            if work.provider.jobs:
+                await asyncio.gather(*work.provider.jobs)
+            status = client.status(n)
+            self.assertEqual(status["state"], "pending")
+            args = (n, status["publication_id"], status["revision"], identifier())
+            result = client.take(*args)
+            self.assertEqual(result["text"], " 801\n… ")
+            for state in ("collected", "relayed"):
+                client.confirm(*args, result["digest"], state)
+
+        await speak("100")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(describe(work)["last_decision"]["action"], "sit")
+        j, w = sorted(calls)
+        self.assertEqual(w[:3], ("w", "/compat/chat/completions", "Bearer 7100"))
+        self.assertEqual(j[:3], ("j", "/jev/systemone", "Bearer 7101"))
+        self.assertEqual(w[3]["model"], "custom-a")
+        self.assertEqual(j[3]["model"], "custom-jev")
+        self.assertNotIn("thinking", w[3])
+        self.assertNotIn("messages", j[3])
+        self.assertEqual(set(j[3]["state"]), {"scene", "recent", "current"})
+        await change_settings(
+            work, revision=1, consent=True, key="", base_url=urls[0], model="custom-b", jev_enabled=False
+        )
+        await speak("101")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(calls[-1][3]["model"], "custom-b")
+        self.assertIn("100", [m["content"] for m in calls[-1][3]["messages"]])
+        self.assertEqual(len(work.history()["messages"]), 4)

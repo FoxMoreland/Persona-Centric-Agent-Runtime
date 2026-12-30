@@ -49,6 +49,10 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 #fresh{margin:0 auto 8px;display:block;background:#f3e2d0;color:#874028}
 @media(max-width:850px){main{grid-template-columns:1fr}aside{display:none}#source{display:block;max-width:120px}#filters{padding:0 15px 12px;flex-wrap:wrap;gap:7px}#filters label{min-width:120px}#compose{padding:9px 14px 13px}header{padding:15px;gap:10px}.meta button{opacity:1}#day{max-width:145px}}
 @media(max-width:520px){#filters label{flex-basis:100%}.row{max-width:94%}#scroll{padding:10px 15px}header h1{font-size:19px}.bottom small{font-size:11px}.primary{padding:7px 16px}.meta{gap:6px}.bubble{padding:10px 13px;font-size:15px}#compose textarea{min-height:43px}}
+#providerForm label {display:block}
+#providerForm input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin:5px 0 10px}
+#providerForm .jevSwitch {color:var(--accent);font-weight:600}
+#providerStatus{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -103,9 +107,27 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 <dialog id="news">
 <div class="wrap"><h2>公告</h2><select id="category" aria-label="公告分类"><option value="">全部</option><option value="release">版本更新</option><option value="author">作者通知</option></select></div>
 <div id="entries"></div><div class="wrap"><button id="past">查看公告</button><button id="understood" class="primary">知道了</button></div>
-</dialog><dialog id="settings">
+</dialog><dialog id="providers"><form id="providerForm" autocomplete="off">
+<div class="wrap"><h2>高级模型设置</h2><button id="providerClose" type="button" style="margin-left:auto">取消</button></div>
+<section><label>正文 API Key<input type="password" autocomplete="new-password" id="key" placeholder="留空沿用原地址的密钥" maxlength="2048"></label>
+<label>正文服务 URL<input id="base_url" autocomplete="off" type="url" required value="https://api.deepseek.com"></label>
+<label>正文模型<input id="model_name" required maxlength="200" value="deepseek-flash"></label>
+<small>支持 OpenAI 兼容的 Chat Completions 接口。可填基础地址或完整的 /chat/completions 地址。远程使用 HTTPS，回环地址可用 HTTP。</small>
+<label class="jevSwitch"><input type="checkbox" id="jev_enabled"> 启用 Jev 动作判断</label>
+<div id="jev_config" hidden>
+<label>Jev 服务 URL<input id="jev_url" autocomplete="off" type="url" value="https://api.typesafe.ai/v1"></label>
+<label>Jev 模型<input id="jev_model" maxlength="200" value="jev-1.14.0"></label>
+<label>Jev API Key<input id="jev_key" type="password" autocomplete="new-password" maxlength="2048"></label>
+<small>使用 SystemOne 协议。仅发送本轮输入、前两条用户发言和必要现场。Jev 独立判断动作，未绑定游戏时可在这里查看判断结果。</small>
+</div>
+<small id="lastDecision"></small></section>
+<section><small>更换服务地址需要重新输入对应的 Key。关闭 Jev 将移除它的密钥。切换服务后，本机交谈和原话仍保留。</small>
+<label><input id="consent" type="checkbox" required> 同意正文服务在聊天时接收人设、当前发言、近期对话和相关回忆，启用的 Jev 按上述范围接收判断材料。</label>
+<button class="primary" type="submit">保存模型设置</button><small id="providerStatus" role="status"></small></section>
+</form></dialog>
+<dialog id="settings">
 <div class="wrap"><h2>工作台管理</h2><button id="close">完成</button></div>
-<section><h3>常驻主机</h3><small id="model"></small><small>关掉页面后，主机继续运行。可从系统托盘再次打开或完全退出。</small>
+<section><h3>常驻主机</h3><small id="model"></small><button id="providersOpen" hidden>高级模型设置</button><small>关掉页面后，主机继续运行。可从系统托盘再次打开或完全退出。</small>
 <label id="startWrap"><input type="checkbox" id="startup"> 登录 Windows 后自动启动</label>
 <div class="wrap"><button id="pause">暂停接收</button><button id="segment">另起一段记录</button></div>
 <small>分段只标记记录的位置，仍能接着前面的话聊。</small></section>
@@ -300,6 +322,42 @@ for(const [key,caption] of Object.entries({pause:"暂停委托",resume:"继续�
   const b=btn(caption,()=>action("task_control",{id:info.world.commission.id,op:crypto.randomUUID(),action:key}));
   b.id=key+"Job";$("tasks").append(b)
 }
+function providerValues(){
+ return {key:$("key").value,base_url:$("base_url").value.trim(),model:$("model_name").value.trim(),
+ jev_enabled:$("jev_enabled").checked,jev_url:$("jev_url").value.trim(),jev_model:$("jev_model").value.trim(),jev_key:$("jev_enabled").checked?$("jev_key").value:"",consent:$("consent").checked};
+}
+function syncJev(){
+ const enabled=$("jev_enabled").checked;
+ $("jev_config").hidden=!enabled;
+ for(const id of ["jev_url","jev_model","jev_key"]){
+   const el=$(id);el.disabled=!enabled;el.required=enabled&&(id!=="jev_key"||!el.placeholder)
+ }
+}
+$("jev_enabled").onchange=syncJev;syncJev();
+let savedModel;
+$("providersOpen").onclick=async()=>{
+ try{
+   const v=savedModel=await api("models");
+   $("model_name").value=v.model;$("base_url").value=v.base_url;$("jev_enabled").checked=v.jev_enabled;
+   $("jev_url").value=v.jev_url;$("jev_model").value=v.jev_model;
+   $("jev_key").placeholder=v.jev_enabled?"留空沿用原地址的密钥":"";
+   $("key").value=$("jev_key").value="";$("consent").checked=false;syncJev();
+   const last=v.last_decision;
+   txt("lastDecision",v.jev_enabled&&last?"最近的动作判断　"+(last.action||"暂无结果")+" · "+last.state:"");
+   txt("providerStatus","");$("providers").showModal()
+ }catch(e){problem(e)}
+};
+$("providerClose").onclick=()=>$("providers").close();
+$("providers").onclose=()=>{$("key").value=$("jev_key").value=""};
+$("providerForm").onsubmit=async e=>{
+ e.preventDefault();const submit=e.submitter||$("providerForm").querySelector(".primary");submit.disabled=true;
+ try{
+   await api("save_models",{revision:savedModel.revision,...providerValues()});
+   $("providers").close();txt("result","模型设置已保存。下一条消息使用新配置。");update(await api("health"))
+ }catch(e){
+   txt("providerStatus",({models_busy:"请等当前回复送达后再保存。",new_key_required:"地址已变更，请填写对应的新密钥。",settings_changed:"另一个窗口已修改配置，请重新打开。",invalid_provider_url:"请检查服务地址，远程接口需要 HTTPS。"})[e.message]||"请检查服务地址、模型名与密钥。")
+ }finally{submit.disabled=false}
+};
 let desktopOnly=false,newsChecked=false;
 async function showNews(first){
   const data=await api("announcements");
@@ -328,6 +386,7 @@ async function poll(){
     const s=await api(started?"health":"open");
     if(!started){
       desktopOnly=!!s.public_desktop;
+      hide("providersOpen",!desktopOnly);
       if(desktopOnly){
         for(const el of [$("game").parentElement,$("worldInfo").parentElement,$("result").previousElementSibling])el.hidden=true;
         for(const el of document.querySelectorAll("#ports button,#source option"))if(["qq","minecraft","codex"].includes(el.dataset.channel||el.value))el.remove()

@@ -17,6 +17,7 @@ from aiohttp import web
 from . import session_privacy
 from .archive import fingerprint
 from .chat import ChatEngine
+from .community_models import models, recover_settings, save_services
 from .config import ConfigStore, atomic_json
 from .conversation_runtime import ConversationHost
 from .conversation_windows import Login, open_local
@@ -30,7 +31,7 @@ from .security import protect, unprotect
 from .service import RuntimeService
 from .storage import Store
 from .winefox_decisions import EmbodiedDecisions
-from .winefox_models import DS_NAME, DS_URL, PROFILE, Texts, session_pins
+from .winefox_models import DS_NAME, DS_URL, Texts
 
 SOURCE = Path(__file__).resolve().parents[1]
 VERSION = "2.0.0"
@@ -50,10 +51,26 @@ def store_private(file, data):
 
 
 def own_texts(name, character):
-    return Texts("community", {"writer": name}, character, fingerprint([name, character]), {})
+    rules = read(SOURCE / "persona_runtime/community_actions.json")
+    return Texts(
+        "community", {"writer": name, **rules}, character, fingerprint([name, character, rules]), {}
+    )
 
 
-def initialize(paths, name, character, key, consent):
+def initialize(
+    paths,
+    name,
+    character,
+    key,
+    consent,
+    *,
+    base_url=DS_URL,
+    model=DS_NAME,
+    jev_enabled=False,
+    jev_url=None,
+    jev_model=None,
+    jev_key="",
+):
     require(
         consent is True and all(type(v) is str and v.strip() for v in (name, character, key)),
         "missing_fields",
@@ -62,7 +79,7 @@ def initialize(paths, name, character, key, consent):
     require(
         len(name) <= 60
         and len(character) <= 12000
-        and 1 <= len(key) <= 512
+        and 1 <= len(key) <= 2048
         and key.isascii()
         and not any(c.isspace() for c in key),
         "invalid_fields",
@@ -73,21 +90,19 @@ def initialize(paths, name, character, key, consent):
         stage = RuntimePaths(Path(temp))
         cfg = ConfigStore(stage)
         cfg.initialize()
-        cfg.update(
-            {
-                "model": {"name": DS_NAME, "base_url": DS_URL, "api_key": key, "timeout": 40},
-                "organization": {"daily_enabled": False, "reuse_chat": False},
-            }
-        )
+        from .winefox_models import JEV, JEV_URL
+
         texts = own_texts(name, character)
-        auth = {
-            "type": PROFILE,
-            "unified": True,
-            "desktop_only": True,
-            "edition": texts.digest,
-            "providers": session_pins(cfg, cfg.load(), desktop_only=True),
-        }
-        atomic_json(stage.home / AUTH, auth, durable=True)
+        main, jev = models(
+            key=key,
+            base_url=base_url,
+            model=model,
+            jev_enabled=jev_enabled,
+            jev_url=jev_url or JEV_URL,
+            jev_model=jev_model or JEV,
+            jev_key=jev_key,
+        )
+        auth = save_services(cfg, main, jev, texts)
         store_private(stage.home / "private/character.json", [name, character])
         store = Store(stage)
         store.initialize()
@@ -121,8 +136,9 @@ def initialize(paths, name, character, key, consent):
 def open_work(paths, binding, transport=None):
     paths.require_fresh_epoch()
     cfg = ConfigStore(paths)
+    recover_settings(Store(paths))
     auth = read(paths.home / AUTH)
-    if auth.get("desktop_only"):
+    if auth.get("community"):
         require(not binding, "profile_mismatch")
         texts = own_texts(*private(paths.home / "private/character.json"))
     else:
