@@ -178,6 +178,18 @@
     .conversation { min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 65px minmax(0, 1fr) auto; }
     .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(14px, 3vw, 30px); border-bottom: 1px solid var(--line); }
     .chat-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-tools { display:flex; align-items:center; flex:none; }
+    .conversation { container:chat / inline-size; }
+    @container chat (max-width: 530px) {
+      .chat-header .chat-tools button { padding-inline:6px; }
+      .chat-tools #owner-history-open span { display:none; }
+    }
+    @container chat (max-width: 360px) {
+      .chat-header { padding-inline:6px; gap:4px; }
+      .chat-header .chat-person { gap:4px; }
+      .chat-header .avatar { display:none; }
+      .chat-header .chat-tools button { padding-inline:4px; font-size:12px; }
+    }
     .chat-person h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; }
     .avatar { width: 33px; height: 33px; display: inline-grid; place-items: center; flex: 0 0 auto; border-radius: 50%; overflow: hidden; background: var(--selected); color: var(--accent); }
     .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -257,6 +269,41 @@
     .composer .button { min-width: 74px; }
     dialog { width: min(530px, calc(100vw - 30px)); max-height: calc(100dvh - 36px); padding: 0; border: 1px solid var(--line-strong); border-radius: 15px; color: var(--ink); background: var(--surface); box-shadow: 0 14px 40px var(--shadow); }
     dialog::backdrop { background: var(--overlay); }
+    #owner-history { width:min(770px,calc(100vw - 30px)); height:min(780px,calc(100dvh - 44px)); overflow:hidden; }
+    #owner-history[open] { display:grid; grid-template: auto minmax(0,1fr) auto / minmax(0,1fr); }
+    .oh-head,.oh-foot { padding:16px 24px; display:flex; align-items:center; gap:12px; }
+    .oh-head { border-bottom:1px solid var(--line); }
+    .oh-foot { border-top:1px solid var(--line); padding-block:12px; gap:6px; }
+    .oh-heading { min-width:0; flex:1; }
+    .oh-heading h2 { font-size:18px; line-height:1.45; }
+    .oh-heading p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--muted); margin-top:3px; }
+    .oh-heading span { font-size:11px; background:var(--selected); color:var(--accent); padding:2px 7px; border-radius:5px; vertical-align:2px; margin-left:7px; }
+    .oh-foot output { color:var(--muted); font-size:12px; flex:1; }
+    .oh-foot .button { min-height:34px; padding:6px 10px; }
+    .oh-foot .button:disabled { background:transparent; opacity:.56; }
+    #owner-history-feed { overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:44px 18px; scrollbar-width:thin; padding:0 clamp(14px,4vw,34px) 16px; }
+    #owner-history-feed:focus-visible { outline-offset:-3px; }
+    .oh-date { display:flex; gap:15px; align-items:center; font-size:12px; font-weight:500; color:var(--muted); position:sticky; top:0; background:var(--surface); padding:12px 0; }
+    .oh-date::before,.oh-date::after { content:""; height:1px; background:var(--line); flex:1; }
+    .oh-message { display:grid; min-width:0; gap:5px; margin-bottom:12px; }
+    .oh-message:last-child { margin-bottom:4px; }
+    .oh-message header { display:flex; align-items:center; flex-wrap:wrap; gap:5px 8px; color:var(--muted); font-size:12px; line-height:1.45; font-variant-numeric:tabular-nums; }
+    .oh-message.own header { justify-content:end; }
+    .oh-message header strong { min-width:0; max-width:50%; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; color:var(--ink); font-size:13px; }
+    .oh-source { display:inline-flex; align-items:center; gap:4px; font-weight:600; color:var(--accent); }
+    .oh-source .icon { width:15px; height:15px; }
+    .oh-message .bubble { font-size:15px; line-height:1.65; user-select:text; min-width:0; }
+    .oh-message .oh-unconfirmed { color:var(--muted); border:1px dashed var(--line-strong); background:var(--panel); padding:9px 14px; font-size:13px; }
+    .oh-message .oh-uncertain { color:var(--error); }
+    .oh-empty { min-height:100%; display:grid; place-content:center; justify-items:center; color:var(--muted); gap:12px; text-align:center; }
+    .oh-empty strong { color:var(--ink); font-size:17px; }
+    @media (max-width:520px) {
+      #owner-history { width:calc(100vw - 14px); height:calc(100dvh - 18px); max-height:none; max-width:none; }
+      .oh-head,.oh-foot { padding:12px; gap:5px; }
+      .oh-foot { flex-wrap:wrap; justify-content:center; }
+      .oh-foot output { flex:1 0 100%; text-align:center; }
+      .oh-message .bubble { max-width:93%; }
+    }
     .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 14px 18px 14px 22px; }
     .dialog-head h2 { font-size: 19px; }
     .dialog-body { padding: 19px 22px; display: grid; gap: 13px; }
@@ -348,6 +395,9 @@
 </head>
 <body>
   <svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 7M3.5 5.5V11H9M12 7.7V12l3.3 2.1"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8.4 8.4 0 0 0-14-4L3 9m0-5v5h5m-4 5a8.4 8.4 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol>
     <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5.5 19v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8 10h8m-8 3h5"/></symbol>
@@ -404,7 +454,8 @@
         <main class="conversation" aria-labelledby="current-person">
           <header class="chat-header">
             <div class="chat-person"><span class="avatar" id="chat-avatar"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span><h1 id="current-person">尚未选择人物</h1></div>
-            <div>
+            <div class="chat-tools">
+              <button id="owner-history-open" class="button ghost" type="button" title="全部记录" aria-label="全部记录" aria-haspopup="dialog" aria-controls="owner-history" hidden><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>全部记录</span></button>
               <button id="session-privacy" class="button ghost" type="button" hidden>会话授权</button>
               <button id="profile-button" class="button ghost" hidden>人物资料</button>
             </div>
@@ -431,6 +482,23 @@
       <div class="toast" id="toast" role="status" hidden></div>
     </div>
   </div>
+  <dialog id="owner-history" aria-labelledby="owner-history-title" aria-describedby="owner-history-description">
+    <header class="oh-head">
+      <div class="oh-heading">
+        <h2 id="owner-history-title">全部记录<span>只读</span></h2>
+        <p id="owner-history-description"></p>
+      </div>
+      <button class="icon-button" type="button" id="owner-history-refresh" aria-label="刷新记录" title="刷新记录"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button class="icon-button" type="button" id="owner-history-close" aria-label="返回聊天" title="返回聊天"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div id="owner-history-feed" tabindex="0" role="region" aria-label="全部私聊记录"></div>
+    <nav aria-label="聊天记录翻页" class="oh-foot">
+      <output id="owner-history-count" aria-live="polite"></output>
+      <button id="owner-history-older" class="button ghost" type="button">更早记录</button>
+      <button id="owner-history-newer" class="button ghost" type="button">较新记录</button>
+      <button id="owner-history-tail" class="button" type="button">回到最新</button>
+    </nav>
+  </dialog>
   <dialog id="dialog" aria-labelledby="dialog-title">
     <form id="dialog-form" autocomplete="off">
       <div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" id="dialog-close" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -1081,7 +1149,7 @@
       if (!event.target.closest("#app-menu, #menu-toggle")) showMenu(false);
     });
     document.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || dialog.open) return;
+      if (event.key !== "Escape" || dialog.open || byId("owner-history").open) return;
       if (!byId("app-menu").hidden) {
         showMenu(false);
         byId("menu-toggle").focus();

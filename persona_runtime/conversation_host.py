@@ -1,0 +1,189 @@
+"""Private host operations shared by the tray and the browser workbench."""
+
+import asyncio
+from pathlib import Path
+
+from .local_relay import require, settle
+from .models import RuntimeErrorBase, identifier, timestamp
+from .owner_timeline import read_pair
+
+
+def document():
+    return (Path(__file__).with_name("workbench_web") / "conversation.html").read_text(encoding="utf8")
+
+
+class Desktop:
+    def __init__(self, work, world):
+        self.work = work
+        self.uc = work.conversation
+        self.client = self.uc.device("desktop")
+        self.world = world
+        self.generation = identifier()
+        self.rebuilding = None
+        self.paused = bool(self._settings()["paused"])
+        self.startup = None
+        self.announcements = None
+        self.expirations = {}
+        self._recover()
+
+    def _recover(self, publication=None):
+        # Unclaimed work survives. Leased output has an uncertain fate after a host failure.
+        with self.work.store.connection(write=True) as db:
+            self.client.check(db)
+            rows = db.execute(
+                """SELECT p.id,u.turn_id,u.id FROM local_returns r
+                JOIN expression_speech_publications p ON r.publication_id=p.id
+                JOIN expression_speech_units u ON u.id=p.utterance_id
+                JOIN owner_dialogue_groups g ON g.turn_id=u.turn_id AND g.stream=?
+                WHERE r.status IN ('offered','collected') AND p.state='routed'
+                AND r.entry<>'minecraft' AND (? IS NULL OR p.id=?)""",
+                (self.uc.id, publication, publication),
+            ).fetchall()
+            for pub, tid, unit in rows:
+                settle(db, tid, pub, unit, "unknown", timestamp())
+
+    def expire(self, publication):
+        handle = self.expirations.pop(publication, None)
+        if handle:
+            handle.cancel()
+        self._recover(publication)
+
+    def take(self, **args):
+        result = self.client.take(**args)
+        if result.get("new_offer"):
+            pub = result["publication_id"]
+            self.expirations[pub] = asyncio.get_running_loop().call_later(60, self.expire, pub)
+        return result
+
+    def confirm(self, **args):
+        result = self.client.confirm(**args)
+        if result["state"] in ("relayed", "unknown"):
+            handle = self.expirations.pop(args["publication_id"], None)
+            if handle:
+                handle.cancel()
+        return result
+
+    def close(self):
+        for handle in self.expirations.values():
+            handle.cancel()
+        self.expirations.clear()
+
+    def _settings(self):
+        with read_pair(self.work.store) as db:
+            self.client.check(db)
+            return dict(
+                db.execute(
+                    "SELECT * FROM conversation_settings WHERE conversation_id=?", (self.uc.id,)
+                ).fetchone()
+            )
+
+    def draft(self, *, text, revision):
+        require(type(text) is str and len(text) <= 24000 and type(revision) is int, "invalid_draft")
+        with self.work.store.connection(write=True) as db:
+            self.client.check(db)
+            touched = db.execute(
+                """UPDATE conversation_settings SET draft=?,draft_revision=draft_revision+1
+                WHERE conversation_id=? AND draft_revision=?""",
+                (text, self.uc.id, revision),
+            ).rowcount
+            require(touched, "uc_draft_changed")
+        return {"revision": revision + 1}
+
+    def pause(self, *, paused):
+        require(type(paused) is bool, "invalid_control")
+        with self.work.store.connection(write=True) as db:
+            self.client.check(db)
+            db.execute(
+                "UPDATE conversation_settings SET paused=? WHERE conversation_id=?",
+                (int(paused), self.uc.id),
+            )
+        self.paused = paused
+        if paused and self.world:
+            self.world.stop("operator_stop")
+        return {"paused": paused}
+
+    def status(self):
+        with read_pair(self.work.store) as db:
+            self.client.check(db)
+            latest = db.execute(
+                """SELECT coalesce(max(revision),0) FROM chatlog.conversation_changes
+                WHERE conversation_id=?""",
+                (self.uc.id,),
+            ).fetchone()[0]
+            batch = db.execute(
+                """SELECT b.state,t.status,t.error_code,g.turn_id FROM owner_dialogue_groups g
+                LEFT JOIN turns t ON t.id=g.turn_id LEFT JOIN input_batches b ON b.id=g.batch_id
+                WHERE g.stream=? AND g.successor IS NULL ORDER BY g.last_seq DESC LIMIT 1""",
+                (self.uc.id,),
+            ).fetchone()
+            name = db.execute("SELECT name FROM personas WHERE id=?", (self.work.pid,)).fetchone()[0]
+        game = self.world.summary() if self.world else {}
+        index = self.uc.recall
+        return {
+            "generation": self.generation,
+            "conversation": self.uc.id,
+            "revision": str(latest),
+            "state": "paused" if self.paused else "online",
+            "name": name,
+            "model": self.work.config.load()["model"]["name"],
+            "live": bool(self.work.pair.get("live")),
+            "response": (batch[1] or batch[0]) if batch else None,
+            "world": {k: game.get(k) for k in ("state", "active", "epoch", "commission", "current")},
+            "search": index.health if index else {"state": "unavailable"},
+            "startup": self.startup.enabled() if self.startup else None,
+        }
+
+    async def rebuild(self):
+        require(self.uc.recall, "uc_index_unavailable")
+        require(not self.rebuilding or self.rebuilding.done(), "uc_rebuilding")
+        self.rebuilding = asyncio.create_task(asyncio.to_thread(self.uc.recall.rebuild))
+        await self.rebuilding
+        return {"rebuilding": True}
+
+    def rpc(self, method, args):
+        require(type(method) is str and type(args) is dict, "local_operation_denied")
+        if self.announcements is not None and method in ("announcements", "read_announcement"):
+            import json
+
+            from .config import atomic_json
+
+            self.client.check_read()
+            path = self.work.store.paths.home / "runtime/announcement-2.0.0.json"
+            if method == "read_announcement":
+                atomic_json(path, {"read": True})
+                return {"read": True}
+            return {
+                "unread": not path.exists(),
+                "entries": json.loads(self.announcements.read_bytes())["entries"],
+            }
+        if method == "open":
+            s = self._settings()
+            return self.status() | {
+                "draft": s["draft"],
+                "draft_revision": s["draft_revision"],
+                "public_desktop": bool(self.work.pair.get("live", {}).get("desktop_only")),
+                "announcements": self.announcements is not None,
+            }
+        if method == "startup":
+            require(self.startup and type(args.get("enabled")) is bool, "uc_startup_unavailable")
+            return {"enabled": self.startup.set_enabled(args["enabled"])}
+        if method == "history":
+            require("private_window" not in args, "local_operation_denied")
+            return asyncio.to_thread(self.uc.page, **args)
+        actions = {
+            "withdraw": self.uc.withdraw,
+            "correct": self.uc.correct,
+            "health": self.status,
+            "submit": self.client.submit,
+            "pending": self.client.pending,
+            "status": self.client.status,
+            "take": self.take,
+            "confirm": self.confirm,
+            "draft": self.draft,
+            "pause": self.pause,
+            "new_segment": self.uc.new_segment,
+            "rebuild": self.rebuild,
+        }
+        if method not in actions or ("clock" in args or "proof" in args):
+            raise RuntimeErrorBase("local_operation_denied")
+        return actions[method](**args)

@@ -378,6 +378,9 @@ class WorkbenchData:
     def live_page(self,pid,sid,version=None,before=None,after=None,anchor=None):
         return self._client.manage("desktop.timeline.snapshot",pid=pid,sid=sid,version=version,before=before,after=after,anchor=anchor)
 
+    def live_owner_timeline(self,pid,sid,cursor=None,version=None):
+        return self._client.manage("desktop.timeline.owner",pid=pid,sid=sid,cursor=cursor,version=version)
+
     def live_filing_status(self):
         self._require_open()
         return self._client.manage("knowledge.filing.status")

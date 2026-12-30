@@ -4,7 +4,6 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
 
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona, identifier, RuntimeErrorBase, timestamp
@@ -160,38 +159,16 @@ class TranscriptTests(unittest.TestCase):
 
         asyncio.run(exercise())
 
-    def test_interrupted_physical_cutover_is_atomic_and_success_freezes_old_schema(self):
-        from persona_runtime import chat_record_admin as admin,chat_record_ingest as ingest,chat_record_store as chat,transcript_admin
+    def test_legacy_epoch_is_left_untouched(self):
+        from persona_runtime import chat_record_admin as admin,chat_record_store as chat
         self.add(self.sid,'a')
-        expected=self.api.read(self.pid,self.sid)
-        # Recreate a legacy input in this throwaway fixture, without overwriting its original pair.
-        chat.companion(self.store.path).rename(self.paths.home/'before-test-companion.sqlite3')
-        with closing(sqlite3.connect(self.store.path)) as db,db:
-            objects=db.execute("""SELECT type,name FROM sqlite_master WHERE name GLOB 'chat_*'
-                ORDER BY CASE type WHEN 'trigger' THEN 0 WHEN 'view' THEN 1 ELSE 2 END""").fetchall()
-            for kind,name in objects:
-                db.execute(f'DROP {kind} "{name}"')
-            db.execute('PRAGMA user_version=39')
         iid=ConfigStore(self.paths).load()['instance_id']
-        original=ingest.migrate_40
-        def interrupted(db):
-            original(db)
-            raise OSError('cutover interrupted')
-        with patch.object(ingest,'migrate_40',interrupted),self.assertRaisesRegex(OSError,'cutover interrupted'):
-            admin.upgrade(self.paths,iid)
         with closing(sqlite3.connect(self.store.path)) as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],39)
-            self.assertFalse(db.execute("SELECT 1 FROM sqlite_master WHERE name='chat_archive_link'").fetchone())
-        result=admin.upgrade(self.paths,iid)
-        self.assertEqual(result['state'],'upgraded')
-        migrated=self.api.read(self.pid,self.sid)
-        self.assertNotEqual(migrated['messages'][0]['archive_id'],expected['messages'][0]['archive_id'])
-        clean=lambda data:[{k:v for k,v in m.items() if k!='archive_id'} for m in data['messages']]
-        self.assertEqual(clean(migrated),clean(expected))
-        self.assertEqual(admin.upgrade(self.paths,iid)['state'],'already_current')
-        with self.store.connection(write=True) as db,self.assertRaisesRegex(sqlite3.IntegrityError,'legacy_transcript_frozen'):
-            db.execute("INSERT INTO transcript_entries(kind,source_id) VALUES('event','999')")
-        with self.assertRaisesRegex(RuntimeErrorBase,'legacy_transcript_frozen'):
-            transcript_admin.rollback(self.paths,iid,Path(result['legacy_backup']))
-        with self.assertRaisesRegex(RuntimeErrorBase,'instance_mismatch'):
-            admin.upgrade(self.paths,'0')
+            db.execute('PRAGMA user_version=41')
+        files=(self.store.path,chat.companion(self.store.path))
+        before=[p.read_bytes() for p in files]
+        with self.assertRaisesRegex(RuntimeErrorBase,'pcar_legacy_database_incompatible'):
+            admin.upgrade(self.paths,iid)
+        with self.assertRaisesRegex(RuntimeErrorBase,'pcar_legacy_database_incompatible'):
+            self.store.initialize()
+        self.assertEqual(before,[p.read_bytes() for p in files])

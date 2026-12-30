@@ -420,6 +420,9 @@ class ServiceController:
             return False
 
     def start(self, role, *, automatic=False):
+        from .local_relay import MARKER
+        if (self.paths.home/MARKER).exists():
+            raise RuntimeErrorBase("local_workbench_launch_only")
         with self.lifecycle_lock:
             if role=='napcat' and self.console_lease and self.console_lease.get('login_confirmation_required'):
                 if automatic:return self.health(role)
@@ -463,6 +466,9 @@ class ServiceController:
         finally:lock.close()
 
     def _start(self, role):
+        from .local_relay import MARKER
+        if (self.paths.home/MARKER).exists():
+            raise RuntimeErrorBase("local_workbench_launch_only")
         if self.force_stopping.is_set() or self.closing.is_set():
             raise RuntimeErrorBase("强制停止正在执行，不能同时启动服务。")
         generation = self.stop_generation

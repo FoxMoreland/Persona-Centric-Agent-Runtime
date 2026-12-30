@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'self';base-uri 'none';form-action 'none'">
+<title>第一次见面 · PCAR 2.0.0</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;background:#faf7f1;color:#342c27;margin:0}
+main{max-width:920px;display:grid;grid-template-columns:1fr 1.45fr;gap:40px;margin:6vh auto;padding:28px}
+h1{font-size:34px;font-weight:600;line-height:1.4;letter-spacing:.04em;margin:34px 0 15px}p{margin:14px 0}small{display:block;color:#75695d;font-size:14px}
+strong{color:#91442e;letter-spacing:.1em}form{background:#fffdf9;border:1px solid #e1d6c8;border-radius:19px;padding:22px 28px;box-shadow:0 8px 28px #87562b08}
+label{display:block;margin-bottom:14px;font-weight:600}input:not([type=checkbox]),textarea{display:block;width:100%;font:inherit;color:inherit;border:1px solid #d6cabd;border-radius:9px;margin-top:6px;padding:8px 11px;background:white}
+input:focus,textarea:focus{outline:2px solid #a54f34}textarea{resize:vertical}button{font:inherit;font-weight:600;color:white;background:#963e25;border:0;border-radius:10px;width:100%;padding:10px;cursor:pointer}button:disabled{opacity:.6}
+.accept{font-weight:400;font-size:14px}#result{color:#913b25;font-size:14px}hr{border:0;border-top:1px solid #e6d9cd;margin:24px 0}
+@media(max-width:720px){main{grid-template-columns:1fr;gap:18px;margin:0 auto;padding:22px}form{padding:18px}h1{margin-top:12px;font-size:26px}}
+</style></head>
+<body><main>
+<section><strong>PCAR　/　2.0.0</strong><h1>你想和谁<br>一起生活？</h1><p>写下名字、你们的关系，还有你熟悉的说话习惯。以后每次打开工作台，都可以接着上次的话聊。</p>
+<small>一个实例陪伴一位角色。这份设定会和新记录一起保存在本机。</small><hr>
+<small>2.0 从空白记录开始，保留原来的 1.6 数据目录。1.6 的聊天导入建卡和联网检索未随本版提供。</small>
+</section>
+<form id="form" autocomplete="off">
+<label>角色名<input id="name" maxlength="60" required></label>
+<label>人设与相处方式<textarea id="character" rows="6" maxlength="12000" required></textarea></label>
+<label>DeepSeek 官方 API Key<input type="password" id="key" maxlength="512" autocomplete="new-password" required></label>
+<small>密钥由当前 Windows 用户加密保存。聊天使用 DeepSeek Flash，按官方账户计费，需开启 Windows 系统代理。</small>
+<label class="accept"><input type="checkbox" id="consent" required> 同意聊天时将人设、当前发言、近期对话和相关回忆交给 DeepSeek 生成回复。</label>
+<button type="submit">保存并打开工作台</button><p id="result" role="status"></p>
+</form></main>
+<script>
+const token=location.hash.slice(1),$=id=>document.getElementById(id);
+history.replaceState(null,'',location.pathname);
+$('form').onsubmit=async e=>{
+ e.preventDefault();const btn=document.querySelector("button");btn.disabled=true;$('result').textContent="正在创建本机实例…";
+ try{
+  const r=await fetch('/start',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({name:$('name').value,character:$('character').value,key:$('key').value,consent:$('consent').checked})});
+  if(!r.ok)throw Error();
+  $('form').reset();$('result').textContent="已保存。工作台将打开新页面，可以关闭本页。";
+ }catch{btn.disabled=false;$('result').textContent="请检查填写内容和本机数据目录。若连接已过期，请重新打开 PCAR。"}
+};
+</script></body></html>

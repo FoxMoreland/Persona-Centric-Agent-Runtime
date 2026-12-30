@@ -10,10 +10,17 @@ def input_text(conn, turn):
     return render_input(members,bool(turn.get('input_batch_id')))
 
 
+def dialogue_input(conn, turn):
+    """Model-facing members may span paired windows. The physical turn never changes."""
+    from .owner_window import for_turn
+    window=for_turn(conn,turn)
+    return window.inputs() if window else load_turn_input(conn,turn)
+
+
 def speaking_members(conn, turn):
     """Current model input with each accepted event's own participant and clock."""
     from .message_origin import attach
-    return attach(conn,load_turn_input(conn,turn))
+    return attach(conn,dialogue_input(conn,turn))
 
 
 def render_input(members,batched=True):

@@ -99,7 +99,9 @@ class WorkbenchSubmissions:
             self.client.expected_instance(self.config.load())
             existing = next((r for r in self.journal.pending() if r["payload"]["request_id"] == rid), None)
             if existing is None:
-                ticket = issue_intent(Store(self.config.paths), self.config, payload,activate=True)
+                from .local_relay import MARKER
+                ticket = issue_intent(Store(self.config.paths), self.config, payload,
+                                      activate=not (self.config.paths.home/MARKER).exists())
                 self.journal.remember(payload, metadata={"ticket": ticket, "draft_revision": draft_revision})
                 existing = {"payload":payload, "ticket":ticket, "draft_revision":draft_revision,"fresh":True}
             elif existing["payload"] != payload:

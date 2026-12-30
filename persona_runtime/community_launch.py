@@ -1,0 +1,356 @@
+"""Windows community edition. Private profiles and platform credentials stay outside the package."""
+
+import argparse
+import asyncio
+import ctypes
+import hmac
+import json
+import os
+import secrets
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from aiohttp import web
+
+from . import session_privacy
+from .archive import fingerprint
+from .chat import ChatEngine
+from .config import ConfigStore, atomic_json
+from .conversation_runtime import ConversationHost
+from .conversation_windows import Login, open_local
+from .ingress import IngressService
+from .instance import InstanceLock, current_process_identity, process_identity_alive
+from .local_relay import MARKER, enable, require
+from .local_workbench import NoTransport, Workbench
+from .models import PersonaSpec, identifier
+from .paths import RuntimePaths
+from .security import protect, unprotect
+from .service import RuntimeService
+from .storage import Store
+from .winefox_decisions import EmbodiedDecisions
+from .winefox_models import DS_NAME, DS_URL, PROFILE, Texts, session_pins
+
+SOURCE = Path(__file__).resolve().parents[1]
+VERSION = "2.0.0"
+AUTH = "private/winefox-provider-pair.json"
+
+
+def read(file):
+    return json.loads(file.read_bytes())
+
+
+def private(file):
+    return json.loads(unprotect(read(file)["protected"]))
+
+
+def store_private(file, data):
+    atomic_json(file, {"protected": protect(json.dumps(data, ensure_ascii=False))}, durable=True)
+
+
+def own_texts(name, character):
+    return Texts("community", {"writer": name}, character, fingerprint([name, character]), {})
+
+
+def initialize(paths, name, character, key, consent):
+    require(
+        consent is True and all(type(v) is str and v.strip() for v in (name, character, key)),
+        "missing_fields",
+    )
+    name, character, key = name.strip(), character.strip(), key.strip()
+    require(
+        len(name) <= 60
+        and len(character) <= 12000
+        and 1 <= len(key) <= 512
+        and key.isascii()
+        and not any(c.isspace() for c in key),
+        "invalid_fields",
+    )
+    require(not paths.home.exists(), "profile_exists")
+    paths.home.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=paths.home.parent, prefix=".setup-") as temp:
+        stage = RuntimePaths(Path(temp))
+        cfg = ConfigStore(stage)
+        cfg.initialize()
+        cfg.update(
+            {
+                "model": {"name": DS_NAME, "base_url": DS_URL, "api_key": key, "timeout": 40},
+                "organization": {"daily_enabled": False, "reuse_chat": False},
+            }
+        )
+        texts = own_texts(name, character)
+        auth = {
+            "type": PROFILE,
+            "unified": True,
+            "desktop_only": True,
+            "edition": texts.digest,
+            "providers": session_pins(cfg, cfg.load(), desktop_only=True),
+        }
+        atomic_json(stage.home / AUTH, auth, durable=True)
+        store_private(stage.home / "private/character.json", [name, character])
+        store = Store(stage)
+        store.initialize()
+        service = RuntimeService(store)
+        pid = service.create_persona(PersonaSpec(1, name, character, [], "", [], ""))["id"]
+        service.use_persona(pid)
+        provider = EmbodiedDecisions(cfg, texts, auth)
+        engine = ChatEngine(store, cfg, client=NoTransport(), private_chat_providers=provider)
+        sid = engine.session()["session_id"]
+        view = session_privacy.status(store, cfg, pid, sid)
+        session_privacy.update(
+            store,
+            cfg,
+            pid,
+            sid,
+            True,
+            view["revision"],
+            view["recipient_hash"],
+            identifier(),
+            view["protocol"],
+        )
+        ingress = IngressService(engine)
+        policy = ingress.current_policy(pid, "desktop")
+        ingress.update_policy(
+            pid, "desktop", "natural_batch", policy["id"], identifier(), buffer_quiet_ms=1000
+        )
+        enable(store, cfg, pid, sid, live=auth, unified=True)
+        os.rename(stage.home, paths.home)
+
+
+def open_work(paths, binding, transport=None):
+    paths.require_fresh_epoch()
+    cfg = ConfigStore(paths)
+    auth = read(paths.home / AUTH)
+    if auth.get("desktop_only"):
+        require(not binding, "profile_mismatch")
+        texts = own_texts(*private(paths.home / "private/character.json"))
+    else:
+        require(binding and auth.get("unified"), "profile_mismatch")
+        texts = Texts.read(Path(binding["edition"]), binding["pins"])
+    work = Workbench(paths, provider=EmbodiedDecisions(cfg, texts, auth, transport))
+    require(work.conversation, "uc_fresh_home_required")
+    return work
+
+
+def paired_world(work, binding):
+    from .world_link import WorldLink
+
+    pair = read(Path(binding["pair"]))
+    require(fingerprint(pair) == binding["pair_digest"], "world_binding_changed")
+    folder = Path(pair["root"])
+    if not folder.is_dir():
+        return None
+    require(folder.resolve() == folder and folder.parent.name == "saves", "world_binding_changed")
+    guard = read(folder / "winefox-private.json")
+    require(
+        guard == {"kind": "winefox-private-v1", **{k: pair[k] for k in ("world", "owner", "maid")}},
+        "private_binding_changed",
+    )
+    pair["floor"] = max(
+        pair["floor"], read(work.store.paths.home / "private/world-origin.json")["floor"]
+    )
+    world = WorldLink(work, pair)
+    world.arm_on_first_join = True
+    return world
+
+
+def link_game(server):
+    world = server.world
+    pair = world.pair
+    file = Path(pair["root"]).parents[1] / "config/winefox-local-link.json"
+    require(file.resolve() == file and not file.is_symlink(), "game_link_path_invalid")
+    if file.exists():
+        prior = read(file)
+        require(
+            prior.get("kind") == "winefox-local-v2" and prior.get("binding") == world.binding,
+            "game_link_exists",
+        )
+    atomic_json(
+        file,
+        {
+            "kind": "winefox-local-v2",
+            "controller": world.controller,
+            "binding": world.binding,
+            "port": int(server.origin.rsplit(":", 1)[1]),
+            "live": True,
+            "key": server.keys["game"],
+            "chat_key": server.keys["minecraft"],
+            **{k: pair[k] for k in ("world", "root", "owner", "maid", "dimension")},
+        },
+        durable=True,
+    )
+    return file
+
+
+class Startup(Login):
+    def __init__(self):
+        self.name = "PCAR-Community-2"
+        self.command = subprocess.list2cmdline([str(SOURCE / "PCAR.exe"), "--background"])
+
+
+def instance_info(paths):
+    file = paths.home / "runtime/relay-session.json"
+    if file.exists():
+        record = private(file)
+        if process_identity_alive(record["process"]):
+            return record
+    return None
+
+
+def work_url(record):
+    return "http://127.0.0.1:" + str(record["port"]) + "/#" + record["keys"]["desktop"]
+
+
+async def setup(paths, folder, show):
+    token = secrets.token_urlsafe(32)
+    event = asyncio.Event()
+    active = False
+    page = (SOURCE / "persona_runtime/workbench_web/first_run.html").read_text("utf8")
+    headers = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"}
+
+    async def handler(request):
+        nonlocal active
+        if request.remote != "127.0.0.1" or request.host != origin[7:]:
+            raise web.HTTPForbidden()
+        if request.method == "GET":
+            return web.Response(text=page, content_type="text/html", headers=headers)
+        if (
+            request.headers.get("Origin") != origin
+            or request.content_type != "application/json"
+            or not hmac.compare_digest(
+                request.headers.get("Authorization", "").encode(), ("Bearer " + token).encode()
+            )
+        ):
+            raise web.HTTPForbidden()
+        if active or event.is_set():
+            raise web.HTTPConflict()
+        active = True
+        try:
+            data = await request.json()
+            await asyncio.to_thread(initialize, paths, **data)
+            event.set()
+            return web.json_response({"ok": True}, headers=headers)
+        except Exception as exc:
+            return web.json_response({"error": type(exc).__name__}, status=400, headers=headers)
+        finally:
+            active = False
+
+    app = web.Application(client_max_size=128 * 1024)
+    app.router.add_get("/", handler)
+    app.router.add_post("/start", handler)
+    runner = web.AppRunner(app, access_log=None)
+    await runner.setup()
+    state = folder / "setup.json"
+    try:
+        await web.TCPSite(runner, "127.0.0.1", 0).start()
+        origin = "http://127.0.0.1:" + str(runner.addresses[0][1])
+        url = origin + "/#" + token
+        store_private(state, {"url": url, "process": current_process_identity()})
+        if show:
+            open_local(url)
+        await asyncio.wait_for(event.wait(), timeout=1800)
+    finally:
+        state.unlink(missing_ok=True)
+        await runner.cleanup()
+
+
+async def launch(folder, background=False, headless=False, stop=False):
+    folder.mkdir(parents=True, exist_ok=True)
+    locator = folder / "profile.json"
+    binding = read(locator) if locator.is_file() else None
+    paths = RuntimePaths(Path(binding["home"]) if binding else folder / "profile")
+    os.environ.update(PERSONA_RUNTIME_HOME=str(paths.home), HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    current = instance_info(paths)
+    if stop:
+        if current:
+            atomic_json(paths.home / "runtime/relay-stop.json", current["process"])
+        return
+    if current:
+        if not background and not headless:
+            open_local(work_url(current))
+        return
+    if (folder / "setup.json").is_file():
+        pending = private(folder / "setup.json")
+        if process_identity_alive(pending["process"]):
+            if not background and not headless:
+                open_local(pending["url"])
+            return
+    lock = InstanceLock(paths.home.parent / ".locks" / (paths.home.name + ".lock"))
+    server = world = link = game_lock = work_lock = None
+    endpoint = paths.home / "runtime/relay-session.json"
+    quit_file = paths.home / "runtime/relay-stop.json"
+    try:
+        if not (paths.home / MARKER).exists():
+            require(not binding and not paths.home.exists(), "profile_unavailable")
+            if background:
+                return
+            await setup(paths, folder, not headless)
+        work_lock = InstanceLock(paths.home / "runtime/local-workbench.lock")
+        work = open_work(paths, binding)
+        if binding and binding.get("pair"):
+            game_lock = InstanceLock(paths.home.parent / ".locks/game-link.lock")
+            world = paired_world(work, binding)
+        work.provider.attach(work, world)
+        server = ConversationHost(
+            work, world, assets=RuntimePaths(SOURCE), login=Startup() if not headless else None
+        )
+        server.desktop.announcements = SOURCE / "docs/public/announcements.json"
+        origin = await server.start()
+        if world:
+            link = link_game(server)
+        process = current_process_identity()
+        store_private(
+            endpoint,
+            {
+                "keys": {k: server.keys[k] for k in ("desktop", "codex")},
+                "port": int(origin.rsplit(":", 1)[1]),
+                "process": process,
+                "stream": work.pair["stream"],
+            },
+        )
+        await server.present(tray=not headless, show=not (background or headless))
+        await server.wait(lambda: quit_file.is_file() and read(quit_file) == process)
+    finally:
+        try:
+            if server:
+                await server.close()
+        finally:
+            if link and link.is_file() and read(link).get("controller") == world.controller:
+                link.unlink()
+            if work_lock:
+                endpoint.unlink(missing_ok=True)
+                quit_file.unlink(missing_ok=True)
+                work_lock.close()
+            if game_lock:
+                game_lock.close()
+            lock.close()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", type=Path)
+    parser.add_argument("--background", action="store_true")
+    parser.add_argument("--stop", action="store_true")
+    parser.add_argument("--headless", action="store_true")
+    args = parser.parse_args()
+    folder = args.data or Path(os.environ["LOCALAPPDATA"]) / "PCAR Community 2.0 Data"
+    try:
+        asyncio.run(launch(folder.resolve(), args.background, args.headless, args.stop))
+    except TimeoutError:
+        return 0
+    except Exception as exc:
+        if args.headless or sys.stderr is not None:
+            raise
+        ctypes.windll.user32.MessageBoxW(
+            None,
+            "工作台启动失败，请检查数据目录、人物配置和正在运行的主机。\n" + type(exc).__name__,
+            "PCAR 2.0.0",
+            16,
+        )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -66,7 +66,14 @@ def admit(db,kind,ident):
         FROM temp.chat_history_events WHERE persona_id=? AND id IN (SELECT value FROM json_each(?))""",
         (pid,encoded(sorted(ids))))}
     # A non-conversational administrative record may exist in the runtime without becoming conversation memory.
-    if rows.keys()!=ids or len({(r['session_id'],r['channel'],r['bot'],r['peer']) for r in rows.values()})!=1:return
+    if rows.keys()!=ids:return
+    if len({(r['session_id'],r['channel'],r['bot'],r['peer']) for r in rows.values()})!=1:
+        shared=db.execute("""SELECT c.conversation_id FROM chatlog.conversation_events c
+            WHERE event_id IN (SELECT value FROM json_each(?)) GROUP BY c.conversation_id HAVING count(*)=?""",
+            (encoded(sorted(ids)),len(ids))).fetchone()
+        if not shared:return
+        from .unified import original
+        if not all(original(db,shared[0],eid) for eid in ids):return
     known={eid for eid,_ in quotes}
     quotes.extend((eid,rows[eid]['text']) for eid in sorted(ids-known))
     addresses=[]
@@ -98,6 +105,8 @@ def integrity(db):
         JOIN chatlog.messages p ON p.event_id=l.parent_id WHERE m.retired OR p.retired OR m.role<>'persona'
         OR m.session_id<>p.session_id OR p.digest<>l.digest OR p.seq>=m.seq LIMIT 1""").fetchone():
         raise RuntimeErrorBase('chat_record_message_link_invalid')
+    from .chat_record_links import check_owner_links
+    check_owner_links(db)
 
 
 def append_citations(db,ident):

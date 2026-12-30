@@ -19,7 +19,7 @@ from .schema_m73 import SCHEMA13, TABLES13
 from .schema_disposition import TABLES19
 from .schema_observation import TABLES20
 
-SCHEMA_VERSION = 41
+SCHEMA_VERSION = 42
 M1_TABLES = ("users", "personas", "relationships", "sessions", "events", "memories", "settings")
 M2_TABLES = M1_TABLES + ("channel_sessions", "turns", "attempts", "deliveries")
 M3_TABLES = M2_TABLES + ("request_activity", "service_notices")
@@ -165,7 +165,7 @@ class Store:
                 archive.attach(conn,writable=True)
                 archive.check(conn)
             elif not create:
-                raise RuntimeErrorBase('chat_record_upgrade_required')
+                raise RuntimeErrorBase('pcar_legacy_database_incompatible')
         except BaseException:
             conn.close()
             raise
@@ -180,6 +180,9 @@ class Store:
         if expected == 40:
             from .transcript_schema import check as check_transcript
             check_transcript(conn)
+        if expected >= 42 and not {'conversations','conversation_endpoints','conversation_segments',
+                                   'conversation_settings','conversation_receipts'} <= tables:
+            raise RuntimeErrorBase('conversation_schema_incomplete')
         if expected >= 41 and not {'chat_archive_link','chat_archive_work'}<=tables:
             raise RuntimeErrorBase('chat_record_schema_incomplete')
         if expected >= 39 and not {'answer_knowledge_jobs','answer_knowledge_revisions',

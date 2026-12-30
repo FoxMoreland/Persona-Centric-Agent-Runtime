@@ -1,3 +1,17 @@
+# PCAR · Windows 社区版部署
+
+## Windows 2.0.0 · 统一交谈版 · 2026-12-30
+
+一个人物和一位主人共用一份长期交谈。Windows 主机可以独立常驻。工作台支持按原话和日期查找、引用、更正、撤回及分段，本机提供全文和中文语义检索。首次配置由用户自行填写人设与 DeepSeek 官方 Key。
+
+本次按产品使用方式和核心存储架构变化升主版本。内部基线 0.7.0.dev1，运行库 42、聊天库 7。2.0 新建独立空库，保留 1.6 数据。1.6 的聊天导入建卡、多角色管理与联网检索未随包提供。公开包不含真实 QQ 和私人游戏配置。Android 保持 1.6.0。
+
+本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [使用说明](docs/user/社区版.md)
+
+## 历史记录
+
+下文保留原有版本的说明，按各自的版本和日期查阅。
+
 # PCAR v0.4 Windows 工作台部署手册
 
 > **历史部署手册。** 当前内测版为 0.6.1.dev1。请使用[内测版部署入口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/internal-v0.6/AGENT_INSTALL.md)。

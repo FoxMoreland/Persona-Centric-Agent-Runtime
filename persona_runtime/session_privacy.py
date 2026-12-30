@@ -56,7 +56,11 @@ def recipients(config, cfg):
     result = {role: destination(config, model) for role,model in configured_models(config,cfg).items()}
     if 'lookup_target' in result:
         result['lookup_target']['model'] = cfg['lookup_target_model']['name']
-    _search_destinations(result, cfg.get('private_research_account','main'))
+    if (config.paths.home/'private/winefox-provider-pair.json').is_file():
+        from .winefox_models import check_profile
+        check_profile(config,cfg,json.loads((config.paths.home/'private/winefox-provider-pair.json').read_bytes()))
+    else:
+        _search_destinations(result, cfg.get('private_research_account','main'))
     return result
 
 

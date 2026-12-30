@@ -1,4 +1,5 @@
 """Ordinary private-chat planning and receipt-driven publication."""
+import asyncio
 import json
 import time
 
@@ -75,7 +76,8 @@ class OrdinaryReply:
         self.providers = providers
 
     def _snapshot(self, db, tid, phase='main'):
-        turn, base = self.entry._binding(db,tid,phase)
+        view={}
+        turn, base = self.entry._binding(db,tid,phase,material_view=view)
         if self.providers is None:
             raise RuntimeErrorBase('private_reply_transport_unavailable')
         check_scope = getattr(self.providers,'check_scope',None)
@@ -97,7 +99,8 @@ class OrdinaryReply:
         typed=(three_way_route.enrolled(db,tid) if frozen else three_way_route.requested(self.providers,base))
         if typed and not three_way_route.requested(self.providers,base):
             raise RuntimeErrorBase('jev_route_review_required')
-        material = collect(self.entry,db,turn,base,source_set,transcript_only=typed or reviewed_qq)
+        material = collect(self.entry,db,turn,base,source_set,transcript_only=typed or reviewed_qq,
+                           window=view.get('window'))
         if frozen and fingerprint(material)!=frozen['material_hash']:
             raise RuntimeErrorBase('private_reply_source_changed')
         return turn,base,material
@@ -109,6 +112,10 @@ class OrdinaryReply:
             AND node=? AND state='received'""",(turn['id'],proof['draft'],stage_node(base,'handoff'))).fetchone()
         if not handoff or json.loads(handoff[0])!=proof:
             raise RuntimeErrorBase('reply_decision_required')
+        if proof.get("owner_voice") and getattr(self.providers,"live_voice",False):
+            if proof["base"]!=fingerprint(base) or proof["provider_version"]!=self.providers.version:
+                raise RuntimeErrorBase("private_reply_source_changed")
+            return base|{"ordinary":proof}
         _,_,material = self._snapshot(db,turn['id'],base['phase'])
         if 'presentation_input' in proof:
             from . import reply_presentation
@@ -361,6 +368,10 @@ class OrdinaryReply:
         with self.store.connection() as db:
             turn,base,material=self._snapshot(db,contract['turn'],phase)
             self.extend_contract(db,turn,base,proof)
+            if proof.get("owner_voice"):
+                catalog=material["catalog"]
+                packet={"current":[catalog[k] for k in material["current"]],
+                        "dialogue":[catalog[k] for k in material.get("writer_history",material["recent"])]}
             authority=self.writer_authority(db,turn,base,decision,proof)
             role=authority.get('_reviewed_role')
             writer_binding={'reviewed_role':role} if role is not None else {}
@@ -371,7 +382,7 @@ class OrdinaryReply:
                 recent=(fields,self.providers.recent_notice_model())
             if self._uses_notice_context(base):
                 notice_packet,_=self._prepare_notice_context(db,turn,base,material,proof)
-            if not recent and phase!='search_recall' and not compact_notice:
+            if not proof.get("owner_voice") and not recent and phase!='search_recall' and not compact_notice:
                 packet=self.complete_writer_packet(db,turn,base,material,decision,proof,authority)
             bind_phase=getattr(self.providers,'bind_phase_reply',None)
             bind=getattr(self.providers,'bind_reply',None)
@@ -427,10 +438,12 @@ class OrdinaryReply:
             previous=saved_material(db,self.entry.config,research.pop('material_owner',None),pointers)
             if previous:
                 research['previous_search_material']=previous
-        if role is not None:
+        if role is not None or base.get('owner_dialogue'):
             from . import writer_history
             packet['_history_sources']=writer_history.bind(db,turn,base,packet,authorized_recall=authorized_recall)
-            if '_dialogue_groups' in packet:
+            if role is None:
+                packet=writer_history.materialize(packet,packet.pop('_history_sources'))
+            if role is not None and '_dialogue_groups' in packet:
                 from .transcript import message_position
                 bound = packet['_history_sources']
                 packet['dialogue'] = sorted(packet['dialogue'], key=lambda row: message_position(bound[row['id']]['source']))
@@ -741,10 +754,11 @@ class OrdinaryReply:
 
     def publish(self,db,turn,attempt,decision,*,enforce_bubble_limit=True,conversation=False):
         outlet=self.entry.engine.expression.outlet
+        voice=getattr(self.providers,"live_voice",False)
         unit=outlet._register(db,turn,attempt['phase'],SOURCE,attempt['id'],attempt['body_sha256'],attempt['body'],
-                              {},{},{'logical_attempt_id':attempt['id'],'details':{}})
+                              {},{},{'logical_attempt_id':attempt['id'],'details':{},'owner_voice':voice})
         from .expression_utterance_publication import SpeechPublication
-        presented=SpeechPublication(outlet).publish(db,unit,SOURCE,attempt['body'],None,'private_review_accepted',
+        presented=SpeechPublication(outlet).publish(db,unit,SOURCE,attempt['body'],None,'owner_original' if voice else 'private_review_accepted',
             enforce_bubble_limit=enforce_bubble_limit,conversation=conversation,split_chat=decision['mode']=='chat')
         if presented['state']=='complete':
             return attempt['phase']!='main'
@@ -801,12 +815,18 @@ class OrdinaryReply:
             from . import role_authority
             if role_authority.required(base,self.providers):
                 role_authority.project(self.entry.config,base,self.providers,turn)
-            if db.execute("""SELECT 1 FROM turns WHERE session_id=? AND rowid<(SELECT rowid FROM turns WHERE id=?)
-                    AND status IN ('queued','running') AND cancelled_at IS NULL""",(turn['session_id'],tid)).fetchone():
-                return
+            older=db.execute("""SELECT id FROM turns WHERE session_id=? AND rowid<(SELECT rowid FROM turns WHERE id=?)
+                    AND status IN ('queued','running') AND cancelled_at IS NULL""",(turn['session_id'],tid)).fetchall()
+            for pending in older:
+                from .local_relay import installed
+                if not installed(db) or not db.execute("""SELECT 1 FROM expression_speech_units u
+                        JOIN expression_speech_publications p ON p.utterance_id=u.id
+                        JOIN expression_speech_items i ON i.publication_id=p.id AND i.revision=p.revision
+                        WHERE u.turn_id=? AND u.phase='main' AND i.lease_id IS NOT NULL""",(pending[0],)).fetchone():
+                    return
         research=None
         if base['route']==RESEARCH and (not base.get('knowledge_disabled') or
-                three_way_route.requested(self.providers,base) and base.get('qq_origin')):
+                three_way_route.requested(self.providers,base) and (base.get('qq_origin') or base.get('owner_dialogue'))):
             if not getattr(self.providers,'retrieval_spec',None):
                 raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
             from .private_lookup import prepare
@@ -829,10 +849,32 @@ class OrdinaryReply:
                 return True
         return await self._produce(tid,turn,base,material,research)
 
+    def _owner_message(self,tid,base,material):
+        # Retain the PCAR source/recipient binding without running editorial or style decisions.
+        target=material["current"]
+        decision=dict(targets=target,action="respond",stance="neutral",style="profile",facts=[],mode="chat",ending="stop")
+        proof=dict(owner_voice=True,base=fingerprint(base),draft=0,references=material["references"],task="none",
+                   provider_version=self.providers.version,decision_hash=fingerprint(decision),selected={})
+        with self.store.connection(write=True) as db:
+            from .chat_record_links import id_of
+            proof["chat_archive_id"]=id_of(db)
+            freeze={k:material[k] for k in ("history","memories","writer_turns") if k in material}
+            freeze.update(admitted_ids=list(material["catalog"]),single_retrieval_bundle=self.providers.version)
+            db.execute("INSERT OR IGNORE INTO private_reply_source_sets VALUES(?,?,?)",
+                        (tid,encoded(freeze),fingerprint(material)))
+            db.execute("INSERT OR IGNORE INTO private_reply_nodes VALUES(?,0,'handoff',?,?,'received',?,NULL)",
+                        (tid,identifier(),fingerprint(base),encoded(proof)))
+        return decision,proof
+
     async def _produce(self,tid,turn,base,material,research):
         phase=base['phase']
         draft=0
-        planned=await self.plan(tid,draft,base,material,None,research)
+        if getattr(self.providers,"live_voice",False) and base.get("owner_dialogue") and phase=="main":
+            # Yield between committed stages so the game continues to receive its live heartbeat.
+            await asyncio.sleep(0)
+            planned=self._owner_message(tid,base,material)
+        else:
+            planned=await self.plan(tid,draft,base,material,None,research)
         if planned is None:
             with self.store.connection(write=True) as db:
                 _,now,live=self._snapshot(db,tid)
@@ -847,7 +889,11 @@ class OrdinaryReply:
             contract=self.extend_contract(db,turn,base,proof)
             attempt=db.execute("SELECT * FROM private_reply_attempts WHERE turn_id=? AND draft=? AND phase=?",(tid,draft,phase)).fetchone()
         if not attempt:
+            if proof.get("owner_voice"):
+                await asyncio.sleep(0)
             self.entry.accept_decision(tid,decision,fingerprint(contract),phase=phase,expires_at=time.time()+self.entry.config.load()['model']['timeout'],ordinary_proof=proof)
+            if proof.get("owner_voice"):
+                await asyncio.sleep(0)
             await self.entry.dispatch(tid,phase,proof=proof)
         with self.store.connection() as db:
             attempt=db.execute("SELECT * FROM private_reply_attempts WHERE turn_id=? AND draft=? AND phase=?",(tid,draft,phase)).fetchone()
@@ -858,6 +904,11 @@ class OrdinaryReply:
             saved=db.execute("SELECT contract_json,decision_json FROM private_reply_decisions WHERE id=?",(attempt['decision_id'],)).fetchone()
             if fingerprint(json.loads(saved[0]))!=fingerprint(contract) or json.loads(saved[1])!=decision:
                 raise RuntimeErrorBase('private_reply_decision_stale')
+        if proof.get("owner_voice"):
+            with self.store.connection(write=True) as db:
+                root=dict(db.execute("SELECT * FROM turns WHERE id=?",(tid,)).fetchone())
+                if root["cancelled_at"]:return
+                return self.publish(db,root,attempt,decision,enforce_bubble_limit=False)
         if json.loads(attempt['usage_json'] or '{}').get('partwise_error'):
             with self.store.connection(write=True) as db:
                 turn_retry.mark(db,attempt['id'],'terminal','upstream_error')

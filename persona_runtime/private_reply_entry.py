@@ -1,4 +1,5 @@
 """Durable desktop route and the sole draft dispatch boundary for an isolated candidate."""
+import asyncio
 import json
 import math
 import time
@@ -85,7 +86,7 @@ class PrivateReplyEntry:
                         db.execute("INSERT OR REPLACE INTO knowledge_control VALUES(?,?)",
                                    ('private.reply.personas.'+instance,encoded(scope)))
 
-    def _binding(self, db, turn_id, phase):
+    def _binding(self, db, turn_id, phase, *, material_view=None):
         from .migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
         cfg = self.config.load()
@@ -99,7 +100,15 @@ class PrivateReplyEntry:
             raise RuntimeErrorBase('private_reply_turn_inactive')
         origin = None
         from .qq_native_reply import full_local_ready,full_local_required
-        knowledge_disabled = turn['channel']=='qq' or full_local_required(self.store.paths)
+        from . import local_relay
+        local=local_relay.installed(db)
+        if local:
+            from .owner_dialogue import _record
+            binding=_record(db,turn["persona_id"])
+            local_relay.check_provider(binding,self.ordinary.providers)
+            local_relay.authority(db,self.config,cfg,binding)
+            local_relay.require(turn["channel"]=="desktop" and phase=="main")
+        knowledge_disabled = local or turn['channel']=='qq' or full_local_required(self.store.paths)
         if turn['channel'] == 'qq':
             from .qq_native_reply import assert_bound,public_lookup_enabled
             full_local = full_local_ready(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
@@ -123,7 +132,8 @@ class PrivateReplyEntry:
         live = cfg['model']
         if (model['name'],model['base_url']) != (live['name'],live['base_url']) or not same_credential(model.get('encrypted_key'),live.get('encrypted_key')):
             raise RuntimeErrorBase('private_reply_model_changed')
-        grant = session_privacy.current(db,self.config,cfg,pid,sid,session_privacy.recipients(self.config,cfg))
+        destinations=session_privacy.recipients(self.config,cfg)
+        grant = session_privacy.current(db,self.config,cfg,pid,sid,destinations)
         if origin is not None and not grant['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
         if origin is not None and not knowledge_disabled and not session_privacy.public_scope(
@@ -145,12 +155,18 @@ class PrivateReplyEntry:
             notice=getattr(self.ordinary.providers,'notice_model',None)
             if phase=='search_notice' and notice is not None and (target:=notice()) is not None:
                 guard_cloud_dispatch(self.store,pid,'knowledge_notice',target,db=db)
-        members = load_turn_input(db,turn)
+        from .owner_window import for_turn
+        window=for_turn(db,turn,self.config,cfg=cfg,destinations=destinations)
+        if material_view is not None:
+            material_view['window']=window
+        members = window.inputs() if window else load_turn_input(db,turn)
         contract = {'instance':cfg['instance_id'],'route':route['route'],'persona':pid,'session':sid,'turn':turn_id,
                     'revision':turn['execution_revision'],'phase':phase,
                     'inputs':[(m['id'],text_hash(m['text'])) for m in members],
                     'profile':fingerprint(turn['profile_snapshot']), 'character':fingerprint(turn['character_snapshot']),
                     'model':fingerprint(turn['model_snapshot']), 'consent':grant}
+        if window:
+            contract['owner_dialogue']=window.pin
         if writer_grant:
             contract['writer_consent'] = writer_grant
         if origin is not None:
@@ -273,6 +289,8 @@ class PrivateReplyEntry:
             db.execute("UPDATE turns SET status='running',error_code=NULL WHERE id=?", (turn_id,))
         parked=False
         try:
+            if proof.get("owner_voice"):
+                await asyncio.sleep(0)
             body, usage = await turn_retry.observe(self.store,attempt,transport(attempt, json.loads(choice['decision_json']), contract))
             detail = None
             if proof and json.loads(choice['decision_json'])['mode']=='long_detail':
@@ -281,7 +299,8 @@ class PrivateReplyEntry:
                     body,detail=body['body'],body['detail']
                 elif not isinstance(body,str):
                     body=encoded(body)
-            if not isinstance(body,str) or not body.strip() or not isinstance(usage,dict):
+            if (not isinstance(body,str) or not isinstance(usage,dict)
+                    or (not proof.get("owner_voice") and not body.strip())):
                 raise RuntimeErrorBase('private_reply_invalid_receipt')
             with self.store.connection(write=True) as db:
                 turn_retry.mark(db,attempt,"received")

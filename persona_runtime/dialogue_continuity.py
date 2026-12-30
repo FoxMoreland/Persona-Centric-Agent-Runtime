@@ -27,6 +27,16 @@ def explicit_reference(members,recent,original):
 
 
 def _at(db,turn,base,members):
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        from .transcript import TranscriptService
+        active={r['event_id']:r for r in window.current}
+        if any(m['id'] not in active or active[m['id']]['text']!=m['text'] for m in members):
+            raise RuntimeErrorBase('memory_recall_scope_changed')
+        first=window.current[0]
+        return {'as_of':first['recorded_at'],'before_seq':first['seq'],
+                'generation':TranscriptService._boundary(db,window.scope)[0],'owner_dialogue':window.pin}
     scope=routing.memory_scope(turn,base)
     rows=[]
     for m in members:
@@ -81,14 +91,20 @@ def locate(flow,db,turn,base,material):
         return None
     cutoff=_at(db,turn,base,members)
     scope=routing.memory_scope(turn,base)
-    candidates=read_messages(db,**scope,session_id=turn['session_id'],message_id='event:'+eid,
-        as_of=cutoff['as_of'],generation=cutoff['generation'],expected_digest=fingerprint(rows[eid]['text']))['messages']
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        candidates=[window.prior('event:'+eid,digest=fingerprint(rows[eid]['text']),until=cutoff['as_of'])]
+    else:
+        candidates=read_messages(db,**scope,session_id=turn['session_id'],message_id='event:'+eid,
+            as_of=cutoff['as_of'],generation=cutoff['generation'],expected_digest=fingerprint(rows[eid]['text']))['messages']
     if len(candidates)!=1 or not sources.precedes(db,cutoff,candidates[0]):
         return None
     output=candidates[0];parent=output['turn_id']
-    if parent==turn['id'] or parent not in material['history'] or output['role']!='persona' or output['session_id']!=turn['session_id']:
+    if parent==turn['id'] or parent not in material['history'] or output['role']!='persona' or (not window and output['session_id']!=turn['session_id']):
         return None
-    verified=source_evidence.publication_decision(db,turn,parent,output)
+    donor=dict(db.execute('SELECT * FROM turns WHERE id=?',(parent,)).fetchone())
+    verified=source_evidence.publication_decision(db,donor if window else turn,parent,output)
     if verified is None:
         return None
     _,contract,pub=verified
@@ -96,18 +112,31 @@ def locate(flow,db,turn,base,material):
     shown=[datetime.fromisoformat(r[0]) for r in db.execute('SELECT presented_at FROM expression_speech_visible WHERE publication_id=?',(pub,))]
     if not shown or max(shown)>datetime.fromisoformat(cutoff['as_of']) or delivery_state(db,pub)!='presented':
         return None
-    if (contract.get('instance')!=base['instance'] or contract.get('session')!=turn['session_id']
-            or contract.get('persona')!=turn['persona_id'] or contract.get('qq_origin')!=base['qq_origin']
-            or contract['consent']['revision']!=base['consent']['revision'] or
-            contract['consent']['recipient_hash']!=base['consent']['recipient_hash']):
+    if (contract.get('instance')!=base['instance'] or contract.get('session')!=output['session_id']
+            or contract.get('persona')!=turn['persona_id']
+            or contract['consent']['recipient_hash']!=base['consent']['recipient_hash']):
+        return None
+    if window:
+        if (contract.get('owner_dialogue',{}).get('token')!=window.pin['token'] or
+                contract.get('owner_dialogue')!=for_turn(db,donor).pin or
+                contract.get('qq_origin')!=(json.loads(donor['origin_json']) if donor['channel']=='qq' else None)):
+            return None
+    elif (contract.get('qq_origin')!=base.get('qq_origin') or
+          contract['consent']['revision']!=base['consent']['revision']):
         return None
     from .chat_record_links import groups_for_output,id_of
-    donor=dict(db.execute('SELECT * FROM turns WHERE id=?',(parent,)).fetchone())
     target=_reply(db,parent,'J1') if contract.get('ordinary',{}).get('chat_archive_id')==id_of(db) else (donor['user_event_id'] or 'batch')
     if not target or target=='wait':
         return None
     before=_at(db,donor,base,routing.current_messages(db,donor,target))
-    origins=groups_for_output(db,output['event_id'])
+    origins=groups_for_output(db,output['event_id'],window=window)
+    if window and origins:
+        regrouped={}
+        for refs in origins.values():
+            for ref in refs:
+                origin=window.prior(ref[0],digest=ref[1],until=before['as_of'])
+                regrouped.setdefault(origin['turn_id'],[]).append(ref)
+        origins=regrouped
     # Older programs could publish a reply without a transcript decision. Reconstruct its context only
     # for a verified quotation. A new-format empty decision remains empty.
     if not origins and (not explicit or source_plan.enrolled(db,parent)):

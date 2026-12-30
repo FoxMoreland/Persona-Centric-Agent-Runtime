@@ -186,13 +186,19 @@ class MemoryRecall:
     def prepare(self, persona_id, session_id, question_id, channel='desktop', bot='', peer='', *, question_ranges=None,memory_focus=None):
         key=scope(persona_id,channel,bot,peer)
         with self.store.connection() as db:
-            q=_exact(db,key,session_id,question_id)
-            if q['role']!='user' or q['session_id']!=session_id:
+            from .owner_window import for_question
+            window=for_question(db,key,session_id,question_id)
+            q=window.resolve(question_id) if window else _exact(db,key,session_id,question_id)
+            if q['role']!='user' or (not window and q['session_id']!=session_id):
                 raise RuntimeErrorBase('memory_recall_question_scope')
             cursor=0
             rows=[]
             cutoff=datetime.fromisoformat(q['recorded_at'])
-            while True:
+            if window:
+                from .transcript import TranscriptService
+                rows=window.history()
+                page={'generation':TranscriptService._boundary(db,key)[0]}
+            while not window:
                 page=_read(db,key,session_id,as_of=q['recorded_at'],after=cursor,limit=500)
                 rows.extend(r for r in page['messages'] if (datetime.fromisoformat(r['recorded_at']),r['seq'])<(cutoff,q['seq']))
                 if not page['next']:
@@ -204,6 +210,8 @@ class MemoryRecall:
             anchors={'event:'+r[0] for r in db.execute("""SELECT m.source_event_id FROM temp.chat_memory_facts m
                 JOIN temp.chat_history_events e ON e.id=m.source_event_id WHERE m.persona_id=? AND m.status='active'
                 AND m.created_at<=? AND e.session_id=?""",(persona_id,q['recorded_at'],session_id))}
+            if window:
+                anchors=window.anchors()
             generation=page['generation']
             archive_id=chat_record_links.id_of(db)
         rank_question=q
@@ -214,6 +222,9 @@ class MemoryRecall:
         binding={'version':3,'archive_id':archive_id,'scope':key,'session':session_id,'as_of':q['recorded_at'],'generation':generation,
                  'question':[q['id'],q['digest']],'sources':[[r['id'],r['digest']] for r in selected],
                  'ranker':engine,'origin_hashes':{r['id']:fingerprint(r['message_origin']) for r in [q,*selected]}}
+        if window:
+            binding['owner_dialogue']=window.pin
+            binding['as_of']=window.current[0]['recorded_at']
         if question_ranges is not None:
             binding['question_ranges']=question_ranges
         if memory_focus is not None:
@@ -281,9 +292,20 @@ class MemoryRecall:
 
     @staticmethod
     def _packet(db,binding):
+        from .owner_window import for_receipt
+        window=for_receipt(db,binding)
         key,sid=binding['scope'],binding['session']
+        if window:
+            question=next((m for m in window.current if m['id']==binding['question'][0]),None)
+            if not question or window.current[0]['recorded_at']!=binding['as_of']:
+                raise RuntimeErrorBase('memory_recall_question_scope')
+            originals=window.priors(mid for mid,_ in binding['sources'])
+            originals[question['id']]=question
         def resolve(ref):
-            row=_exact(db,key,sid,ref[0],as_of=binding['as_of'],generation=binding['generation'],expected_digest=ref[1])
+            row=(originals[ref[0]] if window else
+                 _exact(db,key,sid,ref[0],as_of=binding['as_of'],generation=binding['generation'],expected_digest=ref[1]))
+            if window and row['digest']!=ref[1]:
+                raise RuntimeErrorBase('memory_recall_source_unavailable')
             if 'origin_hashes' in binding and binding['origin_hashes'].get(ref[0])!=fingerprint(row['message_origin']):
                 raise RuntimeErrorBase('memory_recall_source_unavailable')
             return source_fields(row)
@@ -324,9 +346,12 @@ class MemoryRecall:
             data=self._packet(db,binding)
             model=memory_specialist.model_snapshot(config,record)
             cfg=config.load()
-            sessions={session_id}
+            from .owner_window import for_receipt
+            window=for_receipt(db,binding)
+            sessions=set(window.scopes) if window else {session_id}
             for mid,_ in binding['sources']:
-                sessions.add(_exact(db,key,session_id,mid)['session_id'])
+                if not window:
+                    sessions.add(_exact(db,key,session_id,mid)['session_id'])
             recipients=session_privacy.recipients(config,cfg)
             if recipients.get('organization')!=session_privacy.destination(config,model):
                 raise RuntimeErrorBase('memory_specialist_binding_changed')
@@ -393,6 +418,8 @@ class MemoryRecall:
     @staticmethod
     def selection_key(binding):
         slot=[binding['archive_id'],binding['scope'],binding['session'],binding['question'],binding['generation']]
+        if 'owner_dialogue' in binding:
+            slot.append(binding['owner_dialogue'])
         if 'question_ranges' in binding:
             slot.append(binding['question_ranges'])
         return 'private.memory.selection.'+fingerprint(slot)

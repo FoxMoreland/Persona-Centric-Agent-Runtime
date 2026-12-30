@@ -2,7 +2,6 @@
 import json
 from contextlib import ExitStack
 
-from .archive import fingerprint
 from .bubble_limits import LIMIT_VIOLATION, MAX_BUBBLE_CHARS, limit_ranges
 from .expression_assets import ExpressionAssetError,text
 from .expression_contract import text_hash
@@ -22,8 +21,9 @@ def project_notice(db,unit,body,complete,*,message_event=None):
         db.execute("""UPDATE turns SET reply_event_id=?,status='completed',
             cancelled_at=CASE WHEN ?='maibot_private_reply' THEN cancelled_at ELSE NULL END,updated_at=? WHERE id=?""",
             (event,unit['source_kind'],timestamp(),root['id']))
-        from .recall_runtime import queue_feedback
-        queue_feedback(db,root,context['logical_attempt_id'],'main',context['details'].get('recall_support'))
+        if not context.get("owner_voice"):
+            from .recall_runtime import queue_feedback
+            queue_feedback(db,root,context['logical_attempt_id'],'main',context['details'].get('recall_support'))
     if unit['phase']=='search_notice':
         root=dict(db.execute('SELECT * FROM turns WHERE id=?',(unit['turn_id'],)).fetchone())
         if unit['source_kind']=='maibot_private_reply':
@@ -105,44 +105,50 @@ class SpeechPublication:
         if unit['phase']=='main':
             from .output_history import ensure_event
             ensure_event(db,pid)
-        if segments is None:
-            from .scene_style import short_frames
-            segments=[] if conversation else short_frames(body,split_chat)
-        # 校验原文切片，缺失或错误的计划按原文重新分片。
-        cursor=0;pieces=[]
-        from .expression_sources import protected
-        spans=protected(body)
-        try:
-            for s in segments:
-                if type(s['start']) is not int or type(s['end']) is not int:
-                    raise ValueError()
-                if s['start']!=cursor or s['end']<=cursor or s['end']>len(body):raise ValueError()
-                if any(p['start']<s['end']<p['end'] for p in spans):raise ValueError()
-                pieces.append(s);cursor=s['end']
-            if cursor!=len(body):raise ValueError()
-        except (ValueError,KeyError,TypeError):pieces=[{'start':0,'end':len(body),'kind':'chat','required':True,'delay_ms':0}]
-        if conversation:
-            if unit['source_kind'] not in ('maibot_private_reply','scene_reply') or unit['phase']!='main':
-                raise ExpressionAssetError(LIMIT_VIOLATION)
-            from .conversation_bubbles import frames
-            pieces=frames(body)
+        original = unit["source_kind"]=="maibot_private_reply" and json.loads(unit["context_json"]).get("owner_voice")
+        if original:
+            whole=dict(start=0,end=len(body),kind="chat",required=True,delay_ms=0)
+            plan=dict(utterance_id=unit["id"],body_hash=unit["body_hash"],bubbles=[whole],bubble_limit=None)
+            fragments=[(whole,body)]
         else:
-            if unit['source_kind']=='maibot_private_reply' and unit['phase']=='main':
-                from .conversation_bubbles import paragraph_ranges
-                pieces=paragraph_ranges(body,pieces)
-            if enforce_bubble_limit:
-                pieces=limit_ranges(body,pieces)
+            if segments is None:
+                from .scene_style import short_frames
+                segments=[] if conversation else short_frames(body,split_chat)
+            # 校验原文切片，缺失或错误的计划按原文重新分片。
+            cursor=0;pieces=[]
+            from .expression_sources import protected
+            spans=protected(body)
+            try:
+                for s in segments:
+                    if type(s['start']) is not int or type(s['end']) is not int:
+                        raise ValueError()
+                    if s['start']!=cursor or s['end']<=cursor or s['end']>len(body):raise ValueError()
+                    if any(p['start']<s['end']<p['end'] for p in spans):raise ValueError()
+                    pieces.append(s);cursor=s['end']
+                if cursor!=len(body):raise ValueError()
+            except (ValueError,KeyError,TypeError):pieces=[{'start':0,'end':len(body),'kind':'chat','required':True,'delay_ms':0}]
+            if conversation:
+                if unit['source_kind'] not in ('maibot_private_reply','scene_reply') or unit['phase']!='main':
+                    raise ExpressionAssetError(LIMIT_VIOLATION)
+                from .conversation_bubbles import frames
+                pieces=frames(body)
+            else:
+                if unit['source_kind']=='maibot_private_reply' and unit['phase']=='main':
+                    from .conversation_bubbles import paragraph_ranges
+                    pieces=paragraph_ranges(body,pieces)
+                if enforce_bubble_limit:
+                    pieces=limit_ranges(body,pieces)
+            plan={'utterance_id':unit['id'],'body_hash':text_hash(body),'bubbles':pieces,
+                  'bubble_limit':MAX_BUBBLE_CHARS if enforce_bubble_limit else None}
+            fragments=[(p,body[p['start']:p['end']]) for p in pieces]
+            if unit['source_kind']=='maibot_private_reply':
+                from .im_punctuation import BUBBLE_EDGES,outbound_bubbles
+                fragments=list(outbound_bubbles(body,pieces))
+                plan['outbound_punctuation']=BUBBLE_EDGES
+            if conversation:
+                plan.update(bubble_limit=MAX_BUBBLE_CHARS,conversation_bubbles=1,
+                            protected_overlength=[i for i,(_,part) in enumerate(fragments) if len(part)>MAX_BUBBLE_CHARS])
         record(db,unit['turn_id'],'desktop_publication_changed')
-        plan={'utterance_id':unit['id'],'body_hash':text_hash(body),'bubbles':pieces,
-              'bubble_limit':MAX_BUBBLE_CHARS if enforce_bubble_limit else None}
-        fragments=[(p,body[p['start']:p['end']]) for p in pieces]
-        if unit['source_kind']=='maibot_private_reply':
-            from .im_punctuation import BUBBLE_EDGES,outbound_bubbles
-            fragments=list(outbound_bubbles(body,pieces))
-            plan['outbound_punctuation']=BUBBLE_EDGES
-        if conversation:
-            plan.update(bubble_limit=MAX_BUBBLE_CHARS,conversation_bubbles=1,
-                        protected_overlength=[i for i,(_,part) in enumerate(fragments) if len(part)>MAX_BUBBLE_CHARS])
         db.execute('INSERT INTO expression_speech_versions VALUES(?,?,?)',(pid,revision,encoded(plan)))
         for i,(s,part) in enumerate(fragments):
             db.execute('''INSERT INTO expression_speech_items(id,publication_id,revision,ordinal,text,body_hash,kind,required,delay_ms,state)
@@ -192,11 +198,20 @@ class SpeechPublication:
             db=stack.enter_context(self.store.connection(write=True))
             unit=self._owner(db,persona_id,session_id,utterance_id,qq_origin)
             if self.store.current(db)!=persona_id:raise ExpressionAssetError('speech_persona_not_selected')
+            from .local_relay import target
+            if (db.execute("SELECT 1 FROM conversations WHERE transport_id=?", (session_id,)).fetchone()
+                    or target(db,unit['turn_id']) not in ('desktop','continued')):
+                return {'state':'stopped','reason':'other_reply_recipient','new_offer':False}
             from .private_lookup import waiting_for_notice_display
-            if (unit['phase']=='main' and unit['source_kind']=='maibot_private_reply'
+            original = (unit['source_kind']=='maibot_private_reply'
+                        and json.loads(unit['context_json']).get('owner_voice'))
+            if (not original and unit['phase']=='main' and unit['source_kind']=='maibot_private_reply'
                     and waiting_for_notice_display(db,unit['turn_id'])):
                 return {'state':'waiting','new_offer':False}
             pub=db.execute('SELECT * FROM expression_speech_publications WHERE id=? AND utterance_id=?',(publication_id,utterance_id)).fetchone()
+            from .owner_dialogue import CONTINUED
+            if pub and pub['state']=='closed' and pub['reason']==CONTINUED:
+                return {'state':'stopped','reason':CONTINUED,'new_offer':False}
             if not pub or pub['revision']!=revision or pub['state'] in ('closed','complete'):raise ExpressionAssetError('speech_plan_changed')
             try:
                 turn=self.outlet.validate(db,unit)
@@ -218,7 +233,7 @@ class SpeechPublication:
             item=db.execute('SELECT * FROM expression_speech_items WHERE publication_id=? AND revision=? AND ordinal=?',(publication_id,revision,ordinal)).fetchone()
             if not item:raise ExpressionAssetError('speech_fragment_missing')
             if item['state']!='pending':return {'id':item['id'],'state':item['state'],'new_offer':False}
-            if len(item['text']) > MAX_BUBBLE_CHARS:
+            if not original and len(item['text']) > MAX_BUBBLE_CHARS:
                 row=db.execute("SELECT plan_json FROM expression_speech_versions WHERE publication_id=? AND revision=?",
                                (publication_id,revision)).fetchone()
                 plan=json.loads(row[0]) if row else {}
@@ -257,6 +272,10 @@ class SpeechPublication:
         with self.store.connection(write=True) as db:
             unit = self._owner(db,persona_id,session_id,utterance_id,qq_origin)
             platform_key = 'qq.platform.speech.' + receipt_id
+            from .local_relay import target
+            if (db.execute("SELECT 1 FROM conversations WHERE transport_id=?", (session_id,)).fetchone()
+                    or target(db,unit['turn_id']) not in ('desktop','continued')):
+                raise ExpressionAssetError('speech_presentation_scope_mismatch')
             previous=db.execute('SELECT * FROM expression_speech_receipts WHERE id=?',(receipt_id,)).fetchone()
             if previous:
                 belongs=db.execute('''SELECT i.publication_id,i.revision,i.ordinal FROM expression_speech_items i JOIN expression_speech_publications p
