@@ -4,10 +4,10 @@
 
 2026 年 12 月 30 日至 31 日，PCAR 项目在 Windows 11、Minecraft Java 1.21.1、NeoForge 21.1.268 和[车万女仆 1.5.4](https://tlmwiki.cfpa.team/wiki/intro/)的单人世界实拍。大肥鱼的外观来自 [ccci202 的大肥鱼 1.1](https://ysmhub.top/models/model-1793433361353)，通过 [Yes Steve Model 2.6.5](https://ysm.cfpa.team/wiki/animation/tlm/)加载。原模型声明不可修改。请按原作页面的条件获取和使用，PCAR 保留署名，不分发该模型或第三方模组。
 
-- 首页的 `west-window.png`、`house.png`、`lamp.png` 是西窗、主屋与工作室、游戏私聊的现场画面。仓库分享图将西窗实拍与项目名排在一起。
-- [游戏指南](../../docs/user/minecraft.md)展示了网页、工作台和游戏画面。`pick.png` 与 `draft.png` 用独立测试人物小汐演示官方 ZIP v3 的窗口选择和建卡。其余剧情画面围绕同一位大肥鱼。`return.png` 从隔离还原的工作台展示当时的原话。
+- 首页的 `west-window.png`、`house.png`、`lamp.png` 是西窗、主屋与工作室、游戏私聊的现场画面。三张图片用于首页的 Minecraft 应用示例。
+- [游戏指南](../../docs/user/minecraft.md)展示了网页、工作台和游戏画面。`pick.png` 与 `draft.png` 用独立测试人物小汐演示官方 ZIP v3 的窗口选择和建卡。游戏截图使用大肥鱼作为演示角色。`return.png` 从隔离还原的工作台展示当时的原话。
 - `exchange.jpg` 与 `export.jpg` 取自 DeepSeek 官方网页的相应区域。新增宣传记录遇到导出限频，在作者同意后按网页原文补录，游戏历史保留来源标记。PCAR 公开入口读取官方导出包。
-- 玩家发言由 Codex 按项目作者选定的文字代发。**人物回复与建卡草稿由 DeepSeek 生成。** 首页按实际交谈顺序节选，省略段落中的其他内容。操作、姿势和任务进度以实际游戏画面为准。[DeepSeek 用户协议](https://cdn.deepseek.com/policies/zh-CN/deepseek-terms-of-use.html)
+- 玩家发言由 Codex 按项目作者选定的文字代发。**人物回复与建卡草稿由 DeepSeek 生成。** 对话原文见游戏和工作台截图。操作、姿势和任务进度以实际游戏画面为准。[DeepSeek 用户协议](https://cdn.deepseek.com/policies/zh-CN/deepseek-terms-of-use.html)
 - 小院由玩家在创造模式下借助命令建造。为拍照调整过时间和机位，结束后已恢复日夜。游戏截屏来自原生画面。每张图的用途、采集版本、尺寸、字节数和 SHA-256 见[素材清单](provenance.json)。
 
 本项目由 [FoxMoreland](https://github.com/FoxMoreland) 维护。非官方 Minecraft 项目，与 Mojang、Microsoft 无关联，未经其认可。[Minecraft 使用指南](https://www.minecraft.net/en-us/usage-guidelines) · [联系维护者](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues)
@@ -24,13 +24,13 @@ PCAR 源码与 PCAR 联动附属按 [AGPL-3.0-only](../../LICENSE) 提供。画�
 
 本次通过 [xiaoweigen 的来源记录](https://github.com/xiaoweigen/deepseek-dafeiyu-assets/blob/7e7a888845877b30314d36a7f274dc3bd6f330b1/NOTICE.md)交叉核对创作链和原作入口，生成输入直接采用上列 YunYueSama 设定图。作者署名说明来源，不表示作者或 DeepSeek 为 PCAR 背书。
 
-## 当前愿景插画
+## 社区角色插画
 
 `superfish-vision.png`：2026-11-16 由 PCAR 项目使用内置 imagegen 工具，依据上述设定图制作的 AI 辅助二创。保留角色头身比例、发色、鲸鳍、鲸尾和女仆装，新增窗边、相册、书信与日常场景。画面说明项目愿景，不是工作台截图或已运行的虚拟生活。
 
 `daily-life-vision.png`：同日以相同设定图及上述插画为参考生成，新增醒来、阅读与记笔记、分享植物生长、夜间休息四个连续场景，明确标注为远期生活设想。
 
-首页使用 `superfish-vision.webp` 和 `daily-life-vision.webp`。它们由原 PNG 无损转码，尺寸和解码后的 RGBA 像素逐项核对一致，无裁剪、重绘或画面改动。下列许可与署名适用于两张插画及其 WebP 版本。
+首页使用 `superfish-vision.webp`。`daily-life-vision.webp` 保留在素材库。两件 WebP 都由原 PNG 无损转码。GitHub 分享图使用 `superfish-vision.webp` 作为背景，调整显示范围，加入渐变和项目介绍文字。下列许可与署名适用于两张插画、WebP 版本与分享图使用的插画。
 
 两张插画的新增改编贡献按 **[CC BY-NC-SA 4.0](../../docs/licenses/readme-art/CC-BY-NC-SA-4.0.txt)** 分享：署名、非商业性使用、相同方式共享，并保留 [YunYueSama 上游署名许可](../../docs/licenses/readme-art/YunYueSama-ATTRIBUTION-1.0.txt)。原始[素材范围说明](../../docs/licenses/readme-art/YunYueSama-ASSET_LICENSE.md)原样留存，其中相对路径按来源仓库解释。此素材许可独立于 PCAR 源码的 AGPL-3.0-only，不提供形象的商业使用授权。
 
