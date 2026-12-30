@@ -70,8 +70,8 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 <div class="brand"><svg class="fox"><use href="#fox"/></svg>PCAR</div>
 <nav id="ports" aria-label="按来源查看"></nav>
 <section><h3 class="mini"><svg class="glyph"><use href="#cube"/></svg>Minecraft</h3>
-<span id="game" class="muted">正在读取世界状态</span><span id="job" class="muted"></span></section>
-<footer><small id="service"></small><br><small>PCAR 2.0.0 · 本机工作台</small></footer>
+<span id="game" class="muted">正在读取世界状态</span><span id="job" class="muted"></span><button id="gameStart" hidden><span>连接与配对</span><span>→</span></button></section>
+<footer><small id="service"></small><br><small>PCAR 2.1.0 · 本机工作台</small></footer>
 </aside>
 <div id="panel">
 <header><svg class="fox"><use href="#fox"/></svg><div><h1 id="person">工作台</h1><small id="presence">正在连接主机</small></div>
@@ -118,15 +118,16 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 <label>Jev 服务 URL<input id="jev_url" autocomplete="off" type="url" value="https://api.typesafe.ai/v1"></label>
 <label>Jev 模型<input id="jev_model" maxlength="200" value="jev-1.14.0"></label>
 <label>Jev API Key<input id="jev_key" type="password" autocomplete="new-password" maxlength="2048"></label>
-<small>使用 SystemOne 协议。仅发送本轮输入、前两条用户发言和必要现场。Jev 独立判断动作，未绑定游戏时可在这里查看判断结果。</small>
+<small>Jev 通过 SystemOne 判断动作。只有已配对的世界正在运行且允许行动时，才会发送本轮输入、最多两条近期玩家发言和必要的游戏现场。</small>
 </div>
 <small id="lastDecision"></small></section>
-<section><small>更换服务地址需要重新输入对应的 Key。关闭 Jev 将移除它的密钥。切换服务后，本机交谈和原话仍保留。</small>
-<label><input id="consent" type="checkbox" required> 同意正文服务在聊天时接收人设、当前发言、近期对话和相关回忆，启用的 Jev 按上述范围接收判断材料。</label>
+<section><small>更换服务地址需要重新输入对应的 Key。关闭 Jev 将移除它的密钥。切换服务后保留交谈，游戏控制会暂停。请在配对窗口确认新的动作服务。</small>
+<label><input id="consent" type="checkbox" required> 同意正文服务接收人设、当前发言、近期对话、相关回忆和已配对的游戏现场。启用的 Jev 按上述范围接收判断材料。</label>
 <button class="primary" type="submit">保存模型设置</button><small id="providerStatus" role="status"></small></section>
 </form></dialog>
 <dialog id="settings">
 <div class="wrap"><h2>工作台管理</h2><button id="close">完成</button></div>
+<section id="companionLinks" hidden><h3>我的伴侣</h3><div class="wrap"><button id="cardOpen">人物与版本</button><button id="pairOpen">Minecraft 配对</button></div><div id="archiveLinks" class="wrap"></div></section>
 <section><h3>常驻主机</h3><small id="model"></small><button id="providersOpen" hidden>高级模型设置</button><small>关掉页面后，主机继续运行。可从系统托盘再次打开或完全退出。</small>
 <label id="startWrap"><input type="checkbox" id="startup"> 登录 Windows 后自动启动</label>
 <div class="wrap"><button id="pause">暂停接收</button><button id="segment">另起一段记录</button></div>
@@ -146,11 +147,11 @@ const api=async(method,args={},keepalive=false)=>{
     credentials:"omit",redirect:"error",cache:"no-store",body:JSON.stringify({method,args}),keepalive});
   const value=await r.json(); if(!r.ok)throw Error(value.error||"offline"); return value;
 };
-const labels={"":"全部消息",desktop:"工作台",qq:"QQ 私聊",minecraft:"Minecraft",codex:"Codex"};
-const states={running:"正在游戏里",closed:"世界已关闭",absent:"尚未进入世界",paused:"世界已暂停",unloaded:"角色所在的区块未加载",disconnected:"游戏已断开",loading:"正在加载世界",wrong_world:"当前存档没有绑定",multiplayer:"当前为多人世界",stalled:"游戏暂时没有响应",inactive:"游戏未激活",mismatch:"当前世界没有绑定",unavailable:"正在等待游戏"};
+const labels={"":"全部消息",desktop:"工作台",qq:"QQ 私聊",minecraft:"Minecraft",codex:"Codex",deepseek:"DeepSeek"};
+const states={running:"正在游戏里",closed:"世界已关闭",absent:"尚未进入世界",paused:"世界已暂停",unloaded:"女仆所在的区块未加载",rollback:"世界进度早于上次存盘",dead:"女仆当前无法行动",wrong_dimension:"女仆在另一个维度",disconnected:"游戏已断开",loading:"正在加载世界",wrong_world:"当前存档没有绑定",multiplayer:"当前为多人世界",stalled:"游戏暂时没有响应",inactive:"游戏未激活",mismatch:"当前世界没有绑定",unavailable:"正在等待游戏"};
 const jobs={running:"进行中",completed:"已完成",paused:"已暂停",waiting:"等待中",cancelled:"已取消",failed:"未完成"};
 const deliveries={pending:"等待在原来的入口打开",offered:"等待送达回执",unknown:"送达结果未知",not_delivered:"未送达",partial:"部分送达"};
-const tips={uc_draft_changed:"另一个窗口更新了草稿。你的文字仍在输入框里。",uc_reference_unavailable:"这条原话已撤回，请取消引用。",uc_paused:"主机已暂停接收。",uc_rebuilding:"索引正在重建。",world_not_ready:"请先进入已绑定的单人世界。",world_command_busy:"角色还在做上一件事。",local_client_denied:"请从系统托盘重新打开工作台。",local_publication_changed:"这条回复已经由另一个窗口接收。"};
+const tips={uc_draft_changed:"另一个窗口更新了草稿。你的文字仍在输入框里。",uc_reference_unavailable:"这条原话已撤回，请取消引用。",uc_paused:"主机已暂停接收。",uc_rebuilding:"索引正在重建。",world_not_ready:"请先进入已绑定的单人世界。",world_command_busy:"上一个动作还在进行。",local_client_denied:"请从系统托盘重新打开工作台。",local_publication_changed:"这条回复已经由另一个窗口接收。"};
 const message=$("message"),scrollPane=$("scroll"),settings=$("settings");
 let info,filter="",pageState,quote=null,version=0,loading=false,started=false,writing=false,dirty=false,draftTimer,saveTask=Promise.resolve(),draftConflict=false,request=null,paging=false,timer,queued=false,showingOlder=false,lastSeen="",lastSaved="",offline=false;
 function note(s=""){txt("notice",s);hide("notice",!s)}
@@ -165,7 +166,7 @@ function changePort(v){
 Object.keys(labels).forEach((v,i)=>{
   const b=btn(labels[v],()=>{changePort(v);return reset()});b.dataset.channel=v;
   const icon=document.createElementNS("http://www.w3.org/2000/svg","svg"),use=document.createElementNS(icon.namespaceURI,"use");
-  use.setAttribute("href","#"+["chat","screen","phone","cube","code"][i]);icon.append(use);b.prepend(icon);$("ports").append(b);
+  use.setAttribute("href","#"+["chat","screen","phone","cube","code","chat"][i]);icon.append(use);b.prepend(icon);$("ports").append(b);
   $("source").append(new Option(labels[v],v));
 });
 changePort("");
@@ -188,7 +189,7 @@ function editOriginal(m){
 function render(rows){
   const area=$("rows"),frag=document.createDocumentFragment();let last="",segment="";
   for(const m of rows){
-    const date=m.timestamp.slice(0,10);
+    const date=m.timestamp.slice(0,10)||"时间未记录";
     if(last!==date||(segment&&m.segment_id!==segment)){
       frag.append(make("div","date",(last===date?"新的一段 · ":"")+date.replaceAll("-"," / ")));last=date
     }
@@ -197,6 +198,8 @@ function render(rows){
     if(m.channel==="desktop"&&m.state==="pending")row.dataset.pending="desktop";
     const meta=make("div","meta");
     meta.append(make("b","",mine?"我":info.name),make("span","",labels[m.channel]||m.channel),make("span","",m.timestamp.slice(11,16)));
+    if(m.kind==="imported" && m.window)meta.append(make("span","",m.window.slice(0,48)));
+    if(m.transcribed)meta.append(make("span","","网页补录"));
     if(m.kind==="offline")meta.append(make("span","","离线补入"));
     if(m.kind==="correction")meta.append(make("span","","已更正"));
     if(m.text!=null){
@@ -293,11 +296,13 @@ function update(s){
   const live=s.state==="online",w=s.world,t=w.commission,g=w.current&&!w.active?"游戏已连接 · 操作暂停":states[w.state]||"尚未连接世界";
   txt("person",s.name);document.title=s.name+" · PCAR";
   txt("service",live?"主机运行中":"已暂停接收");
-  txt("presence",!live?"已暂停接收":s.response==="collecting"?"正在听":s.response==="running"?"正在回应":s.response==="interrupted"?"回复中断，请检查网络与模型配置":desktopOnly?"已连接本机主机":s.live?g:"本地演练");
-  txt("game",g);
-  const task=t?(t.animal==="cow"?"牛":"羊")+"　"+t.done+" / "+t.goal+"　"+(jobs[t.status]||t.status):"当前没有委托";
-  txt("job",task);txt("worldInfo",g+"　"+task);
-  txt("model",s.name+" · "+s.model);txt("control",w.active?"暂停游戏操作":"允许游戏操作");
+  txt("presence",!live?"已暂停接收":s.response==="collecting"?"正在听":s.response==="running"?"正在回应":s.response==="interrupted"?"回复中断，请检查网络与模型配置":desktopOnly&&!s.paired?"已连接本机主机":s.live?g:"本地演练");
+  const motion={unavailable:"这次动作判断未完成",unknown:"动作结果待核对",expired:"这次动作已过期",refused:"游戏未执行此动作",blocked:"游戏当前无法执行此动作"}[w.motion];
+  txt("game",motion||g);
+  if(desktopOnly){$("worldInfo").parentElement.hidden=!s.paired;hide("job",!s.paired)}
+  const task=t?(t.animal==="cow"?"牛":t.animal==="either"?"牛羊":"羊")+"　"+t.done+" / "+t.goal+"　"+(jobs[t.status]||t.status):"当前没有委托";
+  txt("job",task);txt("worldInfo",(motion||g)+"　"+task);
+  txt("model",s.name+" · "+s.model);txt("control",desktopOnly?"游戏控制设置":w.active?"暂停游戏操作":"允许游戏操作");
   hide("gameTools",!w.current||!live);hide("steps",!w.current||!w.active||!live);hide("tasks",!t?.active||!live);
   txt("pause",live?"暂停接收":"恢复接收");
   hide("startWrap",s.startup==null);$("startup").checked=!!s.startup;
@@ -311,7 +316,7 @@ async function action(method,args={},result="已更新"){
   try{await api(method,args);txt("result",result);update(await api("health"))}catch(e){problem(e)}
 }
 $("pause").onclick=()=>action("pause",{paused:info.state==="online"});
-$("control").onclick=()=>action("control",{enabled:!info.world.active,epoch:info.world.epoch});
+$("control").onclick=()=>desktopOnly?openPair():action("control",{enabled:!info.world.active,epoch:info.world.epoch});
 $("startup").onchange=e=>action("startup",{enabled:e.target.checked});
 $("segment").onclick=()=>action("new_segment",{},"下一句话将从新的一段开始。");
 $("rebuild").onclick=()=>action("rebuild",{},"主机正在重建本地索引。");
@@ -343,7 +348,7 @@ $("providersOpen").onclick=async()=>{
    $("jev_key").placeholder=v.jev_enabled?"留空沿用原地址的密钥":"";
    $("key").value=$("jev_key").value="";$("consent").checked=false;syncJev();
    const last=v.last_decision;
-   txt("lastDecision",v.jev_enabled&&last?"最近的动作判断　"+(last.action||"暂无结果")+" · "+last.state:"");
+   txt("lastDecision",last?"最近的动作判断　"+(last.action||"暂无结果")+" · "+last.state:"");
    txt("providerStatus","");$("providers").showModal()
  }catch(e){problem(e)}
 };
@@ -353,7 +358,7 @@ $("providerForm").onsubmit=async e=>{
  e.preventDefault();const submit=e.submitter||$("providerForm").querySelector(".primary");submit.disabled=true;
  try{
    await api("save_models",{revision:savedModel.revision,...providerValues()});
-   $("providers").close();txt("result","模型设置已保存。下一条消息使用新配置。");update(await api("health"))
+   $("providers").close();txt("result",info.paired?"已保存。请在 Minecraft 配对窗口核对动作服务并重新允许行动。":"模型设置已保存。下一条消息使用新配置。");update(await api("health"))
  }catch(e){
    txt("providerStatus",({models_busy:"请等当前回复送达后再保存。",new_key_required:"地址已变更，请填写对应的新密钥。",settings_changed:"另一个窗口已修改配置，请重新打开。",invalid_provider_url:"请检查服务地址，远程接口需要 HTTPS。"})[e.message]||"请检查服务地址、模型名与密钥。")
  }finally{submit.disabled=false}
@@ -362,6 +367,7 @@ let desktopOnly=false,newsChecked=false;
 async function showNews(first){
   const data=await api("announcements");
   if(first&&!data.unread)return;
+  if(first && document.querySelector("dialog[open]")){newsChecked=false;return}
   const entries=$("entries"),dialog=$("news");
   const draw=()=>{
     entries.replaceChildren();hide("category",first);hide("past",!first);
@@ -388,8 +394,11 @@ async function poll(){
       desktopOnly=!!s.public_desktop;
       hide("providersOpen",!desktopOnly);
       if(desktopOnly){
-        for(const el of [$("game").parentElement,$("worldInfo").parentElement,$("result").previousElementSibling])el.hidden=true;
-        for(const el of document.querySelectorAll("#ports button,#source option"))if(["qq","minecraft","codex"].includes(el.dataset.channel||el.value))el.remove()
+        hide("gameStart",false);hide("companionLinks",false);$("result").previousElementSibling.hidden=true;
+      }
+      for(const el of document.querySelectorAll("#ports button,#source option")){
+        const ch=el.dataset.channel||el.value;
+        if(desktopOnly?["qq","codex"].includes(ch):ch==="deepseek")el.remove()
       }
       hide("bulletin",!s.announcements);
       version=s.draft_revision;lastSaved=s.draft;message.value=s.draft;started=true
@@ -401,7 +410,7 @@ async function poll(){
       else await refresh();
       lastSeen=s.revision
     }
-    if(!newsChecked&&!$("bulletin").hidden){
+    if(!newsChecked&&!$("bulletin").hidden&&!document.querySelector("dialog[open]")){
       newsChecked=true;showNews(true).catch(()=>note("暂时无法读取公告，可稍后从公告入口重试。"))
     }
     if(s.state==="online"&&(s.response==="running"||s.response==="queued"))await present()
@@ -409,4 +418,6 @@ async function poll(){
 }
 if(!token){note("请从系统托盘打开工作台。")}else{poll();setInterval(poll,1100)}
 </script>
+<!-- companion -->
+<!-- intake -->
 </body></html>

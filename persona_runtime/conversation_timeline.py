@@ -10,7 +10,7 @@ from .owner_timeline import PAGE_BYTES, _cursor, _read_cursor, read_pair
 from .unified import original
 
 _SELECT = """
-SELECT c.*,m.role,m.recorded_at,m.turn_id,m.text,m.digest,m.publication_id,
+SELECT c.*,m.role,m.recorded_at,m.turn_id,m.text,m.digest,m.publication_id,m.platform_id AS original_platform_id,
        p.state AS delivery,t.cancelled_at,r.result,r.parts,r.total,r.settled_at,
        target.entry AS destination
 FROM chatlog.conversation_events c
@@ -23,6 +23,7 @@ LEFT JOIN owner_dialogue_groups g ON g.id=b.reply_group
 LEFT JOIN owner_dialogue_members d ON d.reply_group=g.id AND d.archive_seq=g.last_seq
 LEFT JOIN local_inputs target ON target.event_id=d.event_id
 WHERE c.conversation_id=? AND m.persona_id=? AND (m.role='user' OR
+    (c.channel='deepseek' AND m.channel='deepseek' AND c.kind='offline' AND m.publication_id IS NULL) OR
     (t.cancelled_at IS NULL AND p.id IS NOT NULL AND NOT EXISTS(
       SELECT 1 FROM owner_dialogue_groups a JOIN owner_dialogue_members x ON x.reply_group=a.id
       WHERE a.turn_id=m.turn_id AND NOT EXISTS(SELECT 1 FROM temp.chat_history_events h
@@ -43,7 +44,18 @@ def project(db, row, cid, private):
         "speaker": row["speaker"],
         "kind": row["kind"],
     }
-    if row["role"] == "user":
+    if row["channel"] == "deepseek":
+        item.update(kind="imported", state="archived")
+        if row["original_platform_id"] is None:
+            item["transcribed"] = True
+        if row["time_source"]=="import_recorded":
+            item["timestamp"] = ""
+        source = db.execute("""SELECT w.title,n.depth FROM chatlog.external_nodes n
+                               JOIN chatlog.external_windows w ON w.id=n.window_id WHERE n.event_id=?""",
+                            (row["event_id"],)).fetchone()
+        if source:
+            item.update(window=source[0],line=source[1])
+    elif row["role"] == "user":
         item.update(
             state="archived" if row["kind"] == "offline" else "accepted", reply_channel=row["destination"]
         )
@@ -106,8 +118,17 @@ def page(
             key.extend([route.recipient, route.epoch, route.screen, scope])
         token = fingerprint(key)
         direction, edge = _read_cursor(token, cursor)
+        chronological = db.execute(
+            "SELECT 1 FROM chatlog.conversation_events WHERE conversation_id=? AND channel='deepseek' LIMIT 1",
+            (cid,),
+        ).fetchone()
         where = _SELECT
         params = [cid, work.pid]
+        if chronological:
+            where = where.replace("FROM chatlog.conversation_events c",
+                "FROM chatlog.companion_order o JOIN chatlog.conversation_events c ON c.seq=o.seq")
+            where += " AND o.conversation_id=?"
+            params.append(cid)
         if channel:
             where += " AND c.channel=?"
             params.append(channel)
@@ -116,7 +137,7 @@ def page(
             params.append(segment)
         if day:
             start = date.fromisoformat(day)
-            where += " AND c.source_time>=? AND c.source_time<?"
+            where += " AND c.time_source<>'import_recorded' AND c.source_time>=? AND c.source_time<?"
             params.extend([start.isoformat(), (start + timedelta(days=1)).isoformat()])
         if query:
             if conversation.recall:
@@ -126,10 +147,23 @@ def page(
                     params += values
                 except (OSError, sqlite3.Error, ValueError):
                     pass
-            where += " AND (m.role='user' OR r.result='presented') AND instr(lower(m.text),lower(?))>0"
+            where += " AND (m.role='user' OR c.channel='deepseek' OR r.result='presented') AND instr(lower(m.text),lower(?))>0"
             params.append(query)
 
         def scan(direction, edge, take):
+            if chronological:
+                args = [*params]
+                condition = ""
+                op, order = ("<","DESC") if direction=="before" else (">","ASC")
+                if edge != 2**63 - 1:
+                    anchor = db.execute(
+                        "SELECT effective,tie,seq FROM chatlog.companion_order WHERE seq=? AND conversation_id=?",
+                        (edge,cid)).fetchone()
+                    require(anchor, "owner_timeline_cursor_expired")
+                    condition = f" AND (o.effective,o.tie,o.seq) {op} (?,?,?)"
+                    args.extend(anchor)
+                query = where + condition + f" ORDER BY o.effective {order},o.tie {order},o.seq {order} LIMIT ?"
+                return db.execute(query, (*args,take))
             order = "< ? ORDER BY c.seq DESC" if direction == "before" else "> ? ORDER BY c.seq ASC"
             return db.execute(where + " AND c.seq " + order + " LIMIT ?", (*params, edge, take))
 

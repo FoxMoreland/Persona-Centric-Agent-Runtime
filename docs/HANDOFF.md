@@ -1,4 +1,12 @@
-# 当前交接 · 正式工作台与 G-Auto
+# 当前交接 · Windows 与联动附属
+
+## Windows 2.1.0 · 2026-12-31
+
+`pcar-v2.1.0` 同时固定工作台与附属源码。Windows 版号 2.1.0，内部核心 0.7.0.dev1，运行库 42、聊天库 7、伴侣扩展 1。游戏配对、回环通信、世界绑定分别使用 `pcar-offer-v1`、`pcar-local-v1`、`pcar-companion-v1`。
+
+接续开发请从对应发行提交比较用户可见变化，保留原模型发言、游戏实际状态与在途委托。先在独立资料和存档副本验证升级与恢复。原始对话、未审原片、模型文件、密钥与存档均留在本机。宣传采用[本轮实拍约定](product/readme-maintenance.md)。QQ 仍暂停。
+
+[安装与升级](user/minecraft.md) · [发行索引](product/release-version-index.md) · [附属构建](../integrations/minecraft/README.md)
 
 ## Windows 2.0.0 · 统一交谈版 · 2026-12-30
 
@@ -6,7 +14,7 @@
 
 本次按产品使用方式和核心存储架构变化升主版本。内部基线 0.7.0.dev1，运行库 42、聊天库 7。2.0 新建独立空库，保留 1.6 数据。1.6 的聊天导入建卡、多角色管理与联网检索未随包提供。公开包不含真实 QQ 和私人游戏配置。Android 保持 1.6.0。
 
-本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [使用说明](user/社区版.md)
+本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [2.0 手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.0.0/docs/user/社区版.md)
 
 ## 历史记录
 

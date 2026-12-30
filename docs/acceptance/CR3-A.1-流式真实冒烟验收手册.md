@@ -15,7 +15,7 @@ Windows离线准备已通过：150项局部检查、R0的34零差异、22组完�
 以下保留本批已执行的操作规程供核对，**不能原样重跑real-v1**，也不要加入自动启动。未来批次须另行授权及新目录；目录已存在、配置改变或冻结源码不一致时停止，不覆盖或重启。
 
 ```powershell
-$taskRepo = '<PCAR_SOURCE>'
+$taskRepo = "$env:USERPROFILE\Documents\ChatGPT\Persona-Centric Agent Runtime"
 $taskPython = 'D:\Persona-Centric Agent Runtime\.venv\Scripts\python.exe'
 $taskPackage = 'D:\Persona-Centric Agent Runtime\exports\acceptance\PCAR-dialogue-refactor\CR3-A.1-real-consumption-ablation-stream-4'
 $env:PYTHONUTF8 = '1'

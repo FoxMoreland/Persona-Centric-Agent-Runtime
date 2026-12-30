@@ -32,7 +32,7 @@
 
 ## 封存后只读核查入口
 
-在源码根目录`<PCAR_SOURCE>`使用PowerShell：
+在源码根目录`%USERPROFILE%/Documents/ChatGPT/Persona-Centric Agent Runtime`使用PowerShell：
 
 ```powershell
 $env:PYTHONUTF8='1'

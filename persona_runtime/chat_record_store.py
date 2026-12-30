@@ -118,11 +118,18 @@ def read_views(db):
               'memory_citations','message_links','original_coordinates','derived_items','derived_original_immutable','unresolved_originals'}
     if not required<={r[0] for r in db.execute("SELECT name FROM chatlog.sqlite_schema")}:
         raise RuntimeErrorBase('chat_record_database_invalid')
+    external = db.execute("SELECT 1 FROM chatlog.sqlite_schema WHERE name='external_nodes'").fetchone()
+    imported = """(m.channel<>'deepseek' OR (m.phase='external' AND m.turn_id IS NULL
+        AND m.publication_id IS NULL AND EXISTS (
+            SELECT 1 FROM chatlog.external_nodes n JOIN chatlog.external_windows w ON w.id=n.window_id
+            WHERE n.event_id=m.event_id AND w.id=m.session_id AND w.enabled=1 AND n.state='current')))"""
+    if not external:
+        imported = "m.channel<>'deepseek'"
     db.execute("""CREATE TEMP VIEW IF NOT EXISTS chat_history_events AS
         SELECT m.event_seq AS seq,m.event_id AS id,m.session_id,m.persona_id,m.user_id,m.role,m.body AS text,
                m.event_created AS created_at,m.seq AS archive_seq,m.turn_id,m.turn_created,m.member_order,
                m.recorded_at,m.origin_json,m.publication_id,m.platform_id,m.platform_time,m.channel,m.bot,m.peer,m.digest
-        FROM chatlog.messages m WHERE m.retired=0
+        FROM chatlog.messages m WHERE m.retired=0 AND """+imported+"""
         AND NOT EXISTS(SELECT 1 FROM chatlog.grants g WHERE g.session_id=m.session_id AND g.enabled=0)
         AND NOT EXISTS(SELECT 1 FROM main.source_exclusions x WHERE x.event_id=m.event_id
               OR x.event_id IN (SELECT s.event_id FROM chatlog.messages s WHERE s.turn_id=m.turn_id))
@@ -131,7 +138,7 @@ def read_views(db):
         AND NOT EXISTS(SELECT 1 FROM main.knowledge_control k WHERE k.key='qq.native.recalled.'||m.turn_id)
         AND NOT EXISTS(SELECT 1 FROM chatlog.messages before WHERE before.turn_id=m.turn_id AND before.role='user' AND before.retired=1)""")
     db.execute("""CREATE TEMP VIEW IF NOT EXISTS chat_history_outputs AS SELECT turn_id,'main' AS phase,id AS event_id,
-        publication_id,text AS body,recorded_at AS at FROM chat_history_events WHERE role='persona'""")
+        publication_id,text AS body,recorded_at AS at FROM chat_history_events WHERE role='persona' AND channel<>'deepseek'""")
     from .chat_record_memory import read_views as memory_views
     memory_views(db)
 

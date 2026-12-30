@@ -49,6 +49,7 @@ PUBLIC = {
     "server_tick",
     "maid_tick",
     "model",
+    "ysm_model",
     "health",
     "hunger",
     "sitting",
@@ -124,7 +125,7 @@ def matches(action, view):
 
 
 class WorldLink:
-    def __init__(self, work, pair, *, clock=time.monotonic, wall=time.time):
+    def __init__(self, work, pair, *, clock=time.monotonic, wall=time.time, public=False):
         require(
             folder_ok(pair) and pair.get("version") == 1 and pair["owner"] != pair["maid"], "wrong_world"
         )
@@ -132,9 +133,12 @@ class WorldLink:
         self.pair = dict(pair)
         self.clock = clock
         self.wall = wall
-        self.path = work.store.paths.home / "data/database/winefox-actions.sqlite3"
         self.instance = work.pair["stream"]
         self.binding = fingerprint([self.instance, pair])
+        self.public = public
+        self.allow_control = False
+        dbname = f"minecraft-{self.binding}.sqlite3" if public else "winefox-actions.sqlite3"
+        self.path = work.store.paths.home / "data/database" / dbname
         self.epoch = None
         self.controller = identifier()
         self.observed = None
@@ -218,6 +222,9 @@ class WorldLink:
         now = self.clock()
         if self.received is None:
             return "absent"
+        # A clean integrated-server shutdown stays closed when the client exits too.
+        if self.mode == "closed":
+            return "closed"
         if now - self.received > LIVE_SECONDS:
             return "disconnected"
         if self.mode != "running":
@@ -225,6 +232,10 @@ class WorldLink:
         if self.advanced is None or now - self.advanced > LIVE_SECONDS:
             return "stalled"
         return "running"
+
+    def motion_status(self):
+        notice = getattr(getattr(self.work, "provider", None), "motion_notice", None)
+        return notice[2] if notice and notice[0] is self and self.clock() < notice[1] else None
 
     def summary(self):
         state = self.state()
@@ -238,6 +249,7 @@ class WorldLink:
             "observed": self.observed,
             "seen_ms": self.last_seen,
             "current": state == "running",
+            "motion": self.motion_status(),
             "commission":self.hunts.public() if self.hunts else None,
         }
 
@@ -246,7 +258,11 @@ class WorldLink:
         return self.summary()
 
     def stop(self, why="operator_stop"):
-        self.arm_on_first_join = False
+        # A transport gap retires pending work. It does not revoke the player's
+        # saved opt-in. Fresh, advancing samples are still required before rearming.
+        rejoin = self.public and self.allow_control and why == "link_timeout"
+        self.arm_on_first_join = rejoin
+        self.allow_control = rejoin
         self.active = False
         self.generation += 1
         with self.db() as db:
@@ -259,6 +275,7 @@ class WorldLink:
         if not enabled:
             return self.stop()
         self._check()
+        require(not self.public or self.allow_control, "control_off")
         require(epoch and epoch == self.epoch and self.state() == "running", "world_not_ready")
         if not self.active:
             self.generation += 1
@@ -314,6 +331,8 @@ class WorldLink:
                 db.execute("INSERT OR IGNORE INTO sessions VALUES(?,0)", (epoch,))
                 self._invalidate(db, "world_changed")
                 self.epoch = epoch
+                if self.public:
+                    self.arm_on_first_join = self.allow_control
                 self.active = False
                 self.generation += 1
                 self.advanced = self.last_tick = None
@@ -354,6 +373,8 @@ class WorldLink:
                 "active": self.active,
                 "generation": self.generation,
             }
+            if self.public and state == "running" and self.motion_status():
+                out["motion"] = self.motion_status()
             if self.hunts:
                 self.hunts.pulse(db,data,out)
             if self.private_screen and self.state() == "running":

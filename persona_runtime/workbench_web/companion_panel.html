@@ -1,0 +1,143 @@
+<style>
+#gameStart{color:var(--green);background:#e3ebe1;border:1px solid #d6e2d4;text-align:left;display:flex;align-items:center;justify-content:space-between}
+#gameStart:hover{background:#d5e4d1}
+#companionLinks button{flex:1;min-height:38px}
+dialog.pcar{width:min(555px,95vw);color:#382f28;line-height:1.6;padding:0;overscroll-behavior:contain}
+.pcar .topline,.pcar .actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:17px 24px}
+.pcar .topline{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:1}
+.pcar .topline h2{margin-right:auto;font-size:19px}.pcar .topline button{background:transparent;font-size:18px}
+.pcar h3{font-size:16px}.pcar .inner{padding:18px 24px;overflow-wrap:anywhere}.pcar .inner>*+*{margin-top:13px}
+.pcar .actions{border-top:1px solid var(--line);justify-content:flex-end}
+.pcar input:not([type=checkbox]),.pcar select,.pcar textarea{display:block;width:100%;margin-top:5px;min-width:0}
+.pcar textarea{background:#fff;border:1px solid var(--line);padding:10px 13px;border-radius:10px}
+.pcar label{display:block}.pcar .hint{padding:14px 16px;background:#eaf0e7;border-radius:12px;color:#34543f}
+.pcar .subtle{color:#645c54;font-size:14px;line-height:1.7}.pcar .error{color:#a03822;font-size:14px;overflow-wrap:anywhere}
+.pcar .saving{font-size:13px;color:var(--muted);margin-right:auto}.pcar .danger{color:#9e2f24;background:#f7e7df}
+.pcar ol{padding-left:1.28em}.pcar li+li{margin-top:8px}.pcar .enable{display:flex;align-items:baseline;gap:8px}
+.pcar .code{font:600 26px/1.6 Consolas,monospace;letter-spacing:.23em;font-variant-numeric:tabular-nums}
+.pcar h2 small{font-weight:400;letter-spacing:0}.pcar .layout{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcar .layout>*{min-width:0} .pcar kbd{background:white;border-radius:4px;padding:1px 5px;border:1px solid #d7cfc4;box-shadow:0 1px 0 #d7cfc4}
+header>div{min-width:0}#person{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header button{flex-shrink:0}
+@media(max-width:550px){.pcar .inner,.pcar .actions,.pcar .topline{padding:14px 17px}.pcar .layout{grid-template-columns:1fr}.pcar{font-size:14px}}
+</style>
+<dialog class="pcar" id="pairDialog" aria-labelledby="pairTitle">
+<div class="topline"><h2 id="pairTitle">连接 Minecraft</h2><button id="pairClose" aria-label="关闭配对窗口">×</button></div>
+<div class="inner">
+<div id="pairIntro">
+<h3>带她去你的世界</h3>
+<ol class="subtle"><li>把配套的 PCAR 附属和车万女仆装进同一版本，进入自己的单人存档。</li><li>在这里开始配对。回到游戏，准星对着自己驯服的女仆，按 <kbd>J</kbd>。改过键位时请用「配对女仆或打开私聊」。</li><li>核对世界、女仆与配对码，确认后就能在游戏里接着聊。</li></ol>
+<small>Java 1.21.1 · NeoForge 21.1.268 · 车万女仆 1.5.4。想换成大肥鱼时，可以另装 YSM，在女仆的换装界面选择模型。</small>
+</div>
+<div id="pairOffer" class="hint" hidden><span>本次配对码</span><div id="pairCode" class="code"></div><div id="pairExpiry"></div></div>
+<div id="pairSelected" hidden><h3 id="pairWorldName"></h3><p id="pairModel" class="subtle"></p><p id="pairState" class="subtle"></p></div>
+<div id="pairOptions" hidden>
+<p class="subtle" id="pairData"></p>
+<label class="enable"><input type="checkbox" id="pairAllow"><span>允许在交谈中执行游戏动作</span></label>
+<small id="pairCost"></small>
+</div>
+<div id="pairGuide" class="hint" hidden>在游戏里按 J 打开私聊，点「全部记录」查看过去的交谈。退出游戏后，可以回到工作台接着聊。</div>
+<div id="pairWarning" class="subtle" hidden>解除后停止游戏控制，保留人物、交谈和存档。原来的委托会暂停，换另一只女仆时不会继续执行。</div>
+<p id="pairError" class="error" role="status"></p>
+</div>
+<div class="actions">
+<button id="pairDetach" class="danger" hidden>解除配对</button>
+<button id="pairCancel" hidden>取消配对</button>
+<button id="pairGo" class="primary" disabled>开始配对</button>
+</div>
+</dialog>
+<dialog id="cardDialog" class="pcar" aria-labelledby="cardTitle">
+<form id="cardForm">
+<div class="topline"><h2 id="cardTitle">人物与相处方式</h2><button type="button" id="cardClose" aria-label="关闭人物窗口">×</button></div>
+<div class="inner">
+<div class="layout"><label>角色名<input id="cardName" maxlength="60" required></label><label>我在游戏私聊里的署名<input id="cardOwner" placeholder="我" maxlength="40"></label></div>
+<label>人设与相处方式<textarea id="cardBody" rows="9" maxlength="12000" required></textarea></label>
+<label>查看过去的版本<select id="cardVersion"></select></label>
+<p class="subtle">保存后从下一次交流开始使用。旧对话、共同经历和已配对的女仆都会保留。</p>
+<p class="error" id="cardError" role="status"></p>
+</div>
+<div class="actions"><small id="cardActual" class="saving"></small><button type="submit" id="cardApply" class="primary">保存人设</button></div>
+</form></dialog>
+<script>
+const pairDlg=$("pairDialog"), cardDlg=$("cardDialog");
+let pairSnapshot={},pairPoll=0,pairBusy=false,unpairing=false;
+const explainPair=(key)=>({
+  "already_paired":"已连接一个世界。要换女仆，请先解除配对。",
+  "pairing_expired":"配对码已失效，请重新开始。",
+  "not_paired":"还没有连接存档。","game_link_exists":"这个版本的游戏已连接另一台主机，请先关闭原连接。",
+  "world_already_paired":"这个世界已有角色绑定，请先从原工作台解除。",
+  "private_world_reserved":"这是专用存档，请换一个单人存档。",
+  "wrong_world":"找不到原存档。请打开绑定时的游戏目录，或解除后重新配对。",
+  "world_copy_needs_review":"这是存档的副本，请先核对原存档和备份。",
+  "world_binding_changed":"存档或配对信息已变，请检查原世界。",
+  "models_busy":"还有消息或动作正在处理。请等当前答复显示后再试。",
+  "settings_changed":"设置已变化，请重新打开。","uc_paused":"主机已暂停，请先恢复接收。",
+  "invalid_fields":"请检查名字和人物资料。","This project instance is already running":"本机另一份工作台正在配对。"
+}[key]||"暂时无法连接，请确认游戏版本、附属和本机工作台都已启动。");
+function drawPair(s){
+ const offer=!!s.code, c=s.candidate, paired=s.paired, active=paired&&!s.problem, currentName=info?.name||"当前人物";
+ if(s.code!==pairSnapshot.code||s.paired!==pairSnapshot.paired)$("pairAllow").checked=paired&&!!s.allowed;
+ pairSnapshot=s;
+ txt("pairTitle",paired?"Minecraft · "+currentName:"带 "+currentName+" 进入 Minecraft");
+ hide("pairIntro",paired||!!c);hide("pairOffer",!offer);hide("pairSelected",!paired&&!c);
+ hide("pairOptions",(!c&&!active)||unpairing);hide("pairGuide",!active||unpairing);hide("pairWarning",!unpairing);
+ hide("pairDetach",!paired);txt("pairDetach",unpairing?"取消":"解除配对");hide("pairCancel",!offer);
+ txt("pairWorldName",c?.world_name||s.world_name||"");
+ txt("pairModel",c?[c.label,c.model,c.dimension].filter(Boolean).join(" · "):s.model||"");
+ txt("pairState",c?"核对游戏里的六位配对码，再确认这只女仆。":s.problem?explainPair(s.problem):states[s.state]||"等待连接");
+ txt("pairCode",s.code||"");txt("pairExpiry",offer?"剩余 "+Math.max(0,Math.ceil(s.expires-Date.now()/1000))+" 秒 · "+(c?"等你确认":"请在游戏里选中女仆"):"");
+ txt("pairData","配对后，当前正文服务会接收聊天所需的游戏现场，例如姿态、时间、周围动物和委托进度。");
+ txt("pairCost","开启后由"+(s.service==="jev"?" Jev":"正文服务另一次工具调用")+"判断行动。发送本轮发言、最多两条近期玩家发言和必要现场，按服务计费。"+(s.service==="main"?"自定义服务须支持工具调用。":""));
+ txt("pairGo",unpairing?"确认解除":s.problem?"尝试重连":paired?"保存设置":c?"确认配对":offer?"等待游戏选择…":"开始配对");
+ $("pairGo").disabled=pairBusy||(offer&&!c);
+}
+const pairFetch=async(method,args={})=>{
+ if(pairBusy)return;pairBusy=true;$("pairGo").disabled=true;
+ try{const s=await api(method,args);
+  if(method!=="pair_status"){txt("pairError","");unpairing=false}
+  pairBusy=false;
+  drawPair(s);
+  if(method==="pair_confirm"||method==="pair_control"||method==="pair_detach"){
+    update(await api("health"));txt("result",method==="pair_detach"?"已解除配对。":"Minecraft 设置已保存。");
+    if(method==="pair_control")pairDlg.close();
+  }
+ }catch(e){txt("pairError",explainPair(e.message));$("pairGo").disabled=false}
+ finally{pairBusy=false}
+};
+function openPair(){
+ pairSnapshot={};unpairing=false;txt("pairError","");pairDlg.showModal();pairFetch("pair_status");
+ clearInterval(pairPoll);pairPoll=setInterval(()=>{if(pairDlg.open&&!unpairing)pairFetch("pair_status")},1250)
+}
+$("gameStart").onclick=$("pairOpen").onclick=openPair;
+$("pairClose").onclick=()=>pairDlg.close();
+pairDlg.onclose=()=>clearInterval(pairPoll);
+$("pairCancel").onclick=()=>pairFetch("pair_cancel");
+$("pairDetach").onclick=()=>{unpairing=!unpairing;drawPair(pairSnapshot)};
+$("pairGo").onclick=()=>{
+ const s=pairSnapshot, enabled=$("pairAllow").checked;
+ if(unpairing)return pairFetch("pair_detach");
+ if(s.problem)return pairFetch("pair_retry");
+ if(s.paired)return pairFetch("pair_control",{enabled});
+ if(s.candidate)return pairFetch("pair_confirm",{match:s.candidate.match,control:enabled});
+ return pairFetch("pair_begin")
+};
+let shownCard;
+async function openCard(version){
+ try{
+  const v=await api("card",version?{version}:{});
+  shownCard=v;$("cardName").value=v.name;$("cardBody").value=v.character;$("cardOwner").value=v.owner;
+  const versions=$("cardVersion");versions.replaceChildren();
+  for(const r of v.versions)versions.append(new Option("第 "+r.revision+" 版 · "+new Date(r.created_at).toLocaleString()+(r.id===v.current?"　当前":""),r.id));
+  versions.value=v.version;txt("cardApply",v.version===v.current?"保存人设":"恢复为新版本");
+  txt("cardActual",v.versions.length+" 个版本");txt("cardError","");if(!cardDlg.open)cardDlg.showModal();
+ }catch(e){if(cardDlg.open)txt("cardError",explainPair(e.message));else txt("result",explainPair(e.message))}
+}
+$("cardOpen").onclick=()=>openCard();$("cardClose").onclick=()=>cardDlg.close();
+$("cardVersion").onchange=e=>openCard(e.target.value);
+$("cardForm").onsubmit=async e=>{
+ e.preventDefault();const old=shownCard,b=$("cardApply");b.disabled=true;
+ const v={name:$("cardName").value,character:$("cardBody").value,owner:$("cardOwner").value,revision:old.revision};
+ if(old.current!==old.version&&v.name===old.name&&v.character===old.character)v.restore=old.version;
+ try{await api("save_card",v);cardDlg.close();update(await api("health"));txt("result","人设已保存。");await latest()}
+ catch(error){txt("cardError",explainPair(error.message))}finally{b.disabled=false}
+};
+</script>

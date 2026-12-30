@@ -1,24 +1,69 @@
+> 公开修订说明。配对和交谈页面使用 2.1.1 经核准的演示截图，替代原始历史画面。这两张图仅用于说明入口，原始验收结论仍按当时的记录理解。
+
 # PCAR · 超级大肥鱼
 
 **给你的 AI 伴侣，一个完整的一生。**
 
-PCAR 把角色、人设和共同经历保存在你的电脑里。今天和大肥鱼聊到相册里的一张照片，隔几天再打开工作台，可以找到当时的原话，接着聊照片背后的故事。
+在 DeepSeek 里约好一起看日落。后来，Minecraft 里的小屋有了一扇朝西的窗。
 
-[下载 Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.0.0/PCAR-2.0.0-Windows-x64-Setup.exe) · [下载 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) · [Windows 使用指南](docs/user/社区版.md) · [历史发行与源码](docs/product/release-version-index.md)
+PCAR 把你们的交谈和她的人设存在电脑里。配对一只**车万女仆**，就能和她一起在单人世界里生活。退出游戏，回工作台，刚才的话还可以接着聊。
 
-## Windows 2.0.0 · 共同交谈
+**[下载 PCAR 2.1.0 · Windows x64](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/PCAR-2.1.0-Windows-x64-Setup.exe)**
 
-第一次打开时，填入角色名、人设和自己的 DeepSeek 官方 API Key。今后每次打开都是同一份交谈。你可以按日期和原话翻找往事，引用其中一句再说两句。另起一段记录也能接着之前的话题。
+[车万女仆附属 JAR](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/pcar-tlm-2.1.0-mc1.21.1.jar) · [图文接入指南](docs/user/minecraft.md)
 
-关掉网页，主机仍留在系统托盘。工作台可以随时重开。原话长期保存在本机，中文语义检索模型随包提供。聊天时 PCAR 通过本机系统代理，把角色设定、当前发言、近期对话和相关回忆交给你选定的正文服务。默认使用 DeepSeek Flash。
+![鱼跃小院实拍。大肥鱼坐在书架旁，西窗左边亮着灯笼，右边的向日葵种在窗外](assets/readme/2.1/west-window.png)
 
-**高级设置** 支持自定义 OpenAI 兼容服务的 URL、API Key 与模型名，首次配置和工作台管理区都可修改。也可以另填 Jev 的服务地址、密钥和模型，独立判断动作意图。默认关闭，未绑定游戏时只记录判断结果。
+*鱼跃小院，第一次入住。Minecraft Java 1.21.1 实拍，使用 [ccci202 的大肥鱼模型](https://ysmhub.top/models/model-1793433361353)。*
 
-**升级前请留意。** Windows 2.0 使用独立空库，一份实例对应一位角色，不迁移旧记录。1.6 的聊天导入建卡、多角色管理和联网检索未随本版提供。仍需这些功能时可继续使用 [Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 和 [原使用说明](docs/user/社区版-1.6.0.md)。请先备份旧资料，安装器沿用社区版程序目录。
+## 你们在哪里认识的？
 
-公开包默认只有工作台，游戏附属和人物私有配置需另行准备。真实 QQ 没有启用。Windows 11 x64 安装器未签名，请核对[发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0)的 SHA-256。Android 仍为独立的 1.6.0 版。
+- [**第一次见面**](docs/user/minecraft.md#第一次见面)　给她起个名字，写下你们平时会怎么相处。从你说的第一句话开始，慢慢攒下自己的故事。
+- [**已经在用 PCAR**](docs/user/minecraft.md#已有-pcar-角色)　带着 Windows 2.0 里原来的她进游戏。升级后直接配对，名字、经历和聊天记录都在。
+- [**在 DeepSeek 网页或 App 里**](docs/user/minecraft.md#从-deepseek-接着聊)　导出聊天记录，选出属于她的几个窗口。你可以改写自动起草的人设，以后再追加新聊的事。
 
-## 远期愿景
+只想在电脑上陪她聊聊，装工作台就够了。想在游戏里见面，再装附属。大肥鱼的外观可以另选，换装后还是原来那只女仆。
+
+## 灯笼归谁点？
+
+小屋还没动工时，大肥鱼在 DeepSeek 网页上分好了工。
+
+> **大肥鱼**　到时候你负责点灯笼，我负责看看窗台上的向日葵有没有偷偷歪头。
+
+到了 PCAR 工作台，聊起两间木屋怎么盖，她又替廊桥挑好了灯。
+
+> **大肥鱼**　两间之间隔个五六格，中间架廊桥，桥面用台阶加栏杆，桥上还能摆两盏灯笼，晚上从这头走到那头，灯一晃一晃的。
+
+![鱼跃小院的主屋和工作室建在岸边，六格长的木廊桥从水上跨过，桥下是睡莲](assets/readme/2.1/house.png)
+
+玩家照着她的主意搭了两间木屋。向日葵比窗台高，只好种到窗外。后来，两个人在游戏里又说起那件小事。
+
+> **玩家**　灯笼归我点。你那边的向日葵，今天歪头了没？
+>
+> **大肥鱼**　行，灯笼归你点，我盯着向日葵，谁也别抢谁的活儿。
+
+![游戏私聊原图，大肥鱼聊起点灯的约定，还说要分一半面包](assets/readme/2.1/lamp.png)
+
+关掉游戏，回到工作台，玩家问她最喜欢家里哪儿。
+
+> **大肥鱼**　最喜欢啊……是那扇朝西的窗。不过要我再想想——其实更贪心点，是窗台到廊桥这一段路。早上从这头走到那头，晚上灯笼亮着再走回来，来来回回，就觉得这日子踏实。
+
+以上是同一位大肥鱼的真实对话节选。玩家一侧由 Codex 按作者选定的原话代发，大肥鱼的回答由 DeepSeek 生成。她在聊自己的想象时，游戏里的动作可能和文字不同。[看她第二次进档的样子、工作台原文和拍摄说明](docs/user/minecraft.md#再回鱼跃小院)。
+
+## 在你的世界里
+
+按 **J** 打开和她的私聊。聊着天，顺口请她跟上来，走到家门口再让她坐会儿。也可以把有数量的牛羊委托交给她，随时问进度、中途叫停或接着做。**闲聊和托付事情都在同一个输入框。** 进度看游戏里的任务栏，世界暂停或关闭时，行动也停下。
+
+工作台和游戏共用一份交谈。你可以翻出很久以前的一句话，引用它继续聊。每次回复会用到近期交谈和挑选出的相关往事。角色会记岔，原话一直可以回去查。
+
+- **准备游戏**　实测 Windows 11 x64、Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。YSM 用来换装。[模组、版本与配对步骤](docs/user/minecraft.md#装好游戏和附属)
+- **准备模型**　需要自己的 API Key。默认用 DeepSeek Flash，也能在高级设置填写兼容服务的 URL、Key 和模型名。开启游戏操作后，正文服务另作一次动作判断，也可以交给 Jev。相关对话、人设和现场会发给选定服务，按服务计费。[连接和费用](docs/user/minecraft.md#模型和费用)
+- **下载安装**　Windows 安装器未签名。[发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.0) · [核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/SHA256SUMS-Windows.txt) · [遇到问题](docs/user/minecraft.md#遇到问题) · [工作台手册](docs/user/社区版.md)
+
+本次联动适用于 Windows 单人世界。真实 QQ 接入仍暂停。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发布。需要 1.6 的多角色管理或联网检索，可以查看 [Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 和[历史发行](docs/product/release-version-index.md)。
+
+<details>
+<summary><strong>远期愿景 · 有一天，她也会有自己的日常</strong></summary>
 
 ![社区鲸鱼娘在窗边翻开相册，身旁的书信与书本象征过去的经历和未来的日常](assets/readme/superfish-vision.webp)
 
@@ -48,6 +93,8 @@ PCAR 把角色、人设和共同经历保存在你的电脑里。今天和大肥
 
 [完整产品路线](docs/product/roadmap.md) · [数字人格与虚拟生活研究](docs/long-term/README.md)
 
+</details>
+
 ## 一起把这段人生做出来
 
 我希望 PCAR 能给用户一次眼前一亮的体验。一个角色可以接续自己的经历，在长期相处中形成习惯、兴趣和关系，也能用新获得的能力参与生活。
@@ -58,9 +105,11 @@ PCAR 把角色、人设和共同经历保存在你的电脑里。今天和大肥
 
 欢迎告诉我们，哪一句话让你觉得角色变了，或者哪一件共同经历值得在新会话里找回来。你也可以改进文档、参与开发，或提议角色在虚拟生活里可以做的一件事。
 
-[参与共建](CONTRIBUTING.md) · [反馈问题或建议](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [文档导航](docs/index.md)
+[参与共建](CONTRIBUTING.md) · [从源码构建](docs/product/build-2.1.md) · [反馈问题或建议](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [文档导航](docs/index.md)
 
-项目由 [FoxMoreland](https://github.com/FoxMoreland) 维护。源码采用 [AGPL-3.0-only](LICENSE)。鲸鱼娘插画按 [CC BY-NC-SA 4.0 与相关署名条件](assets/readme/ATTRIBUTION.md) 使用。[代码来源](docs/REUSE.md)与[模型许可](docs/licenses/THIRD-PARTY-MODELS.md)保留各自记录。
+PCAR 是非官方 Minecraft 项目，与 Mojang 和 Microsoft 无关联，未经其认可。[联动素材、模组与模型署名](assets/readme/ATTRIBUTION.md)。
+
+Persona-Centric Agent Runtime（PCAR）由 [FoxMoreland](https://github.com/FoxMoreland) 维护。PCAR 源码与联动附属采用 [AGPL-3.0-only](LICENSE)。鲸鱼娘插画按 [CC BY-NC-SA 4.0 与相关署名条件](assets/readme/ATTRIBUTION.md) 使用。[代码来源](docs/REUSE.md)与[模型许可](docs/licenses/THIRD-PARTY-MODELS.md)保留各自记录。
 
 ## 急招美术与平面设计伙伴
 

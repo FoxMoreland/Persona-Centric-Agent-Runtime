@@ -261,7 +261,7 @@ class Conversation:
             return Endpoint(self.work, unified.endpoint(db, self.id, channel, recipient or channel))
 
     def pair(self, channel, recipient, subject):
-        require(channel not in ("qq", "minecraft"), "uc_native_adapter_required")
+        require(channel not in ("qq", "minecraft", "deepseek"), "uc_native_adapter_required")
         with self.work.store.connection(write=True) as db:
             self.work.transport("desktop").check(db)
             return Endpoint(self.work, unified.bind(db, self.id, channel, recipient, subject))

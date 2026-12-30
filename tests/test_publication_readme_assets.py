@@ -1,6 +1,7 @@
 """Exact public artwork approvals never exempt private or changed content."""
 from pathlib import Path
 import hashlib
+import json
 import subprocess
 import tempfile
 import unittest
@@ -8,6 +9,29 @@ from unittest.mock import patch
 
 from persona_runtime import private_personas as privacy
 from persona_runtime.paths import RuntimePaths
+
+
+class PublishedImages(unittest.TestCase):
+    def test_public_catalog_matches_reviewed_files_and_published_pages(self):
+        root = Path(__file__).resolve().parents[1]
+        assets = root / 'assets/readme'
+        provenance = json.loads((assets / 'provenance.json').read_bytes())
+        public = privacy._PUBLIC_README_IMAGE_HASHES
+        photos = [r for r in provenance['files'] if r['file'].startswith('2.1/')]
+        self.assertEqual(len(public), 8 + 15)
+        self.assertEqual(len(photos), 15)
+        self.assertEqual(sum(r['active_homepage'] for r in photos), 3)
+        self.assertEqual({p.name for p in (assets / '2.1').iterdir()},
+                         {Path(r['file']).name for r in photos})
+        for path, digest in public.items():
+            self.assertEqual(privacy.sha((root / path).read_bytes()), digest, path)
+        for photo in photos:
+            name = 'assets/readme/' + photo['file']
+            self.assertEqual(public[name], photo['sha256'])
+            self.assertEqual((root / name).stat().st_size, photo['bytes'])
+            page = 'README.md' if photo['active_homepage'] else 'docs/user/minecraft.md'
+            self.assertEqual(photo['page'], page)
+            self.assertIn(name, (root / page).read_text(encoding='utf8'))
 
 
 class ReadmeAssetPublicationTests(unittest.TestCase):
@@ -68,6 +92,10 @@ class ReadmeAssetPublicationTests(unittest.TestCase):
         self.assertTrue(self.scan())
         self.git('add', self.path)
         self.assertTrue(self.scan(staged=True))
+
+    def test_new_images_in_an_approved_directory_remain_blocked(self):
+        self.write('assets/readme/2.1/unreviewed.jpg', b'\xff\xd8\xff' + self.data)
+        self.assertFalse(self.scan())
 
     def test_changed_bytes_remain_blocked(self):
         self.write(self.path, self.data + b'changed')

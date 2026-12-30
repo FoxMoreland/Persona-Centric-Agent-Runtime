@@ -56,7 +56,7 @@
     status.textContent=summary()+" · "+(info?.active?"控制已开启":"只读");
     if(!w){
       technical.textContent="";
-      details.textContent="现在可以在工作台聊天。进入单人存档 WineFox-TLM-Check，就能和角色一起玩。";
+      details.textContent="现在可以在工作台聊天。进入配对的单人存档后，就能一起玩了。";
       return;
     }
     const zone=w.area?.configured?"已配置驻守点":"未固定驻守点";
@@ -104,7 +104,7 @@
   }
   stop.onclick=()=>control(false);
   link.onclick=()=>{
-    present("角色的 Minecraft 世界","");
+    present("已配对的 Minecraft 世界","");
     const box=node(dialogBody,"div","");
     box.style.cssText="display:grid;gap:14px";
     const status=node(box,"strong","");
@@ -135,7 +135,7 @@
     const start=node(box,"button","","button primary");
     start.id="wf-enable";
     start.onclick=()=>control(!info?.active);
-    const summaryText=node(box,"div","在私聊里直接告诉角色想做什么就好。");
+    const summaryText=node(box,"div","在私聊里告诉她想做什么就好。");
     summaryText.style.cssText="color:var(--muted);font-size:13px";
     const extra=node(box,"details","");
     const heading=node(extra,"summary","手动操作与游戏详情");

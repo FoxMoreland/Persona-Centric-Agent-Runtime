@@ -1,18 +1,33 @@
 # 第一次使用 PCAR
 
+## Windows 2.1.0
+
+[下载 Windows x64 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/PCAR-2.1.0-Windows-x64-Setup.exe) · [校验和备份](minecraft.md#下载和备份) · [工作台手册](社区版.md) · [独立的 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
+
+1. 第一次打开时，写下她的名字和你们的相处方式，填写自己的 API Key。默认用 DeepSeek。使用远程服务前，检查[本机代理、材料和费用](minecraft.md#模型和费用)。Windows 2.0 用户先[保留原角色升级](minecraft.md#已有-pcar-角色)。
+2. 已经在 DeepSeek 认识她了，可以[从官方导出包挑选窗口](minecraft.md#从-deepseek-接着聊)。保存后在工作台里聊两句，确认能看到刚才的原话。每个实例陪伴一位角色。
+3. 想带她到自己的单人世界，就[安装配套的车万女仆附属](minecraft.md#装好游戏和附属)。打开「连接与配对」，回游戏对准自己的女仆按 **J**，回到工作台确认。日后用同一个按键打开私聊。
+4. 回到工作台，点「全部消息」能看到在游戏里说过的话。关闭网页后主机留在系统托盘。想停机时从托盘完全退出。
+
+安装器未签名。2.1 沿用 2.0 的资料目录。1.6 独立保存。Windows 2.1 暂未开放真实 QQ。[遇到问题](minecraft.md#遇到问题)
+
+## 旧版说明
+
+下文保留历史步骤。使用其他版本请先在[发行索引](../product/release-version-index.md)找到对应标签。
+
 ## Windows 2.0.0 · 统一交谈版 · 2026-12-30
 
 一个人物和一位主人共用一份长期交谈。Windows 主机可以独立常驻。工作台支持按原话和日期查找、引用、更正、撤回及分段，本机提供全文和中文语义检索。默认填写人设与 DeepSeek 官方 Key。高级设置支持自定义正文 URL、API Key 和模型，也可独立启用 Jev 动作判断。
 
 本次按产品使用方式和核心存储架构变化升主版本。内部基线 0.7.0.dev1，运行库 42、聊天库 7。2.0 新建独立空库，保留 1.6 数据。1.6 的聊天导入建卡、多角色管理与联网检索未随包提供。公开包不含真实 QQ 和私人游戏配置。Android 保持 1.6.0。
 
-本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [使用说明](社区版.md)
+本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [2.0 手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.0.0/docs/user/社区版.md)
 
 ## 历史记录
 
 下文保留原有版本的说明，按各自的版本和日期查阅。
 
-按平台下载 [Windows 1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) 或 [Android 1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2)，再按[正式版使用指南](社区版.md)连接 DeepSeek。
+按平台下载 [Windows 1.5.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.5.0) 或 [Android 1.4.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.4.2)，再按[1.5 手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v1.5.0/docs/user/社区版.md)连接 DeepSeek。
 
 以下步骤适用于 **v0.4 Windows 桌面包（程序 0.4.0，数据库结构 36）**。部署命令与旧数据升级步骤见[同版本部署手册](../../AGENT_INSTALL.md)。
 

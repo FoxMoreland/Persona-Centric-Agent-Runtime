@@ -99,10 +99,17 @@ class Contracts(unittest.TestCase):
         self.assertEqual(decision_input(r)['missing_slots'][0]['text'],'横梁厚度')
 
 
+def _test_root():
+    base = RuntimePaths.from_environment().home / 'tmp'
+    base.mkdir(parents=True, exist_ok=True)
+    return base.resolve()
+
+
 class Runtime(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.enterContext(patch('persona_runtime.dialogue_pipeline.HOME', _test_root().parent))
         asyncio.get_running_loop().slow_callback_duration=100
-        self.tmp=tempfile.TemporaryDirectory(dir=tool.HOME/'tmp',prefix='cr2-test-');self.root=Path(self.tmp.name)
+        self.tmp=tempfile.TemporaryDirectory(dir=_test_root(),prefix='cr2-test-');self.root=Path(self.tmp.name)
         self.engine=None
 
     async def asyncTearDown(self):
@@ -118,9 +125,12 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         if self.engine:close(self.engine)
         self.tmp.cleanup()
 
-    async def make(self,ident='S11',fault=None,with_example=False):
+    async def make(self,ident='S11',fault=None,with_example=False,*,members=None,foreword=None):
         case=deepcopy(next(c for c in materials()['cases'] if c['id']==ident))
-        store=Store(RuntimePaths(self.root/'runtime'));store.initialize()
+        if members is not None:case['members']=members
+        if foreword is not None:case['history'][0]=(foreword,case['history'][0][1])
+        base='runtime' if foreword is None else 'runtime-other'
+        store=Store(RuntimePaths(self.root/base));store.initialize()
         models={k:deepcopy(DEFAULTS[k]) for k in ('model','character_selector')}
         for model in models.values():model.update(base_url='https://example.invalid/v1',name='grok-4.7',encrypted_key='')
         models['model'].update(max_tokens=8192,max_input_chars=24000,timeout=180,hourly_limit=0)
@@ -134,9 +144,9 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
                 'text':'先留住已经确认的那一小段，别急着替整件事盖章。','enabled':True}]
             pool['payload']['roots']['example']=['e1'];pool['ranked']['example']=[{'item_id':'e1'}]
         chars.update(pid,data,chars.current(pid)['id'],identifier())
-        attachment=await tool.admit(store,cfg,pid,case,'process');attachment['pool_hash']=fingerprint(pool)
+        attachment=await tool.admit(store,cfg,pid,case,'process', test_profile=True);attachment['pool_hash']=fingerprint(pool)
         tool.write_once(store.paths.home/'artificial-cr2.json',attachment)
-        ledger=tool.Ledger(self.root/'receipts');client=tool.MockClient(ident,ident,'automatic',ledger,fault)
+        ledger=tool.Ledger(self.root/(base+'-receipts'));client=tool.MockClient(ident,ident,'automatic',ledger,fault)
         pipeline=DialoguePipeline(attachment,pool,ledger.audit)
         engine=ChatEngine(store,cfg,client,dialogue_pipeline=pipeline,generation_audit_sink=ledger.audit)
         self.engine=engine
@@ -204,12 +214,17 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_reference_never_dispatches(self):
         e,a,p,c,l=await self.make('S14')
-        with e.store.connection(write=True) as db:db.execute("UPDATE events SET text='changed' WHERE id='cr2-S14-process-h0-e1'")
+        from persona_runtime.models import LOCAL_USER_ID
+        with e.store.connection(write=True) as db:
+            db.execute("INSERT INTO source_exclusions VALUES(?,?,?,?,?)",
+                       ('cr2-S14-process-h0-e1',a['persona_id'],LOCAL_USER_ID,'test','2026-11-02T00:00:00+00:00'))
         await e._run(a['turn_id']);self.assertEqual(c.counts,{})
 
     async def test_mutated_foreword_changes_shared_and_aux_input(self):
         e,a,p,c,l=await self.make();before=collect(e,a['turn_id'],a)['shared']
-        with e.store.connection(write=True) as db:db.execute("UPDATE events SET text='长方形布片长20厘米、宽9厘米。' WHERE id='cr2-S11-process-h0-e1'")
+        self.assertIn('18厘米',before.body_json)
+        close(e);self.engine=None
+        e,a,p,c,l=await self.make(foreword='长方形布片长20厘米、宽9厘米。')
         after=collect(e,a['turn_id'],a)['shared'];self.assertNotEqual(before.digest,after.digest)
         self.assertIn('20厘米',after.body_json)
 
@@ -257,9 +272,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeErrorBase,'source_changed'):p.recheck(e,db,turn,gathered)
 
     async def test_input_overflow_before_any_dispatch(self):
-        e,a,p,c,l=await self.make()
-        with e.store.connection(write=True) as db:
-            db.execute('UPDATE events SET text=? WHERE id=(SELECT user_event_id FROM turns WHERE id=?)',('大输入'*10000,a['turn_id']))
+        e,a,p,c,l=await self.make(members=['大输入'*7900])
         await e._run(a['turn_id']);self.assertEqual(c.counts,{})
 
     async def test_terminal_write_failure_leaves_unsettled_not_success(self):
@@ -286,7 +299,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
 class LedgerFailures(unittest.TestCase):
     def test_slow_failure_is_single_physical_time_not_accumulated_retries(self):
-        with tempfile.TemporaryDirectory(dir=tool.HOME/'tmp',prefix='cr2-ledger-') as path:
+        with tempfile.TemporaryDirectory(dir=_test_root(),prefix='cr2-ledger-') as path:
             ledger=tool.Ledger(Path(path));row=ledger.reserve('one',{'name':'grok-4.7','base_url':'https://example.invalid','max_tokens':10},[{'role':'user','content':'人工'}])
             attempt={'id':'a','status':'failed','request_hash':row['request_hash'],'started_epoch':0,'finished_epoch':601}
             with self.assertRaisesRegex(RuntimeErrorBase,'slow_physical_failure'):ledger.audit({'generation_retry':{'attempts':[attempt]}})

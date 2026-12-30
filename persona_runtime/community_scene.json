@@ -1,0 +1,80 @@
+{
+  "entry": {
+    "desktop": "你们在工作台聊天。",
+    "codex": "有人帮对方捎来一句话。",
+    "minecraft": "对方在 Minecraft 里和你说话。"
+  },
+  "world": {
+    "closed": "游戏关了。",
+    "paused": "世界暂停了。",
+    "absent": "还没进游戏。",
+    "loading": "世界正在加载。",
+    "unloaded": "你所在的区块还没加载。",
+    "unavailable": "暂时看不到游戏里的情形。",
+    "stalled": "游戏里的时间停着。",
+    "disconnected": "游戏断开了。",
+    "rollback": "这份存档回到了更早的时候。",
+    "mismatch": "现在打开的是另一个世界。"
+  },
+  "times": [
+    "早晨",
+    "白天",
+    "傍晚",
+    "夜里",
+    "黎明"
+  ],
+  "pose": {
+    "sit": "坐着",
+    "stand": "站着"
+  },
+  "items": {
+    "minecraft:netherite_sword": "拿着下界合金剑",
+    "minecraft:iron_sword": "拿着铁剑",
+    "minecraft:diamond_sword": "拿着钻石剑",
+    "minecraft:air": "手里空着"
+  },
+  "holding": "手里拿着 {item}",
+  "scene": "现在是{time}，你{pose}，离对方大约 {distance} 格，{hand}。",
+  "home": "你正留在这儿看家。",
+  "shifts": {
+    "DAY": "你白天干活。",
+    "NIGHT": "你夜里干活。"
+  },
+  "nearby": "附近有 {cow} 头牛和 {sheep} 只羊。",
+  "only_sheep": "附近有 {sheep} 只羊，没见着牛。",
+  "only_cow": "附近有 {cow} 头牛，没见着羊。",
+  "empty": "附近没见着牛羊。",
+  "former": "上次停下来的时候，",
+  "control_off": "这会儿在游戏里动不了。",
+  "kind": {
+    "cow": "牛",
+    "sheep": "羊",
+    "either": "牛羊"
+  },
+  "units": {
+    "cow": "头",
+    "sheep": "只",
+    "either": "只"
+  },
+  "fresh": "约好打 {goal} {unit}{animal}，还没打到。{detail}",
+  "job": "约好打 {goal} {unit}{animal}，已经打了 {done} {unit}。{detail}",
+  "complete": "说好的 {done} {unit}{animal}都打完了。",
+  "status": {
+    "cancelled": "剩下的不用打了。",
+    "paused": "先歇一会儿。"
+  },
+  "phase": {
+    "searching": "你正找着。",
+    "approaching": "你正往那边走。",
+    "attacking": "你正追着。",
+    "resting": "你刚停下脚步。",
+    "no_target": "附近没找到。",
+    "no_path": "暂时走不过去。",
+    "stuck": "你在找路。",
+    "no_weapon": "手头缺把剑或斧头。",
+    "sleeping": "你正在休息。",
+    "in_menu": "对方正看你的物品栏。",
+    "occupied": "你手头还有别的事。",
+    "sitting": "你坐着呢。"
+  }
+}

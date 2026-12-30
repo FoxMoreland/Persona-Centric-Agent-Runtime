@@ -155,6 +155,14 @@ class LocalContinuity(RelayCase):
                     self.assertFalse(db.execute("SELECT 1 FROM " + table).fetchone())
                 self.assertEqual(db.execute("SELECT count(*) FROM chatlog.messages").fetchone()[0], 2)
 
+    async def test_old_desktop_displays_its_own_registered_persona(self):
+        with self.w.store.connection() as db:
+            name = db.execute("SELECT name FROM personas WHERE id=?", (self.w.pid,)).fetchone()[0]
+        people = self.ui.rpc("live_people", [])
+        self.assertEqual(people["people"], [{"id": self.w.pid, "name": name + " · 演练", "selected": True}])
+        selection = self.ui.rpc("live_select", [self.w.pid, False])
+        self.assertEqual(selection["person"]["spec"]["name"], name + " · 演练")
+
     async def test_codex_to_native_desktop_in_same_open_batch(self):
         p, s = self.w.pid, self.w.sid
         first = self.c.submit("021", "1102")

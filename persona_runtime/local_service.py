@@ -70,6 +70,10 @@ class Desktop:
         relay.require(isinstance(method, str) and isinstance(args, list), "local_operation_denied")
         with owner_timeline.read_pair(w.store) as db:
             self.client.check(db)
+            if method in ("live_people", "live_select"):
+                title = db.execute("SELECT name FROM personas WHERE id=?", (self.pid,)).fetchone()[0]
+                if not w.pair.get("live"):
+                    title += " · 演练"
         if method == "live_health":
             return {
                 "generation": self.generation,
@@ -82,7 +86,7 @@ class Desktop:
             }
         if method == "live_people":
             return {
-                "people": [{"id": self.pid, "name": ("角色" if w.pair.get("live") else "角色 · 演练"), "selected": True}],
+                "people": [{"id": self.pid, "name": title, "selected": True}],
                 "model": w.config.load()["model"]["name"] if w.pair.get("live") else relay.LOCAL_MODEL,
                 "connected": True,
             }
@@ -94,7 +98,7 @@ class Desktop:
                 and (len(args) == 2 or args[2] in (None, self.sid))
             )
             result = self.data.live_select(*args)
-            result["person"]["spec"]["name"] = ("角色" if w.pair.get("live") else "角色 · 演练")
+            result["person"]["spec"]["name"] = title
             return result
         if method == "import_action":
             relay.require(args[0] == "history", "local_operation_denied")
@@ -183,7 +187,7 @@ def document(game=False,live=False):
         .title-actions{min-width:0}"""
     return (
         html.replace("connect-src 'none'", "connect-src 'self'", 1)
-        .replace("交互 Demo", "角色" if live else "本地演练 · 离线数字代答", 1)
+        .replace("交互 Demo", "PCAR" if live else "本地演练 · 离线数字代答", 1)
         .replace("</head>", "<style>" + css + "</style></head>", 1)
         .replace("</body>", "<script>" + script + "</script></body>", 1)
     )
@@ -252,7 +256,9 @@ class Loopback:
             data = await request.json()
             relay.require(isinstance(data, dict) and set(data) == {"method", "args"})
             method, args = data["method"], data["args"]
-            if role == "game" and self.world:
+            if role == "pairing" and getattr(self, "pairing", None):
+                result = self.pairing.propose(method, args)
+            elif role == "game" and self.world:
                 result = self.world.game(method, args)
             elif (
                 self.world
@@ -298,8 +304,23 @@ class Loopback:
         relay.require(method in actions, "local_operation_denied")
         return actions[method](**args)
 
+    async def import_handler(self, request):
+        try:
+            self.authorize(request,"desktop")
+            relay.require(request.headers.get("Origin")==self.origin, "local_client_denied")
+        except RuntimeErrorBase:
+            raise web.HTTPForbidden()
+        result=await self.intake.handle(request)
+        if request.match_info["method"]=="adopt" and result.status==200 and self.world:
+            self.pairing._publish()
+        return result
+
     async def start(self, port=0):
         app = web.Application(client_max_size=128 * 1024)
+        if getattr(self,"pairing",None):
+            from .companion_intake import Intake
+            self.intake=Intake(self.work)
+            app.router.add_post("/intake/{method}",self.import_handler)
         app.router.add_get("/", self.handle)
         app.router.add_post("/{role}", self.handle)
         self.runner = web.AppRunner(app, access_log=None)
@@ -312,6 +333,9 @@ class Loopback:
 
     async def pump(self):
         while not self.stop.is_set():
+            if getattr(self, "pairing", None):
+                self.pairing.expire()
+                self.intake.expire()
             if self.minecraft:
                 self.minecraft.reconcile()
             if not self.unified or not self.desktop.paused:
@@ -333,4 +357,8 @@ class Loopback:
             self.desktop.close()
             if self.work.conversation.recall:
                 await self.work.conversation.recall.close()
-        await self.work.close()
+        try:
+            await self.work.close()
+        finally:
+            if getattr(self, "pairing", None):
+                self.pairing.close()

@@ -430,7 +430,7 @@ def guard_cloud_dispatch(store,persona_id,kind,model,*,db=None,decision_use=None
         raise RuntimeErrorBase('private_cloud_provider_not_authorized')
 
 
-# Exact public README assets reviewed for the 2026-11-16 documentation update.
+# Exact public assets reviewed on 2026-11-16 and 2026-12-31.
 # This catalog only permits their container type; private-content checks still run.
 _PUBLIC_README_IMAGE_HASHES = {
     'assets/readme/continuity-concept.png': 'c8c5622ce30b19b166934bf7c2e5782dca5955087d3b0bce63a304500abfa6a0',
@@ -441,6 +441,21 @@ _PUBLIC_README_IMAGE_HASHES = {
     'assets/readme/persona-versions.png': 'fe4535ba34869b6b5c1dc409cb383f0044a1e0143472d24aaed2ef1f723ed870',
     'assets/readme/superfish-vision.png': '493c030d795875d051abcb0e1fe8cc5dfa112c47fbeac85ced5207715f643239',
     'assets/readme/superfish-vision.webp': 'e91026eb1c625215cb215aed61399fcd9d8a8e7c8868c33e20c3954cfc86ea8d',
+    'assets/readme/2.1/bridge.png': '3a20b9d150ca8bd81d822ffa02799c56e0fbe2565ffdcf2bffeca19049391048',
+    'assets/readme/2.1/draft.png': '55fd98041f464ef53bf3dd63fddece0c00eae694d5e6dc41dde63344b24b63cc',
+    'assets/readme/2.1/exchange.jpg': 'f09c78f0c64e1c4e3c26cb7be3409d137188f692a3173045a2a8252fed1d8fc7',
+    'assets/readme/2.1/export.jpg': 'b1d3eee7c3a5297acfc7dff56463fc1c6305eb82c3073f494a62c4d2a3aebcf6',
+    'assets/readme/2.1/history.png': 'fa80bcf92fadfc7899607084988864bfd736320649d56a27eeba69c0a0b11620',
+    'assets/readme/2.1/house.png': '981912dc4256a38cb2b8061c855b35651ff7987d577ad7e052500ea5b4b5f6f2',
+    'assets/readme/2.1/inventory.png': 'a2de751413b6df30041fbab8a2e3eae5d1529ca31636a95422f11a845c121449',
+    'assets/readme/2.1/lamp.png': '69ba6cadcc335c085dfe7dbc34b1746ce1f1e80e6b791e662fd6d0738ec5069c',
+    'assets/readme/2.1/night.png': 'da57c9dd3ff2191891407f04f0d64d55f5a06f14f19a2dc4c08f18f60f8abe0f',
+    'assets/readme/2.1/pairing.png': 'd141641c808028a2d7b749518b022db141e9113d57d206b7ce29012c7e0b09b3',
+    'assets/readme/2.1/pick.png': '481fbeedbc192b674099bee9a55743fa00d52ce8092dc95c9454dfaf95681419',
+    'assets/readme/2.1/progress.png': '76598c97aa437c87900757911fa05ba0cd3d2917eb53c32f6f50bea59c54cc3f',
+    'assets/readme/2.1/return.png': '82f487f6c57a3171f1dafc00f656e71b959c9a1ab8639415c84298a84a397ff1',
+    'assets/readme/2.1/west-window.png': 'd92b09ae15cf542c2845b8a79df53dbf155330e5f475aa0fc7ba0c98dc82a827',
+    'assets/readme/2.1/ysm.png': '5dcb77f068f1cb7c0005ed8b150d9ce3664595970964453da39b005931fd4d0b',
 }
 
 

@@ -275,6 +275,48 @@ class TestWorld(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(RuntimeErrorBase):
             self.link.permit(**req)
 
+    def test_public_gap_keeps_only_explicit_consent_and_invalidates_every_old_permit(self):
+        self.link = WorldLink(self.work, self.pair, public=True, clock=lambda:self.clock, wall=lambda:self.clock)
+        self.link.allow_control = True
+        self.ready()
+        before = self.propose()
+        self.clock += 3
+        self.assertEqual(self.link.state(), "disconnected")
+        self.assertFalse(self.pulse()["active"])
+        self.assertFalse(self.pulse(advance=False)["active"])
+        self.assertTrue(self.link.allow_control)
+        fresh = self.pulse()
+        self.assertTrue(fresh["active"])
+        self.assertNotIn("proposal", fresh)
+        self.assertEqual(self.link.operation("201")["state"], "refused")
+        with self.assertRaises(RuntimeErrorBase):
+            self.link.permit(**before)
+        new = self.propose("202")
+        self.assertGreater(new["generation"], before["generation"])
+        self.link.stop("control_off")
+        self.clock += 3
+        self.pulse()
+        self.assertFalse(self.pulse()["active"])
+        self.assertFalse(self.link.allow_control)
+        self.epoch = "18"
+        self.pulse()
+        self.assertFalse(self.pulse()["active"])
+
+    def test_public_gap_requires_the_bound_world_and_fresh_samples(self):
+        self.link = WorldLink(self.work, self.pair, public=True, clock=lambda:self.clock, wall=lambda:self.clock)
+        self.link.allow_control = True
+        self.ready()
+        self.clock += 3
+        self.assertFalse(self.pulse(maid="600")["active"])
+        self.assertFalse(self.pulse(world="700")["active"])
+        self.assertFalse(self.pulse("paused")["active"])
+        self.assertFalse(self.pulse()["active"])
+        self.assertTrue(self.pulse()["active"])
+        self.link.stop("provider_changed")
+        self.clock += 3
+        self.pulse()
+        self.assertFalse(self.pulse()["active"])
+
     def test_expiry_and_invalid_action_fail_closed(self):
         self.ready()
         req = self.propose()
@@ -296,6 +338,8 @@ class TestWorld(unittest.IsolatedAsyncioTestCase):
 
         self.ready()
         self.pulse("closed")
+        self.clock += 180
+        self.assertEqual(self.link.status()["state"], "closed")
         self.assertFalse(self.link.status()["current"])
         self.assertIsNotNone(self.link.status()["observed"])
         self.assertFalse(self.link.status()["active"])

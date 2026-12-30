@@ -1,12 +1,20 @@
 # 当前项目状态
 
+## Windows 2.1.0 · 2026-12-31
+
+Windows 同一人物可从 DeepSeek 多窗口历史接续，或沿用 2.0 人物。工作台和私聊按同一份交谈记录，附属支持单人世界。实测路径包含 2.0 升级、官方 ZIP v3 首次多窗口选取、改变导入范围、重复导入、手写新角色、原生女仆与 YSM 换装、暂停和续做。第二份含手机追加内容的官方 ZIP 因限频未取得。网页核对后的补录与正式导出分开记录。
+
+宣传世界完成两次进档和离线成套恢复演练，未验证长期无人值守运行。真实 QQ 继续暂停。Android 维持 1.6.0。
+
+[安装与升级](user/minecraft.md) · [发行索引](product/release-version-index.md) · [附属构建](../integrations/minecraft/README.md)
+
 ## Windows 2.0.0 · 统一交谈版 · 2026-12-30
 
 一个人物和一位主人共用一份长期交谈。Windows 主机可以独立常驻。工作台支持按原话和日期查找、引用、更正、撤回及分段，本机提供全文和中文语义检索。默认填写人设与 DeepSeek 官方 Key。高级设置支持自定义正文 URL、API Key 和模型，也可独立启用 Jev 动作判断。
 
 本次按产品使用方式和核心存储架构变化升主版本。内部基线 0.7.0.dev1，运行库 42、聊天库 7。2.0 新建独立空库，保留 1.6 数据。1.6 的聊天导入建卡、多角色管理与联网检索未随包提供。公开包不含真实 QQ 和私人游戏配置。Android 保持 1.6.0。
 
-本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [使用说明](user/社区版.md)
+本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [2.0 手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.0.0/docs/user/社区版.md)
 
 ## 历史记录
 

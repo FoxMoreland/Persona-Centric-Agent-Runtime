@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .archive import encoded, fingerprint
 from .dialogue_context import require, route
-from .dialogue_pipeline import DialoguePipeline, collect, current
+from .dialogue_pipeline import DialoguePipeline, collect, current, _retry_sources
 from .character_selector_protocol import apply_selection
 from .character_context import render_parts
 from .context_m4 import build_context
@@ -86,4 +86,4 @@ class CommunicationPipeline(DialoguePipeline):
         return {'messages': messages, 'details': details, 'manifest': manifest,
             'character_prepared': character, 'guard': c['source_guard'],
             'accepted_policy_hash': fingerprint(turn['context_policy_snapshot']),
-            '_dialogue_pipeline': True, '_shared_collected': c}
+            '_dialogue_pipeline': True, '_shared_collected': _retry_sources(c)}

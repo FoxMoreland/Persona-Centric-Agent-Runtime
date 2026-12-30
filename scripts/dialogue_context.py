@@ -60,13 +60,16 @@ def clone(source,target):
     dest.initialize();return dest
 
 
-async def admit(store,cfg,pid,case,role):
+async def admit(store,cfg,pid,case,role,*,test_profile=False):
     engine=ChatEngine(store,cfg,NoDispatch());engine.store.character_committed=lambda *_:[]
     try:
         service=RuntimeService(store);service.use_persona(pid);sid=service.create_session()['id']
         with store.connection(write=True) as db:
             for n,pair in enumerate(case['history']): seed_turn(db,pid,sid,f'cr2-{case["id"]}-{role}-h{n}',[pair[0]],reply=pair[1])
         ingress=IngressService(engine);old=ingress.current_policy(pid,'desktop')
+        # Exercise the archived CR2/CR3 pipeline with its own policy in the artificial profile.
+        if test_profile and old.get('companion'):
+            old=ingress.update_policy(pid,'desktop',old['mode'],old['id'],identifier(),companion_mode='disabled')
         ingress.update_policy(pid,'desktop','natural_batch',old['id'],identifier(),reply_mode='natural_structured',
             context_mode='working_set',cross_session=False,character_retrieval_mode='hybrid_llm',
             disposition_mode='baseline',situation_observation_mode='disabled',expression_policy_version=3)
@@ -76,7 +79,7 @@ async def admit(store,cfg,pid,case,role):
                 if case['reference'] and n==0: payload['reference']={'kind':'event','id':f'cr2-{case["id"]}-{role}-h0-e1'}
                 receipt=ingress.accept(payload)
             batch=ingress.get(receipt['batch_id'])
-            tid=ingress.action(batch['id'],'seal',batch['revision'],identifier(),pid)['turn_id']
+            tid=batch.get('turn_id') or ingress.action(batch['id'],'seal',batch['revision'],identifier(),pid)['turn_id']
         with store.connection() as db: turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(tid,)).fetchone())
         return {'version':VERSION,'private':False,'persona_id':pid,'turn_id':tid,'execution_revision':turn['execution_revision'],
                 'snapshots':{k:fingerprint(turn[k]) for k in FROZEN},'config_hash':sha(cfg.file)}

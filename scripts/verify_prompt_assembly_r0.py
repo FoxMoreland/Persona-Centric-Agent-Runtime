@@ -20,8 +20,6 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 HOME=Path('D:/Persona-Centric Agent Runtime')
 OUT=HOME/'exports/acceptance/M7.6.3-R0-prompt-baseline'
-os.environ['TEMP']=os.environ['TMP']=str(HOME/'tmp')
-os.environ['PYTHONDONTWRITEBYTECODE']='1'
 
 SUITES=[
     'tests.test_prompt_assembly','tests.test_prompt_assembly_desktop',
@@ -43,6 +41,8 @@ def formal_hashes():
 
 
 def main():
+    os.environ['TEMP']=os.environ['TMP']=str(HOME/'tmp')
+    os.environ['PYTHONDONTWRITEBYTECODE']='1'
     parser=argparse.ArgumentParser()
     parser.add_argument('--test',action='append',dest='tests')
     parser.add_argument('--label',default='')

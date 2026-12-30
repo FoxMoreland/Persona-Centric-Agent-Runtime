@@ -61,9 +61,11 @@ def joint(case_id, evidence, role, version=1):
         # window by the native collector. Bind the real member fragment in the
         # accepted reference source instead of inventing a replacement history.
         prior_quote = '海报弄好后我想发到社团群里，让大家看看。'
+        from persona_runtime.dialogue_context import _authorities
         prior_source = next(s for s in catalog
                             if s['kind'] in ('history', 'reference')
-                            and s['authority'] == 'user' and s['text'].count(prior_quote) == 1)
+                            and s['text'].count(prior_quote) == 1
+                            and _authorities(s, prior_quote) == ['user'])
         row('progress', '用户此前提过海报弄好后想发到社团群。', prior_source,
             claim_scope='conversation', quote=prior_quote)
         slot = row('missing_slots', '海报具体配色和图片未提供。', certainty='unknown')

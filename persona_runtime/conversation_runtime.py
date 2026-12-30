@@ -24,6 +24,10 @@ class ConversationHost(Loopback):
         self.quit_event = asyncio.Event()
         self.identity_lock = None
         self.closed = False
+        self.pairing = None
+        if work.pair.get("live", {}).get("community") and not world:
+            from .companion_world import Pairing
+            self.pairing = self.desktop.pairing = Pairing(self)
 
     async def start(self, port=0):
         home = self.work.store.paths.home
@@ -32,6 +36,8 @@ class ConversationHost(Loopback):
         if self.desktop.paused and self.world:
             self.world.arm_on_first_join = False
         origin = await super().start(port)
+        if self.pairing:
+            self.pairing.start()
         try:
             provider = provider_for(self.assets)
         except (OSError, SemanticFailure, KeyError, ValueError):

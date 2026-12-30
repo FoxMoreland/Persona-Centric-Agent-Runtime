@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="AGPL-3.0-only"
+[[mods]]
+modId="winefox_local"
+version="2.1.0"
+displayName="PCAR · Touhou Little Maid"
+description='''Pair your companion with a tamed maid in a local Minecraft world.'''
+[[mixins]]
+config="winefox_local.mixins.json"
+[[dependencies.winefox_local]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+side="CLIENT"
+[[dependencies.winefox_local]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+side="CLIENT"
+[[dependencies.winefox_local]]
+modId="touhou_little_maid"
+type="required"
+versionRange="[1.5.4,1.5.5)"
+ordering="AFTER"
+side="CLIENT"

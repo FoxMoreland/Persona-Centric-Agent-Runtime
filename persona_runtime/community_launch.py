@@ -25,7 +25,7 @@ from .ingress import IngressService
 from .instance import InstanceLock, current_process_identity, process_identity_alive
 from .local_relay import MARKER, enable, require
 from .local_workbench import NoTransport, Workbench
-from .models import PersonaSpec, identifier
+from .models import PersonaSpec, RuntimeErrorBase, identifier
 from .paths import RuntimePaths
 from .security import protect, unprotect
 from .service import RuntimeService
@@ -34,7 +34,7 @@ from .winefox_decisions import EmbodiedDecisions
 from .winefox_models import DS_NAME, DS_URL, Texts
 
 SOURCE = Path(__file__).resolve().parents[1]
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 AUTH = "private/winefox-provider-pair.json"
 
 
@@ -52,8 +52,10 @@ def store_private(file, data):
 
 def own_texts(name, character):
     rules = read(SOURCE / "persona_runtime/community_actions.json")
+    scene = read(SOURCE / "persona_runtime/community_scene.json")
     return Texts(
-        "community", {"writer": name, **rules}, character, fingerprint([name, character, rules]), {}
+        "community", {"writer": name, **rules}, character,
+        fingerprint([name, character, rules, scene]), scene
     )
 
 
@@ -70,6 +72,7 @@ def initialize(
     jev_url=None,
     jev_model=None,
     jev_key="",
+    _history=None,
 ):
     require(
         consent is True and all(type(v) is str and v.strip() for v in (name, character, key)),
@@ -130,17 +133,28 @@ def initialize(
             pid, "desktop", "natural_batch", policy["id"], identifier(), buffer_quiet_ms=1000
         )
         enable(store, cfg, pid, sid, live=auth, unified=True)
+        from .companion_schema import install
+        with store.connection(write=True) as db:
+            install(db)
+        if _history is not None:
+            from . import companion_history, owner_dialogue
+            source, windows, lines = _history
+            with store.connection(write=True) as db:
+                cid = owner_dialogue._record(db,pid)["conversation_id"]
+                prepared = companion_history.Plan(db,cid,source,windows)
+                companion_history.commit(db,pid,cid,source,windows,{},prepared.key,card_lines=lines)
         os.rename(stage.home, paths.home)
 
 
-def open_work(paths, binding, transport=None):
+def open_work(paths, binding, transport=None, *, _held=False):
     paths.require_fresh_epoch()
     cfg = ConfigStore(paths)
     recover_settings(Store(paths))
     auth = read(paths.home / AUTH)
     if auth.get("community"):
         require(not binding, "profile_mismatch")
-        texts = own_texts(*private(paths.home / "private/character.json"))
+        from .companion_identity import prepare
+        auth, texts = prepare(Store(paths), cfg, auth, _held)
     else:
         require(binding and auth.get("unified"), "profile_mismatch")
         texts = Texts.read(Path(binding["edition"]), binding["pins"])
@@ -201,7 +215,8 @@ def link_game(server):
 
 class Startup(Login):
     def __init__(self):
-        self.name = "PCAR-Community-2"
+        self.name = ("PCAR-Community-21-Test" if (SOURCE / "persona_runtime/community-field-test").is_file()
+                     else "PCAR-Community-2")
         self.command = subprocess.list2cmdline([str(SOURCE / "PCAR.exe"), "--background"])
 
 
@@ -222,7 +237,10 @@ async def setup(paths, folder, show):
     token = secrets.token_urlsafe(32)
     event = asyncio.Event()
     active = False
+    from .companion_intake import Intake, panel
+    intake = Intake()
     page = (SOURCE / "persona_runtime/workbench_web/first_run.html").read_text("utf8")
+    page = page.replace("<!-- intake -->",panel())
     headers = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"}
 
     async def handler(request):
@@ -233,7 +251,6 @@ async def setup(paths, folder, show):
             return web.Response(text=page, content_type="text/html", headers=headers)
         if (
             request.headers.get("Origin") != origin
-            or request.content_type != "application/json"
             or not hmac.compare_digest(
                 request.headers.get("Authorization", "").encode(), ("Bearer " + token).encode()
             )
@@ -241,20 +258,28 @@ async def setup(paths, folder, show):
             raise web.HTTPForbidden()
         if active or event.is_set():
             raise web.HTTPConflict()
+        if "method" in request.match_info:
+            return await intake.handle(request)
+        if request.content_type != "application/json" or intake.lock.locked():
+            raise web.HTTPConflict()
         active = True
         try:
             data = await request.json()
-            await asyncio.to_thread(initialize, paths, **data)
+            require(isinstance(data,dict) and "_history" not in data, "invalid_export_request")
+            selection = data.pop("history",None)
+            chosen = intake.setup_choice(**selection) if selection else None
+            await asyncio.to_thread(initialize, paths, _history=chosen, **data)
             event.set()
             return web.json_response({"ok": True}, headers=headers)
         except Exception as exc:
-            return web.json_response({"error": type(exc).__name__}, status=400, headers=headers)
+            return web.json_response({"error": str(exc) if isinstance(exc, RuntimeErrorBase) else type(exc).__name__}, status=400, headers=headers)
         finally:
             active = False
 
     app = web.Application(client_max_size=128 * 1024)
     app.router.add_get("/", handler)
     app.router.add_post("/start", handler)
+    app.router.add_post("/intake/{method}",handler)
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     state = folder / "setup.json"
@@ -303,7 +328,7 @@ async def launch(folder, background=False, headless=False, stop=False):
                 return
             await setup(paths, folder, not headless)
         work_lock = InstanceLock(paths.home / "runtime/local-workbench.lock")
-        work = open_work(paths, binding)
+        work = open_work(paths, binding, _held=True)
         if binding and binding.get("pair"):
             game_lock = InstanceLock(paths.home.parent / ".locks/game-link.lock")
             world = paired_world(work, binding)
@@ -350,7 +375,9 @@ def main():
     parser.add_argument("--stop", action="store_true")
     parser.add_argument("--headless", action="store_true")
     args = parser.parse_args()
-    folder = args.data or Path(os.environ["LOCALAPPDATA"]) / "PCAR Community 2.0 Data"
+    separate = (SOURCE / "persona_runtime/community-field-test").is_file()
+    home_name = "PCAR Community Test 2.1 Data" if separate else "PCAR Community 2.0 Data"
+    folder = args.data or Path(os.environ["LOCALAPPDATA"]) / home_name
     try:
         asyncio.run(launch(folder.resolve(), args.background, args.headless, args.stop))
     except TimeoutError:
@@ -361,7 +388,7 @@ def main():
         ctypes.windll.user32.MessageBoxW(
             None,
             "工作台启动失败，请检查数据目录、人物配置和正在运行的主机。\n" + type(exc).__name__,
-            "PCAR 2.0.0",
+            "PCAR " + VERSION,
             16,
         )
         return 1

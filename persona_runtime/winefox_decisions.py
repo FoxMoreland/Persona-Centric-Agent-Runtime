@@ -278,7 +278,8 @@ def decision_context(frame, fresh):
     body = {key: scene[key] for key in ("world", "sitting") if key in scene}
     if task := scene.get("task"):
         body["task"] = {key: task[key] for key in ("status", "goal", "animal", "done")}
-    previous = [message for message in frame["recent"] if message["role"] == "user"]
+    previous = [message for message in frame["recent"] if message["role"] == "user"
+                and message.get("entry") != "deepseek"]
     return {"scene": body, "recent": previous[-2:], "current": fresh}
 
 
@@ -298,6 +299,7 @@ class EmbodiedDecisions:
         self.client = transport or Transport(config, texts, desktop_only=auth.get("desktop_only",False),community=auth.get("community",False))
         self.plans = None
         self.jobs = set()
+        self.motion_notice = None
 
     def attach(self, work, world=None):
         self.work = work
@@ -404,7 +406,19 @@ class EmbodiedDecisions:
                 code = "already_processed"
             else:
                 context = decision_context(frame, fresh)
-                answer, usage = await self.client.decide(tid, context)
+                target = self.plans
+                if target and (not stamp or stamp[:2] != (target.w.epoch, target.w.generation)):
+                    code = "superseded"
+                    return
+                if target and self.auth.get("community"):
+                    # A result after this world's lease expires cannot be used by the server.
+                    async with asyncio.timeout(max(0, (stamp[2] - target.w.now()) / 1000)):
+                        answer, usage = await self.client.decide(tid, context)
+                else:
+                    answer, usage = await self.client.decide(tid, context)
+                if target is not self.plans:
+                    code = "superseded"
+                    return
                 action = answer["action"]
                 plan = self.select(answer) if self.plans else None
                 data = {"choice": answer, "usage": usage, "plan": plan}
@@ -420,6 +434,13 @@ class EmbodiedDecisions:
             code = "unavailable"
             data["error"] = str(exc)[:90] if isinstance(exc, RuntimeErrorBase) else type(exc).__name__
         finally:
+            if (stamp and self.plans and self.auth.get("community")
+                    and stamp[:2] == (self.plans.w.epoch, self.plans.w.generation)):
+                world = self.plans.w
+                if code in ("unavailable", "unknown", "expired", "refused", "blocked"):
+                    self.motion_notice = (world, world.clock() + 22, code)
+                elif code not in ("pending", "superseded"):
+                    self.motion_notice = None
             with self.work.store.connection(write=True) as db:
                 db.execute(
                     "UPDATE winefox_motion SET state=?,action=?,details=? WHERE turn_id=? AND state='pending'",
@@ -446,8 +467,15 @@ class EmbodiedDecisions:
             frame["scene"] = self.game_context(frame["recent"])
         except (RuntimeErrorBase, OSError, ValueError, KeyError, TypeError, sqlite3.Error):
             frame["scene"] = {}
-        if not self.auth.get("desktop_only"):
-            job = asyncio.create_task(self.move(tid, frame, ids, stamp))
+        # Official single-Key and Jev decisions are mutually exclusive. A disconnected
+        # community body never turns a conversation into a deferred order.
+        decide = not self.auth.get("desktop_only")
+        if self.auth.get("community"):
+            decide = bool(world and world.active and world.state() == "running")
+            if world is None:
+                frame.pop("scene", None)
+        if decide:
+            job = asyncio.create_task(self.move(tid, dict(frame), ids, stamp))
             self.jobs.add(job)
             job.add_done_callback(self._done)
         if self.work.conversation:

@@ -160,7 +160,13 @@ class MinecraftChannel:
                 db.execute("SELECT 1 FROM sqlite_schema WHERE name='local_mc_sessions'").fetchone(),
                 "minecraft_fresh_profile_required",
             )
-            saved = db.execute("SELECT session_id FROM local_mc_sessions").fetchall()
+            if getattr(world, "public", False):
+                # Each binding owns a transport. Its originals still belong to the one conversation.
+                self.identity["stream"] = fingerprint([work.pair["stream"], world.binding])
+                saved = db.execute("SELECT session_id FROM local_mc_sessions WHERE binding=?",
+                                   (world.binding,)).fetchall()
+            else:
+                saved = db.execute("SELECT session_id FROM local_mc_sessions").fetchall()
             if not saved:
                 require(
                     work.pair.get("conversation_id") or not db.execute("SELECT 1 FROM local_inputs LIMIT 1").fetchone(),
@@ -284,6 +290,7 @@ class MinecraftChannel:
                 "text",
                 "timestamp",
                 "recorded_at",
+                "transcribed",
                 "state",
                 "reply_channel",
                 "position",

@@ -11,7 +11,14 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
+from persona_runtime.paths import RuntimePaths
 from scripts import dialogue_communication_audit as seal
+
+
+def _test_root():
+    base = RuntimePaths.from_environment().home / 'tmp'
+    base.mkdir(parents=True, exist_ok=True)
+    return base.resolve()
 
 
 async def instant(*_):
@@ -20,10 +27,11 @@ async def instant(*_):
 
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.enterContext(patch('persona_runtime.dialogue_pipeline.HOME', _test_root().parent))
         asyncio.get_running_loop().slow_callback_duration = 100
-        self.temp = tempfile.TemporaryDirectory(dir='D:/Persona-Centric Agent Runtime/tmp', prefix='cr3-runtime-test-')
+        self.temp = tempfile.TemporaryDirectory(dir=_test_root(), prefix='cr3-runtime-test-')
         self.root = Path(self.temp.name).resolve()
-        self.assertTrue(self.root.is_relative_to(Path('D:/Persona-Centric Agent Runtime/tmp').resolve()))
+        self.assertTrue(self.root.is_relative_to(_test_root()))
         self.engines = []
 
     async def asyncTearDown(self):
@@ -45,20 +53,21 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             close(engine)
         self.temp.cleanup()
 
-    async def make(self, ident='G08', fault=None):
+    async def make(self, ident='G08', fault=None, *, members=None):
         from persona_runtime.archive import fingerprint
         from persona_runtime.character import CharacterService, empty_character
         from persona_runtime.chat import ChatEngine
         from persona_runtime.config import DEFAULTS
         from persona_runtime.dialogue_communication_pipeline import CommunicationPipeline
         from persona_runtime.models import generic_persona, identifier
-        from persona_runtime.paths import RuntimePaths
         from persona_runtime.service import RuntimeService
         from persona_runtime.storage import Store
         from scripts import dialogue_communication as tool
         from scripts import dialogue_context as base
         from tests.dialogue_communication_fixture import materials
         case = deepcopy(next(c for c in materials()['cases'] if c['id'] == ident))
+        if members is not None:
+            case['members'] = members
         store = Store(RuntimePaths(self.root / ('runtime-' + str(len(self.engines))))); store.initialize()
         models = {k: deepcopy(DEFAULTS[k]) for k in ('model', 'character_selector')}
         for model in models.values():
@@ -72,7 +81,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         chars = CharacterService(store); data = empty_character(); data['identity']['species'] = '人类'
         chars.update(pid, data, chars.current(pid)['id'], identifier())
         base.write_once(store.paths.home / 'execution-contract.json', tool.execution_contract())
-        attachment = await base.admit(store, cfg, pid, case, 'process')
+        attachment = await base.admit(store, cfg, pid, case, 'process', test_profile=True)
         attachment['communication_contract_hash'] = base.sha(store.paths.home / 'execution-contract.json')
         pool = {'payload': {'roots': {'lore': [], 'example': []}, 'groups': {}, 'sources': []},
                 'ranked': {'lore': [], 'example': []}, 'rejected': [], 'removed': [], 'fingerprint': fingerprint({})}
@@ -162,7 +171,9 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_reference_rejected_before_dispatch(self):
         e, a, p, c, ledger = await self.make('G10')
         with e.store.connection(write=True) as db:
-            db.execute("UPDATE events SET text='changed' WHERE id='cr2-G10-process-h0-e1'")
+            from persona_runtime.models import LOCAL_USER_ID
+            db.execute('INSERT INTO source_exclusions VALUES(?,?,?,?,?)',
+                       ('cr2-G10-process-h0-e1', a['persona_id'], LOCAL_USER_ID, 'test', '2026-11-03T00:00:00+00:00'))
         await e._run(a['turn_id'])
         self.assertEqual(c.counts, {})
         self.assertEqual(e.get(a['turn_id'])['status'], 'failed')
@@ -207,10 +218,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(c.counts, {})
 
     async def test_input_overflow_stops_before_aux(self):
-        e, a, p, c, ledger = await self.make()
-        with e.store.connection(write=True) as db:
-            db.execute('UPDATE events SET text=? WHERE id=(SELECT user_event_id FROM turns WHERE id=?)',
-                       ('必要输入' * 10000, a['turn_id']))
+        e, a, p, c, ledger = await self.make(members=['必要输入' * 5900])
         await e._run(a['turn_id'])
         self.assertEqual(c.counts, {})
         self.assertEqual(e.get(a['turn_id'])['status'], 'failed')
@@ -328,9 +336,9 @@ class OfflineTests(unittest.TestCase):
 
 class SealTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir='D:/Persona-Centric Agent Runtime/tmp', prefix='cr3-seal-test-')
+        self.temp = tempfile.TemporaryDirectory(dir=_test_root(), prefix='cr3-seal-test-')
         self.root = Path(self.temp.name).resolve()
-        self.assertTrue(self.root.is_relative_to(Path('D:/Persona-Centric Agent Runtime/tmp').resolve()))
+        self.assertTrue(self.root.is_relative_to(_test_root()))
         self.addCleanup(self.temp.cleanup)
         self.pack = self.root / 'pack'; self.source = self.root / 'source'
         self.pack.mkdir(); self.source.mkdir()

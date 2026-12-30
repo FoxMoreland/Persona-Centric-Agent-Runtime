@@ -23,6 +23,43 @@ def require(ok, code='dialogue_context_invalid'):
     if not ok: raise RuntimeErrorBase(code)
 
 
+def _authorities(source, quote):
+    """Resolve native reference containers by the quoted body, never its outer label.
+
+    The reference serializer groups accepted user members and assistant replies.
+    A source-bound JSON container is data, not an authority upgrade for replies.
+    """
+    if source.get('kind') != 'reference':
+        return [source['authority']]
+    text = source['text']; start = text.find('{')
+    require(start >= 0)
+    document = json.loads(text[start:])
+    require(type(document) is dict and type(document.get('turns')) is list)
+    matches = []
+    for turn in document['turns']:
+        require(type(turn) is dict)
+        for name, authority in (('members','user'),('replies','assistant'),('anchor',None),('before',None),
+                                ('after',None),('latest',None),('messages',None)):
+            rows = turn.get(name, [])
+            if name=='anchor' and isinstance(rows,dict):
+                rows=[rows]
+            require(type(rows) is list)
+            for row in rows:
+                require(type(row) is dict and type(row.get('text')) is str)
+                speaker=row.get('role',authority)
+                if speaker=='persona':
+                    speaker='assistant'
+                require(speaker in ('user','assistant') and (authority is None or speaker==authority))
+                count = row['text'].count(quote)
+                if count == 0:
+                    # The aggregate source stores JSON strings: a valid literal
+                    # span can contain the serializer's escaping of quotes/newlines.
+                    count = json.dumps(row['text'], ensure_ascii=False)[1:-1].count(quote)
+                matches.extend([speaker] * count)
+    require(len(matches) == 1)
+    return matches
+
+
 @dataclass(frozen=True)
 class SharedEvidence:
     body_json: str
@@ -129,7 +166,6 @@ def parse_joint(text, evidence, pool, limit=4):
                     src = catalog[ref['source_id']]; quote = ref['quote']
                     require(type(quote) is str and 0 < len(quote) <= 200 and src['text'].count(quote) == 1)
                 if item['certainty'] == 'explicit':
-                    from .communication_consumption import _authorities
                     require(any(a in ('user','accepted_profile') for r in item['evidence']
                                 for a in _authorities(catalog[r['source_id']],r['quote'])))
         require(raw['gap_status'] != 'needed' or bool(raw['frame']['missing_slots']))

@@ -184,8 +184,14 @@ class Community(unittest.IsolatedAsyncioTestCase):
                 client.confirm(*args, result["digest"], state)
 
         await speak("100")
+        self.assertEqual([r[0] for r in calls], ["w"])
+        self.assertIsNone(describe(work)["last_decision"])
+        # Exercise the configured route independently. With no world the writer is the only caller.
+        decision, _ = await work.provider.client.decide(
+            "10", {"scene": {}, "current": [{"text": "100"}], "recent": []}
+        )
         self.assertEqual(len(calls), 2)
-        self.assertEqual(describe(work)["last_decision"]["action"], "sit")
+        self.assertEqual(decision["action"], "sit")
         j, w = sorted(calls)
         self.assertEqual(w[:3], ("w", "/compat/chat/completions", "Bearer 7100"))
         self.assertEqual(j[:3], ("j", "/jev/systemone", "Bearer 7101"))

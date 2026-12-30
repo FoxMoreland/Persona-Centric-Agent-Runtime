@@ -11,7 +11,7 @@
 ```powershell
 $env:PYTHONUTF8='1'
 $env:PYTHONDONTWRITEBYTECODE='1'
-& 'D:/Persona-Centric Agent Runtime/.venv/Scripts/python.exe' -B '<PCAR_SOURCE>/scripts/dialogue_communication_audit.py'
+& 'D:/Persona-Centric Agent Runtime/.venv/Scripts/python.exe' -B "$env:USERPROFILE/Documents/ChatGPT/Persona-Centric Agent Runtime/scripts/dialogue_communication_audit.py"
 ```
 
 预期passed=true、writes=0、generation_calls=0；源码/证据库存及哈希一致。--worktree只在需要核对当前源码仍与归档相同时使用；后续开发不能修改历史归档适配新源码。封存后不运行会写报告的旧入口。

@@ -17,6 +17,8 @@ WEBVIEW_FILES = (
     '启动PCAR-新版.bat', 'persona_runtime/workbench_web/index.html',
     'persona_runtime/workbench_web/desktop.js', 'persona_runtime/workbench_web/persona_import.js',
     'persona_runtime/workbench_web/owner_timeline.js',
+    'persona_runtime/workbench_web/first_run.html', 'persona_runtime/workbench_web/conversation.html',
+    'persona_runtime/workbench_web/companion_panel.html','persona_runtime/workbench_web/companion_import.html',
 )
 SCENE_DOCS=('docs/user/DeepSeek 对话导入.md','docs/user/历史聊天接续.md','docs/acceptance/LT-13-外部历史接续验收.md','docs/user/双人聊天生成角色卡.md','docs/acceptance/LT-13-双人成卡与场景启用.md','docs/acceptance/LT-13-v2-双人画像证据与建角验收.md','docs/acceptance/工作台双人私聊导入与历史接续.md','docs/expression/E.N6-场景发言接入与回退.md','docs/模型输入与提示词写作总则.md',
             'docs/第三方角色Embedding依赖与许可.md','docs/M9R.5-本机验收与候选交付.md')
@@ -34,9 +36,44 @@ PUBLIC_FIXTURE_SHA256={
     'v0.3':'f8cbebf494d6dec3e5d5cf9ccd6e68682b3a9795cb08c2c751690b329533acc3',
     'v0.4':'f8cbebf494d6dec3e5d5cf9ccd6e68682b3a9795cb08c2c751690b329533acc3',
 }
+MINECRAFT_SOURCES = (
+    'integrations/minecraft/README.md',
+    'integrations/minecraft/build.py',
+    'integrations/minecraft/src/main/java/team/winefox/local/HuntDriver.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/LocalWire.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/Pairing.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/PrivateChannel.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/PrivateScreen.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/WineFoxLocal.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/mixin/CallbackGuard.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/mixin/HistoryAccess.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/mixin/HuntFollow.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/mixin/ManagerGuard.java',
+    'integrations/minecraft/src/main/java/team/winefox/local/mixin/VoiceGuard.java',
+    'integrations/minecraft/src/main/resources/META-INF/neoforge.mods.toml',
+    'integrations/minecraft/src/main/resources/assets/winefox_local/lang/en_us.json',
+    'integrations/minecraft/src/main/resources/assets/winefox_local/lang/zh_cn.json',
+    'integrations/minecraft/src/main/resources/winefox_local.mixins.json',
+)
 README_ASSETS=('ATTRIBUTION.md','provenance.json','superfish-vision.webp','superfish-vision.png',
                'superfish-vision.prompt.md','daily-life-vision.webp','daily-life-vision.png',
-               'daily-life-vision.prompt.md','continuity-concept.png','continuity-concept.svg')
+               'daily-life-vision.prompt.md','continuity-concept.png','continuity-concept.svg',
+               '2.1/bridge.png',
+               '2.1/draft.png',
+               '2.1/exchange.jpg',
+               '2.1/export.jpg',
+               '2.1/history.png',
+               '2.1/house.png',
+               '2.1/inventory.png',
+               '2.1/lamp.png',
+               '2.1/night.png',
+               '2.1/pairing.png',
+               '2.1/pick.png',
+               '2.1/progress.png',
+               '2.1/return.png',
+               '2.1/west-window.png',
+               '2.1/ysm.png',
+)
 
 
 def verify_prepared_sources(tree, base, files):
@@ -91,6 +128,7 @@ def build(destination,model=None,*,release_tag=None,source_revision=None,artific
     files['templates/persona.generic.json'] = SOURCE/'templates/persona.generic.json'
     files.update({n:SOURCE/n for n in ROOT_FILES})
     files.update({n: SOURCE / n for n in WEBVIEW_FILES})
+    files['persona_runtime/workbench_web/world_panel.js'] = SOURCE/'persona_runtime/workbench_web/world_panel.js'
     files.update({'scripts/'+n:SOURCE/'scripts'/n for n in SCRIPTS})
     if profile=='standard':
         files['scripts/private_copy_workbench.py']=SOURCE/'scripts/private_copy_workbench.py'
@@ -106,7 +144,10 @@ def build(destination,model=None,*,release_tag=None,source_revision=None,artific
     files.update({p.relative_to(SOURCE).as_posix():p for p in documentation.rglob('*')
                   if p.is_file() and p.suffix.lower() in ('.md','.docx','.txt')})
     if source_revision or candidate_base_revision:
-        files.update({n:SOURCE/n for n in ('CHANGELOG.md','CONTRIBUTING.md')})
+        files.update({n:SOURCE/n for n in ('CHANGELOG.md','CONTRIBUTING.md','docs/public/announcements.json',
+                                           'scripts/build_community_setup.py','scripts/community_launcher.cpp',
+                                           'scripts/community_setup.iss','scripts/prepare_character_embedding.py',
+                                           'scripts/verify_source_delivery.py', *MINECRAFT_SOURCES)})
         files.update({'assets/readme/'+n:SOURCE/'assets/readme'/n for n in README_ASSETS})
     if artificial_fixture:
         fixture=Path(artificial_fixture)

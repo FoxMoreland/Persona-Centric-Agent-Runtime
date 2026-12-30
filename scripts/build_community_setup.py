@@ -104,6 +104,7 @@ def inno_signing_options(command, cache):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", required=True, type=Path)
+    parser.add_argument("--field-test", action="store_true", help="Use a separate installation and test data directory.")
     parser.add_argument("--public-model", required=True, type=Path)
     parser.add_argument("--vc-runtime", required=True, type=Path)
     parser.add_argument("--iscc", required=True, type=Path)
@@ -191,19 +192,24 @@ def main():
                 "model": identity["fingerprint"],
                 "runtime_schema": 42,
                 "transcript_schema": 7,
-                "announcement": "release-2.0.0-windows",
+                "announcement": f"release-{VERSION}-windows",
+                "companion_schema": 1,
+                "field_test": args.field_test,
             },
             indent=2,
         ),
         encoding="utf8",
     )
+    if args.field_test:
+        (payload / "persona_runtime/community-field-test").write_text(VERSION, encoding="ascii")
     packages = stage_python(payload / "python", args.vc_runtime.resolve())
     version = VERSION
-    setup_name = f"PCAR-{version}-Windows-x64-Setup"
+    setup_name = f"PCAR-{version}-Windows-x64-Setup" + ("-Test" if args.field_test else "")
     subprocess.run(
         [
             str(args.iscc.resolve()),
             *signing_options,
+            *(["/DFieldTest=1"] if args.field_test else []),
             f"/DFormalVersion={version}",
             f"/DFormalFileVersion={version}.0",
             f"/DCandidateName={setup_name}",

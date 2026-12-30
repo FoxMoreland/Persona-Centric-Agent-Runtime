@@ -131,6 +131,11 @@ def collect(engine, tid, attachment):
             'members':texts,'scenarios':scenarios,'budget':body['budget']}
 
 
+def _retry_sources(collected):
+    # A retry rechecks these sources. The SharedEvidence object stays in the live pipeline.
+    return {key: collected[key] for key in ('archive_evidence', 'guard_details', 'source_guard', 'materials_json')}
+
+
 class DialoguePipeline:
     def __init__(self, attachment, pool, save_audit=None, *, expected_guard=None):
         self.attachment_json = encoded(attachment)
@@ -190,7 +195,7 @@ class DialoguePipeline:
                          'gap_input':fingerprint(decision_input(result)) if result else None}}
         return {'messages':messages,'details':details,'manifest':manifest,'character_prepared':character,
                 'guard':c['source_guard'],'accepted_policy_hash':fingerprint(turn['context_policy_snapshot']),
-                '_dialogue_pipeline':True,'_shared_collected':c}
+                '_dialogue_pipeline':True,'_shared_collected':_retry_sources(c)}
 
     def finalize(self,engine,conn,turn,prepared):
         self.recheck(engine,conn,turn,prepared['_shared_collected'])

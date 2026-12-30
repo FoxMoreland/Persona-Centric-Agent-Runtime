@@ -19,12 +19,18 @@ def message(row):
         "text": row["text"],
         "entry": row["channel"],
         "sender": row["speaker"],
-        "timestamp": row["source_time"],
+        "timestamp": None if row["time_source"] == "import_recorded" else row["source_time"],
         "time_source": row["time_source"],
     }
 
 
 def nearby(db, row):
+    if row["channel"] == "deepseek":
+        return [r[0] for r in db.execute(
+            """SELECT b.event_id FROM chatlog.external_nodes a
+               JOIN chatlog.external_nodes b ON b.window_id=a.window_id
+               WHERE a.event_id=? AND b.state='current'
+               AND (b.node_id=a.parent OR b.parent=a.node_id) ORDER BY b.depth LIMIT 2""", (row["event_id"],))]
     if row["turn_id"] is None:
         return []
     return [
@@ -84,7 +90,7 @@ def select(db, cid, current, recent, hits):
         if (
             not row
             or row["seq"] >= end
-            or (row["seq"] >= earliest and row["kind"] not in ("offline", "correction") and not explicit)
+            or (row["seq"] >= earliest and row["kind"] not in ("offline", "correction", "imported") and not explicit)
         ):
             return None
         if size + len(row["text"]) > MAX_CHARS and not explicit:
@@ -100,7 +106,7 @@ def select(db, cid, current, recent, hits):
     # Offline arrivals do not enter current, targets, or the action worker.
     for (eid,) in db.execute(
         """SELECT event_id FROM chatlog.conversation_events
-        WHERE conversation_id=? AND seq>=? AND seq<? AND kind IN ('offline','correction') ORDER BY seq DESC LIMIT 3""",
+        WHERE conversation_id=? AND seq>=? AND seq<? AND channel<>'deepseek' AND kind IN ('offline','correction') ORDER BY seq DESC LIMIT 3""",
         (cid, earliest if recent else 0, end),
     ):
         take(eid)
@@ -115,6 +121,11 @@ def select(db, cid, current, recent, hits):
             break
         take(eid)
     ordered = sorted(chosen, key=lambda eid: chosen[eid]["seq"])
+    if any(chosen[eid]["channel"] == "deepseek" for eid in ordered):
+        ordered = [r[0] for r in db.execute("""SELECT c.event_id FROM chatlog.conversation_events c
+            JOIN chatlog.companion_order o ON c.seq=o.seq
+            WHERE c.event_id IN (SELECT value FROM json_each(?)) ORDER BY o.effective,o.tie,o.seq""",
+            (encoded(ordered),))]
     positions = ordered + list(recent)
     context = {}
     if ordered:
@@ -129,6 +140,39 @@ def select(db, cid, current, recent, hits):
     if facts:
         context["memories"] = facts
     return context
+
+
+def add_history(db, cid, frame, ids, previous):
+    """Use imported originals as prior dialogue, preserving every current live input."""
+    if not db.execute("""SELECT 1 FROM chatlog.conversation_events
+                        WHERE conversation_id=? AND channel='deepseek' LIMIT 1""", (cid,)).fetchone():
+        return previous
+    end = db.execute("SELECT min(seq) FROM chatlog.conversation_events WHERE event_id IN (SELECT value FROM json_each(?))",
+                     (encoded(ids),)).fetchone()[0]
+    live = dict(zip(previous, frame["recent"], strict=True))
+    count, space = max(0, 100-len(previous)), 18000
+    if not count or end is None:
+        return previous
+    rows = db.execute("""SELECT c.event_id,c.channel FROM chatlog.companion_order o
+        JOIN chatlog.conversation_events c ON c.seq=o.seq
+        WHERE o.conversation_id=? AND o.seq<? AND (c.channel='deepseek'
+        OR c.event_id IN (SELECT value FROM json_each(?)))
+        ORDER BY o.effective DESC,o.tie DESC,o.seq DESC LIMIT 200""",(cid,end,encoded(previous)))
+    merged = []
+    for eid, channel in rows:
+        if eid in live:
+            merged.append((eid,live[eid]))
+        elif count and channel=="deepseek":
+            row = original(db,cid,eid)
+            if row and len(row["text"])<=space:
+                merged.append((eid,message(row)))
+                count -= 1
+                space -= len(row["text"])
+    if not set(live).issubset(eid for eid,_ in merged):
+        return previous
+    merged.reverse()
+    frame["recent"] = [item for _,item in merged]
+    return [eid for eid,_ in merged]
 
 
 async def enrich(work, frame, packet):
@@ -148,4 +192,5 @@ async def enrich(work, frame, packet):
         work.transport("desktop").check(db)
         ids = [m["id"] for m in packet["current"]]
         previous = [m["id"] for m in packet["dialogue"]]
+        previous = add_history(db, conversation.id, frame, ids, previous)
         frame.update(select(db, conversation.id, ids, previous, hits))

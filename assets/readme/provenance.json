@@ -61,6 +61,198 @@
       "bytes": 1656606,
       "sha256": "e91026eb1c625215cb215aed61399fcd9d8a8e7c8868c33e20c3954cfc86ea8d",
       "active_homepage": true
+    },
+    {
+      "file": "2.1/west-window.png",
+      "bytes": 1461089,
+      "sha256": "d92b09ae15cf542c2845b8a79df53dbf155330e5f475aa0fc7ba0c98dc82a827",
+      "width": 2560,
+      "height": 1440,
+      "active_homepage": true,
+      "caption": "大肥鱼坐在西窗边，窗外有湖、樱花和向日葵",
+      "capture": "MC 1.21.1 · RC6 · 12/30",
+      "role": "大肥鱼",
+      "page": "README.md"
+    },
+    {
+      "file": "2.1/house.png",
+      "bytes": 3713869,
+      "sha256": "981912dc4256a38cb2b8061c855b35651ff7987d577ad7e052500ea5b4b5f6f2",
+      "width": 2560,
+      "height": 1440,
+      "active_homepage": true,
+      "caption": "东岸的主屋和临水工作室由六格廊桥相连",
+      "capture": "MC 1.21.1 · RC6 · 12/30",
+      "role": "大肥鱼",
+      "page": "README.md"
+    },
+    {
+      "file": "2.1/lamp.png",
+      "bytes": 181629,
+      "sha256": "69ba6cadcc335c085dfe7dbc34b1746ce1f1e80e6b791e662fd6d0738ec5069c",
+      "width": 854,
+      "height": 480,
+      "active_homepage": true,
+      "caption": "游戏私聊中提到灯笼和向日葵的完整问答",
+      "capture": "MC 1.21.1 · RC6 · 12/30",
+      "role": "大肥鱼",
+      "page": "README.md"
+    },
+    {
+      "file": "2.1/night.png",
+      "bytes": 433726,
+      "sha256": "da57c9dd3ff2191891407f04f0d64d55f5a06f14f19a2dc4c08f18f60f8abe0f",
+      "width": 854,
+      "height": 480,
+      "active_homepage": false,
+      "caption": "重进存档后大肥鱼仍坐在同一处，手里拿着面包",
+      "capture": "MC 1.21.1 · RC7 · 12/30",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/bridge.png",
+      "bytes": 229616,
+      "sha256": "3a20b9d150ca8bd81d822ffa02799c56e0fbe2565ffdcf2bffeca19049391048",
+      "width": 854,
+      "height": 480,
+      "active_homepage": false,
+      "caption": "第二次进档后她走上了廊桥",
+      "capture": "MC 1.21.1 · RC7 · 12/31",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/exchange.jpg",
+      "bytes": 69798,
+      "sha256": "f09c78f0c64e1c4e3c26cb7be3409d137188f692a3173045a2a8252fed1d8fc7",
+      "width": 971,
+      "height": 680,
+      "active_homepage": false,
+      "caption": "官方网页上的西窗约定和页面生成标识",
+      "capture": "DeepSeek 官网 · 12/30",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/export.jpg",
+      "bytes": 10304,
+      "sha256": "b1d3eee7c3a5297acfc7dff56463fc1c6305eb82c3073f494a62c4d2a3aebcf6",
+      "width": 724,
+      "height": 138,
+      "active_homepage": false,
+      "caption": "官方网页数据管理中的导出区域，图片没有下载地址",
+      "capture": "DeepSeek 官网 · 12/30",
+      "role": "操作界面",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/pick.png",
+      "bytes": 81560,
+      "sha256": "481fbeedbc192b674099bee9a55743fa00d52ce8092dc95c9454dfaf95681419",
+      "width": 1280,
+      "height": 815,
+      "active_homepage": false,
+      "caption": "独立测试小汐的两个官方窗口及分支范围",
+      "capture": "PCAR 2.1.0 · RC1 · 12/30",
+      "role": "小汐",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/draft.png",
+      "bytes": 102614,
+      "sha256": "55fd98041f464ef53bf3dd63fddece0c00eae694d5e6dc41dde63344b24b63cc",
+      "width": 1280,
+      "height": 815,
+      "active_homepage": false,
+      "caption": "小汐的建卡结果、原话依据与编辑入口",
+      "capture": "PCAR 2.1.0 · RC1 · 12/30",
+      "role": "小汐",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/inventory.png",
+      "bytes": 119598,
+      "sha256": "a2de751413b6df30041fbab8a2e3eae5d1529ca31636a95422f11a845c121449",
+      "width": 854,
+      "height": 480,
+      "active_homepage": false,
+      "caption": "这只女仆换装前的背包，头像上方有领带衬衫图标",
+      "capture": "MC 1.21.1 · RC6 · 12/30",
+      "role": "操作界面",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/ysm.png",
+      "bytes": 83711,
+      "sha256": "5dcb77f068f1cb7c0005ed8b150d9ce3664595970964453da39b005931fd4d0b",
+      "width": 854,
+      "height": 480,
+      "active_homepage": false,
+      "caption": "大肥鱼原作模型的选择界面及作者署名",
+      "capture": "MC 1.21.1 · RC6 · 12/30",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/pairing.png",
+      "bytes": 88828,
+      "sha256": "d141641c808028a2d7b749518b022db141e9113d57d206b7ce29012c7e0b09b3",
+      "width": 1280,
+      "height": 780,
+      "active_homepage": true,
+      "caption": "已配对的世界、女仆外观和游戏操作权限，世界尚未运行",
+      "capture": "PCAR 2.1.1 · 2026-12-31 · 工作台，配对记录的隔离副本",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md",
+      "document_sha256": "1f7d67e7271c667817124f46f8c332da543921ea01fa067064dcbe0165d34db3",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ],
+      "usage": "Later approved illustration. Not an original acceptance capture for this snapshot."
+    },
+    {
+      "file": "2.1/history.png",
+      "bytes": 770387,
+      "sha256": "fa80bcf92fadfc7899607084988864bfd736320649d56a27eeba69c0a0b11620",
+      "width": 2560,
+      "height": 1440,
+      "active_homepage": false,
+      "caption": "游戏全部记录中的官网原文，未知时间标明网页补录",
+      "capture": "MC 1.21.1 · RC7 · 12/31",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/progress.png",
+      "bytes": 239154,
+      "sha256": "76598c97aa437c87900757911fa05ba0cd3d2917eb53c32f6f50bea59c54cc3f",
+      "width": 854,
+      "height": 480,
+      "active_homepage": false,
+      "caption": "白桦林里大肥鱼回复进度，任务栏显示牛 2/2 已完成",
+      "capture": "MC 1.21.1 · RC7 · 12/31",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md"
+    },
+    {
+      "file": "2.1/return.png",
+      "bytes": 65440,
+      "sha256": "82f487f6c57a3171f1dafc00f656e71b959c9a1ab8639415c84298a84a397ff1",
+      "width": 1280,
+      "height": 780,
+      "active_homepage": true,
+      "caption": "工作台按来源和时间显示游戏私聊和工作台消息",
+      "capture": "PCAR 2.1.1 · 2026-12-31 · 工作台，交谈记录的隔离恢复副本",
+      "role": "大肥鱼",
+      "page": "docs/user/minecraft.md",
+      "document_sha256": "1f7d67e7271c667817124f46f8c332da543921ea01fa067064dcbe0165d34db3",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ],
+      "usage": "Later approved illustration. Not an original acceptance capture for this snapshot."
     }
   ],
   "generated_asset": {
@@ -124,5 +316,31 @@
     ],
     "display_width": 720,
     "purpose": "Reliable painting in both themes"
-  }
+  },
+  "experience_2_1": {
+    "captured": "2026-12-30 to 2026-12-31 UTC+08:00",
+    "presentation": "In-game captures and selected application views. AI replies by DeepSeek. Player messages sent on behalf of the author by Codex.",
+    "roles": [
+      "大肥鱼",
+      "小汐"
+    ],
+    "model_author": "ccci202",
+    "model_page": "https://ysmhub.top/models/model-1793433361353",
+    "mc_version": "1.21.1",
+    "host_commits": {
+      "RC1": "daf1f9ffaca08ec9ea35ac11929d249f4c0ae58f",
+      "RC6": "5ab73f837d3a3886a50ffc7cff574786ada02e43",
+      "RC7": "f39252da91c68d8f6585dee6d25f7f12204322ee"
+    },
+    "addon_sha256": "7390998c4caaedc288d38de3d1fc1c11bb88c4c8917262291b931e3aa44f88f3",
+    "share_image": {
+      "source": "2.1/west-window.png",
+      "use": "GitHub repository social preview only",
+      "width": 1280,
+      "height": 640,
+      "sha256": "d256164b20e2a1b36837cd7c0d94a715eed43d43b1d8ce41836dc29e46ff54cb"
+    },
+    "source_note": "Selected visible conversations. The import demo used the official ZIP v3. New promotional browser messages were transcribed with author approval after export throttling."
+  },
+  "public_revision": "Replaced historical pairing and conversation pictures with the exact reviewed 2.1.1 assets. No new acceptance claim."
 }

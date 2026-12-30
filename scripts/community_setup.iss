@@ -1,6 +1,6 @@
 #ifdef FieldTest
   #define DisplayName "PCAR 社区测试版"
-  #define ProgramFolder "PCAR Community Test"
+  #define ProgramFolder "PCAR Community Test 2.1"
 #else
   #define DisplayName "PCAR 社区版"
   #define ProgramFolder "PCAR Community"
@@ -13,7 +13,7 @@ SignedUninstaller=yes
 SignedUninstallerDir={#SignedUninstallerCache}
 #endif
 #ifdef FieldTest
-AppId={{BB15DDF3-7034-40E7-9725-2F1C97E1B988}
+AppId={{B8F598B4-A6A0-462F-9BC2-21BB18C3141B}
 #else
 AppId={{24615D1B-5CCF-4F72-AE9B-1FFB9D1D9677}
 #endif
@@ -49,7 +49,11 @@ Name: "{group}\使用说明"; Filename: "{app}\社区版.md"
 Type: files; Name: "{app}\persona_runtime\community-edition"
 
 [Registry]
+#ifdef FieldTest
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "PCAR-Community-21-Test"; Flags: uninsdeletevalue dontcreatekey; ValueType: none
+#else
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "PCAR-Community-2"; Flags: uninsdeletevalue dontcreatekey; ValueType: none
+#endif
 
 [Run]
 Filename: "{app}\PCAR.exe"; Description: "打开 {#DisplayName}"; Flags: nowait postinstall skipifsilent

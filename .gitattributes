@@ -14,6 +14,31 @@ experiments/persona_reply_n0/author-decision.json -text
 experiments/persona_reply_n0/prompts/*.prompt -text
 
 persona_runtime/import_prompt_assets/*.json -text
+persona_runtime/community_*.json text eol=lf
 
 # The offline recovery contract verifies the helper's original LF bytes.
 experiments/companion_reference.py text eol=lf
+
+# Give the add-on identical text resources across clean checkouts.
+integrations/minecraft/** text eol=lf
+
+# Preserve reviewed screenshot bytes and the public 2.1 documents on Windows.
+assets/readme/2.1/* -text
+CHANGELOG.md text eol=lf
+CONTRIBUTING.md text eol=lf
+README.md text eol=lf
+assets/readme/ATTRIBUTION.md text eol=lf
+assets/readme/provenance.json text eol=lf
+docs/HANDOFF.md text eol=lf
+docs/STATUS.md text eol=lf
+docs/index.md text eol=lf
+docs/product/build-2.1.md text eol=lf
+docs/product/readme-maintenance.md text eol=lf
+docs/product/release-and-announcements.md text eol=lf
+docs/product/release-version-index.md text eol=lf
+docs/product/roadmap.md text eol=lf
+docs/public/announcements.json text eol=lf
+docs/user/getting-started.md text eol=lf
+docs/user/minecraft.md text eol=lf
+docs/user/社区版.md text eol=lf
+source-delivery.json text eol=lf

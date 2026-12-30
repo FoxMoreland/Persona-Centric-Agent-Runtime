@@ -8,7 +8,7 @@ import json
 
 from .archive import encoded, fingerprint
 from .character_selector_protocol import SYSTEM_V2, parse_output
-from .dialogue_context import FIELDS, require
+from .dialogue_context import FIELDS, require, _authorities
 from .models import RuntimeErrorBase
 
 VERSION = 'communication-spec-v2'
@@ -45,43 +45,6 @@ needed须有blocking；sufficient/unknown不能含blocking，conflict允许。�
 def _expression(evidence):
     return next((s for s in evidence.document()['sources']
                  if s['id'] == 'profile:expression' and s['authority'] == 'accepted_profile'), None)
-
-
-def _authorities(source, quote):
-    """Resolve native reference containers by the quoted body, never its outer label.
-
-    The reference serializer groups accepted user members and assistant replies.
-    A source-bound JSON container is data, not an authority upgrade for replies.
-    """
-    if source.get('kind') != 'reference':
-        return [source['authority']]
-    text = source['text']; start = text.find('{')
-    require(start >= 0)
-    document = json.loads(text[start:])
-    require(type(document) is dict and type(document.get('turns')) is list)
-    matches = []
-    for turn in document['turns']:
-        require(type(turn) is dict)
-        for name, authority in (('members','user'),('replies','assistant'),('anchor',None),('before',None),
-                                ('after',None),('latest',None),('messages',None)):
-            rows = turn.get(name, [])
-            if name=='anchor' and isinstance(rows,dict):
-                rows=[rows]
-            require(type(rows) is list)
-            for row in rows:
-                require(type(row) is dict and type(row.get('text')) is str)
-                speaker=row.get('role',authority)
-                if speaker=='persona':
-                    speaker='assistant'
-                require(speaker in ('user','assistant') and (authority is None or speaker==authority))
-                count = row['text'].count(quote)
-                if count == 0:
-                    # The aggregate source stores JSON strings: a valid literal
-                    # span can contain the serializer's escaping of quotes/newlines.
-                    count = json.dumps(row['text'], ensure_ascii=False)[1:-1].count(quote)
-                matches.extend([speaker] * count)
-    require(len(matches) == 1)
-    return matches
 
 
 def _bindings(evidence, frame):

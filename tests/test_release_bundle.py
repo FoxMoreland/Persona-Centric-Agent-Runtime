@@ -45,6 +45,68 @@ class ReleaseBundleTests(unittest.TestCase):
                 if path and "://" not in path:
                     self.assertIn(path, manifest["files"])
 
+    def test_guide_and_addon_ship_with_the_revisioned_sources(self):
+        import hashlib
+        import json
+        import posixpath
+        import re
+        from zipfile import ZipFile
+        from scripts.build_desktop_bundle import MINECRAFT_SOURCES
+        from persona_runtime.community_launch import VERSION
+
+        target = self.root / "game.zip"
+        build(target, profile="scene-desktop", source_revision="a" * 40)
+        with ZipFile(target) as kit:
+            manifest = json.loads(kit.read("desktop-kit.json"))
+            names = set(kit.namelist())
+            config = json.loads(kit.read("source-delivery.json"))
+            release = config["community_build"]
+            self.assertEqual(release["release"], VERSION)
+            self.assertEqual(config["public_release_tags"]["windows"], "pcar-v" + VERSION)
+            self.assertEqual(config["release_tag"], "pcar-v" + VERSION)
+            self.assertEqual(config["schema_version"], manifest["schema_version"])
+            self.assertEqual(json.loads(kit.read("docs/public/announcements.json"))["entries"][0]["id"],
+                             release["announcement"])
+            self.assertIn("/blob/pcar-v" + VERSION + "/docs/user/minecraft.md",
+                          kit.read("docs/user/社区版.md").decode())
+            self.assertIn(release["builder"], names)
+            self.assertIn(release["minecraft_builder"], names)
+            self.assertIn("integrations/minecraft/src/main/resources/META-INF/neoforge.mods.toml", names)
+            self.assertEqual({n for n in names if n.startswith("integrations/minecraft/")}, set(MINECRAFT_SOURCES))
+            self.assertFalse(any(n.lower().endswith((".ysm", ".jar", ".db", ".sqlite", ".sqlite3", ".key"))
+                                 or "/saves/" in n or "/build/" in n for n in names))
+            for origin in ("README.md", "docs/user/minecraft.md", "docs/product/build-2.1.md",
+                           "integrations/minecraft/README.md", "assets/readme/ATTRIBUTION.md"):
+                text = kit.read(origin).decode()
+                for url in re.findall(r"\]\(([^)]+)\)", text):
+                    local = url.partition("#")[0]
+                    if local and "://" not in local:
+                        self.assertIn(posixpath.normpath(posixpath.join(posixpath.dirname(origin), local)), names)
+            album = json.loads(kit.read("assets/readme/provenance.json"))["files"]
+            photos = [i for i in album if i["file"].startswith("2.1/")]
+            self.assertEqual(len(photos), 15)
+            for image in photos:
+                path = "assets/readme/" + image["file"]
+                self.assertEqual(hashlib.sha256(kit.read(path)).hexdigest(), image["sha256"])
+                self.assertEqual(manifest["files"][path]["sha256"], image["sha256"])
+
+    def test_trimmed_kit_can_resolve_speakers_without_experimental_modules(self):
+        import subprocess
+        import sys
+        from zipfile import ZipFile
+        target = self.root / "minimal.zip"
+        build(target, profile="scene-desktop", source_revision="b" * 40)
+        with ZipFile(target) as kit:
+            self.assertNotIn("persona_runtime/communication_consumption.py", kit.namelist())
+            kit.extractall(self.root / "isolated")
+        check = (
+            "import sys; sys.path.insert(0,sys.argv[1]);"
+            "from persona_runtime.dialogue_context import _authorities;"
+            "assert _authorities({'kind':'current','authority':'user'},'42') == ['user']"
+        )
+        subprocess.run([sys.executable, "-I", "-B", "-c", check, str(self.root / "isolated")],
+                       cwd=self.root / "isolated", check=True)
+
     def test_candidate_binds_the_tree_and_includes_the_desktop_evidence_tool(self):
         import json
         from zipfile import ZipFile

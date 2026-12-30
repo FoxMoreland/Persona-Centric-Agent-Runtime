@@ -1,6 +1,6 @@
 # 一起建设超级大肥鱼
 
-当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/b5fe0dfbb3ebca3c8d577cd733dc9c5c13d174fb)，配置结构 4、SQLite 结构 39。 [开发基线与历史冻结清单](docs/development-baseline.md)
+Windows 2.1.0 与车万女仆联动附属在同一份[发行源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.1.0)里。反馈问题请注明 Windows、PCAR、游戏和模组版本。做开发时从最新的 `main` 新建分支，先核对[项目状态](docs/STATUS.md)与[交接记录](docs/HANDOFF.md)。
 
 PCAR 希望为数字人格提供持续的身份、自然的交流、自主的日常与长期成长空间。“超级大肥鱼”是这条路线对社区的邀请，运行时也面向其他人格。欢迎从一个具体问题参与。
 
@@ -8,6 +8,8 @@ PCAR 希望为数字人格提供持续的身份、自然的交流、自主的日
 
 | 你想贡献什么 | 第一步 |
 | --- | --- |
+| 车万女仆联动 | 阅读[操作图解](docs/user/minecraft.md)与[构建步骤](integrations/minecraft/README.md)，用测试存档说明请求、实体动作和进度变化 |
+| DeepSeek 导入 | 用自造的简短数据说明分支、范围和预期新增条数，保留你自己的真实 ZIP |
 | 对话体验 | 提交一段可公开的人工场景：人物设定、期待的反应、实际出戏点及使用版本 |
 | 记忆与连续性 | 描述应该记住、修订或找回的信息，以及前后对话和复现步骤 |
 | 文档与使用体验 | 指出安装或操作中卡住的步骤，附版本、公开错误信息与建议 |
@@ -18,6 +20,8 @@ PCAR 希望为数字人格提供持续的身份、自然的交流、自主的日
 | 长期运行研究 | 分析休眠、恢复、消息积压、调用开销与未完成事务的接续 |
 
 在 [Issues](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues)描述问题或建议。较大的结构改动先说明目标、涉及位置和验证方法，便于与当前开发安排衔接。
+
+### 旧版测试记录
 
 截至 2026-11-19，v0.2 已纳入获审人物的场景发言与逐条呈现。v0.4 Windows 工作台支持[私聊历史接续](docs/user/历史聊天接续.md)。欢迎使用可公开的双人 Markdown 复现导入、引用或接续中的问题，并注明工作台版本。语言材料沿用作者批准的版本和用途。[场景发言接入](docs/expression/E.N6-场景发言接入与回退.md) · [模型输入写作总则](docs/模型输入与提示词写作总则.md)
 

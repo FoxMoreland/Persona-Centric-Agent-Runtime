@@ -1,0 +1,342 @@
+<style>
+#archiveDialog{box-sizing:border-box;background:#fffcf7;color:#322d27;width:min(740px,96vw);max-height:94dvh;padding:0;border:1px solid #e5d9cc;border-radius:22px;box-shadow:0 18px 80px #291a1338;overscroll-behavior:contain;line-height:1.65;--dline:#e9dfd4;--dgreen:#32604f}
+#archiveDialog::backdrop{background:#231d1861}
+#archiveDialog *{box-sizing:border-box}#archiveDialog [hidden]{display:none!important}
+#archiveDialog h2,#archiveDialog h3,#archiveDialog p{margin:0}
+#archiveDialog p,#archiveDialog label,#archiveDialog small{font-size:14px;line-height:1.65}
+#archiveDialog h2{font-size:20px}#archiveDialog h3{font-size:16px;font-weight:650}
+#archiveDialog small{display:block;color:#716457}
+#archiveDialog button{cursor:pointer;color:inherit;background:#f3ece3;border:1px solid transparent;border-radius:9px;padding:7px 13px;font:inherit;font-size:14px;width:auto;margin:0}
+#archiveDialog button:disabled{cursor:wait;opacity:.55}
+#archiveDialog button:hover{border-color:#b79779}
+#archiveDialog .dprimary{background:#32604f;color:white}
+#archiveDialog input:not([type=checkbox]),#archiveDialog select,#archiveDialog textarea{display:block;margin:4px 0;width:100%;padding:9px 12px;border-radius:9px;background:#fff;border:1px solid #dfd3c6;font:inherit;color:inherit;max-height:none}
+#archiveDialog input[type=checkbox]{width:16px;min-width:16px;flex:0 0 16px;height:16px;margin:3px 0 0;accent-color:var(--dgreen)}
+#archiveDialog input[type=number]{width:112px;max-width:100%}
+#archiveDialog .dbody{padding:20px 25px;overflow-wrap:anywhere}
+#archiveDialog .dblock,#archiveDialog .dsection{display:grid;gap:13px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#archiveDialog .dsection{border-bottom:1px solid var(--dline);padding:0 0 18px;margin:0 0 17px}
+#archiveDialog .dhead{position:sticky;top:0;background:#fffcf7;z-index:2;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--dline);padding:15px 25px}
+#archiveDialog .drow{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+#archiveDialog .dsplit{display:flex;align-items:flex-start;gap:10px}
+#archiveDialog .drow label{max-width:100%}
+#archiveDialog .drow label:last-child{min-width:100px;flex:1}
+#archiveDialog .dsplit span{min-width:0;flex:1}
+#archiveDialog .drow small{margin-right:auto}
+#archiveDialog .dlist{display:grid;max-height:min(36vh,390px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#archiveDialog .ditem{border-top:1px solid var(--dline);padding:10px 2px;min-width:0}
+#archiveDialog .ditem>label{cursor:pointer;margin:0}
+#archiveDialog .ditem .dextras{margin:10px 0 5px 26px}
+#archiveDialog .dnotice{padding:13px 15px;background:#eaf1eb;color:#295741;border-radius:12px}
+#archiveDialog .dwarning{padding:11px 14px;background:#fff0dd;border-radius:10px;color:#81411c}
+#archiveDialog .dtext{white-space:pre-wrap;max-height:205px;overflow:auto;overflow-wrap:anywhere}
+#archiveDialog .dfoot{position:sticky;bottom:0;padding:10px 25px;background:#fffcf7;border-top:1px solid var(--dline);color:#81351c;font-size:14px}
+#archiveDialog .dfoot:empty{display:none}
+#archiveDialog .dtag{font-size:12px;color:var(--dgreen);font-weight:bold;letter-spacing:.05em}
+#archiveDialog .dsource{border-left:2px solid #c9a982;padding-left:12px;margin-top:7px}
+#archiveDialog summary{cursor:pointer;font-size:14px;color:#85452b}
+#archiveDialog .drefs{font-size:13px}
+@media(max-width:530px){#archiveDialog .dbody{padding:16px}#archiveDialog .dhead{padding:12px 16px}#archiveDialog .drow label{flex:1}#archiveDialog .dextras{margin-left:0!important}}
+</style>
+<dialog id="archiveDialog" aria-labelledby="archiveTitle">
+  <div class="dhead"><h2 id="archiveTitle">从 DeepSeek 接着聊</h2><button id="archiveClose" type="button">关闭</button></div>
+  <div class="dbody">
+    <div id="dstart" class="dblock">
+      <div class="dnotice" id="dintro"></div>
+      <div id="dpast" class="dblock" hidden></div>
+      <p>在 DeepSeek 点头像，打开「系统设置 → 数据管理 → 导出所有历史对话」。用同一账号在 App 聊过的内容也请在导出后核对。保留原 ZIP，无需解压。</p>
+      <label>选择官方导出的 ZIP 文件<input id="dfile" type="file" accept=".zip,application/zip"></label>
+      <small>文件仅在本机临时读取。选择同一位伴侣的窗口，稍后再决定哪些内容交给模型。</small>
+    </div>
+    <div id="dselect" class="dblock" hidden>
+      <label>资料来源<input id="dsource" list="dsources" maxlength="64" value="我的 DeepSeek"></label>
+      <datalist id="dsources"></datalist>
+      <small>同一账号再次导入时沿用原来的来源名。另一个账号请另取名字。</small>
+      <div><input type="search" id="dfilter" placeholder="按对话标题查找" aria-label="按对话标题查找"><small id="dcount"></small></div>
+      <div id="dlist" class="dlist"></div>
+      <div class="drow"><button id="dback">重选文件</button><button class="dprimary" id="dnext">预览所选对话</button></div>
+    </div>
+    <div id="dpreview" class="dblock" hidden>
+      <div id="dsummary" class="dnotice"></div>
+      <div id="dsummaryRows"></div>
+      <div class="drow"><button id="dedit">修改选择</button><button id="ddiff" hidden>按所选方式重新核对</button></div>
+      <div class="drow"><h3>新增原话</h3><small id="dwhere"></small><button id="dprev">上一页</button><button id="dmore">下一页</button></div>
+      <div class="dlist" id="dlines"></div>
+      <small>保留双方原话和窗口来源。思考过程、附件与未完成的回复会跳过。时间缺失时保留原来的前后顺序。历史指令不会触发新行动。</small>
+      <div id="dconsentBlock" class="dblock">
+        <p class="dnotice" id="dcost"></p>
+        <label class="dsplit"><input type="checkbox" id="dok"><span id="dpermission"></span></label>
+        <div class="drow"><button id="dmanual">我自己填写人设</button><button id="dgo" class="dprimary"></button></div>
+      </div>
+    </div>
+    <div id="dresult" class="dblock" hidden>
+      <p id="dresultText" class="dnotice"></p>
+      <div id="dreview" class="dblock"></div>
+      <div class="drow"><button id="ddone" class="dprimary">完成</button><button id="dcompare" hidden>看看人设有哪些变化</button></div>
+    </div>
+    <div id="dchanges" class="dblock" hidden>
+      <h3>对照已有的人设</h3><p class="dtext" id="dexisting"></p>
+      <div id="dchangesList" class="dblock"></div>
+      <div class="drow"><button id="dretain">全部保留原设定</button><button id="dapply" class="dprimary">采纳所选变化</button></div>
+    </div>
+    <div id="dworking" class="dblock" hidden><h3 id="dworkLabel"></h3><small id="dparts"></small><button id="dstop">处理完当前一段后暂停</button></div>
+  </div>
+  <div role="status" id="dstatus" class="dfoot"></div>
+</dialog>
+<script>
+(()=>{
+  const d=id=>document.getElementById(id), dialog=d('archiveDialog'),first=!!d('form');
+  const txt=(id,t)=>{d(id).textContent=t}, hide=(id,v)=>{d(id).hidden=v};
+  const make=(tag,body="",cls="")=>{const el=document.createElement(tag);el.textContent=body;if(cls)el.className=cls;return el};
+  const line=(node,parent)=>{parent.append(node);return node};
+  const error=(msg)=>txt("dstatus",msg);
+  const errors={
+    invalid_deepseek_export:"请选 DeepSeek 官方导出的完整 ZIP v3。文件损坏或版本不匹配时请重新导出。",
+    export_size:"请选择 256 MB 以内的导出包。",select_export_windows:"请选择同一位伴侣的对话。一次最多 500 个窗口。",
+    invalid_source_name:"请填写这份资料的来源名。",invalid_export_range:"请检查起止行和排除项，行号从 1 开始。",
+    selection_too_large:"所选记录较大，请分几次选择。",select_export_branch:"请为每个窗口选择一条分支。",
+    no_importable_messages:"所选范围内没有可导入的原话。",export_preview_changed:"记录已有变化，请返回重新预览。",
+    card_busy:"这份资料正在处理，请稍候。",card_call_unconfirmed:"本次调用未收到结果，服务可能已经计费。已完成的分段保留在当前窗口，继续前请核对。",
+    model_consent_required:"请核对接收方和资料范围，并勾选同意。",missing_model_key:"请先在初始设置里填入正文 API Key。",
+    card_selection_large:"本次分析超出可处理范围。请缩小分析范围，剩下的记录可以稍后追加。",
+    card_service_rejected:"服务未接受建卡请求。请核对密钥、模型与 JSON 输出支持。也可以自己填写人设。",
+    system_proxy_required:"请检查 Windows 系统代理。",export_expired:"预览已关闭或过期，请重新选择文件。",
+    card_format:"建卡结果缺少必要字段。可手动建卡或另行确认后重试。",invalid_model_json:"没能读出人设草稿，请核对服务是否支持 JSON。",
+    settings_changed:"人物或模型设置已变化，请重新打开。",models_busy:"请等当前回复送达后再继续。",
+    edit_suggestion_manually:"原文没有唯一对应的位置，请改为追加，或在人物管理里手动修改。",
+    card_cancelled:"已停在上一个完成的片段，可以接着处理。",invalid_provider_url:"请核对正文服务地址。"
+  };
+  let dataTicket, windows=[], plan=null, sources={}, selected=new Map(), readAt=0, batch=null, comparison=null, timer, working=false;
+  async function request(method,body={},file=false){
+    const r=await fetch("/intake/"+method,{method:"POST",credentials:"omit",redirect:"error",cache:"no-store",
+      headers:{Authorization:"Bearer "+token,"Content-Type":file?"application/zip":"application/json"},
+      body:file?body:JSON.stringify({ticket:dataTicket,...body})});
+    const data=await r.json();if(!r.ok)throw Error(data.error);return data
+  }
+  function show(name){
+    for(const group of ["start","select","preview","result","changes","working"])hide("d"+group,group!==name);
+    dialog.scrollTop=0;error("")
+  }
+  const safe=fn=>async e=>{try{error("");await fn(e)}catch(x){error(errors[x.message]||"操作未完成。请核对所选文件、资料范围和连接状态。")}};
+  const sourceInfo=async()=>{
+    if(first)return;
+    sources=await request("sources");const past=d("dpast");past.replaceChildren();d("dsources").replaceChildren();
+    const labels=[...new Set(sources.windows.map(w=>w.label))];
+    for(const name of labels)d("dsources").append(new Option(name,name));
+    if(labels.length)d("dsource").value=labels[0];
+    hide("dpast",!labels.length);
+    if(!labels.length)return;
+    past.append(make("h3","已接续的窗口"));
+    if(sources.batches?.length){
+      const review=line(make("div","","drow"),past);
+      const which=line(make("select"),review);which.setAttribute("aria-label","按导入时间核对人设");
+      for(const b of sources.batches)which.append(new Option(b.label+" · "+new Date(b.created).toLocaleString()+" · "+b.total+" 条",b.id));
+      const openReview=line(make("button","用这次导入核对人设"),review);
+      openReview.onclick=()=>{batch=which.value;d("dcompare").click()}
+    }
+    const list=line(make("div","","dlist"),past);
+    for(const w of sources.windows){
+      const row=line(make("div","","ditem"),list);
+      row.append(make("strong",w.title),make("small",w.label+" · "+(w.enabled?w.readable+" 条原话":"已停用")));
+      if(w.enabled){
+        const b=line(make("button","停止使用这段历史"),row);
+        b.onclick=safe(async()=>{
+          if(!confirm("停止使用这段原话和关联回忆？已保存的人设与后来的交谈保留。"))return;
+          const v=await request("revoke",{window:w.id});await sourceInfo();await latest();
+          error(v.versions.length?"已停止使用。人设中有采纳过的关联内容，可到「人物与版本」核对。":"已停止使用这段历史。")
+        })
+      }
+    }
+  };
+  function summary(){
+    txt("dcount","共 "+windows.length+" 个窗口，已选 "+selected.size+" 个 · 可在所选窗口下展开分支和范围");
+    d("dnext").disabled=!selected.size||[...selected.values()].some(w=>!w.ready)
+  }
+  function choose(item,entry,flag){
+    const box=make("div","","dextras");entry.append(box);
+    flag.onchange=safe(async()=>{
+      box.replaceChildren();
+      if(!flag.checked){selected.delete(item.id);summary();return}
+      const pick={id:item.id,ready:false};selected.set(item.id,pick);summary();
+      const data=await request("branches",{id:item.id});
+      if(selected.get(item.id)!==pick)return;
+      const exp=line(make("details"),box);
+      exp.append(make("summary",data.branches.length+" 条分支 · 选择范围"));
+      const sel=pick.branch=line(make("select"),exp);sel.setAttribute("aria-label","保留的分支");
+      if(!data.current)sel.append(new Option("选择分支",""));
+      for(const o of data.branches)sel.append(new Option((o.id===data.current?"当前 · ":"")+(o.date?o.date.slice(0,10)+" · ":"")+o.end+"　#"+o.id,o.id));
+      sel.value=data.current||"";exp.open=data.branches.length>1||!data.current;
+      const ranges=line(make("div","","drow"),exp);
+      for(const [k,n,v] of [["start","开始行","1"],["end","结束行","最后"],["exclude","排除行","例 3, 5, 8"]]){
+        const l=line(make("label",n),ranges),f=pick[k]=line(make("input"),l);
+        f.type=k==="exclude"?"text":"number";f.min="1";f.placeholder=v
+      }
+      pick.ready=true;summary()
+    })
+  }
+  function listWindows(){
+    selected.clear();d("dfilter").value="";
+    const list=d("dlist");list.replaceChildren();
+    for(const row of windows){
+      const el=line(make("div","","ditem"),list);
+      const l=line(make("label","","dsplit"),el),c=line(make("input"),l);c.type="checkbox";
+      const body=line(make("span",row.title),l);
+      body.append(make("small",(row.updated?new Date(row.updated).toLocaleDateString():"时间未知")+" · "+(row.count??"—")+" 条"));
+      choose(row,el,c)
+    }
+    summary()
+  }
+  d("dfilter").oninput=()=>{const q=d("dfilter").value.trim().toLowerCase();
+    Array.from(d("dlist").children).forEach((row,i)=>row.hidden=!windows[i].title.toLowerCase().includes(q))};
+  d("dfile").onchange=safe(async()=>{
+    const file=d("dfile").files[0];if(!file)return;
+    d("dfile").value="";error("正在本机读取目录…");
+    const data=await request("upload",file,true);
+    dataTicket=data.ticket;windows=data.windows;listWindows();show("select")
+  });
+  function drawLines(list,rows){
+    list.replaceChildren();
+    for(const m of rows){
+      const part=line(make("div","","ditem"),list);
+      part.append(make("small","#"+m.id+" · "+(m.role==="user"?"我":"伴侣")+" · "+m.window+"　"+(m.time?new Date(m.time).toLocaleString():"时间未知")),make("p",m.text,"dtext"))
+    }
+  }
+  async function previewLines(start){
+    const v=await request("page",{plan:plan.plan,start});readAt=start;drawLines(d("dlines"),v.rows);
+    txt("dwhere",plan.new?(start+1)+"–"+(start+v.rows.length)+" / "+plan.new:"没有新增");
+    hide("dprev",!start);hide("dmore",start+v.rows.length>=plan.new);d("dlines").scrollTop=0
+  }
+  d("dprev").onclick=safe(()=>previewLines(Math.max(0,readAt-12)));
+  d("dmore").onclick=safe(()=>previewLines(readAt+12));
+  d("dback").onclick=()=>show("start");d("dedit").onclick=()=>show("select");
+  const preview=async(decisions={})=>{
+    const choices=[...selected.values()].map(p=>({id:p.id,branch:p.branch.value||null,
+      start:Number(p.start.value||1),end:p.end.value?Number(p.end.value):undefined,
+      exclude:p.exclude.value.trim()?p.exclude.value.trim().split(/[,，\s]+/).map(Number):[]}));
+    plan=await request("preview",{source:d("dsource").value.trim(),choices,decisions});
+    txt("dsummary","新增 "+plan.new+" 条　已有 "+plan.duplicates+" 条　排除 "+plan.excluded+" 条　跳过 "+plan.skipped+" 条　忽略非正文片段 "+plan.fragments+" 个");
+    const list=d("dsummaryRows");list.replaceChildren();
+    for(const w of plan.windows){
+      let item=line(make("div","","ditem"),list);
+      item.append(make("strong",w.title),make("small",w.archived?"此前已停用":("分支 #"+w.branch+" · 新增 "+w.new+" · 已有 "+w.duplicates+" · 将替换 "+w.retire)));
+      if(w.conflicts){
+        const area=line(make("div","","dwarning"),item);
+        area.append(make("b",w.conflicts+" 处差异，核对后再继续"));
+        for(const c of w.examples) area.append(make("p","原记录　"+c.old),make("p","新导出　"+c.new));
+        const sel=line(make("select"),area);sel.dataset.window=w.id;
+        sel.append(new Option("选择处理方式",""),new Option("保留原记录，本次略过这个窗口","keep"),new Option("采用所选分支，撤下被替换的旧内容","replace"));
+        sel.value=w.choice;sel.onchange=()=>hide("dconsentBlock",true)
+      }
+    }
+    hide("ddiff",!plan.conflicts);d("dok").checked=false;hide("dconsentBlock",!plan.ready||!plan.new);
+    hide("dmanual",!first);txt("dgo",first?"生成可编辑的人设":"确认追加");
+    const v=first?providerValues():{model:sources.model,base_url:sources.base};
+    txt("dcost",first?("分析 "+plan.characters+" 字 · "+v.model+" · "+v.base_url+"。按服务计费，长记录分段整理。"):
+      ("只在本机补入新经历，当前人设保留。以后聊天使用 "+v.model+" · "+v.base_url+"。"));
+    txt("dpermission", first?"同意把预览中的对话交给所选服务整理人设。":"同意在当前人物的交谈和回忆中使用新增原话。");
+    show("preview");await previewLines(0)
+  };
+  d("dnext").onclick=safe(()=>preview());
+  d("ddiff").onclick=safe(()=>preview(Object.fromEntries([...d("dsummaryRows").querySelectorAll("select")].map(el=>[el.dataset.window,el.value]))));
+  const run=async(label,fn,back)=>{
+    show("working");working=true;d("archiveClose").disabled=true;txt("dworkLabel",label);txt("dparts","正在准备…");
+    timer=setInterval(async()=>{try{const s=await request("progress");txt("dparts","已完成 "+s.done+" / "+s.parts+" 段 · "+s.usage.reduce((n,a)=>n+(a.total_tokens||0),0)+" tokens")}catch{}},1100);
+    try{return await fn()}catch(e){show(back);throw e}finally{clearInterval(timer);working=false;d("archiveClose").disabled=false}
+  };
+  d("dstop").onclick=safe(async()=>{await request("cancel");txt("dworkLabel","正在保存已完成的部分…")});
+  function finishFirst(draft){
+    window.importSelection={ticket:dataTicket,plan:plan.plan};
+    if(draft){d("name").value=draft.name;d("character").value=draft.character}
+    d("importInfo").replaceChildren(make("strong","已选 "+plan.windows.length+" 个窗口 · "+plan.new+" 条原话"));
+    d("importInfo").append(make("small","可以继续修改人设。点「保存并打开工作台」才会建立人物和交谈。"));
+    if(draft?.sources?.length){
+      const ref=line(make("details"),d("importInfo"));
+      ref.append(make("summary","回看建卡时的原话"));
+      ref.ontoggle=safe(async()=>{
+        if(!ref.open||ref.childElementCount>1)return;
+        const list=line(make("div"),ref);
+        for(const n of draft.sources.slice(0,20)){
+          const r=await request("page",{plan:plan.plan,start:n-1,count:1});
+          const x=r.rows[0];
+          if(x)list.append(make("small","#"+n+" · "+x.window),make("p",x.text))
+        }
+      })
+    }
+    if(draft?.questions?.length){
+      d("importInfo").append(make("strong","还有几件事可以自己定"));
+      for(const q of draft.questions)d("importInfo").append(make("p",q))
+    }
+    hide("importBox",false);dialog.close();d("name").focus()
+  }
+  d("dmanual").onclick=()=>finishFirst(null);
+  d("dgo").onclick=safe(async()=>{
+    if(!d("dok").checked)throw Error("model_consent_required");
+    if(first){
+      const v=providerValues();
+      const r=await run("整理你们的故事",()=>request("create",{plan:plan.plan,key:v.key,base_url:v.base_url,model:v.model,consent:true}),"preview");
+      const area=d("dreview");area.replaceChildren(make("h3",r.name),make("p",r.character,"dtext"));
+      if(r.sources?.length){area.append(make("small","原话依据　"+r.sources.map(n=>"#"+n).join("、")))}
+      for(const question of r.questions)area.append(make("p",question,"subtle"));
+      show("result");txt("dresultText","人设草稿已生成。下一步可以编辑或改写。"+(r.report?.usage?.length?"本次请求 "+r.report.usage.length+" 次，共记录 "+r.report.usage.reduce((n,u)=>n+(u.total_tokens||0),0)+" tokens。":""));
+      txt("ddone","带回人物页编辑");d("ddone").onclick=()=>finishFirst(r)
+    }else{
+      d("dgo").disabled=true;
+      try{
+        const v=await request("commit",{plan:plan.plan,consent:true,revision:sources.revision});batch=v.batch;
+        show("result");txt("dresultText","已补入 "+v.added+" 条原话，原有的人设保留。");d("dreview").replaceChildren();
+        txt("ddone","回到交谈");d("ddone").onclick=()=>dialog.close();hide("dcompare",!v.added);
+        await latest()
+      }finally{d("dgo").disabled=false}
+    }
+  });
+  d("dcompare").onclick=safe(async()=>{
+    const m=await request("material",{batch});
+    if(!confirm("将当前人设和本次导入的 "+m.lines.length+" 条原话交给 "+sources.model+"（"+sources.base+"）整理变化建议？按服务计费。"))return;
+    const v=comparison=await run("对照近期变化",()=>request("changes",{batch,consent:true,revision:sources.revision}),d("dstart").hidden?"result":"start");
+    txt("dexisting",v.base.character);
+    const list=d("dchangesList");list.replaceChildren();
+    if(!v.suggestions.length)list.append(make("p","这次没有需要调整的地方。"));
+    hide("dapply",!v.suggestions.length);
+    for(const [i,s] of v.suggestions.entries()){
+      const group=line(make("section","","dblock"),list);
+      const sel=line(make("label","","dsplit"),group);
+      const pick=line(make("input"),sel);pick.type="checkbox";pick.dataset.index=i;
+      sel.append(make("span",s.before?"替换　"+s.before:"补充到文末"));
+      if(s.before&&v.base.character.split(s.before).length!==2){
+        pick.dataset.append="1";group.append(make("small","原设定中没有唯一的对应位置。勾选后将补充到文末。"))
+      }
+      const area=line(make("textarea"),group);area.rows=3;area.value=s.after;
+      if(s.sources.length){
+        const det=line(make("details","","drefs"),group);det.append(make("summary","查看原话依据"));
+        drawLines(line(make("div","","dsource"),det),s.sources.map(n=>m.lines[n-1]).filter(Boolean))
+      }
+    }
+    show("changes")
+  });
+  d("dapply").onclick=safe(async()=>{
+    const selected=[...d("dchangesList").querySelectorAll("input:checked")].map(p=>({index:+p.dataset.index,append:!!p.dataset.append,after:p.closest("section").querySelector("textarea").value}));
+    if(!selected.length){error("勾选你想留下的变化，或者保留原设定。");return}
+    await request("adopt",{key:comparison.key,selected});dialog.close();await latest();note("已采纳选中的人设变化。")
+  });
+  d("dretain").onclick=()=>dialog.close();
+  dialog.oncancel=e=>{if(working)e.preventDefault()};
+  d("archiveClose").onclick=()=>dialog.close();
+  dialog.onclose=()=>{if(!first||!window.importSelection)request("clear").catch(()=>{})};
+  const open=safe(async()=>{
+    if(first&&window.importSelection){
+      if(!confirm("重新选择会清除本次导入选择，已填写的人设保留。"))return;
+      d("forgetArchive").click()
+    }
+    if(!first&&settings.open)settings.close();
+    comparison=null;batch=null;
+    dialog.showModal();show("start");await sourceInfo();
+    txt("dintro",first?"选择属于同一位伴侣的聊天记录，生成一张可以自己改的人设卡。":"把后来聊过的事带给 "+info.name+"。已导入的原话会跳过，你也可以单独看看人设有哪些变化。")
+  });
+  if(first){
+    d("bringArchive").onclick=open;
+    d("forgetArchive").onclick=()=>{window.importSelection=null;hide("importBox",true);request("clear").catch(()=>{})}
+  }else{
+    const entry=make("button","从 DeepSeek 追加经历");entry.id="bringArchive";entry.onclick=open;d("archiveLinks").append(entry);
+  }
+})();
+</script>

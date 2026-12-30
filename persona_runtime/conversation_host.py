@@ -9,7 +9,11 @@ from .owner_timeline import read_pair
 
 
 def document():
-    return (Path(__file__).with_name("workbench_web") / "conversation.html").read_text(encoding="utf8")
+    root = Path(__file__).with_name("workbench_web")
+    page = (root / "conversation.html").read_text(encoding="utf8")
+    from .companion_intake import panel
+    page = page.replace("<!-- companion -->", (root / "companion_panel.html").read_text(encoding="utf8"))
+    return page.replace("<!-- intake -->", panel())
 
 
 class Desktop:
@@ -24,6 +28,7 @@ class Desktop:
         self.startup = None
         self.announcements = None
         self.expirations = {}
+        self.pairing = None
         self._recover()
 
     def _recover(self, publication=None):
@@ -128,7 +133,8 @@ class Desktop:
             "model": self.work.config.load()["model"]["name"],
             "live": bool(self.work.pair.get("live")),
             "response": (batch[1] or batch[0]) if batch else None,
-            "world": {k: game.get(k) for k in ("state", "active", "epoch", "commission", "current")},
+            "world": {k: game.get(k) for k in ("state", "active", "epoch", "commission", "current", "motion")},
+            "paired": bool(self.pairing and self.pairing.selected),
             "search": index.health if index else {"state": "unavailable"},
             "startup": self.startup.enabled() if self.startup else None,
         }
@@ -148,7 +154,8 @@ class Desktop:
             from .config import atomic_json
 
             self.client.check_read()
-            path = self.work.store.paths.home / "runtime/announcement-2.0.0.json"
+            from .community_launch import VERSION
+            path = self.work.store.paths.home / "runtime" / ("announcement-" + VERSION + ".json")
             if method == "read_announcement":
                 atomic_json(path, {"read": True})
                 return {"read": True}
@@ -156,6 +163,18 @@ class Desktop:
                 "unread": not path.exists(),
                 "entries": json.loads(self.announcements.read_bytes())["entries"],
             }
+        if method.startswith("pair_") and self.pairing:
+            return self.pairing.rpc(method, args)
+        if method in ("card", "save_card"):
+            from .companion_identity import current, revise
+
+            if method == "card":
+                return current(self.work, **args)
+            require(set(args) <= {"name", "character", "owner", "revision", "restore"}, "invalid_fields")
+            result = revise(self.work, **args)
+            if self.pairing and self.world:
+                self.pairing._publish()
+            return result
         if method in ("models", "save_models"):
             from .community_models import change_settings, describe
 

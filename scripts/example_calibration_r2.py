@@ -5,6 +5,7 @@ from contextlib import contextmanager,ExitStack
 from copy import deepcopy
 import ipaddress
 import json
+import os
 from pathlib import Path
 import re
 import socket
@@ -51,7 +52,13 @@ def offline():
         stack.enter_context(patch('socket.socket.connect_ex',lambda s,a:network(connect_ex,s,a)))
         stack.enter_context(patch('httpx.Client.send',deny_http));stack.enter_context(patch('httpx.AsyncClient.send',deny_async_http))
         stack.enter_context(patch.object(ChatCompletionsClient,'complete',deny_client))
-        stack.enter_context(patch.dict('os.environ',{'HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','PYTHONDONTWRITEBYTECODE':'1'}))
+        # Restoring all of os.environ removes unrelated empty Git values on Windows.
+        for key in ('HF_HUB_OFFLINE','TRANSFORMERS_OFFLINE','PYTHONDONTWRITEBYTECODE'):
+            if key in os.environ:
+                stack.callback(os.environ.__setitem__,key,os.environ[key])
+            else:
+                stack.callback(os.environ.pop,key,None)
+            os.environ[key]='1'
         yield stats
 
 

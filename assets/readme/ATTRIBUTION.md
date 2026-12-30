@@ -1,6 +1,20 @@
 # README 插画与展示素材
 
-## 大肥鱼的形象来源
+## 鱼跃小院实机记录
+
+2026 年 12 月 30 日至 31 日，PCAR 项目在 Windows 11、Minecraft Java 1.21.1、NeoForge 21.1.268 和[车万女仆 1.5.4](https://tlmwiki.cfpa.team/wiki/intro/)的单人世界实拍。大肥鱼的外观来自 [ccci202 的大肥鱼 1.1](https://ysmhub.top/models/model-1793433361353)，通过 [Yes Steve Model 2.6.5](https://ysm.cfpa.team/wiki/animation/tlm/)加载。原模型声明不可修改。请按原作页面的条件获取和使用，PCAR 保留署名，不分发该模型或第三方模组。
+
+- 首页的 `west-window.png`、`house.png`、`lamp.png` 是西窗、主屋与工作室、游戏私聊的现场画面。仓库分享图将西窗实拍与项目名排在一起。
+- [游戏指南](../../docs/user/minecraft.md)展示了网页、工作台和游戏画面。`pick.png` 与 `draft.png` 用独立测试人物小汐演示官方 ZIP v3 的窗口选择和建卡。其余剧情画面围绕同一位大肥鱼。`return.png` 从隔离还原的工作台展示当时的原话。
+- `exchange.jpg` 与 `export.jpg` 取自 DeepSeek 官方网页的相应区域。新增宣传记录遇到导出限频，在作者同意后按网页原文补录，游戏历史保留来源标记。PCAR 公开入口读取官方导出包。
+- 玩家发言由 Codex 按项目作者选定的文字代发。**人物回复与建卡草稿由 DeepSeek 生成。** 首页按实际交谈顺序节选，省略段落中的其他内容。操作、姿势和任务进度以实际游戏画面为准。[DeepSeek 用户协议](https://cdn.deepseek.com/policies/zh-CN/deepseek-terms-of-use.html)
+- 小院由玩家在创造模式下借助命令建造。为拍照调整过时间和机位，结束后已恢复日夜。游戏截屏来自原生画面。每张图的用途、采集版本、尺寸、字节数和 SHA-256 见[素材清单](provenance.json)。
+
+本项目由 [FoxMoreland](https://github.com/FoxMoreland) 维护。非官方 Minecraft 项目，与 Mojang、Microsoft 无关联，未经其认可。[Minecraft 使用指南](https://www.minecraft.net/en-us/usage-guidelines) · [联系维护者](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues)
+
+PCAR 源码与 PCAR 联动附属按 [AGPL-3.0-only](../../LICENSE) 提供。画面中的游戏、第三方界面、外观与形象保留各自权利。下文社区插画的许可范围仅覆盖相应插画。
+
+## 愿景插画的形象来源
 
 本页的大肥鱼采用社区既有的 DeepSeek 鲸鱼娘二创形象：蓝色渐变长发、鲸鳍、鲸尾与深蓝白女仆装。角色原型与前序设计归相应作者所有。
 
@@ -30,8 +44,8 @@
 
 - `continuity-concept.png`：PCAR 原创概念说明图，围绕同一个人格组织身份与关系、经历、关切与计划、生活状态与未完成事务；标明设计方向，按项目文档许可提供。由可编辑原稿 `continuity-concept.svg` 以两倍像素密度导出，避免浏览器深色整页捕获时屏幕外 SVG 内容缺失。
 - `desktop-main.png`、`persona-versions.png`、`memory-overview.png`：历史工作台截图，已退出本轮宣传页和预览。它们从独立 v0.1 Windows 工作台采集，人物、会话与手动记忆为公开人工演示数据，没有模型调用。
-- `life-roadmap.svg`：前版路线图，当前首页改为简短状态表，原图保留追溯。
+- `life-roadmap.svg`：前版路线图，旧图仅供追溯。
 
-界面截图展示操作与形态，预置样例不作为模型生成或自动记忆的效果证据。
+v0.1 历史截图用于说明当时的界面，预置样例只供查档。
 
 [返回首页](../../README.md)

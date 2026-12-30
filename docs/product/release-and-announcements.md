@@ -90,4 +90,10 @@ Windows 1.5.0 以 [发行页](https://github.com/FoxMoreland/Persona-Centric-Age
 
 本次按产品使用方式和核心存储架构变化升主版本。内部基线 0.7.0.dev1，运行库 42、聊天库 7。2.0 新建独立空库，保留 1.6 数据。1.6 的聊天导入建卡、多角色管理与联网检索未随包提供。公开包不含真实 QQ 和私人游戏配置。Android 保持 1.6.0。
 
-本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [使用说明](../user/社区版.md)
+本次发行从标签 `pcar-v2.0.0` 的 Windows 打包入口构建。下载并核对 SHA-256 后运行安装器。[Windows 2.0.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.0.0) · [2.0 手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.0.0/docs/user/社区版.md)
+
+## Windows 和车万女仆联动附属 2.1.0
+
+本次新增同一人物在工作台与单人存档之间的交谈、行动和委托，以及 DeepSeek 官方 ZIP 的多窗口导入、追加与可编辑人设。沿用 2.0 的安装身份、资料目录、运行库 42 和聊天库 7，增加伴侣扩展 1。按用户可独立体验的新功能升次版本。
+
+[发行标签 pcar-v2.1.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.0) 对应 Windows 安装器、PCAR 附属、同版源码、构建说明、校验清单与发行清单。公告编号为 `release-2.1.0-windows`。Android 保留 1.6.0 独立入口。Windows 的旧版本与回退资料见[发行索引](release-version-index.md)及[备份步骤](../user/minecraft.md#下载和备份)。

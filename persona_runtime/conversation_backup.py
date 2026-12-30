@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import sqlite3
 from contextlib import closing
@@ -10,11 +11,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import chat_record_backup
+from .archive import fingerprint
 from .character_embedding import safe_path
 from .config import atomic_json
 from .instance import InstanceLock
 from .local_relay import MARKER, require
-from .models import identifier
+from .models import identifier, timestamp
 from .paths import RuntimePaths
 from .storage import Store
 
@@ -25,7 +27,12 @@ def digest(path):
 
 
 def allowed(relative):
+    if re.fullmatch(r"data/database/minecraft-[a-f0-9]{64}\.sqlite3", relative):
+        return True
+    if re.fullmatch(r"runtime/announcement-\d+\.\d+\.\d+\.json", relative):
+        return True
     return relative in (
+        "private/character.json",
         "data/database/runtime.sqlite3",
         "data/database/chat-transcript.sqlite3",
         "data/database/winefox-actions.sqlite3",
@@ -70,11 +77,33 @@ def verify(location):
     return manifest
 
 
-def backup(paths):
+def _destination(home):
+    return fingerprint(["community-restore", os.path.normcase(str(home.resolve()))])
+
+
+def _isolate_game(stage):
+    """A recovered copy keeps its history but never writes a link into the original game."""
+    database = stage / "data/database/runtime.sqlite3"
+    with closing(sqlite3.connect(database)) as db, db:
+        if not db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='companion_worlds'"
+        ).fetchone():
+            return
+        db.execute(
+            "UPDATE companion_worlds SET active=0,control=0,changed=? WHERE active=1 OR control=1",
+            (timestamp(),),
+        )
+        db.execute(
+            """UPDATE conversation_endpoints SET enabled=0,revision=revision+1
+               WHERE channel='minecraft' AND enabled=1"""
+        )
+
+
+def backup(paths, *, _held=False):
     home = paths.home
     paths.require_fresh_epoch()
     require((home / MARKER).is_file(), "uc_instance_not_found")
-    lock = InstanceLock(home / "runtime/local-workbench.lock")
+    lock = None if _held else InstanceLock(home / "runtime/local-workbench.lock")
     try:
         root = safe_path(home, home / "backups")
         name = "uc-" + identifier()
@@ -106,6 +135,7 @@ def backup(paths):
             manifest = {
                 "identity": identity,
                 "schema": [42, 7],
+                "home_fingerprint": _destination(home),
                 "files": {k: digest(p) for k, p in files(target)},
             }
             atomic_json(target / "snapshot.json", manifest, durable=True)
@@ -113,7 +143,8 @@ def backup(paths):
             os.rename(target, root / name)
         return name
     finally:
-        lock.close()
+        if lock:
+            lock.close()
 
 
 def restore(snapshot, paths):
@@ -131,7 +162,9 @@ def restore(snapshot, paths):
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
         shutil.copyfile(snapshot / "snapshot.json", stage / "snapshot.json")
-        verify(stage)
+        saved = verify(stage)
+        if saved.get("home_fingerprint") != _destination(paths.home):
+            _isolate_game(stage)
         (stage / "snapshot.json").unlink()
         RuntimePaths(stage).initialize()
         os.rename(stage, paths.home)

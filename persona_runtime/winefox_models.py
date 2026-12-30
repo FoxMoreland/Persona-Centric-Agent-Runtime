@@ -206,10 +206,14 @@ class Transport:
         require(session_pins(self.config,cfg,desktop_only=self.desktop_only,community=self.community) == self.binding, "winefox_provider_changed")
         began = time.monotonic()
         is_jev = role == "decision"
+        is_tool = role == "body_tool"
         if self.community:
             model = self.jev.model["name"] if is_jev else cfg["model"]["name"]
-            target=cfg["model"]["base_url"].rstrip("/")+"/chat/completions"
-            proxy=None if is_jev else outbound_proxy(target)
+            base = cfg["model"]["base_url"].rstrip("/")
+            if is_tool and base in (DS_URL, DS_URL + "/v1"):
+                base = DS_URL + "/beta"
+            target = base + "/chat/completions"
+            proxy = None if is_jev else outbound_proxy(target)
         else:
             proxy = outbound_proxy(DS_URL)
             proxy_target()
@@ -253,7 +257,7 @@ class Transport:
                     raw = await response.read()
             record["status"] = code
             require(code == 200, "winefox_" + role + "_http_" + str(code))
-            obj = parse_object(raw) if is_jev else json.loads(raw)
+            obj = parse_object(raw) if is_jev or is_tool else json.loads(raw)
             metrics = obj.get("usage")
             usage = (
                 {k: v for k, v in metrics.items() if type(v) is int} if isinstance(metrics, dict) else {}
@@ -263,6 +267,10 @@ class Transport:
 
                 require(obj.get("model") == model, "winefox_provider_mismatch")
                 result = parse_choices(raw, payload)
+            elif is_tool:
+                from .community_action_tool import choices
+
+                result = choices(obj, self.texts.rules)
             else:
                 result = obj["choices"][0]["message"]["content"]
             record.update(usage=usage, model_echoed=obj.get("model") == model, state="received")
@@ -280,6 +288,10 @@ class Transport:
 
     async def decide(self, tid, frame):
         questions = {k: dict(type="choice", **v) for k, v in self.texts.rules.items() if k != "writer"}
+        if self.community and self.jev is None:
+            from .community_action_tool import wire
+
+            return await self.request("body_tool", tid, wire(self.config.load()["model"], frame, questions))
         return await self.request("decision", tid, {"model": self.jev.model["name"] if self.community else JEV, "state": frame, "questions": questions})
 
     async def speak(self, tid, frame):
@@ -309,7 +321,9 @@ class Transport:
                 metadata["memories"]=frame["memories"]
             messages.append({"role": "system", "content": encoded(metadata)})
         try:
-            location = self.texts.surroundings(frame["current"][-1].get("entry"), frame.get("scene", {}))
+            location = ""
+            if "scene" in frame or not self.community:
+                location = self.texts.surroundings(frame["current"][-1].get("entry"), frame.get("scene", {}))
         except (KeyError, IndexError, TypeError, ValueError, AttributeError):
             location = ""
         if location:

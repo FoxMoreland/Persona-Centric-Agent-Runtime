@@ -106,6 +106,7 @@ def save_services(config, main, jev, texts):
         "type": PROFILE,
         "unified": True,
         "community": True,
+        "community_revision": 1,
         "desktop_only": not jev,
         "edition": texts.digest,
         "providers": session_pins(config, cfg, desktop_only=not jev, community=True),
@@ -147,7 +148,7 @@ def recover_settings(store):
                 path = home / rel
                 require(
                     path.resolve().is_relative_to(home)
-                    and rel in (AUTH, ROUTER, MARKER, "config/workbench.json")
+                    and rel in (AUTH, ROUTER, MARKER, "config/workbench.json", "private/character.json")
                     or path.resolve().parent == home / "private/session-privacy",
                     "invalid_settings_snapshot",
                 )
@@ -172,7 +173,7 @@ async def change_settings(work, *, revision, consent, **options):
     main, jev = models(
         **options, old=cfg["model"], router=json.loads(router.read_bytes()) if router.exists() else None
     )
-    require(not work.provider.jobs and not work.chat.tasks, "models_busy")
+    require(not work.provider.jobs and not work.chat.tasks and not getattr(work,"card_jobs",None), "models_busy")
     witness = session_privacy._witness(config, cfg, work.sid)
     files = [config.file, router, home / AUTH, home / MARKER, witness]
     previous = {
@@ -212,6 +213,9 @@ async def change_settings(work, *, revision, consent, **options):
                 operation,
                 fingerprint([operation, permission["recipient_hash"], auth]),
             )
+            if work.provider.plans and getattr(work.provider.plans.w, "public", False):
+                # Changing the recipient of game observations needs the player's consent again.
+                db.execute("UPDATE companion_worlds SET control=0 WHERE active=1")
             pair.update(live=auth, revision=revision + 1)
             db.execute(
                 "UPDATE knowledge_control SET value=? WHERE key=?",
@@ -223,6 +227,8 @@ async def change_settings(work, *, revision, consent, **options):
     except Exception:
         recover_settings(work.store)
         raise
+    if work.provider.plans and getattr(work.provider.plans.w, "public", False):
+        work.provider.plans.w.stop("provider_changed")
     work.pair = pair
     work.provider.auth = auth
     work.provider.client = client

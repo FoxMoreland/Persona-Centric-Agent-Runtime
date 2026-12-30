@@ -21,7 +21,7 @@ Get-Content -LiteralPath 'D:/Persona-Centric Agent Runtime/exports/acceptance/PC
 ```powershell
 $env:PYTHONUTF8='1'
 $env:PYTHONDONTWRITEBYTECODE='1'
-& 'D:/Persona-Centric Agent Runtime/.venv/Scripts/python.exe' -B '<PCAR_SOURCE>/scripts/dialogue_context_real_audit.py'
+& 'D:/Persona-Centric Agent Runtime/.venv/Scripts/python.exe' -B "$env:USERPROFILE/Documents/ChatGPT/Persona-Centric Agent Runtime/scripts/dialogue_context_real_audit.py"
 ```
 
 此命令要求最终closure及12组复核完整。封存后勿运行会回写的report或旧实测入口。--worktree仅在确需核对当前源码仍等于归档时使用，后续源码变更不改旧证据。

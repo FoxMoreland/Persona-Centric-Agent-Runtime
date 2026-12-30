@@ -1,0 +1,5 @@
+{
+  "observe": "从这段聊天里挑出能认出这位伴侣的细节。user 是玩家，assistant 是伴侣。说清谁怎么称呼谁，留几句她自己的原话，记下两个人的约定和后来发生的变化。用 JSON 返回 notes（简短文字）和 sources（对应行号数组）。",
+  "create": "把选中的对话或笔记整理成一张伴侣人设卡。user 是玩家，assistant 是伴侣。写她怎样称呼对方、平时怎样说话、两人怎样相处。保留她独有的小习惯，分歧和拿不准的地方留给玩家。用 JSON 返回 name（名字）、character（可直接编辑的人设正文）、questions（待核对的文字数组）和 sources（对应行号数组）。",
+  "revise": "对照现有人设，看看新聊天里有什么值得长期留下的变化。user 是玩家，assistant 是伴侣。用 JSON 返回 suggestions 数组。每项带 before（要换掉的原文，新增时留空）、after（建议写入的文字）和 sources（对应行号数组）。没变化时给空数组。"
+}

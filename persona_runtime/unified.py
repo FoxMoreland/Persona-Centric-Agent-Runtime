@@ -102,7 +102,8 @@ def original(db, cid, eid):
         """SELECT c.*,m.role,m.text,m.digest,m.turn_id,m.recorded_at,m.publication_id
         FROM chatlog.conversation_events c JOIN temp.chat_history_events m ON m.id=c.event_id AND m.archive_seq=c.seq
         JOIN conversations x ON x.conversation_id=c.conversation_id AND x.persona_id=m.persona_id
-        WHERE c.conversation_id=? AND c.event_id=? AND (m.role='user' OR EXISTS(
+        WHERE c.conversation_id=? AND c.event_id=? AND (m.role='user' OR
+        (c.channel='deepseek' AND m.channel='deepseek' AND c.kind='offline' AND m.publication_id IS NULL) OR EXISTS(
         SELECT 1 FROM local_confirmed l JOIN conversation_receipts r USING(publication_id)
         WHERE l.publication_id=m.publication_id AND r.endpoint_id=c.endpoint_id AND r.result='presented'
         AND NOT EXISTS(SELECT 1 FROM owner_dialogue_groups g JOIN owner_dialogue_members link ON g.id=link.reply_group
@@ -110,6 +111,9 @@ def original(db, cid, eid):
             WHERE v.id=link.event_id AND v.digest=link.digest))))""",
         (cid, eid),
     ).fetchone()
+    if row and row["channel"] == "deepseek":
+        require(row["digest"] == fingerprint(row["text"]), "chat_record_digest_mismatch")
+        return dict(row) | {"kind": "imported"}
     if row and row["role"] == "persona":
         from .local_relay import result_state, verified
 
