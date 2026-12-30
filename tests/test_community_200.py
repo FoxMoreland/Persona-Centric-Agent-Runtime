@@ -6,13 +6,12 @@ from pathlib import Path
 
 from persona_runtime.chat_record_store import integrity
 from persona_runtime.community_launch import (
-    RuntimeErrorBase,
-    RuntimePaths,
     initialize,
     open_work,
 )
 from persona_runtime.conversation_host import Desktop
-from persona_runtime.models import identifier
+from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.paths import RuntimePaths
 
 
 class Recording:
