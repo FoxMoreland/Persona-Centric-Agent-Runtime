@@ -313,6 +313,8 @@ class ChatEngine:
         from .instance import process_identity_alive
         config = self.config.load()
         with self.store.connection(write=True) as conn:
+            from . import owner_dialogue
+            owner_dialogue.recover(conn)
             pending = conn.execute("SELECT * FROM turns WHERE status IN ('queued','running')").fetchall()
             for row in pending:
                 state = desktop_recovery.contract(conn, row) if row["channel"]=="desktop" else None
@@ -576,6 +578,17 @@ class ChatEngine:
                                  (turn_id,admission_scope(conn,self.config,persona_id,session_id)))
                 if SCENE_KEY in accepted_context and not candidate_route:raise RuntimeErrorBase('scene_workbench_required')
                 accepted_context.pop('import_style',None)
+                if candidate_route:
+                    from . import owner_dialogue
+                    token=owner_dialogue.stamp(conn,self.config,self.config.load(),persona_id,session_id,
+                                                channel,candidate_route,provider)
+                    if token:
+                        accepted_context[owner_dialogue.KEY]=token
+                        source=conn.execute("SELECT profile_snapshot,character_snapshot FROM turns WHERE id=?",
+                                            (turn_id,)).fetchone()
+                        owner_dialogue.intake(conn,self,token,pid=persona_id,sid=session_id,
+                            channel=channel,event=event_id,turn=turn_id,profile=json.loads(source[0]),
+                            character=json.loads(source[1]),combine=not (public_task or lookup_span or long_requested))
                 from .companion import freeze_auxiliary
                 auxiliary=freeze_auxiliary(self.config.load()['character_selector'],accepted_context)
                 conn.execute('UPDATE turns SET context_policy_snapshot=?,selector_model_snapshot=?,execution_revision=1 WHERE id=?',(json.dumps(accepted_context),json.dumps(auxiliary),turn_id))

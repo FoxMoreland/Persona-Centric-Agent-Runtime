@@ -409,7 +409,7 @@ class IngressService:
             row=conn.execute('SELECT * FROM ingress_receipts WHERE channel=? AND request_id=?',(channel,request_id)).fetchone()
             return self._receipt(conn,row) if row else None
 
-    def accept(self,value,*,desktop_ticket=None):
+    def accept(self,value,*,desktop_ticket=None,local_route=None):
         started=time.perf_counter()
         allowed={'channel','text','request_id','persona_id','session_id','bot','sender','platform_message_id','platform_time','reference','public_task','lookup_span','long_requested','desktop_presentation','expected_input_policy'}
         if not isinstance(value,dict) or set(value)-allowed:raise RuntimeErrorBase('unknown_ingress_field')
@@ -459,8 +459,19 @@ class IngressService:
         payload={k:v for k,v in value.items() if k not in ('persona_id','session_id')};payload['channel']=channel
         fp=digest(payload);now=self.epoch();mono=self.monotonic();clock_updates={}
         with self.store.connection(write=True) as conn:
+            if local_route is not None:
+                from .local_relay import require
+                require(channel=='desktop' and desktop_ticket and value.get('persona_id')==local_route.persona
+                        and value.get('session_id')==local_route.session)
+                local_route.check(conn,self.config,provider)
             old=conn.execute('SELECT * FROM ingress_receipts WHERE source_key=? OR (channel=? AND request_id=?)',(source,channel,rid)).fetchone()
             if old:
+                from .local_relay import installed
+                if installed(conn):
+                    entry_row=conn.execute('SELECT entry,recipient FROM local_inputs WHERE event_id=?',(old['event_id'],)).fetchone()
+                    expected=(local_route.entry,local_route.recipient) if local_route else ('desktop','desktop')
+                    if not entry_row or tuple(entry_row)!=expected:raise RuntimeErrorBase('submission_conflict')
+                    if hasattr(local_route,'duplicate'):local_route.duplicate(conn,old['event_id'])
                 if old['source_key']!=source or old['fingerprint']!=fp or (value.get('persona_id') and old['persona_id']!=value['persona_id']) or (value.get('session_id') and old['session_id']!=value['session_id']):raise RuntimeErrorBase('submission_conflict')
                 return self._receipt(conn,old)
             from .local_repair import require_open
@@ -573,9 +584,16 @@ class IngressService:
                 policy['context'].pop('import_style',None)
             if SCENE_KEY in policy['context'] and not policy.get('private_reply_instance') and policy.get('desktop_presentation')!=VISIBLE_DESKTOP:
                 raise RuntimeErrorBase('scene_workbench_required')
+            from . import owner_dialogue
+            token=owner_dialogue.stamp(conn,self.config,cfg,pid,sid,channel,
+                                       policy.get('private_reply_route'),provider)
+            if token:
+                policy['context'][owner_dialogue.KEY]=token
             frozen=snapshot(conn,pid);character=character_head(conn,pid)
             scope=digest([pid,LOCAL_USER_ID,channel,bot,peer,sid,policy,frozen['core']['id'],frozen['expression']['id'],frozen['relationship']['id'],character['id']])
             manual=channel=='desktop' and manual_buffer(policy)
+            if local_route and local_route.entry!='desktop' and manual:
+                raise RuntimeErrorBase('manual_confirmation_required')
             held=manual_pending(conn,pid,sid) if channel=='desktop' else None
             if held and (not manual or held['scope_key']!=scope):
                 raise RuntimeErrorBase('manual_buffer_scope_changed')
@@ -599,7 +617,8 @@ class IngressService:
                 count,chars=conn.execute('SELECT count(*),coalesce(sum(length(e.text)),0) FROM input_batch_members m JOIN events e ON e.id=m.event_id WHERE m.batch_id=?',(batch['id'],)).fetchone()
                 deadline=self.clocks.get(batch['id'])
                 expired = deadline and mono>=deadline[2]
-                full = count>=policy['max_messages'] or chars+len(text)>policy['max_chars']
+                full = (count>=policy['max_messages'] or chars+len(text)>policy['max_chars']
+                        or token and owner_dialogue.needs_new_batch(conn,batch['id'],text))
                 if full and not expired and policy.get('fixed_window_ms'):
                     raise RuntimeErrorBase('buffer_full')
                 if expired or full:
@@ -638,6 +657,10 @@ class IngressService:
                             max_input_chars=cfg['model']['max_input_chars'])
             order=conn.execute('SELECT count(*)+1 FROM input_batch_members WHERE batch_id=?',(bid,)).fetchone()[0]
             conn.execute('INSERT INTO input_batch_members VALUES (?,?,?,?,?,?)',(bid,pid,LOCAL_USER_ID,receipt,eid,order))
+            if token:
+                owner_dialogue.intake(conn,self.engine,token,pid=pid,sid=sid,channel=channel,
+                    event=eid,batch=bid,profile=frozen,character=character,local_route=local_route,
+                    combine=not manual and not {'reference','lookup_span','public_task','long_requested'}.intersection(value))
             if manual:
                 conn.execute('UPDATE input_batches SET last_epoch=?,revision=revision+1,updated_at=? WHERE id=?',(now,timestamp(),bid))
             else:
@@ -701,7 +724,8 @@ class IngressService:
         for row in waiting:
             b=dict(row)
             # Earlier collecting/interrupted accepted input must be explicitly resolved first.
-            if conn.execute("SELECT 1 FROM input_batches WHERE persona_id=? AND first_seq<? AND state IN ('collecting','interrupted_buffer') AND coalesce(seal_reason,'')!='recovery_unverified'",(persona_id,b['first_seq'])).fetchone():break
+            from . import owner_dialogue
+            if owner_dialogue.holds_up(conn,b):continue
             tid=identifier();first=conn.execute('SELECT event_id FROM input_batch_members WHERE batch_id=? ORDER BY member_order LIMIT 1',(b['id'],)).fetchone()[0]
             origin=encoded({'bot':b['bot'],'sender':b['peer']}) if b['channel']=='qq' else 'null'
             policy=json.loads(b['policy_json'])
@@ -717,6 +741,8 @@ class IngressService:
             if policy.get('private_reply_instance'):
                 from .private_reply_entry import bind, ROUTE
                 bind(conn,tid,policy['private_reply_instance'],policy.get('private_reply_route',ROUTE))
+                if policy['context'].get(owner_dialogue.KEY):
+                    owner_dialogue.attach_turn(conn,b['id'],tid)
             if b['channel']=='desktop':
                 if policy.get('desktop_retry_contract'):
                     conn.execute('INSERT INTO desktop_turn_checkpoints VALUES(?,?)',(tid,policy['desktop_retry_contract']))

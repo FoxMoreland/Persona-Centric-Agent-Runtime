@@ -64,6 +64,15 @@ def handoff(state,operations,choices):
 
 def recent_exchanges(db,turn,base,material):
     """Reuse the ordinary planner's readable whole-message window in its original chronological order."""
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        admitted=set(material['recent'])
+        groups={}
+        for row in window.history(tids=material['history']):
+            if row['event_id'] in admitted:
+                groups.setdefault(row['turn_id'],[]).append(row['event_id'])
+        return list(groups.values())
     admitted=set(material['recent'])
     groups=[]
     for tid in reversed(material['history']):

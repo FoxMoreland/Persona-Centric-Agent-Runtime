@@ -76,16 +76,28 @@ def cite(db,owner,row,start,end):
         (owner,row['event_id'],start,end,row['digest'],row['role'],fingerprint(row['message_origin'])))
 
 
-def carried(db,child):
-    return [('event:'+r[0],None) for r in db.execute('SELECT l.parent_id FROM chatlog.message_links l '
-        'JOIN temp.chat_history_events m ON m.id=l.parent_id AND m.digest=l.digest WHERE l.event_id=? ORDER BY m.archive_seq',
-        (child,))]
+def _linked(db,child,window):
+    sql="""SELECT m.turn_id,m.id,m.digest,m.role,m.archive_seq FROM chatlog.message_links l
+        JOIN temp.chat_history_events m ON m.id=l.parent_id AND m.digest=l.digest WHERE l.event_id=?"""
+    args=[child]
+    if window is not None:
+        if window.db is not db:
+            raise RuntimeErrorBase('owner_dialogue_binding_changed')
+        sql+=""" UNION ALL SELECT m.turn_id,m.id,m.digest,m.role,m.archive_seq
+            FROM chatlog.owner_dialogue_links l
+            JOIN temp.chat_history_events m ON m.id=l.parent_id AND m.digest=l.digest
+            WHERE l.event_id=? AND l.stream=? AND m.persona_id=? AND m.session_id IN (SELECT value FROM json_each(?))"""
+        args.extend((child,window.pair['stream'],window.pid,encoded(list(window.scopes))))
+    return db.execute(sql+" ORDER BY archive_seq",args)
 
 
-def groups_for_output(db,child):
+def carried(db,child,*,window=None):
+    return [('event:'+r[1],None) for r in _linked(db,child,window)]
+
+
+def groups_for_output(db,child,*,window=None):
     groups={}
-    for r in db.execute('SELECT m.turn_id,m.id,m.digest,m.role FROM chatlog.message_links l '
-        'JOIN temp.chat_history_events m ON m.id=l.parent_id AND m.digest=l.digest WHERE l.event_id=? ORDER BY m.archive_seq',(child,)):
+    for r in _linked(db,child,window):
         groups.setdefault(r[0],[]).append(['event:'+r[1],r[2],r[3]])
     return groups
 
@@ -103,9 +115,42 @@ def link_new_output(db,row):
             if source.get('kind') not in ('anchor','quoted_source'):continue
             parent=source['id'].removeprefix('event:')
             r=db.execute('SELECT digest,session_id,recorded_at FROM chatlog.messages WHERE event_id=? AND retired=0',(parent,)).fetchone()
-            if (not r or r[0]!=source['digest'] or r[1]!=row['session_id'] or parent==row['event_id']):
+            if (not r or r[0]!=source['digest'] or parent==row['event_id']):
                 raise RuntimeErrorBase('memory_recall_source_unavailable')
             from .transcript import _instant
             if _instant(r[2])>_instant(row['recorded_at']):raise RuntimeErrorBase('memory_recall_source_unavailable')
             kind='verified_quote' if source['kind']=='quoted_source' else 'decision_source'
-            db.execute("INSERT OR IGNORE INTO chatlog.message_links VALUES(?,?,?,?)",(row['event_id'],parent,kind,r[0]))
+            edge=(row['event_id'],parent,kind,r[0])
+            if r[1]==row['session_id']:
+                db.execute("INSERT OR IGNORE INTO chatlog.message_links VALUES(?,?,?,?)",edge)
+            else:
+                from .owner_window import linked_parent
+                if not linked_parent(db,frame,row,parent):
+                    raise RuntimeErrorBase('memory_recall_source_unavailable')
+                db.execute("""INSERT OR IGNORE INTO chatlog.owner_dialogue_links
+                    SELECT ?,?,?,?,stream,authority FROM owner_dialogue_groups WHERE turn_id=?""",
+                    (*edge,row['turn_id']))
+
+
+def check_owner_links(db):
+    if not db.execute("""SELECT 1 FROM chatlog.sqlite_schema WHERE type='table'
+                        AND name='owner_dialogue_links'""").fetchone():
+        return
+    if db.execute("""SELECT 1 FROM chatlog.owner_dialogue_links l
+        LEFT JOIN chatlog.messages c ON c.event_id=l.event_id
+        LEFT JOIN chatlog.messages p ON p.event_id=l.parent_id
+        LEFT JOIN owner_dialogue_groups dest ON dest.turn_id=c.turn_id
+        LEFT JOIN owner_dialogue_members m ON m.event_id=p.event_id
+        LEFT JOIN owner_dialogue_groups src ON src.id=m.source_group
+        LEFT JOIN owner_dialogue_groups carried ON carried.id=m.reply_group
+        LEFT JOIN owner_dialogue_groups reply ON reply.turn_id=p.turn_id
+        WHERE c.retired OR p.retired OR p.digest IS NOT l.digest OR c.role IS NOT 'persona'
+            OR c.session_id=p.session_id OR c.persona_id<>p.persona_id OR c.user_id<>p.user_id
+            OR dest.stream IS NOT l.stream OR dest.authority IS NOT l.authority
+            OR dest.session_id IS NOT c.session_id OR dest.persona_id IS NOT c.persona_id
+            OR p.seq>=dest.first_seq OR dest.first_seq>=c.seq
+            OR (p.role='user' AND (src.session_id IS NOT p.session_id OR src.stream IS NOT l.stream
+                OR carried.stream IS NOT l.stream OR m.digest IS NOT l.digest OR m.archive_seq<>p.seq))
+            OR (p.role='persona' AND (reply.stream IS NOT l.stream OR reply.session_id IS NOT p.session_id))
+        LIMIT 1""").fetchone():
+        raise RuntimeErrorBase('chat_record_owner_link_invalid')

@@ -25,18 +25,25 @@ def capture(db,turn,base,material):
     ids=material['current']
     from .chat_record_store import ready
     ready(db)
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window and [m['event_id'] for m in window.current]!=ids:
+        raise RuntimeErrorBase('reply_input_scope_changed')
     rows=db.execute("""SELECT e.id,e.recorded_at,e.digest,e.bot,e.peer,e.channel,e.persona_id,e.session_id,
                json_extract(e.origin_json,'$.time_source') AS clock_source FROM temp.chat_history_events e
-        WHERE e.role='user' AND e.persona_id=? AND e.session_id=? AND e.id IN (SELECT value FROM json_each(?))""",
-        (turn['persona_id'],turn['session_id'],encoded(ids))).fetchall()
+        WHERE e.role='user' AND e.persona_id=? AND e.session_id IN (SELECT value FROM json_each(?))
+        AND e.id IN (SELECT value FROM json_each(?))""",
+        (turn['persona_id'],encoded(list(window.scopes) if window else [turn['session_id']]),encoded(ids))).fetchall()
     by_id={r['id']:r for r in rows}
     if len(by_id)!=len(ids) or not base.get('qq_origin'):
         raise RuntimeErrorBase('reply_input_scope_changed')
     clocks=[];witnesses=[]
     for i,eid in enumerate(ids,1):
         row=by_id[eid]
-        if (row['bot'],row['peer'],row['channel'],row['persona_id'],row['session_id'])!=(
-                base['qq_origin']['bot'],base['qq_origin']['sender'],'qq',turn['persona_id'],turn['session_id']):
+        expected=(base['qq_origin']['bot'],base['qq_origin']['sender'],'qq',turn['persona_id'],turn['session_id'])
+        if window and window.current[i-1]['session_id']==window.pair['desktop']:
+            expected=('','','desktop',turn['persona_id'],window.pair['desktop'])
+        if (row['bot'],row['peer'],row['channel'],row['persona_id'],row['session_id'])!=expected:
             raise RuntimeErrorBase('reply_input_scope_changed')
         stamp=row['recorded_at']
         clocks.append({'message':i,'local_time':local_clock(stamp),

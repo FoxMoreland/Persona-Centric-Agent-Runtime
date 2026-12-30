@@ -174,6 +174,13 @@ def turn_card(db,row,store=None):
     times = event_times(db, [m['id'] for m in members])
     card["input_members"] = [{"id":m["id"], "text":m["text"], "timestamp":next(iter(times.get(m["id"], ())), None)}
                              for m in members]
+    from .local_relay import installed,target
+    if installed(db):
+        local={r[0] for r in db.execute("""SELECT i.event_id FROM local_inputs i
+            JOIN temp.chat_history_events m ON m.id=i.event_id WHERE m.turn_id=? AND i.entry='desktop'""",(tid,))}
+        card['input_members']=[m for m in card['input_members'] if m['id'] in local]
+        if target(db,tid)!='desktop':
+            return card|{'relay_only':True,'desktop_publications':[],'reply_event_id':None,'error_code':None}
     card["search_notice"]=read_notice(db,turn)
     if card["search_notice"]:
         event_id = card["search_notice"]["event_id"]
@@ -357,6 +364,9 @@ def page(store,pid,sid,version=None,before=None,after=None,anchor=None):
         from .config import ConfigStore
         config=ConfigStore(store.paths);cfg=config.load()
         response['long_reply_available']=selected(db,cfg['instance_id'],pid)==RESEARCH
+        from .owner_timeline import available
+        if response['presentable'] and available(db,pid,sid):
+            response['owner_history']=True
         delta=version is not None and version<=latest and all(v is None for v in (before,after,anchor))
         if delta:
             if version==latest:

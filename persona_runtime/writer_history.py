@@ -58,13 +58,17 @@ def bind(db, turn, base, packet, *, authorized_recall=()):
     if not base['consent']['enabled']:
         raise RuntimeErrorBase('private_cloud_provider_not_authorized')
     args = three_way_route.memory_scope(turn,base) | {'session_id':turn['session_id']}
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window and [r['id'] for r in packet['current']]!=[m['event_id'] for m in window.current]:
+        raise RuntimeErrorBase('writer_history_source_changed')
     current = {}
     cutoff = None
     for i,item in enumerate(packet['current'],1):
         eid = item['id']
-        raw = read_messages(db,**args,message_id='event:'+eid)['messages']
+        raw = [window.current[i-1]] if window else read_messages(db,**args,message_id='event:'+eid)['messages']
         if (len(raw)!=1 or raw[0]['event_id']!=eid or raw[0]['role']!='user' or raw[0]['turn_id']!=turn['id']
-                or raw[0]['session_id']!=turn['session_id'] or eid in current):
+                or (not window and raw[0]['session_id']!=turn['session_id']) or eid in current):
             raise RuntimeErrorBase('writer_history_source_changed')
         current[eid] = (i,raw[0])
         if cutoff is None or decision_sources.position(raw[0]) < decision_sources.position(cutoff):
@@ -77,6 +81,19 @@ def bind(db, turn, base, packet, *, authorized_recall=()):
             'WHERE id IN (SELECT value FROM json_each(?))',(encoded(list(current)),)))
     if input_times.keys()!=current.keys():
         raise RuntimeErrorBase('writer_history_source_changed')
+    quote=packet.get('_accepted_quote_window')
+    quoted=(quote['anchor'],*quote['before'],*quote['after'],*quote['latest']) if quote else ()
+    if window:
+        requested=set()
+        def collect(row,field):
+            eid=_key(row,field)
+            if eid is not None and eid not in current:
+                requested.add('event:'+eid)
+            return row
+        _map_rows(packet,collect)
+        for item in quoted:
+            collect(item,'dialogue')
+        originals=window.priors(requested,until=cutoff['recorded_at'])
     pinned = {}
     timed = set()
     def pin(row, field):
@@ -91,7 +108,8 @@ def bind(db, turn, base, packet, *, authorized_recall=()):
                 index,source = current[eid]
             else:
                 index = None
-                raw = read_messages(db,**args,message_id='event:'+eid,as_of=cutoff['recorded_at'])['messages']
+                raw = ([originals['event:'+eid]] if window else
+                       read_messages(db,**args,message_id='event:'+eid,as_of=cutoff['recorded_at'])['messages'])
                 if len(raw)!=1:
                     raise RuntimeErrorBase('writer_history_source_changed')
                 source = raw[0]
@@ -105,7 +123,7 @@ def bind(db, turn, base, packet, *, authorized_recall=()):
         source=record['source']
         if source['event_id'] != eid:
             raise RuntimeErrorBase('writer_history_source_changed')
-        if source['session_id'] != turn['session_id']:
+        if source['session_id'] != turn['session_id'] and (not window or field=='transcript'):
             if field != 'transcript' or (source['id'],source['digest']) not in authorized_recall:
                 raise RuntimeErrorBase('writer_history_source_changed')
         record['ranges'].add(_range(row,field,source))
@@ -115,9 +133,8 @@ def bind(db, turn, base, packet, *, authorized_recall=()):
     for item in packet['current']:
         pin(item,'current')
     _map_rows(packet,pin)
-    if window := packet.get('_accepted_quote_window'):
-        for row in (window['anchor'],*window['before'],*window['after'],*window['latest']):
-            pin(row,'dialogue')
+    for row in quoted:
+        pin(row,'dialogue')
     if timed:
         from . import message_time
         for eid,clocks in message_time.event_times(db,timed).items():

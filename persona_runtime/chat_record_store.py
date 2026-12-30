@@ -8,8 +8,8 @@ from uuid import uuid4
 from .archive import encoded, fingerprint
 from .models import RuntimeErrorBase, timestamp
 
-VERSION = 6
-RUNTIME_VERSION = 41
+VERSION = 7
+RUNTIME_VERSION = 42
 APPLICATION_ID = 0x50434154
 FILE = 'chat-transcript.sqlite3'
 
@@ -113,7 +113,7 @@ def read_views(db):
     """Model-facing event columns are projected exclusively from stored whole bodies."""
     if db.execute("SELECT 1 FROM temp.sqlite_master WHERE name='chat_history_outputs'").fetchone():
         return
-    required={'messages','sessions','message_clocks','participants','line_labels','reference_ids','boundaries',
+    required={'conversation_events','conversation_changes','conversation_memories','conversation_sources','messages','sessions','message_clocks','participants','line_labels','reference_ids','boundaries',
               'withdrawals','grants','recall_bindings','recall_calls','recall_sources','recall_results',
               'memory_citations','message_links','original_coordinates','derived_items','derived_original_immutable','unresolved_originals'}
     if not required<={r[0] for r in db.execute("SELECT name FROM chatlog.sqlite_schema")}:
@@ -148,6 +148,8 @@ def install(db, *, previous=0):
     """Called inside the single attached transaction; an existing archive is never claimed."""
     from .storage import execute_schema
     from . import chat_record_ingest
+    if previous:
+        raise RuntimeErrorBase('pcar_legacy_database_incompatible')
     if not attached(db) or db.execute("SELECT 1 FROM chatlog.sqlite_master LIMIT 1").fetchone():
         raise RuntimeErrorBase('chat_record_target_not_empty')
     write_mode(db)
@@ -168,6 +170,8 @@ def install(db, *, previous=0):
     from .chat_record_memory import install as install_memory
     install_memory(db)
     chat_record_ingest.install_source_controls(db)
+    from .unified_schema import install as install_unified
+    install_unified(db)
     return pair
 
 

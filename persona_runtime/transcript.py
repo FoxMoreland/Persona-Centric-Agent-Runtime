@@ -27,6 +27,12 @@ def message_position(row):
 def intake_boundary(db, turn, event_ids):
     """Use the first accepted member of this input batch as its historical read boundary."""
     from .archive import encoded, turn_scope
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        if [r['event_id'] for r in window.current]!=list(event_ids):
+            raise RuntimeErrorBase('private_reply_source_changed')
+        return window.current[0]
     chat_record_store.ready(db)
     key = turn_scope(db, turn)
     rows = db.execute(
@@ -176,7 +182,7 @@ class TranscriptService:
 
 def read_messages(db, persona_id, session_id, channel='desktop', bot='', peer='', *, after=0,
                   limit=100, as_of=None, message_id=None, start=None, end=None, generation=None,
-                  expected_digest=None, turn_id=None):
+                  expected_digest=None, turn_id=None, _event_ids=None):
     """Use the caller's snapshot, including its uncommitted publication or withdrawal."""
     key=scope(persona_id,channel,bot,peer)
     if type(after) is not int or after<0 or type(limit) is not int or not 1<=limit<=500:
@@ -198,8 +204,10 @@ def read_messages(db, persona_id, session_id, channel='desktop', bot='', peer=''
             or _instant(target['created_at'])>until):
         return {'messages':[],'generation':current,'next':None}
     allowed={session_id:desktop_messages.MAX_POSITION}
-    for row in db.execute('SELECT session_id FROM chatlog.sessions WHERE '+_SCOPE+" AND state<>'legacy_unmanaged' AND created_at<=?",
-                          (*key.values(),target['created_at'])):
+    others=() if _event_ids is not None else db.execute(
+        'SELECT session_id FROM chatlog.sessions WHERE '+_SCOPE+" AND state<>'legacy_unmanaged' AND created_at<=?",
+        (*key.values(),target['created_at']))
+    for row in others:
         sid=row[0]
         if sid==session_id or not _grant(db,sid,until):
             continue
@@ -220,6 +228,10 @@ def read_messages(db, persona_id, session_id, channel='desktop', bot='', peer=''
             OR w.event_id IN (SELECT m.event_id FROM chatlog.messages m WHERE m.turn_id=s.turn_id AND m.role='user'))
         AND NOT EXISTS(SELECT 1 FROM chatlog.messages i WHERE i.turn_id=s.turn_id AND i.role='user' AND i.seq<=?)"""
     args=[json.dumps(list(allowed)),*key.values(),max(cutoff,after),cutoff]
+    if _event_ids is not None:
+        # An additional restriction, never a replacement for the original window.
+        sql+=' AND s.event_id IN (SELECT value FROM json_each(?)) AND s.session_id=?'
+        args.extend((json.dumps(_event_ids),session_id))
     if turn_id is not None:
         sql+=' AND s.turn_id=?'
         args.append(turn_id)

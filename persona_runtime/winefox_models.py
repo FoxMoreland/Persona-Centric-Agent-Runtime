@@ -1,0 +1,297 @@
+"""Typed requests for the two approved providers in a separate local owner instance."""
+
+import asyncio
+import json
+import logging
+import time
+from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import aiohttp
+
+from .archive import encoded, fingerprint
+from .local_relay import require
+from .models import RuntimeErrorBase, timestamp
+from .network_proxy import outbound_proxy
+from .provider_policy import TYPESAFE_JEV_MODEL, TYPESAFE_JEV_URL
+from .security import unprotect
+
+DS_URL = "https://api.deepseek.com"
+DS_NAME = "deepseek-flash"
+JEV = TYPESAFE_JEV_MODEL
+JEV_URL = TYPESAFE_JEV_URL
+# Speaker and message fields are loaded by the owner window and remain distinct from the decision.
+CAPABILITIES = ("sit", "stand", "follow", "home", "day", "night", "all")
+PROFILE = "winefox-pcar-private-v1"
+
+
+@dataclass(frozen=True)
+class Texts:
+    name: str
+    rules: dict
+    character: str
+    digest: str
+    scene: dict
+
+    @classmethod
+    def read(cls, folder, pins):
+        folder = Path(folder)
+        require(folder.resolve() == folder and folder.is_dir(), "winefox_edition_location")
+        for name in ("lines.json", "character.txt", "scene.json"):
+            path = folder / name
+            require(
+                path.resolve() == path and sha256(path.read_bytes()).hexdigest() == pins[name],
+                "winefox_edition_changed",
+            )
+        roles = json.loads((folder / "lines.json").read_bytes())
+        character = (folder / "character.txt").read_text(encoding="utf8").strip()
+        require(character and roles["writer"] and roles["action"], "winefox_edition_required")
+        rules = {k: v for k, v in roles.items() if k not in ("tests", "version")}
+        scene = json.loads((folder / "scene.json").read_bytes())
+        version = fingerprint([PROFILE, roles["version"], character, rules, scene])
+        return cls(roles["version"], rules, character, version, scene)
+
+    def surroundings(self, entry, view):
+        """Only the current speaker and the physical facts go beside their dialogue."""
+        words = self.scene
+        lines = [words["entry"].get(entry, "")]
+
+        def nearby(facts):
+            key = (
+                "nearby"
+                if facts["cow"] and facts["sheep"]
+                else ("only_sheep" if facts["sheep"] else "only_cow" if facts["cow"] else "empty")
+            )
+            return words[key].format(**facts)
+
+        if view.get("world") == "running":
+            if view.get("main_hand") and "distance" in view:
+                day = view.get("daytime", 6000)
+                phase = (
+                    0 if day < 2200 else 1 if day < 11500 else 2 if day < 13500 else 3 if day < 22500 else 4
+                )
+                hand = view["main_hand"]
+                lines.append(
+                    words["scene"].format(
+                        time=words["times"][phase],
+                        pose=words["pose"]["sit" if view["sitting"] else "stand"],
+                        distance=round(view["distance"]),
+                        hand=words["items"].get(hand, words["holding"].format(item=hand)),
+                    )
+                )
+                if view.get("home"):
+                    lines.append(words["home"])
+                lines.append(words["shifts"].get(view.get("schedule"), ""))
+            if view.get("nearby"):
+                lines.append(nearby(view["nearby"]))
+            if view.get("control") is False:
+                lines.append(words["control_off"])
+        elif view.get("world"):
+            lines.append(words["world"].get(view["world"], words["world"]["unavailable"]))
+            if view.get("last_nearby"):
+                lines.append(words["former"] + nearby(view["last_nearby"]))
+        if task := view.get("task"):
+            detail = words["status"].get(task["status"], words["phase"].get(task["phase"], ""))
+            key = "complete" if task["status"] == "completed" else "fresh" if not task["done"] else "job"
+            lines.append(
+                words[key].format(
+                    animal=words["kind"][task["animal"]],
+                    unit=words["units"][task["animal"]],
+                    goal=task["goal"],
+                    done=task["done"],
+                    detail=detail,
+                )
+            )
+        return "".join(lines)
+
+
+def parse_object(raw):
+    def obj(pairs):
+        require(len(pairs) == len(dict(pairs)), "duplicate_model_field")
+        return dict(pairs)
+
+    try:
+        return json.loads(raw, object_pairs_hook=obj)
+    except (ValueError, TypeError, RecursionError):
+        raise RuntimeErrorBase("invalid_model_json") from None
+
+
+def proxy_target():
+    parsed = urlsplit(outbound_proxy(DS_URL))
+    require(
+        parsed.hostname in ("localhost", "127.0.0.1", "::1") and parsed.port, "winefox_local_proxy_required"
+    )
+    return parsed.port
+
+
+def session_pins(config, cfg):
+    from .knowledge_routing import configured_model
+    from .session_privacy import destination
+
+    main = cfg["model"]
+    jev = configured_model(config.paths)
+    require(
+        (main["base_url"], main["name"]) == (DS_URL, DS_NAME)
+        and main["encrypted_key"]
+        and (jev["base_url"], jev["name"]) == (JEV_URL, JEV)
+        and jev["encrypted_key"],
+        "winefox_provider_changed",
+    )
+    dest = {k: destination(config, m) for k, m in (("main", main), ("jev", jev))}
+    require(all(r["account"] for r in dest.values()), "winefox_credentials_missing")
+    return fingerprint([PROFILE, DS_NAME, JEV, dest])
+
+
+def check_profile(config, cfg, auth):
+    require(
+        type(auth) is dict
+        and auth.get("type") == PROFILE
+        and auth.get("providers") == session_pins(config, cfg)
+        and (auth.get("unified") or not (cfg["owner_qq"] or cfg["bot_qq"] or cfg["runtime"]["qq_persona_id"]))
+        and not any(v for k, v in cfg["runtime"]["components"].items() if k != "service")
+        and not cfg["organization"]["daily_enabled"]
+        and not cfg["organization"]["reuse_chat"]
+        and not cfg["organization"]["model"]["base_url"]
+        and not cfg["character_selector"]["enabled"]
+        and not any(cfg.get(k) for k in ("lookup_target_model", "native_web_model", "main_reply")),
+        "winefox_profile_changed",
+    )
+
+
+class Transport:
+    def __init__(self, config, texts):
+        from .knowledge_routing import configured_model
+        from .scene_jev import JevTransport
+
+        self.config = config
+        self.texts = texts
+        self.jev = JevTransport(configured_model(config.paths))
+        self.ds = None
+        self.path = config.paths.home / "private/winefox-calls.jsonl"
+        self.binding = session_pins(config, config.load())
+
+    def record(self, event):
+        try:
+            with self.path.open("a", encoding="utf8") as out:
+                out.write(encoded(dict(at=timestamp(), **event)) + "\n")
+        except OSError:
+            logging.getLogger(__name__).warning("WineFox timing log unavailable")
+
+    async def close(self):
+        await self.jev.close()
+        if self.ds is not None:
+            await self.ds.close()
+
+    async def request(self, role, tid, payload):
+        cfg = self.config.load()
+        require(session_pins(self.config, cfg) == self.binding, "winefox_provider_changed")
+        began = time.monotonic()
+        proxy = outbound_proxy(DS_URL)
+        proxy_target()
+        is_jev = role == "decision"
+        model = JEV if is_jev else DS_NAME
+        record = {
+            "kind": role,
+            "model": model,
+            "turn": tid,
+            "edition": self.texts.digest,
+            "request": fingerprint(payload),
+        }
+        self.record(record | {"state": "sending"})
+        try:
+            if is_jev:
+                code, raw = await self.jev.complete(
+                    payload,
+                    on_dispatch=lambda *_: None,
+                    on_receipt=lambda *_: None,
+                    diagnostics=lambda *_: None,
+                )
+            else:
+                from .chat import model_tls_context
+
+                if self.ds is None or self.ds.closed:
+                    self.ds = aiohttp.ClientSession(
+                        connector=aiohttp.TCPConnector(ssl=model_tls_context(), keepalive_timeout=24),
+                        timeout=aiohttp.ClientTimeout(total=30, connect=9),
+                        trust_env=False,
+                        cookie_jar=aiohttp.DummyCookieJar(),
+                    )
+                key = unprotect(cfg["model"]["encrypted_key"])
+                async with self.ds.post(
+                    DS_URL + "/chat/completions",
+                    json=payload,
+                    proxy=proxy,
+                    allow_redirects=False,
+                    headers={"Authorization": "Bearer " + key},
+                ) as response:
+                    code = response.status
+                    raw = await response.read()
+            record["status"] = code
+            require(code == 200, "winefox_" + role + "_http_" + str(code))
+            obj = parse_object(raw) if is_jev else json.loads(raw)
+            metrics = obj.get("usage")
+            usage = (
+                {k: v for k, v in metrics.items() if type(v) is int} if isinstance(metrics, dict) else {}
+            )
+            if is_jev:
+                from .decision_sources import parse_choices
+
+                require(obj.get("model") == model, "winefox_provider_mismatch")
+                result = parse_choices(raw, payload)
+            else:
+                result = obj["choices"][0]["message"]["content"]
+            record.update(usage=usage, model_echoed=obj.get("model") == model, state="received")
+            return result, usage
+        except RuntimeErrorBase as error:
+            record.update(state="failed", code=str(error)[:100])
+            raise
+        except (asyncio.CancelledError, Exception) as error:
+            record.update(state="unconfirmed", code=type(error).__name__)
+            if isinstance(error, asyncio.CancelledError):
+                raise
+            raise RuntimeErrorBase("winefox_" + role + "_unconfirmed") from None
+        finally:
+            self.record(record | {"ms": round(1000 * (time.monotonic() - began))})
+
+    async def decide(self, tid, frame):
+        questions = {k: dict(type="choice", **v) for k, v in self.texts.rules.items() if k != "writer"}
+        return await self.request("decision", tid, {"model": JEV, "state": frame, "questions": questions})
+
+    async def speak(self, tid, frame):
+        messages = [
+            {"role": "system", "content": self.texts.rules["writer"] + "\n\n" + self.texts.character}
+        ]
+        # Each API message keeps its exact body. Names and the ordered source clocks travel separately.
+        earlier=frame.get("earlier",[])
+        dialogue = earlier + frame["recent"] + frame["current"]
+        clocks = [[m.get("entry"), m.get("timestamp"), m.get("time_source")] for m in dialogue]
+
+        def message(m):
+            row = {"role": "user" if m.get("role", "user") == "user" else "assistant", "content": m["text"]}
+            if sender := m.get("sender"):
+                row["name"] = sender.replace(".", "_")
+            return row
+
+        messages.extend(message(m) for m in earlier)
+        messages.extend(message(m) for m in frame["recent"])
+        if any(m.get("timestamp") or m.get("time_source") for m in dialogue):
+            metadata={"message_times": clocks}
+            if earlier:
+                metadata["earlier_count"]=len(earlier)
+            if frame.get("references"):
+                metadata["current_quotes_history"]=frame["references"]
+            if frame.get("memories"):
+                metadata["memories"]=frame["memories"]
+            messages.append({"role": "system", "content": encoded(metadata)})
+        try:
+            location = self.texts.surroundings(frame["current"][-1].get("entry"), frame.get("scene", {}))
+        except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+            location = ""
+        if location:
+            messages.append({"role": "system", "content": location})
+        messages.extend(message(m) for m in frame["current"])
+        return await self.request(
+            "writer", tid, {"model": DS_NAME, "thinking": {"type": "disabled"}, "messages": messages}
+        )

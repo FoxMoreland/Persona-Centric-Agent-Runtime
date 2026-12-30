@@ -1,4 +1,12 @@
-# PCAR 内部 0.6.1.dev1 Windows 工作台部署
+# PCAR 内部开发与部署
+
+## 2026-12-30 · 0.7.0.dev1
+
+本工作树位于 `codex/internal-v0.7`，来自 `codex/internal-v0.6` 的 `bc6b6bc80581b29f4178e86813ed5026b5dfa297`，纳入 WineFox P6 已核对的源码。目标版本 2.0.0，使用配置 4、运行库 42 和聊天库 7。只创建新实例。旧目录和旧安装留在此前版本。Windows 本机联调从项目的 `WineFox-Dev/UC` 启动。真实 QQ 继续停用。详见[本版说明](docs/unified-conversation.md)。
+
+## 0.6 系列历史记录
+
+以下正文记录旧版本。其中对“当前”的描述以各段原日期为准。
 
 当前内部开发版为 **0.6.1.dev1**。新功能、修复与内测验收从远端 [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) 的最新提交起步。本次基线是 [0.6.1.dev1 检查点](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/b5fe0dfbb3ebca3c8d577cd733dc9c5c13d174fb)，该检查点采用结构 39。当前内测分支采用配置结构 4、运行库结构 41 和聊天库结构 6。
 

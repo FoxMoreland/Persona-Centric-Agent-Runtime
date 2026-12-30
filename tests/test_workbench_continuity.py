@@ -115,7 +115,13 @@ class ContinuityTests(unittest.IsolatedAsyncioTestCase):
             self.config.update({"model":{"api_key":"823"}})
             status=bridge.live_health()
         self.assertEqual((status["generation"],status["configured"]),("822",True))
-        self.assertEqual(set(status),{"state","generation","configured","model","configVersion","draining"})
+        self.assertEqual(set(status),{"state","generation","configured","model","configVersion","draining","activation"})
+        self.assertIsNone(status["activation"])
+        from unittest.mock import Mock
+        bridge._activation=Mock()
+        bridge._activation.status.return_value={"state":"verified"}
+        with patch.object(bridge._client,"call",return_value=info):
+            self.assertEqual(bridge.live_health()["activation"],{"state":"verified"})
 
     def test_latest_authentication_action_survives_paging_and_clears_after_repair(self):
         self.seed(72)

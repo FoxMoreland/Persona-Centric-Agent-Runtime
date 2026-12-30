@@ -117,6 +117,10 @@ def archive_replies(group,outputs,db):
 
 
 def delivery_state(db,pub):
+    from .local_relay import result_state,verified
+    local=result_state(db,pub)
+    if local:
+        return 'presented' if verified(local) else 'not_confirmed'
     row=db.execute("""SELECT 1 FROM expression_speech_publications p
         JOIN expression_speech_units u ON u.id=p.utterance_id JOIN turns t ON t.id=u.turn_id
         WHERE p.id=? AND p.state='complete' AND p.canonical_event_id IS NOT NULL

@@ -30,10 +30,17 @@ def publication_decision(db,turn,exchange,output):
 
 def _origins(db,turn,exchange,output):
     from .chat_record_links import carried
-    return carried(db,output['event_id'])
+    from .owner_window import for_turn
+    return carried(db,output['event_id'],window=for_turn(db,turn))
 
 
 def _turn_rows(db,turn,base,index,tid):
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        if index.get('owner_dialogue')!=window.pin:
+            raise RuntimeErrorBase('dialogue_context_source_changed')
+        return [r for r in window.history(tids=[tid],until=index['as_of']) if sources.precedes(db,index,r)]
     rows=read_messages(db,**routing.memory_scope(turn,base),session_id=turn['session_id'],turn_id=tid,
         as_of=index['as_of'],generation=index['generation'],limit=500)
     if rows['next'] is not None:
@@ -63,9 +70,19 @@ def resolve(db,turn,base,event,plan):
         primary.append((tid,full))
         output=next((r for r in full if r['role']=='persona'),None)
         for mid,quote in (_origins(db,turn,tid,output) if output else []):
-            matches=read_messages(db,**routing.memory_scope(turn,base),session_id=turn['session_id'],
-                message_id=mid,as_of=output['recorded_at'],generation=index['generation'])['messages']
-            if (len(matches)==1 and matches[0]['session_id']==turn['session_id'] and matches[0]['turn_id'] not in picked
+            from .owner_window import for_turn
+            window=for_turn(db,turn)
+            if window:
+                try:
+                    matches=[window.prior(mid,until=output['recorded_at'])]
+                except RuntimeErrorBase as exc:
+                    if str(exc)!='memory_recall_source_unavailable':
+                        raise
+                    matches=[]
+            else:
+                matches=read_messages(db,**routing.memory_scope(turn,base),session_id=turn['session_id'],
+                    message_id=mid,as_of=output['recorded_at'],generation=index['generation'])['messages']
+            if (len(matches)==1 and (window or matches[0]['session_id']==turn['session_id']) and matches[0]['turn_id'] not in picked
                     and sources.position(matches[0])<sources.position(output)
                     and matches[0]['turn_id']!=turn['id'] and (quote is None or quote in matches[0]['text'])):
                 origins.append((tid,[matches[0]]))
@@ -104,8 +121,10 @@ def handoff(db,turn,base,ref,plan):
         raise RuntimeErrorBase('memory_recall_source_unavailable')
     index=storage.saved(db,turn['id'],'source_index')
     rows=[]
+    if ref['sources']:
+        read=sources.reader(db,turn,base,index,(pin['id'] for pin in ref['sources']))
     for pin in ref['sources']:
-        source=sources.read_source(db,turn,base,index,pin['id'],pin['digest'])
+        source=read(pin['id'],pin['digest'])
         if source['role']!=pin['role']:
             raise RuntimeErrorBase('memory_recall_scope_changed')
         rows.append({'message_id':pin['id'],'role':source['role'],'start':0,'end':len(source['text']),

@@ -75,6 +75,9 @@ class ScenePublication:
 
     @staticmethod
     def desktop_plans(db, turn):
+        from .local_relay import target
+        if target(db,turn['id'])!='desktop':
+            return []
         plans = []
         for row in db.execute("""SELECT u.id utterance_id,u.phase,u.source_kind,p.id publication_id,p.revision,p.state,
                     json_extract(v.plan_json,'$.bubble_limit') bubble_limit

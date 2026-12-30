@@ -12,8 +12,8 @@ from .models import RuntimeErrorBase, timestamp
 
 
 def query(db,turn,target):
-    from .turn_input import load_turn_input
-    members=load_turn_input(db,dict(turn))
+    from .turn_input import dialogue_input
+    members=dialogue_input(db,dict(turn))
     selected=[item for item in members if item['id']==target] or members
     return '\n'.join(item['text'] for item in selected)
 

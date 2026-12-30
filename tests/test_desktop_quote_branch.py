@@ -61,12 +61,15 @@ class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
             prepare(db, turn)
 
     def test_quote_promotes_only_eligible_automatically_organized_events_near_anchor(self):
-        self.seed(4)
         base = '2026-01-01T02:00:00+00:00'
+        stamps = ['2026-01-01T01:25:00+00:00',base,'2026-01-01T04:00:00+00:00',base]
+        # The archive freezes each source clock during the seed transaction.
+        with patch('tests.test_workbench_continuity.timestamp',side_effect=stamps):
+            self.seed(4)
         with self.store.connection(write=True) as db:
-            stamps = ['2026-01-01T01:25:00+00:00',base,'2026-01-01T04:00:00+00:00',base]
-            for i,stamp in enumerate(stamps):
-                db.execute('UPDATE events SET created_at=? WHERE id=?',(stamp,f'event-{80000+i}'))
+            self.assertEqual([row[0] for row in db.execute(
+                'SELECT created_at FROM temp.chat_history_events WHERE session_id=? ORDER BY archive_seq',
+                (self.sid,))],stamps)
             db.execute("INSERT INTO memory_batches VALUES(?,?,?,?,?,?,?,?,NULL,NULL,?,?,?)",
                        ('91',self.pid,LOCAL_USER_ID,self.sid,'{}','92','extract','completed','{}',base,base))
             for i in range(4):

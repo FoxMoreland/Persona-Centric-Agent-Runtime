@@ -17,6 +17,7 @@ REASONS=ACTIONS|{'healthy','closing','check_result','storage_unavailable','servi
                  'cooldown','repair_state_unavailable','external_owner','verify_unavailable'}
 BACKOFF=(2,5,15,30,60)
 READ_OR_RECEIPT={
+    'desktop.timeline.owner',
     'desktop.timeline.snapshot','desktop.retrieval.notes','desktop.browser.show','desktop.submission.status','chat.snapshot','persona.list','persona.show',
     'chat.notice.presented','chat.notice.release','chat.notice.unknown','expression.presentation.ack',
     'expression.presentation.pending_receipts','expression.v2.ack','expression.v2.pending_receipts','quota.current','quota.settings.current',

@@ -196,6 +196,9 @@ def _save(db,rows,*,positions=None):
         if positions is None and row['role']=='persona':
             from .chat_record_links import link_new_output
             link_new_output(db,row)
+            if not existing and db.execute("SELECT 1 FROM conversations WHERE transport_id=?", (row["session_id"],)).fetchone():
+                from .unified import record_reply
+                record_reply(db, row)
 
 
 def preserve_imported_outputs(db,ids=None):
@@ -267,6 +270,9 @@ def flush(db):
             admit(db,kind,ident)
     for ident in by_kind.get('fact_citations',()):
         append_citations(db,ident)
+    for event_id in by_kind.get('uc_access',()):
+        db.execute("""INSERT INTO chatlog.conversation_changes(conversation_id,event_id,kind)
+            SELECT conversation_id,event_id,'access' FROM chatlog.conversation_events WHERE event_id=?""",(event_id,))
     db.executemany('DELETE FROM main.chat_archive_work WHERE kind=? AND source_id=?',jobs)
 
 

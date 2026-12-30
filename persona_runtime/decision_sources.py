@@ -34,20 +34,29 @@ def history_index(db,paths,turn,base,messages,*,recent_ids=()):
         raise RuntimeErrorBase('private_cloud_provider_not_authorized')
     args=three_way_route.memory_scope(turn,base)
     sid=turn['session_id']
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
     current=[]
     for message in messages:
-        page=read_messages(db,**args,session_id=sid,message_id='event:'+message['id'])
+        if window:
+            page={'messages':[m for m in window.current if m['event_id']==message['id']]}
+        else:
+            page=read_messages(db,**args,session_id=sid,message_id='event:'+message['id'])
         if len(page['messages'])!=1:
             raise RuntimeErrorBase('memory_recall_source_unavailable')
         row=page['messages'][0]
-        if (row['role'],row['text'],row['session_id'])!=('user',message['text'],sid):
+        if (row['role'],row['text'])!=('user',message['text']) or (not window and row['session_id']!=sid):
             raise RuntimeErrorBase('jev_route_binding_changed')
         current.append(row)
-    first=min(current,key=position)
+    first=window.current[0] if window else min(current,key=position)
     cutoff=position(first)
     rows=[]
     after=0
-    while True:
+    if window:
+        from .transcript import TranscriptService
+        rows=window.history()
+        page={'generation':TranscriptService._boundary(db,window.scope)[0]}
+    while not window:
         page=read_messages(db,**args,session_id=sid,as_of=first['recorded_at'],after=after,limit=500)
         rows.extend(r for r in page['messages'] if r['turn_id'] and r['turn_id']!=turn['id'] and
                     r['session_id']==sid and position(r)<cutoff)
@@ -59,6 +68,8 @@ def history_index(db,paths,turn,base,messages,*,recent_ids=()):
     anchors={'event:'+r[0] for r in db.execute("""SELECT m.source_event_id FROM temp.chat_memory_facts m
         JOIN temp.chat_history_events e ON e.id=m.source_event_id WHERE m.persona_id=? AND m.status='active'
         AND m.created_at<=? AND e.session_id=?""",(turn['persona_id'],first['recorded_at'],sid))}
+    if window:
+        anchors=window.anchors()
     ranked,ranker=_shortlist(paths,{'text':'\n'.join(r['text'] for r in current),'messages':current},rows,anchors,
                             pair_exchanges=True,chronological=False)
     order=list(dict.fromkeys(r['turn_id'] for r in ranked))[:MAX_GROUPS]
@@ -68,13 +79,17 @@ def history_index(db,paths,turn,base,messages,*,recent_ids=()):
         groups.setdefault(row['turn_id'],[]).append([row['id'],row['digest']])
     predecessors={}
     previous=None
-    for (tid,) in db.execute("""SELECT id FROM turns WHERE session_id=? AND persona_id=? AND channel=?
-            AND rowid<(SELECT rowid FROM turns WHERE id=?) ORDER BY rowid""",(sid,turn['persona_id'],turn['channel'],turn['id'])):
+    ordered=(dict.fromkeys(r['turn_id'] for r in rows) if window else
+             (row[0] for row in db.execute("""SELECT id FROM turns WHERE session_id=? AND persona_id=? AND channel=?
+            AND rowid<(SELECT rowid FROM turns WHERE id=?) ORDER BY rowid""",(sid,turn['persona_id'],turn['channel'],turn['id']))))
+    for tid in ordered:
         if tid in groups:
             predecessors[tid]=previous
         previous=tid
     from .chat_record_links import id_of
     extra={}
+    if window:
+        extra['owner_dialogue']=window.pin
     if recent_ids:
         from .message_window import quoted_parents
         pins=quoted_parents(rows,recent_ids)
@@ -102,20 +117,40 @@ def precedes(db,index,row):
     return first is not None and seq<first
 
 
-def read_source(db,turn,base,index,ident,digest=None):
+def reader(db,turn,base,index,idents):
+    """Bind a set of source pointers once per decision or writer read transaction."""
     from .chat_record_links import id_of
     if index.get('archive_id')!=id_of(db):
         raise RuntimeErrorBase('chat_record_old_decision')
     if index['scope']!=[base['instance'],turn['persona_id'],turn['session_id'],turn['id']] or index['consent']!=fingerprint(base['consent']):
         raise RuntimeErrorBase('jev_route_binding_changed')
-    items=read_messages(db,**three_way_route.memory_scope(turn,base),session_id=turn['session_id'],
-        as_of=index['as_of'],generation=index['generation'],message_id=ident,expected_digest=digest)['messages']
-    if len(items)!=1 or items[0]['session_id']!=turn['session_id'] or not precedes(db,index,items[0]):
-        raise RuntimeErrorBase('memory_recall_source_unavailable')
-    expected=index.get('origin_hashes',{}).get(ident)
-    if expected is not None and fingerprint(items[0]['message_origin'])!=expected:
-        raise RuntimeErrorBase('memory_recall_source_unavailable')
-    return items[0]
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        if index.get('owner_dialogue')!=window.pin:
+            raise RuntimeErrorBase('jev_route_binding_changed')
+        originals=window.priors(idents,until=index['as_of'])
+
+    def read(ident,digest=None):
+        if window:
+            item=originals.get(ident)
+            if not item or digest is not None and item['digest']!=digest:
+                raise RuntimeErrorBase('memory_recall_source_unavailable')
+        else:
+            items=read_messages(db,**three_way_route.memory_scope(turn,base),session_id=turn['session_id'],
+                as_of=index['as_of'],generation=index['generation'],message_id=ident,expected_digest=digest)['messages']
+            if len(items)!=1 or items[0]['session_id']!=turn['session_id']:
+                raise RuntimeErrorBase('memory_recall_source_unavailable')
+            item=items[0]
+        expected=index.get('origin_hashes',{}).get(ident)
+        if not precedes(db,index,item) or expected is not None and fingerprint(item['message_origin'])!=expected:
+            raise RuntimeErrorBase('memory_recall_source_unavailable')
+        return item
+    return read
+
+
+def read_source(db,turn,base,index,ident,digest=None):
+    return reader(db,turn,base,index,[ident])(ident,digest)
 
 
 def material(db,turn,base,index,messages):
@@ -123,10 +158,12 @@ def material(db,turn,base,index,messages):
     if index['current']!=[['event:'+m['id'],fingerprint(m['text'])] for m in messages]:
         raise RuntimeErrorBase('jev_route_binding_changed')
     records={}
+    if index['groups']:
+        read=reader(db,turn,base,index,(mid for group in index['groups'] for mid,_ in group['refs']))
     for i,group in enumerate(index['groups'],1):
         items=[]
         for ident,digest in group['refs']:
-            source=read_source(db,turn,base,index,ident,digest)
+            source=read(ident,digest)
             if source['turn_id']!=group['turn'] or source['turn_id']==turn['id']:
                 raise RuntimeErrorBase('jev_route_binding_changed')
             items.append(spoken(source))

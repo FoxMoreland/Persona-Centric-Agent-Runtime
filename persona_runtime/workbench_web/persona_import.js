@@ -73,6 +73,16 @@ window.pcarLive = (() => {
   let generation=null, linkState="starting", nextCheck=null, timer=null, stopped=false, delay=750, composing=false;
   let drawnSession=null, readingTimer=null, locationWrites=Promise.resolve(), renderedTurns=new Map(), disconnectedReading=null;
   const statusLine=byId("chat-status");
+  const ownerHistory=window.createOwnerTimeline({
+    context:()=>{
+      const p=currentPerson(),s=currentSession();
+      if(!active||stopped||!p||!s?.id||!s.ownerHistory||s.readOnly||keyLocked()||linkState!=="online")return null;
+      return {pid:p.id,sid:s.id,name:p.profile.name};
+    },
+    busy:()=>polling,
+    read:(pid,sid,cursor,version)=>api().live_owner_timeline(pid,sid,cursor,version),
+    resume:()=>{if(!stopped)arm(0);}
+  });
   message.addEventListener("compositionstart",()=>{composing=true;});
   message.addEventListener("compositionend",()=>{composing=false;});
   function capture(){
@@ -94,6 +104,7 @@ window.pcarLive = (() => {
   }
   function saveReading(){
     clearTimeout(readingTimer);
+    if(ownerHistory.active)return;
     const mark=capture(),p=currentPerson(),s=currentSession();
     if(!mark || !p || !s?.id || s.loading||linkState!=="online")return;
     locationWrites=locationWrites.then(()=>api().live_location(p.id,s.id,mark)).catch(()=>{});
@@ -1849,6 +1860,7 @@ window.pcarLive = (() => {
     input.focus();
   }
   async function select(person,fresh=false,closeDialog=true,viewSession=null,reconnect=false,title=null){
+    ownerHistory.close();
     if(!reconnect)saveReading();
     const id=++epoch;
     selectionToken=id;
@@ -1929,12 +1941,12 @@ window.pcarLive = (() => {
     }finally{s.paging=false;}
   }
   async function refresh(){
-    if(polling||!active)return;
+    if(polling||!active||ownerHistory.active)return;
     const p=currentPerson(),s=currentSession(),id=epoch;
     if(!p||!s||!s.id){if(s){s.loading=false;s.restore=null;}return;}
     if(s.paging||s.sending||s.bufferWorking)return;
     const bufferRevision=s.bufferRevision||0;
-    const current=()=>id===epoch && s===currentSession() && !stopped &&
+    const current=()=>id===epoch && s===currentSession() && !stopped && !ownerHistory.active &&
       bufferRevision===(s.bufferRevision||0) && !s.sending && !s.bufferWorking;
     polling=true;
     try{
@@ -1942,7 +1954,9 @@ window.pcarLive = (() => {
         await api().presentation_decide(presenter,paintDecision.id,paintDecision.state,paintDecision.reason??null);
         paintDecision=null;
       }
+      if(!current())return;
       if(await api().presentation_reconcile())s.version=null;
+      if(!current())return;
       let result=await api().live_page(p.id,s.id,s.version,null,null,s.version===null&&s.restore?.kind==="native"?s.restore.position:null);
       if(!current())return;
       const sourceVersion=JSON.stringify(result.source_version);
@@ -2005,10 +2019,11 @@ window.pcarLive = (() => {
       }else if(changed || accepted || rightsChanged || scopeChanged || bufferChanged) render();
       s.version=result.version;
       s.longReplyAvailable=result.long_reply_available;
+      s.ownerHistory=Boolean(result.owner_history);
       updateSendButton();
       if(s.restore){restoreReading(s.restore);s.restore=null;disconnectedReading=null;}
       s.loading=false;
-      if(!result.presentable||document.hidden||dialog.open||quotaDialog.open||repairDialog.open||!await api().presentation_visible()||s!==currentSession()||id!==epoch)return;
+      if(!result.presentable||document.hidden||dialog.open||quotaDialog.open||repairDialog.open||!current()||!await api().presentation_visible()||!current())return;
       const recovered=s.turns.find(t=>t.inline_reply?.confirmable && !(t.desktop_publications||[]).some(
         plan=>plan.background_lookup && ["pending","partial"].includes(plan.state)));
       if(recovered && !s.readOnly && await confirmInlineMain(p,s,id,recovered)){s.version=null;return;}
@@ -2028,10 +2043,11 @@ window.pcarLive = (() => {
       await presentMessage(s,id,speech.kind,{...owner,persona_id:p.id,session_id:s.id,publication_id:speech.publication_id,
         revision:speech.revision,ordinal:item.ordinal},speech.source_kind==="maibot_private_reply" && speech.phase==="main");
       s.version=null;
-    }finally{polling=false;}
+    }finally{polling=false;ownerHistory.enter();}
   }
   async function presentMessage(s,id,kind,args,timelineMain=false){
     if(!timelineMain && !await checkPaintSlot(s,id))return;
+    if(ownerHistory.active||id!==epoch||s!==currentSession())return;
     const claim=newId();
     paintDecision={id:claim,state:"not_presented",reason:"bridge_error"};
     const offer=await api().presentation_begin(presenter,claim,kind,args);
@@ -2106,7 +2122,7 @@ window.pcarLive = (() => {
         !timelineReady(s,id,node) && node.dataset.originalFragment===reply.items[i].id &&
         node.textContent===reply.items[i].text);
     }
-    if(!mounted()||await paintFrames()||!mounted())return false;
+    if(!mounted()||await paintFrames()||!mounted()||ownerHistory.active)return false;
     const result=await api().live_confirm_inline_main(person.id,s.id,turn.id,reply.publication,
       reply.revision,reply.items.map(item=>[item.id,item.body_hash]));
     return result.confirmed;
@@ -2343,6 +2359,7 @@ window.pcarLive = (() => {
       return node;
     };
     for(const m of t.input_members||[])if(m.text)show("user",m.text,m.id,m.timestamp);
+    if(t.relay_only)return group;
     const plans=t.desktop_publications||[];
     const notices=plans.filter(v=>["search_notice","search_recall"].includes(v.phase));
     if(t.search_notice&&!notices.some(v=>v.kind==="speech"))show("persona",t.search_notice.text,t.search_notice.event_id,t.search_notice.timestamp);
@@ -2702,6 +2719,8 @@ window.pcarLive = (() => {
   message.addEventListener("compositionend",updateManualHint);
   function renderInputBuffer(){
     const s=currentSession(), settings=s?.inputBuffer, batch=settings?.batch;
+    ownerHistory.update(Boolean(active&&ready()&&s?.ownerHistory&&!s.readOnly),
+      Boolean(stopped||linkState!=="online"||selectionToken!==null||s?.sending||s?.paging||s?.bufferWorking||paintDecision));
     privacyButton.hidden=!active||!ready()||!s;
     bufferPanel.hidden=!active||!ready()||!settings||s.readOnly;
     if(bufferPanel.hidden){updateManualHint();return;}
@@ -2851,6 +2870,7 @@ window.pcarLive = (() => {
 
   async function pollFiling(){
     if(filingReading)return;
+    if(ownerHistory.active){armFiling(2000);return;}
     filingReading=true;
     const version=filingVersion;
     try{
@@ -2906,7 +2926,7 @@ window.pcarLive = (() => {
   byId("long-reply-send").addEventListener("click",()=>run(()=>send(true))());
   async function send(longRequested=false){
     const p=currentPerson(),s=currentSession(),value=message.value;
-    if(stopped||!p||!s||s.readOnly||s.historyPreparing||!value.trim()||s.sending||s.bufferWorking||selectionToken!==null||pendingDraft(s)||linkState!=="online")return;
+    if(stopped||ownerHistory.active||!p||!s||s.readOnly||s.historyPreparing||!value.trim()||s.sending||s.bufferWorking||selectionToken!==null||pendingDraft(s)||linkState!=="online")return;
     if(!state.connected){connection();return;}
     if(s.reference?.unavailable)throw new FormError("引用已失效，请移除或重新选择。");
     s.bufferRevision=(s.bufferRevision||0)+1;
@@ -3219,10 +3239,11 @@ window.pcarLive = (() => {
     if(stopped||checking)return;
     checking=true;
     try{
+      if(ownerHistory.active){delay=1800;await ownerHistory.poll();return;}
       if(!attached){await api().presentation_attach(presenter);attached=true;}
       const observedRepair=repairVersion;
       const health=await api().live_health();
-      if(stopped)return;
+      if(stopped||ownerHistory.active)return;
       if(observedRepair!==repairVersion){delay=100;return;}
       if(updateRepair(health))return;
       if(health.state!=="online")throw Error(health.state==="wrong_instance"?
@@ -3246,6 +3267,7 @@ window.pcarLive = (() => {
           await reload(saved?.persona_id,false,saved?.session_id,recovering);
         }
       }else await refresh();
+      if(ownerHistory.active)return;
       if((!dialog.open||exportWaitingPanel?.isConnected)&&api().deepseek_pending){
         const pending=await api().deepseek_pending();
         if(pending && pending.id!==seenIntake)await openDeepSeekDelivery(pending.id);
@@ -3410,7 +3432,7 @@ window.pcarLive = (() => {
       dialog.close();notify(enabled.checked?"已保存模型调用限额。":"已关闭模型调用限额。");arm(0);
     });
   }
-  function stop(){if(!stopped)saveReading();stopped=true;linkState="draining";epoch++;clearTimeout(timer);clearTimeout(filingTimer);updateSendButton();}
+  function stop(){if(!stopped)saveReading();stopped=true;ownerHistory.close();linkState="draining";epoch++;clearTimeout(timer);clearTimeout(filingTimer);updateSendButton();}
   function exitStatus(phase){
     stop();
     const steps={stop_admission:"正在保存本机状态。",draining:"正在等待已受理的工作完成。",logout:"正在关闭所属连接。",
@@ -3424,6 +3446,7 @@ window.pcarLive = (() => {
   function resume(){if(stopped){stopped=false;linkState="starting";arm(0);armFiling(0);}}
   function wake(){
     if(!active||stopped)return;
+    if(ownerHistory.active){arm(0);return;}
     if(linkState==="online")api().live_network_wake().catch(()=>{});
     arm(0);
   }

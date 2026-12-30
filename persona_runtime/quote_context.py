@@ -53,7 +53,19 @@ def freeze(db, pid, sid, accepted_event, target, *, max_input_chars=None):
             'latest': [pin(m) for m in latest if m['id'] not in seen]}
 
 
-def read(db, turn):
+def read(db, turn, *, owner=None):
+    result=_read(db,turn)
+    if result:
+        from .owner_window import for_turn
+        owner=owner or for_turn(db,turn)
+        if owner:
+            if owner.db is not db or owner.pin['turn']!=turn['id']:
+                raise RuntimeErrorBase('reference_source_changed')
+            return owner.quote(result)
+    return result
+
+
+def _read(db, turn):
     rows = db.execute('''SELECT r.binding_json,r.event_id,r.parser_version FROM input_references r
         JOIN input_batch_members m ON m.event_id=r.event_id WHERE m.batch_id=? AND r.parser_version IN (?,?)''',
                       (turn.get('input_batch_id'), VERSION,QQ_VERSION)).fetchall()

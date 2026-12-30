@@ -245,6 +245,7 @@ class SessionService:
 
     def seal(self, session_id, persona_id, expected_revision, operation_id, channel='desktop', bot='', peer='', reason='manual', _automatic=False, _clock_evidence=None):
         from .qq_native_reply import keeps_session_open
+        from .owner_dialogue import keeps_desktop_open
         if reason not in ('manual','idle','new_session'):raise RuntimeErrorBase('invalid_seal_reason')
         selected=scope(persona_id,channel,bot,peer); value={'session_id':session_id,'revision':expected_revision,'reason':reason}
         with self.store.connection() as conn:
@@ -256,7 +257,7 @@ class SessionService:
             row=owned(conn,session_id,selected);check_revision(row,expected_revision)
             if row['state']=='legacy_unmanaged':raise RuntimeErrorBase('legacy_session_requires_continuation')
             if row['state']=='sealed':return {'state':'sealed','session_id':session_id,'package_id':conn.execute('SELECT id FROM session_packages WHERE session_id=?',(session_id,)).fetchone()[0]}
-            if _automatic and reason=='idle' and keeps_session_open(self.store.paths,row):
+            if _automatic and reason=='idle' and (keeps_session_open(self.store.paths,row) or keeps_desktop_open(conn,row)):
                 return {'state':'active','session_id':session_id,'revision':row['revision']}
             blocked=blockers(conn,session_id)
             if blocked:return {'state':'blocked','session_id':session_id,'blockers':blocked,'revision':row['revision']}
@@ -266,7 +267,7 @@ class SessionService:
                 digest,old=operation(conn,operation_id,'seal',selected,value)
                 if old is not None:return old
             row=owned(conn,session_id,selected);check_revision(row,expected_revision)
-            if _automatic and reason=='idle' and keeps_session_open(self.store.paths,row):
+            if _automatic and reason=='idle' and (keeps_session_open(self.store.paths,row) or keeps_desktop_open(conn,row)):
                 return {'state':'active','session_id':session_id,'revision':row['revision']}
             blocked=blockers(conn,session_id)
             if blocked:return {'state':'blocked','session_id':session_id,'blockers':blocked,'revision':row['revision']}

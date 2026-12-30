@@ -1,4 +1,4 @@
-"""Same-session private dialogue material. Internal records and unpainted drafts stay outside the dialogue."""
+"""Private dialogue material. Owner continuity only uses explicitly bound archive originals."""
 import json
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -71,6 +71,10 @@ def memory_access(store,db,payload,model):
 
 
 def _prior_originals(db, turn, tid, jev, full, boundary):
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        return window.history(tids=[tid],until=boundary['recorded_at'])
     source = db.execute("SELECT * FROM turns WHERE id=? AND persona_id=? AND session_id=?",
                         (tid,turn['persona_id'],turn['session_id'])).fetchone()
     if not source:
@@ -102,6 +106,10 @@ def _dialogue(db, turn, tid, jev, full, *, boundary=None):
 
 
 def _recent_dialogue(db, turn, jev, full, boundary, frozen):
+    from .owner_window import for_turn
+    window=for_turn(db,turn)
+    if window:
+        return window.recent(frozen)
     if not frozen:
         candidates = (r[0] for r in db.execute("""
             SELECT t.id FROM turns t WHERE t.session_id=? AND t.persona_id=? AND t.channel=?
@@ -127,23 +135,31 @@ def _confirmed(db,tid,event):
                for r in admitted_outputs(db,[tid]).get(tid,()))
 
 
-def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False):
+def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, window=None):
     from .chat import terms
     from .references import prepare, ReferenceError
     from .profile import model_persona_data, source_blocked
     from . import desktop_messages, quote_context
     pid,sid = turn['persona_id'],turn['session_id']
     full = contract['consent']['enabled']
-    jev = configured_model(entry.store.paths)
+    jev = ({'name':'offline'} if window and window.pair.get('mode') and not window.pair.get('live') else configured_model(entry.store.paths))
     if not full:
         from .private_personas import guard_cloud_dispatch
         guard_cloud_dispatch(entry.store,pid,'knowledge_router',jev,db=db)
     profile = json.loads(turn['profile_snapshot'])
     if any(source_blocked(db,item['source_ids']) for item in profile.values()):
         raise RuntimeErrorBase('private_reply_source_changed')
-    current_rows = speaking_members(db,turn)
+    from .owner_window import for_turn
+    window=window or for_turn(db,turn,entry.config)
+    if window:
+        from .message_origin import attach
+        if window.db is not db or window.pin!=contract['owner_dialogue']:
+            raise RuntimeErrorBase('owner_dialogue_binding_changed')
+        current_rows=attach(db,window.inputs())
+    else:
+        current_rows = speaking_members(db,turn)
     current_ids = [e['id'] for e in current_rows]
-    boundary = intake_boundary(db, turn, current_ids)
+    boundary = window.current[0] if window else intake_boundary(db, turn, current_ids)
     catalog = {e['id']:{'id':e['id'],'text':e['text'],'role':'user','time':e['created_at'],
                         'message_origin':e['message_origin'],
                         **({'literal_line_labels':e['literal_line_labels']} if e.get('literal_line_labels') else {})} for e in current_rows}
@@ -152,8 +168,9 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False):
     writer_history = []
     quote = None
     with history_access(db,sid,full):
-        quote = quote_context.read(db, turn)
-        history, originals = ([], []) if quote and not frozen else _recent_dialogue(db,turn,jev,full,boundary,frozen)
+        quote = quote_context.read(db, turn, owner=window) if window else quote_context.read(db, turn)
+        history, originals = (window.recent(frozen) if window else
+            ([], []) if quote and not frozen else _recent_dialogue(db,turn,jev,full,boundary,frozen))
         for row in originals:
             item = _dialogue_item(row)
             catalog[item['id']] = item
@@ -164,7 +181,8 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False):
         if quote:
             anchor = quote['anchor']
             refs = [anchor['id']]
-            recent_ids = [row['id'] for row in quote['latest']]
+            if not window:
+                recent_ids = [row['id'] for row in quote['latest']]
             catalog.update({row['id']: quote_context.projection(row) for row in
                             [anchor, *quote_context.neighborhood(quote), *quote['latest']]})
         else:
@@ -204,6 +222,13 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False):
                   SELECT 1 FROM json_each(f.data_json,'$.portable_sessions') WHERE value=?) OR EXISTS(
                   SELECT 1 FROM knowledge_control k WHERE k.key='qq.native.memory.'||?||'.'||m.id))
                 AND m.status='active'""" + selection
+        if window:
+            memory_query="""SELECT m.* FROM temp.chat_memory_facts m JOIN temp.chat_history_events e
+                ON e.id=m.source_event_id WHERE m.persona_id=? AND e.session_id IN (SELECT value FROM json_each(?))
+                AND e.archive_seq<? AND m.created_at<=? AND m.status='active'""" + selection
+            parameters=(pid,json.dumps(list(window.scopes)),window.pin['first'],boundary['recorded_at'])
+            if frozen:
+                parameters+= (json.dumps(frozen['memories']),)
         if pinned:
             memory_query+=" ORDER BY (m.id IN (SELECT value FROM json_each(?))) DESC,m.rowid DESC LIMIT 128"
             parameters=(*parameters,json.dumps(list(pinned)))
@@ -212,7 +237,10 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False):
         for row in (() if transcript_only else db.execute(memory_query,parameters)):
             item = dict(row)
             from .qq_shared_memory import readable
-            if not (full and readable(db,entry,turn,item)):
+            if window:
+                if not full or not window.memory_allowed(item):
+                    continue
+            elif not (full and readable(db,entry,turn,item)):
                 if not portable_memory_sessions(db,item['id']) and not memory_in_session(db,item['id'],pid,sid):
                     continue
                 if not memory_usable(db,turn,item):
@@ -231,7 +259,10 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False):
                 quoted_memory_ids.append(mid)
         from .import_history import META
         from .scene_policy import read as read_state
-        if not quote and read_state(db, META + sid):
+        if window:
+            ids=history
+            writer_history=recent_ids.copy()
+        elif not quote and read_state(db, META + sid):
             ids = frozen.get('writer_turns', []) if frozen else [row[0] for row in db.execute('''SELECT id FROM turns
                 WHERE session_id=? AND persona_id=? AND channel='desktop' AND status='completed'
                   AND cancelled_at IS NULL AND (user_event_id IS NOT NULL OR reply_event_id IS NOT NULL)

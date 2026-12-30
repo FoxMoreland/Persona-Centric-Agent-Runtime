@@ -274,8 +274,10 @@ def memory_material(db,config,turn,base,refs):
         if result['state']!=ref['state']:
             raise RuntimeErrorBase('memory_recall_scope_changed')
         from .memory_recall import _exact
-        originals={item['message_id']:_exact(db,key,sid,item['message_id'],expected_digest=item['digest'])
-                   for item in result['items']}
+        from .owner_window import for_receipt
+        window=for_receipt(db,binding)
+        originals={item['message_id']:(window.prior(item['message_id'],digest=item['digest']) if window else
+                   _exact(db,key,sid,item['message_id'],expected_digest=item['digest'])) for item in result['items']}
         other_sessions={r['session_id'] for r in originals.values()}-{sid}
         if other_sessions:
             from . import session_privacy,main_reply

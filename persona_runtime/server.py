@@ -395,6 +395,12 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         service = engine.service
         if not isinstance(args, dict):
             raise RuntimeErrorBase("JSON object required")
+        if action in ('owner.dialogue.status','owner.dialogue.configure'):
+            if request['role']!='admin':
+                raise web.HTTPForbidden()
+            from . import owner_dialogue
+            handler = owner_dialogue.status if action.endswith('.status') else owner_dialogue.configure
+            return web.json_response(handler(store,config,**args))
         if action == 'qq.native.memory_share':
             from .qq_shared_memory import update
             return web.json_response(update(store,config,**args))
@@ -460,6 +466,11 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             return web.json_response(ingress.accept(intent,desktop_ticket=args["ticket"]))
         if action == "desktop.timeline.snapshot":
             from .workbench_timeline import page
+            return web.json_response(await asyncio.to_thread(page,store,**args))
+        if action == "desktop.timeline.owner":
+            if request['role']!='admin':
+                raise web.HTTPForbidden()
+            from .owner_timeline import page
             return web.json_response(await asyncio.to_thread(page,store,**args))
         if action == 'desktop.message.position':
             from .workbench_timeline import message_position
