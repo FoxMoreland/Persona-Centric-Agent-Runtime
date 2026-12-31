@@ -20,8 +20,8 @@ WEBVIEW_FILES = (
     'persona_runtime/workbench_web/first_run.html', 'persona_runtime/workbench_web/conversation.html',
     'persona_runtime/workbench_web/companion_panel.html','persona_runtime/workbench_web/companion_import.html',
 )
-SCENE_DOCS=('docs/user/DeepSeek 对话导入.md','docs/user/历史聊天接续.md','docs/acceptance/LT-13-外部历史接续验收.md','docs/user/双人聊天生成角色卡.md','docs/acceptance/LT-13-双人成卡与场景启用.md','docs/acceptance/LT-13-v2-双人画像证据与建角验收.md','docs/acceptance/工作台双人私聊导入与历史接续.md','docs/expression/E.N6-场景发言接入与回退.md','docs/模型输入与提示词写作总则.md',
-            'docs/第三方角色Embedding依赖与许可.md','docs/M9R.5-本机验收与候选交付.md')
+SCENE_DOCS=('docs/user/minecraft.md','docs/user/历史聊天接续.md','docs/archive/import/IMPORT-003-外部历史接续/外部历史接续验收.md','docs/user/双人聊天生成角色卡.md','docs/archive/import/IMPORT-001-双人聊天与角色卡/双人成卡与场景启用.md','docs/archive/import/IMPORT-002-双人画像证据与建角/双人画像证据与建角验收.md','docs/archive/import/IMPORT-003-外部历史接续/工作台双人私聊导入与历史接续.md','docs/archive/expr/EXPR-006-场景发言与接话决策/场景发言接入与回退.md','docs/模型输入与提示词写作总则.md',
+            'docs/第三方角色Embedding依赖与许可.md','docs/archive/know/KNOW-003-原生联网与深度检索/本机验收与候选交付.md')
 SCENE_TESTS=('test_deepseek_desktop.py','test_portable_history.py','test_history_continuation.py','test_import_history_service.py','test_import_history_memory.py','test_m8d.py','test_import_prompts.py','test_import_card_fields.py','test_import_card_job.py','test_import_card_publish.py','test_import_analysis_v2.py','test_import_plan.py','test_import_profile_workflow.py','test_import_personas.py','test_scene_voice_delivery.py','test_tk_notice.py','test_m9r_native_retrieval.py',
              'test_m9r0_native_contract.py','test_general_retrieval.py','test_m4.py',
              'test_desktop_recovery.py','test_dialogue_schema_migration.py','test_private_reply_output.py',
@@ -136,7 +136,7 @@ def build(destination,model=None,*,release_tag=None,source_revision=None,artific
         path=SOURCE/'experiments'/name
         if path.is_file():files['experiments/'+name]=path
     if profile=='scene-desktop':
-        files.update({name:SOURCE/name for name in SCENE_DOCS if (SOURCE/name).is_file()})
+        files.update({name: SOURCE / name for name in SCENE_DOCS})
         files.update({'tests/'+name:SOURCE/'tests'/name for name in SCENE_TESTS})
         documentation=SOURCE/'docs' if source_revision or candidate_base_revision else SOURCE/'docs/licenses'
     else:

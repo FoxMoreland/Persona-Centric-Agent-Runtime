@@ -71,9 +71,9 @@ def close():
     atomic_json(SUPPLEMENT/'final-protection-check.json',protection)
     atomic_json(SUPPLEMENT/'ui-check.json',{'desktop_automated_tests':'passed_in_targeted_suite',
         'new_native_ui_review':'not_executed','new_buttons_or_policy_controls':False,
-        'optional_steps':'docs/acceptance/M7.6.3-R1-三次重试验收手册.md',
+        'optional_steps':'docs/archive/provider/PROVIDER-002-空响应与自动重试/三次重试验收手册.md',
         'historical_screenshots_reused_as_current_evidence':False})
-    shutil.copyfile(ROOT/'docs/M7.6.3-R1-三次自动重试与续验.md',SUPPLEMENT/'report.md')
+    shutil.copyfile(ROOT/'docs/archive/provider/PROVIDER-002-空响应与自动重试/三次自动重试与续验.md',SUPPLEMENT/'report.md')
     paths=sorted(set(subprocess.check_output(['git','ls-files','-co','--exclude-standard','-z'],cwd=ROOT).decode('utf-8').split('\0'))-{''})
     source_hashes={p:sha(ROOT/p) for p in paths if (ROOT/p).is_file()}
     atomic_json(SUPPLEMENT/'source-hashes.json',source_hashes)

@@ -1,0 +1,60 @@
+{
+  "docs/archive/M7.1-sealed-20261028/M7.1-中文全文与时间检索开工规划.md": {
+    "sha256": "86be45a1a87c553d40f8d121789cdfd724ae6a67597f100b7b1e1120231ac223",
+    "links": [
+      "M7-原始档案与检索实施计划.md",
+      "M7-开发准备.md",
+      "M7.0-原始档案与精确引用实施计划.md",
+      "acceptance/M7.1-检索施工与验收清单.md",
+      "M7-原始档案与检索实施计划.md",
+      "acceptance/M7.1-检索施工与验收清单.md"
+    ]
+  },
+  "docs/archive/M7.1-sealed-20261028/M7.1-检索施工与验收清单.md": {
+    "sha256": "d91401dd1ad93e0918c17a0b720bbcfdfd1c0fb631f997afcfe8528380b01ba6",
+    "links": [
+      "../M7.1-中文全文与时间检索开工规划.md",
+      "../M7-原始档案与检索实施计划.md"
+    ]
+  },
+  "docs/archive/pcar-project-plan-v1.2-20261031/pcar_project_plan_zh.md": {
+    "sha256": "521fbb5f8865d9dbbf193258ded86f768da154aef3311a57046b7bad747b676f",
+    "links": [
+      "M7-阶段收尾与M8.A开工衔接.md",
+      "功能默认开启与人格初始化.md",
+      "M7.5.4-R1-拒识校准修复与复验记录.md",
+      "acceptance/M7.5-联合质量验收结论.md",
+      "M7.5.4-联合验收与M7实装实施计划.md",
+      "M7.5.3-上下文接入与安全降级实施计划.md",
+      "M7.5.3-开发记录与集成自检.md",
+      "M7.5.2-角色混合候选与依赖选择实施计划.md",
+      "M7.5.2-开发记录与检索对照.md",
+      "M7.5.1-本地Embedding底座与索引生命周期实施计划.md",
+      "M7.5.1-开发记录与本地模型探针.md",
+      "M7.4.md",
+      "PCAR-M7.5-角色语义激活开发指导与施工计划.md",
+      "M7.5-规划采纳与现状衔接.md",
+      "无人值守陪伴优先-路线修订草案.md",
+      "acceptance/无人值守陪伴-阶段门与验收矩阵.md",
+      "archive/pcar-project-plan-v1.0-20261029/README.md",
+      "STATUS.md",
+      "后续开发指导与规划衔接.md",
+      "无人值守陪伴优先-路线修订草案.md#8-需要本次审阅的核心决议",
+      "无人值守陪伴优先-路线修订草案.md",
+      "开发验证与验收分级原则.md",
+      "acceptance/无人值守陪伴-阶段门与验收矩阵.md"
+    ]
+  },
+  "docs/licenses/readme-art/YunYueSama-ASSET_LICENSE.md": {
+    "sha256": "6ec5e61796b95f10eec94d46ec48c287a708fabdd494241f0d1d6cc64864625c",
+    "links": [
+      "LICENSE",
+      "docs/角色设定.md#参考与归属",
+      "design/references/community-20260915/README.md",
+      "design/references/community-20260916/README.md",
+      "design/sources/stories-v2/README.md",
+      "design/sources/idle-hq-v1/README.md",
+      "assets/fonts/OFL.txt"
+    ]
+  }
+}

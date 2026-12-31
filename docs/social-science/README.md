@@ -24,11 +24,11 @@
 
 ## 与本次M9.A收尾的关系
 
-配套基线为远端main上的[桌面接入与工作台收尾提交582bebc](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/582bebc03dcfc709c858e3ddbee38971b4f41eac)及[QQ接口暂停政策提交fbfc890](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/fbfc8909a0238c9e1052ee9b2e104c97dc6e0740)。实际交付证据见[工作台收尾与QQ中止记录](../M9.A-工作台验收收尾与QQ中止记录.md)。
+配套基线为远端main上的[桌面接入与工作台收尾提交582bebc](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/582bebc03dcfc709c858e3ddbee38971b4f41eac)及[QQ接口暂停政策提交fbfc890](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/fbfc8909a0238c9e1052ee9b2e104c97dc6e0740)。实际交付证据见[工作台收尾与QQ中止记录](../archive/know/KNOW-002-世界知识与联网维护/工作台验收收尾与QQ中止记录.md)。
 
 四册正文曾只读核对README、STATUS与认知召回开发指导，未独立审计全仓或复跑既有验收。本次入库核对文件结构、哈希、链接、状态与政策一致性，不新增工程或真实模型验收结论。
 
-本套文档保留工作台为主要入口、世界知识B路线和[QQ接口暂停政策](../QQ接口开发暂停政策.md)。工作台验收完成与原定双入口未全部达标分别成立；文档不恢复QQ、不提前启动M9.B或人格自主演化，也不宣称G-AUTO通过。实际开工时如有新指令，以作者最新决定和当前施工入口为准。
+本套文档保留工作台为主要入口、世界知识B路线和[QQ接口暂停政策](../development/qq-policy.md)。工作台验收完成与原定双入口未全部达标分别成立；文档不恢复QQ、不提前启动M9.B或人格自主演化，也不宣称G-AUTO通过。实际开工时如有新指令，以作者最新决定和当前施工入口为准。
 
 ## 版本维护
 

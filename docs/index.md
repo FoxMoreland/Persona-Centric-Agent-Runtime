@@ -21,28 +21,20 @@ Windows 2.2 使用本机工作台和可选的游戏附属。真实 QQ 继续暂�
 
 - [参与共建](../CONTRIBUTING.md)：对话体验、记忆场景、界面与开发的贡献入口。
 - [产品路线图](product/roadmap.md)：当前基础、自然交流、持续生活与经历驱动成长。
-- [产品目标与参考线](AI伴侣产品方向与大肥鱼参考线.md)：围绕人物和相处体验作出开发取舍。
+- [产品目标与参考线](product/character-direction.md)：围绕人物和相处体验作出开发取舍。
 - [远期规划](long-term/README.md)：持续人格、虚拟生活、自主能力与受控成长。
 
 ## 开发与研究
 
-| 目的 | 入口 |
+| 需要解决的问题 | 第一步 |
 | --- | --- |
-| 接续当前开发 | [协作约定](../AGENTS.md) · [当前状态](STATUS.md) · [交接](HANDOFF.md) |
-| 了解已部署的场景发言 | [E.N6 接入与回退](expression/E.N6-场景发言接入与回退.md) · [E.N5 场景研究与验收](expression/E.N5-场景人设拆分与Jev决策施工指导.md) |
-| 遵守模型输入创作与使用边界 | [模型输入与提示词写作总则](模型输入与提示词写作总则.md) · [E.N0否决与职责纠偏](expression/E.N0-作者否决与开发代理职责纠偏.md) |
-| 部署开发候选 | [当前部署手册](../AGENT_INSTALL.md) · [模型供应商支持总则](模型供应商支持总则.md) |
-| 理解持久化与运行结构 | [架构说明](architecture.md) · [命令行操作](usage.md) |
-| 接续人物回复重构 | [E.N5接话修复专项](expression/E.N5-人物接话专项修复施工指导.md) · [E.N5连续桌面体验](expression/E.N5-连续桌面体验.md) · [最终基线与桌面呈现](expression/E.N4-原v8Pro基线与桌面呈现.md) · [角色的归属修复与扩测](expression/E.N3-单角色来源归属修复与扩测.md) · [E.N3角色的单角色留出对照](expression/E.N3-单角色留出对照.md) · [E.L5人物回复候选](expression/E.L5-人物回复候选接入与验收.md) · [E.N0—E.N6开发指导](expression/E阶段重构-人物回复链路开发指导.md) · [已否决候选记录](expression/E.N0-人物口吻与提示候选交付.md) · [MaiBot机制研究](research/MaiBot-活人感机制深读-20261116.md) · [PCAR 与 MaiBot 发言链路差距](research/PCAR与MaiBot发言链路差距复核-20261118.md) |
-| 准备真实聊天学习语料 | [语义选材后的正文对照](expression/E.L4-语义选材后的正文对照.md) · [已审语义终选](expression/E.L4-语义终选16位真实验证与审阅.md) · [选材修订与回归](expression/E.L4-选材修订回归与语义终选待审.md) · [详细施工规划](expression/真实聊天语料与MaiBot表达学习施工规划.md) |
-| 追溯此前表达方案 | [原表达施工方案](PCAR-MaiBot表达改造施工方案.md) · [原最小输入转译路线](expression/E3R-成稿转译修订路线.md) |
-| 了解记忆与召回 | [自动记忆实施](M8.D-自动记忆实施记录.md) · [召回接入与验证](召回配套.3-实施与验证.md) |
-| 运行相关检查 | [分级验证原则](开发验证与验收分级原则.md) · [验收目录](acceptance/README.md) |
-| 更新 README 与接续其他窗口 | [README 维护与跨窗口交接指南](product/readme-maintenance.md) |
-| 研究关系认知与人格演化 | [社会科学指导](social-science/README.md) · [远期研发计划](long-term/README.md) |
-| 查阅总体安排 | [项目规划](pcar_project_plan_zh.md) · [规划衔接](后续开发指导与规划衔接.md) |
-
-研发资料包含历史状态。阅读“当前”“待审阅”“下一阶段”时结合该段日期，并以 STATUS、HANDOFF 中后续生效的记录为准。
+| 第一次参与或者接手另一个 Agent 的工作 | [开发手册](development/README.md) · [当前状态](STATUS.md) · [交接](HANDOFF.md) |
+| 确定应该修改哪个模块 | [架构与调用链](architecture/README.md) · [旧模块路径对照](development/module-map.md) |
+| 运行检查或准备贡献 | [验证与限制](development/checks.md) · [贡献说明](../CONTRIBUTING.md) |
+| 确认数据库升级支持范围 | [版本与迁移](development/database.md) |
+| 查找旧计划、实验与验收 | [领域索引](archive/README.md) · [旧编号对照](archive/aliases.md) |
+| 了解研究方向 | [社会科学指导](social-science/README.md) · [远期研发计划](long-term/README.md) |
+| 构建 Windows 和游戏附属 | [发行构建](product/build-2.2.md) · [MC 源码说明](../integrations/minecraft/README.md) |
 
 ## 版本与来源
 

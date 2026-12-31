@@ -1,0 +1,3208 @@
+{
+  "domains": {
+    "CORE": "基础设施与工程规则",
+    "DESKTOP": "工作台与交互",
+    "MEM": "记忆与回忆",
+    "DIALOG": "对话与投递",
+    "PERSONA": "人格与身份",
+    "SEARCH": "检索与证据",
+    "KNOW": "知识来源与维护",
+    "EXPR": "表达与交流决策",
+    "IMPORT": "资料导入与接续",
+    "QQ": "QQ 历史接入",
+    "MC": "游戏联动",
+    "RELEASE": "交付与验收",
+    "DATA": "数据存储与迁移",
+    "PROVIDER": "模型通信"
+  },
+  "topics": [
+    {
+      "id": "CORE-001",
+      "name": "工程规划与协作",
+      "records": [
+        {
+          "old": "AGENTS.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/历次协作约定.md",
+          "type": "历史入口",
+          "date": "2026-12-01"
+        },
+        {
+          "old": "AGENT_INSTALL.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/历次安装说明.md",
+          "type": "历史入口",
+          "date": "2026-12-31"
+        },
+        {
+          "old": "docs/HANDOFF.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/交接沿革.md",
+          "type": "历史入口",
+          "date": "2026-12-31"
+        },
+        {
+          "old": "docs/STATUS.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/状态沿革.md",
+          "type": "历史入口",
+          "date": "2026-12-31"
+        },
+        {
+          "old": "docs/architecture.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/历次架构说明.md",
+          "type": "历史入口",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/development-baseline.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/历次开发基线.md",
+          "type": "历史入口",
+          "date": "2026-12-30"
+        },
+        {
+          "old": "docs/index.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/原导航.md",
+          "type": "历史入口"
+        },
+        {
+          "old": "docs/pcar_project_plan_zh.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/pcar_project_plan_zh.md",
+          "type": "实施记录",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/usage.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/usage.md",
+          "type": "实施记录",
+          "alias": "M1"
+        },
+        {
+          "old": "docs/后续开发指导与规划衔接.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/后续开发指导与规划衔接.md",
+          "type": "方案与决策",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/后续演进想法与实施顺序-20261109.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/后续演进想法与实施顺序-20261109.md",
+          "type": "实施记录",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/施工总计划/01-现状证据与需求对照.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-01-现状证据与需求对照.md",
+          "type": "验证记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/02-总施工路线图.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-02-总施工路线图.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/03-架构与领域模型.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-03-架构与领域模型.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/04-即时交互与缓冲池规范.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-04-即时交互与缓冲池规范.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/05-角色系统与人设人格规范.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-05-角色系统与人设人格规范.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/06-记忆与会话检索规范.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-06-记忆与会话检索规范.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/07-参考项目借鉴与许可.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-07-参考项目借鉴与许可.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/施工总计划/08-开发流程与验收计划.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-08-开发流程与验收计划.md",
+          "type": "验证记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/09-M6施工任务单与决策登记.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-09-M6施工任务单与决策登记.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/施工总计划/README.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/早期总计划-导读.md",
+          "type": "实施记录",
+          "alias": "施工总计划",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/无人值守陪伴优先-路线修订草案.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/无人值守陪伴优先-路线修订草案.md",
+          "type": "方案与决策",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/项目目标与开发路线.md",
+          "path": "docs/archive/core/CORE-001-工程规划与协作/项目目标与开发路线.md",
+          "type": "实施记录",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/archive/AGENTS-产品方向纠偏前-20261103.md",
+          "path": "docs/archive/AGENTS-产品方向纠偏前-20261103.md",
+          "type": "实施记录",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/archive/HANDOFF-产品方向纠偏前-20261103.md",
+          "path": "docs/archive/HANDOFF-产品方向纠偏前-20261103.md",
+          "type": "实施记录",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/archive/README-产品定位纠偏前-20261103.md",
+          "path": "docs/archive/README-产品定位纠偏前-20261103.md",
+          "type": "实施记录",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/archive/STATUS-产品方向纠偏前-20261103.md",
+          "path": "docs/archive/STATUS-产品方向纠偏前-20261103.md",
+          "type": "实施记录",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/archive/pcar-project-plan-v1.0-20261029/README.md",
+          "path": "docs/archive/pcar-project-plan-v1.0-20261029/README.md",
+          "type": "原计划公开修订档",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/archive/pcar-project-plan-v1.0-20261029/pcar_project_plan_zh.md",
+          "path": "docs/archive/pcar-project-plan-v1.0-20261029/pcar_project_plan_zh.md",
+          "type": "原计划公开修订档",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/archive/pcar-project-plan-v1.2-20261031/README.md",
+          "path": "docs/archive/pcar-project-plan-v1.2-20261031/README.md",
+          "type": "原计划公开修订档",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/archive/pcar-project-plan-v1.2-20261031/pcar_project_plan_zh.md",
+          "path": "docs/archive/pcar-project-plan-v1.2-20261031/pcar_project_plan_zh.md",
+          "type": "原计划公开修订档",
+          "date": "2026-10-31"
+        }
+      ]
+    },
+    {
+      "id": "CORE-002",
+      "name": "自动运行与后台任务",
+      "records": [
+        {
+          "old": "docs/M8.E-受限兼容补验预览.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/受限兼容补验预览.md",
+          "type": "实施记录",
+          "alias": "M8.E"
+        },
+        {
+          "old": "docs/M8.E-工作台绑定运行实施记录.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/工作台绑定运行实施记录.md",
+          "type": "实施记录",
+          "alias": "M8.E"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-A12-查后作答专项.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/查后作答专项.md",
+          "type": "实施记录",
+          "alias": "G-AUTO-A12"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-单会话记忆授权专项.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/单会话记忆授权专项.md",
+          "type": "实施记录",
+          "alias": "G-AUTO"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-总验收对账-20261122.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/总验收对账-20261122.md",
+          "type": "验证记录",
+          "alias": "G-AUTO",
+          "date": "2026-11-22"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-正式入场与首批观察.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/正式入场与首批观察.md",
+          "type": "实施记录",
+          "alias": "G-AUTO",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-私聊体验差距与修复计划.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/私聊体验差距与修复计划.md",
+          "type": "方案与决策",
+          "alias": "G-AUTO",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-自然跨夜观察.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/自然跨夜观察.md",
+          "type": "实施记录",
+          "alias": "G-AUTO",
+          "date": "2026-11-21"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-跨夜接续与自动记忆独立复核施工详情.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/跨夜接续与自动记忆独立复核施工详情.md",
+          "type": "实施记录",
+          "alias": "G-AUTO",
+          "date": "2026-11-21"
+        },
+        {
+          "old": "docs/acceptance/G-AUTO-跨夜聊天复盘与时间戳及语境补查施工方案.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/跨夜聊天复盘与时间戳及语境补查施工方案.md",
+          "type": "验证记录",
+          "alias": "G-AUTO",
+          "date": "2026-11-21"
+        },
+        {
+          "old": "docs/acceptance/M8.E-工作台绑定运行验收手册.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/工作台绑定运行验收手册.md",
+          "type": "操作与准备",
+          "alias": "M8.E"
+        },
+        {
+          "old": "docs/acceptance/无人值守陪伴-阶段门与验收矩阵.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/无人值守陪伴-阶段门与验收矩阵.md",
+          "type": "验证记录",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/桌面无人值守-阶段0基线与验收矩阵.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/桌面无人值守-阶段0基线与验收矩阵.md",
+          "type": "验证记录",
+          "date": "2026-11-21"
+        },
+        {
+          "old": "docs/acceptance/桌面无人值守前闭环审查.md",
+          "path": "docs/archive/core/CORE-002-自动运行与后台任务/桌面无人值守前闭环审查.md",
+          "type": "实施记录",
+          "date": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "id": "CORE-003",
+      "name": "会话整理与调度",
+      "records": [
+        {
+          "old": "docs/M8.A-v8当前系统职责交接.md",
+          "path": "docs/archive/core/CORE-003-会话整理与调度/v8当前系统职责交接.md",
+          "type": "实施记录",
+          "alias": "M8.A"
+        },
+        {
+          "old": "docs/M8.A-受管整理实施记录.md",
+          "path": "docs/archive/core/CORE-003-会话整理与调度/受管整理实施记录.md",
+          "type": "实施记录",
+          "alias": "M8.A",
+          "date": "2026-11-08"
+        },
+        {
+          "old": "docs/acceptance/M8.A-受管整理验收手册.md",
+          "path": "docs/archive/core/CORE-003-会话整理与调度/受管整理验收手册.md",
+          "type": "操作与准备",
+          "alias": "M8.A",
+          "date": "2026-11-08"
+        }
+      ]
+    },
+    {
+      "id": "CORE-004",
+      "name": "调用额度与任务限制",
+      "records": [
+        {
+          "old": "docs/acceptance/修补包4-前后台调度与模型调用限额.md",
+          "path": "docs/archive/core/CORE-004-调用额度与任务限制/前后台调度与模型调用限额.md",
+          "type": "实施记录",
+          "alias": "修补包4"
+        },
+        {
+          "old": "docs/自动调用额度与人工免限额.md",
+          "path": "docs/archive/core/CORE-004-调用额度与任务限制/自动调用额度与人工免限额.md",
+          "type": "实施记录",
+          "date": "2026-11-11"
+        }
+      ]
+    },
+    {
+      "id": "CORE-005",
+      "name": "主线整理与贡献者手册",
+      "records": [],
+      "current": [
+        "docs/development/README.md",
+        "docs/architecture/README.md"
+      ]
+    },
+    {
+      "id": "DATA-001",
+      "name": "消息原件与引用",
+      "records": [
+        {
+          "old": "docs/M7-原始档案与检索实施计划.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与检索实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7-开发准备.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/开发准备.md",
+          "type": "操作与准备",
+          "alias": "M7",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7-阶段收尾与M8.A开工衔接.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/阶段收尾与M8.A开工衔接.md",
+          "type": "验证记录",
+          "alias": "M7",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.0-原始档案与精确引用实施计划.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与精确引用实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.0",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7.0-开工与验收执行计划.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/开工与验收执行计划.md",
+          "type": "验证记录",
+          "alias": "M7.0"
+        },
+        {
+          "old": "docs/M7.0.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M7.0"
+        },
+        {
+          "old": "docs/acceptance/M7-原始档案与检索验收准备.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与检索验收准备.md",
+          "type": "操作与准备",
+          "alias": "M7",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.0-原始档案与精确引用验收手册.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与精确引用验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.0"
+        },
+        {
+          "old": "docs/acceptance/M7.0-启动异常修复-20261028.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/启动异常修复-20261028.md",
+          "type": "实施记录",
+          "alias": "M7.0",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.0-暂停验收与控制台生命周期交接-20261028.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/暂停验收与控制台生命周期交接-20261028.md",
+          "type": "暂停或决策记录",
+          "alias": "M7.0",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.0-最终收尾-20261028.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/最终收尾-20261028.md",
+          "type": "验证记录",
+          "alias": "M7.0",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.0-机器验收结论.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/机器验收结论.md",
+          "type": "验证记录",
+          "alias": "M7.0",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.0-续验交接-20261028.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/续验交接-20261028.md",
+          "type": "实施记录",
+          "alias": "M7.0",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/chat-record-store-41.md",
+          "path": "docs/archive/data/DATA-001-消息原件与引用/chat-record-store-41.md",
+          "type": "实施记录"
+        }
+      ]
+    },
+    {
+      "id": "DATA-002",
+      "name": "备份与跨机恢复",
+      "records": [
+        {
+          "old": "docs/PCAR-环境解耦与跨机迁移.md",
+          "path": "docs/archive/data/DATA-002-备份与跨机恢复/PCAR-环境解耦与跨机迁移.md",
+          "type": "实施记录",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/PCAR-解耦与跨机迁移结项.md",
+          "path": "docs/archive/data/DATA-002-备份与跨机恢复/PCAR-解耦与跨机迁移结项.md",
+          "type": "验证记录",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/修补包6-巡检备份退出安装与本地修复.md",
+          "path": "docs/archive/data/DATA-002-备份与跨机恢复/巡检备份退出安装与本地修复.md",
+          "type": "实施记录",
+          "alias": "修补包6"
+        }
+      ]
+    },
+    {
+      "id": "DATA-003",
+      "name": "实例创建与初始配置",
+      "records": [
+        {
+          "old": "docs/人格复制与回收站.md",
+          "path": "docs/archive/data/DATA-003-实例创建与初始配置/人格复制与回收站.md",
+          "type": "实施记录",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/功能默认开启与人格初始化.md",
+          "path": "docs/archive/data/DATA-003-实例创建与初始配置/功能默认开启与人格初始化.md",
+          "type": "实施记录",
+          "date": "2026-11-08"
+        }
+      ]
+    },
+    {
+      "id": "DATA-004",
+      "name": "数据库版本与迁移支持",
+      "records": [],
+      "current": [
+        "docs/development/database.md"
+      ]
+    },
+    {
+      "id": "DESKTOP-001",
+      "name": "人格工作台",
+      "records": [
+        {
+          "old": "docs/M2-收尾总结.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/收尾总结.md",
+          "type": "验证记录",
+          "alias": "M2",
+          "date": "2026-10-26"
+        },
+        {
+          "old": "docs/M2.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M2",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-正常工作台接入验收手册.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/正常工作台接入验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构"
+        },
+        {
+          "old": "docs/acceptance/M2-真人消息验收手册.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/真人消息验收手册.md",
+          "type": "操作与准备",
+          "alias": "M2",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/工作台重构-产品目标与验收标准.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/工作台重构-产品目标与验收标准.md",
+          "type": "验证记录",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/acceptance/工作台首包-WebView2窗口与启动验收.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/工作台首包-WebView2窗口与启动验收.md",
+          "type": "验证记录",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/product/工作台接入与Windows交付路线.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/工作台接入与Windows交付路线.md",
+          "type": "实施记录",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/product/工作台终端交互定义.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/工作台终端交互定义.md",
+          "type": "实施记录",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/product/工作台设置迁移与角色操作.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/工作台设置迁移与角色操作.md",
+          "type": "实施记录",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/工作台导航与QQ验收账号隔离.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/工作台导航与QQ验收账号隔离.md",
+          "type": "验证记录",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/工作台导航滚动维护.md",
+          "path": "docs/archive/desktop/DESKTOP-001-人格工作台/工作台导航滚动维护.md",
+          "type": "实施记录",
+          "date": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "id": "DESKTOP-002",
+      "name": "重试与显示恢复",
+      "records": [
+        {
+          "old": "docs/acceptance/PCAR显示续接与资料出处修复方案.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/PCAR显示续接与资料出处修复方案.md",
+          "type": "方案与决策",
+          "date": "2026-11-21"
+        },
+        {
+          "old": "docs/acceptance/修补包2-回复结算与实际呈现.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/回复结算与实际呈现.md",
+          "type": "实施记录",
+          "alias": "修补包2",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/acceptance/修补包3-工作台连续使用与长历史验证.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/工作台连续使用与长历史验证.md",
+          "type": "验证记录",
+          "alias": "修补包3"
+        },
+        {
+          "old": "docs/acceptance/修补包5-日常启停与消息恢复.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/日常启停与消息恢复.md",
+          "type": "实施记录",
+          "alias": "修补包5"
+        },
+        {
+          "old": "docs/acceptance/修补包7-跨包联合验收与候选交接.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/跨包联合验收与候选交接.md",
+          "type": "验证记录",
+          "alias": "修补包7"
+        },
+        {
+          "old": "docs/product/PCAR桌面失败回合重试施工规划.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/PCAR桌面失败回合重试施工规划.md",
+          "type": "方案与决策",
+          "date": "2026-11-22"
+        },
+        {
+          "old": "docs/product/修补包1-桌面消息受理与重启恢复规则.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/桌面消息受理与重启恢复规则.md",
+          "type": "实施记录",
+          "alias": "修补包1",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/product/桌面连续聊天闭环修补方案与健壮性评估.md",
+          "path": "docs/archive/desktop/DESKTOP-002-重试与显示恢复/桌面连续聊天闭环修补方案与健壮性评估.md",
+          "type": "方案与决策",
+          "date": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "id": "DIALOG-001",
+      "name": "私聊与持续会话",
+      "records": [
+        {
+          "old": "docs/M3-开发准备.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/开发准备.md",
+          "type": "操作与准备",
+          "alias": "M3",
+          "date": "2026-10-26"
+        },
+        {
+          "old": "docs/M3-收尾总结.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/收尾总结.md",
+          "type": "验证记录",
+          "alias": "M3",
+          "date": "2026-10-26"
+        },
+        {
+          "old": "docs/M3.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M3",
+          "date": "2026-10-26"
+        },
+        {
+          "old": "docs/M7.3-会话生命周期与封存实施计划.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/会话生命周期与封存实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.3"
+        },
+        {
+          "old": "docs/M7.3-开工输入与待定事项.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/开工输入与待定事项.md",
+          "type": "方案与决策",
+          "alias": "M7.3",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7.3.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/M7.3.md",
+          "type": "实施记录",
+          "alias": "M7.3"
+        },
+        {
+          "old": "docs/acceptance/M3-真人私聊验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/真人私聊验收手册.md",
+          "type": "操作与准备",
+          "alias": "M3",
+          "date": "2026-10-26"
+        },
+        {
+          "old": "docs/acceptance/M7.3-会话封存与主题组织验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/会话封存与主题组织验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.3"
+        },
+        {
+          "old": "docs/acceptance/M7.3-机器验收结论.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/机器验收结论.md",
+          "type": "验证记录",
+          "alias": "M7.3"
+        },
+        {
+          "old": "docs/acceptance/PCAR私聊取材与回复交付修复方案.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/PCAR私聊取材与回复交付修复方案.md",
+          "type": "方案与决策"
+        },
+        {
+          "old": "docs/expression/PCAR双人私聊回复链与会话隐私授权施工总文档.md",
+          "path": "docs/archive/dialog/DIALOG-001-私聊与持续会话/PCAR双人私聊回复链与会话隐私授权施工总文档.md",
+          "type": "实施记录",
+          "date": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "DIALOG-002",
+      "name": "输入持久化与合并",
+      "records": [
+        {
+          "old": "docs/M6.1-输入持久化与缓冲实施计划.md",
+          "path": "docs/archive/dialog/DIALOG-002-输入持久化与合并/输入持久化与缓冲实施计划.md",
+          "type": "方案与决策",
+          "alias": "M6.1"
+        },
+        {
+          "old": "docs/M6.1.md",
+          "path": "docs/archive/dialog/DIALOG-002-输入持久化与合并/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M6.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M6.1-输入持久化与缓冲验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-002-输入持久化与合并/输入持久化与缓冲验收手册.md",
+          "type": "操作与准备",
+          "alias": "M6.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/滚动五秒与自然短句分条-使用与复验手册.md",
+          "path": "docs/archive/dialog/DIALOG-002-输入持久化与合并/滚动五秒与自然短句分条-使用与复验手册.md",
+          "type": "操作与准备"
+        },
+        {
+          "old": "docs/acceptance/滚动五秒与自然短句分条-验收结论.md",
+          "path": "docs/archive/dialog/DIALOG-002-输入持久化与合并/滚动五秒与自然短句分条-验收结论.md",
+          "type": "验证记录",
+          "date": "2026-10-30"
+        },
+        {
+          "old": "docs/滚动五秒与自然分条实施及验收.md",
+          "path": "docs/archive/dialog/DIALOG-002-输入持久化与合并/滚动五秒与自然分条实施及验收.md",
+          "type": "验证记录",
+          "date": "2026-10-30"
+        }
+      ]
+    },
+    {
+      "id": "DIALOG-003",
+      "name": "回复结构与展示节奏",
+      "records": [
+        {
+          "old": "docs/M6.2-情境表达与结构化回复实施计划.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/情境表达与结构化回复实施计划.md",
+          "type": "方案与决策",
+          "alias": "M6.2"
+        },
+        {
+          "old": "docs/M6.2.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M6.2",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7.4-开工输入与待定事项.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/开工输入与待定事项.md",
+          "type": "方案与决策",
+          "alias": "M7.4",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.4-自然表达与投递节奏实施计划.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/自然表达与投递节奏实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.4",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.4.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/M7.4.md",
+          "type": "实施记录",
+          "alias": "M7.4"
+        },
+        {
+          "old": "docs/acceptance/M6.2-情境表达与结构化回复验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/情境表达与结构化回复验收手册.md",
+          "type": "操作与准备",
+          "alias": "M6.2",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.4-固定质量对照报告.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/固定质量对照报告.md",
+          "type": "验证记录",
+          "alias": "M7.4",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/acceptance/M7.4-机器验收结论.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/机器验收结论.md",
+          "type": "验证记录",
+          "alias": "M7.4"
+        },
+        {
+          "old": "docs/acceptance/M7.4-自然表达与投递节奏验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/自然表达与投递节奏验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.4",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/acceptance/语义气泡与自然标点使用及复验手册.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/语义气泡与自然标点使用及复验手册.md",
+          "type": "操作与准备"
+        },
+        {
+          "old": "docs/acceptance/语义气泡与自然标点验收结论.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/语义气泡与自然标点验收结论.md",
+          "type": "验证记录",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/expression/人机味专项修补-发言分工与气泡硬约束.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/人机味专项修补-发言分工与气泡硬约束.md",
+          "type": "实施记录",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/自然分条结构协议修复.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/自然分条结构协议修复.md",
+          "type": "实施记录",
+          "date": "2026-10-30"
+        },
+        {
+          "old": "docs/语义气泡与自然标点更新实施计划.md",
+          "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/语义气泡与自然标点更新实施计划.md",
+          "type": "方案与决策"
+        }
+      ]
+    },
+    {
+      "id": "DIALOG-004",
+      "name": "投递确认与恢复",
+      "records": [
+        {
+          "old": "docs/M6.3-片段可靠投递实施计划.md",
+          "path": "docs/archive/dialog/DIALOG-004-投递确认与恢复/片段可靠投递实施计划.md",
+          "type": "方案与决策",
+          "alias": "M6.3",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M6.3.md",
+          "path": "docs/archive/dialog/DIALOG-004-投递确认与恢复/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M6.3",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M6.3-暂停验收交接-20261028.md",
+          "path": "docs/archive/dialog/DIALOG-004-投递确认与恢复/暂停验收交接-20261028.md",
+          "type": "暂停或决策记录",
+          "alias": "M6.3",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M6.3-机器验收收尾-20261028.md",
+          "path": "docs/archive/dialog/DIALOG-004-投递确认与恢复/机器验收收尾-20261028.md",
+          "type": "验证记录",
+          "alias": "M6.3",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M6.3-片段可靠投递验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-004-投递确认与恢复/片段可靠投递验收手册.md",
+          "type": "操作与准备",
+          "alias": "M6.3",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M6.3-续验记录-20261028.md",
+          "path": "docs/archive/dialog/DIALOG-004-投递确认与恢复/续验记录-20261028.md",
+          "type": "实施记录",
+          "alias": "M6.3",
+          "date": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "id": "DIALOG-005",
+      "name": "交流理解与共享情境",
+      "records": [
+        {
+          "old": "docs/CR0-交流链路合同与共享情境骨架.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/交流链路合同与共享情境骨架.md",
+          "type": "实施记录",
+          "alias": "CR0",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/CR1-人工正确输入诊断准备草案.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/人工正确输入诊断准备草案.md",
+          "type": "操作与准备",
+          "alias": "CR1",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/CR1-人工正确输入诊断结果.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/人工正确输入诊断结果.md",
+          "type": "验证记录",
+          "alias": "CR1",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/CR1-实测方案与待决策项.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/实测方案与待决策项.md",
+          "type": "验证记录",
+          "alias": "CR1",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/CR1-开发材料与离线准备.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/开发材料与离线准备.md",
+          "type": "操作与准备",
+          "alias": "CR1",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/CR1-真实诊断执行协议.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/真实诊断执行协议.md",
+          "type": "实施记录",
+          "alias": "CR1",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/CR2-共享情境与自动理解离线实施.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/共享情境与自动理解离线实施.md",
+          "type": "实施记录",
+          "alias": "CR2",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/CR2.1-共享情境真实诊断.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/共享情境真实诊断.md",
+          "type": "实施记录",
+          "alias": "CR2.1"
+        },
+        {
+          "old": "docs/PCAR-交流链路重构战略与开发安排.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/PCAR-交流链路重构战略与开发安排.md",
+          "type": "实施记录",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/acceptance/CR0-合同与共享情境骨架验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/合同与共享情境骨架验收手册.md",
+          "type": "操作与准备",
+          "alias": "CR0",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/acceptance/CR1-人工正确输入诊断验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/人工正确输入诊断验收手册.md",
+          "type": "操作与准备",
+          "alias": "CR1",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/acceptance/CR2-共享情境与自动理解离线验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/共享情境与自动理解离线验收手册.md",
+          "type": "操作与准备",
+          "alias": "CR2",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/acceptance/CR2.1-共享情境真实诊断验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/共享情境真实诊断验收手册.md",
+          "type": "操作与准备",
+          "alias": "CR2.1"
+        },
+        {
+          "old": "docs/expression/PCAR信息与决策层及MaiBot输出链路开发指导.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/PCAR信息与决策层及MaiBot输出链路开发指导.md",
+          "type": "方案与决策",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/expression/PCAR即时通讯决策层开发总则.md",
+          "path": "docs/archive/dialog/DIALOG-005-交流理解与共享情境/PCAR即时通讯决策层开发总则.md",
+          "type": "实施记录",
+          "date": "2026-11-21"
+        }
+      ]
+    },
+    {
+      "id": "DIALOG-006",
+      "name": "交流信息的使用与取舍",
+      "records": [
+        {
+          "old": "docs/CR3-A-交流消费分工与轻量人物取舍.md",
+          "path": "docs/archive/dialog/DIALOG-006-交流信息的使用与取舍/交流消费分工与轻量人物取舍.md",
+          "type": "实施记录",
+          "alias": "CR3-A",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/CR3-A.1-真实消费消融结果.md",
+          "path": "docs/archive/dialog/DIALOG-006-交流信息的使用与取舍/真实消费消融结果.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/acceptance/CR3-A-交流消费分工验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-006-交流信息的使用与取舍/交流消费分工验收手册.md",
+          "type": "操作与准备",
+          "alias": "CR3-A"
+        },
+        {
+          "old": "docs/acceptance/CR3-A.1-真实消费消融验收手册.md",
+          "path": "docs/archive/dialog/DIALOG-006-交流信息的使用与取舍/真实消费消融验收手册.md",
+          "type": "操作与准备",
+          "alias": "CR3-A.1"
+        }
+      ]
+    },
+    {
+      "id": "DIALOG-007",
+      "name": "跨入口交谈",
+      "records": [],
+      "current": [
+        "docs/unified-conversation.md"
+      ]
+    },
+    {
+      "id": "EXPR-001",
+      "name": "表达样例与独立评测",
+      "records": [
+        {
+          "old": "docs/M7.6.3-Live使用与回退说明.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/Live使用与回退说明.md",
+          "type": "实施记录",
+          "alias": "M7.6.3",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R0-提示词装配基线.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/提示词装配基线.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R0",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R04-真实理解与动态准备门实施计划.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/真实理解与动态准备门实施计划.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R04",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.3-R05-评测工具与Live工程准备.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/评测工具与Live工程准备.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R05",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.3-R1-续验与宽松适用性分析.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/续验与宽松适用性分析.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R1-表达样例独立选择.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/表达样例独立选择.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R2-表达样例适用边界与离线准备.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/表达样例适用边界与离线准备.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R2",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R2.1-冻结材料真实对照.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/冻结材料真实对照.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R2.1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R3-回应前提校准与v4离线验证.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/回应前提校准与v4离线验证.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R3",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R3.1-冻结材料真实对照.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/M7.6.3-R3.1-冻结材料真实对照.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R3.1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-dev16阶段收尾与重构交接.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/dev16阶段收尾与重构交接.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-任务控制门槛澄清提案.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/任务控制门槛澄清提案.md",
+          "type": "方案与决策",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-接话示范离线准备.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/接话示范离线准备.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-暂停断点与续接.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/暂停断点与续接.md",
+          "type": "暂停或决策记录",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-第七批默认对照.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/第七批默认对照.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-第三批位置对照.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/第三批位置对照.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R4-A"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-第二批修订.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/第二批修订.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R4-A"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-第五批具体接话.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/第五批具体接话.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-第六批多轮断点.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/第六批多轮断点.md",
+          "type": "暂停或决策记录",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-第四批习惯兑现.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/第四批习惯兑现.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R4-A"
+        },
+        {
+          "old": "docs/M7.6.3-R4-A-表达兑现与复述修复.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/表达兑现与复述修复.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/M7.6.3-v2-自然私聊重构研究与执行记录.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/v2-自然私聊重构研究与执行记录.md",
+          "type": "实施记录",
+          "alias": "M7.6.3",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-可信情境适配与阻断修复实施计划.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/可信情境适配与阻断修复实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.6.3",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.3-独立评测与Live上线实施计划.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/独立评测与Live上线实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.6.3",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R0-提示词重构基线验收手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/提示词重构基线验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R0",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R04-真实理解验证记录.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/真实理解验证记录.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R04"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R05-工程准备与盲审使用手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/工程准备与盲审使用手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R05"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R06-AI辅助盲审操作说明.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/I辅助盲审操作说明.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R06-A",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R06-DeepSeek官方API续跑与审阅准备.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/DeepSeek官方API续跑与审阅准备.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R06",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R06-人工盲审操作说明.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/人工盲审操作说明.md",
+          "type": "验证记录",
+          "alias": "M7.6.3-R06",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R06-失败槽重试政策.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/失败槽重试政策.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R06",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R06-独立评测执行记录.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/独立评测执行记录.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R06"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R1-表达样例独立选择验收手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/表达样例独立选择验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R2-离线对照准备验收手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/离线对照准备验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R2"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R2.1-冻结材料真实对照验收手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/冻结材料真实对照验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R2.1"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R3-v4离线验证验收手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/v4离线验证验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R3"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R3.1-v3-v4真实对照验收手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/v3-v4真实对照验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R3.1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R4-A-表达兑现验收手册.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/表达兑现验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R4-A",
+          "date": "2026-11-02"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-v2-人工验收说明.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/v2-人工验收说明.md",
+          "type": "验证记录",
+          "alias": "M7.6.3",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-v2-冻结盲审结论与后续安排.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/v2-冻结盲审结论与后续安排.md",
+          "type": "验证记录",
+          "alias": "M7.6.3",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-可信情境适配修复记录.md",
+          "path": "docs/archive/expr/EXPR-001-表达样例与独立评测/可信情境适配修复记录.md",
+          "type": "实施记录",
+          "alias": "M7.6.3",
+          "date": "2026-10-31"
+        }
+      ]
+    },
+    {
+      "id": "EXPR-002",
+      "name": "自然私聊与角色回复",
+      "records": [
+        {
+          "old": "docs/AI伴侣底层重构总施工指导.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/AI伴侣底层重构总施工指导.md",
+          "type": "方案与决策",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/AI伴侣重构-6后台百轮验收结果.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/6后台百轮验收结果.md",
+          "type": "验证记录",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/AI伴侣重构-v8最终采用与人机味修复结项.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/v8最终采用与人机味修复结项.md",
+          "type": "验证记录",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/AI伴侣重构-原生文本参考短聊提案.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/原生文本参考短聊提案.md",
+          "type": "方案与决策",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-05"
+        },
+        {
+          "old": "docs/AI伴侣重构-气泡合同文字对照提案.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/气泡合同文字对照提案.md",
+          "type": "验证记录",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-05"
+        },
+        {
+          "old": "docs/AI伴侣重构-资料用途单句对照提案.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/资料用途单句对照提案.md",
+          "type": "验证记录",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/AI伴侣重构-连续聊天候选接线计划.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/连续聊天候选接线计划.md",
+          "type": "方案与决策",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-05"
+        },
+        {
+          "old": "docs/AI伴侣重构-阶段5执行准备草案.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/阶段5执行准备草案.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/M6.4-联合验收与质量收尾实施计划.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/联合验收与质量收尾实施计划.md",
+          "type": "验证记录",
+          "alias": "M6.4"
+        },
+        {
+          "old": "docs/M6.4.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M6.4",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M8启动前-自然纯文本与私有角色维护实施计划.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/启动前-自然纯文本与私有角色维护实施计划.md",
+          "type": "方案与决策",
+          "alias": "M8",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4C聊天合同校准验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/聊天合同校准验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4C",
+          "date": "2026-11-06"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4D整合与重开验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/整合与重开验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4D"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E1获批作者稿C2连续验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/获批作者稿C2连续验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E1"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E2作者版本对照验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/作者版本对照验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E2"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E3情境规则消费验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/情境规则消费验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E3"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E4背景表达阅读校准验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/背景表达阅读校准验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E4",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E5交流提示轻量化验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/交流提示轻量化验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E5",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E6轻量提示连续体验验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/轻量提示连续体验验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E6",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E7原生纯文本与无样例验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/原生纯文本与无样例验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E7",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E8即时通讯校准验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/即时通讯校准验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E8"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4E人物资料用途验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/人物资料用途验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4E"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-4F胜出链路整合验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/胜出链路整合验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-4F",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-5AB独立与多轮验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/独立与多轮验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-5AB",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-5B1接话取舍验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/接话取舍验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-5B1",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-5C实际QQ渠道验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/实际QQ渠道验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构-5C",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-6后台百轮验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/6后台百轮验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-08"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-C2连续体验验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/C2连续体验验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-06"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-人物资料顺序对照验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/人物资料顺序对照验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-候选连续短聊验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/候选连续短聊验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-05"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-公式化诊断验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/公式化诊断验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-05"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-原生文本参考验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/原生文本参考验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-05"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-表达资料正式定稿验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/表达资料正式定稿验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-06"
+        },
+        {
+          "old": "docs/acceptance/AI伴侣重构-首轮试聊验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/首轮试聊验收手册.md",
+          "type": "操作与准备",
+          "alias": "AI伴侣重构",
+          "date": "2026-11-05"
+        },
+        {
+          "old": "docs/acceptance/M6.4-质量对照结果.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/质量对照结果.md",
+          "type": "验证记录",
+          "alias": "M6.4",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M8启动前-自然纯文本验收结论.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/启动前-自然纯文本验收结论.md",
+          "type": "验证记录",
+          "alias": "M8",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/acceptance/阶段7-v8交付验收手册.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/v8交付验收手册.md",
+          "type": "操作与准备",
+          "alias": "阶段7"
+        },
+        {
+          "old": "docs/表达活泼性与验收优先级.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/表达活泼性与验收优先级.md",
+          "type": "验证记录",
+          "date": "2026-11-07"
+        },
+        {
+          "old": "docs/阶段7-v8正式交付记录.md",
+          "path": "docs/archive/expr/EXPR-002-自然私聊与角色回复/v8正式交付记录.md",
+          "type": "实施记录",
+          "alias": "阶段7",
+          "date": "2026-11-08"
+        }
+      ]
+    },
+    {
+      "id": "EXPR-003",
+      "name": "表达引擎与冻结材料",
+      "records": [
+        {
+          "old": "docs/PCAR-MaiBot表达改造施工方案.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/PCAR-MaiBot表达改造施工方案.md",
+          "type": "方案与决策",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/acceptance/E阶段规划落档与README整合收口.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/E阶段规划落档与README整合收口.md",
+          "type": "方案与决策",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E0-接口与复用冻结.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/接口与复用冻结.md",
+          "type": "实施记录",
+          "alias": "E0",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E1-作者审阅与结项.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/作者审阅与结项.md",
+          "type": "验证记录",
+          "alias": "E1",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E1-协议与回执问题修复.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/协议与回执问题修复.md",
+          "type": "实施记录",
+          "alias": "E1",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E1-隔离复用与选型.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/隔离复用与选型.md",
+          "type": "实施记录",
+          "alias": "E1",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E2-表达资产与候选开发验收.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/表达资产与候选开发验收.md",
+          "type": "验证记录",
+          "alias": "E2",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3-扩大真实对照与审阅.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/扩大真实对照与审阅.md",
+          "type": "验证记录",
+          "alias": "E3",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3-独立表达运行阶段开发验收.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/独立表达运行阶段开发验收.md",
+          "type": "验证记录",
+          "alias": "E3",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3-表达收益复核与提示词职责诊断.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/表达收益复核与提示词职责诊断.md",
+          "type": "实施记录",
+          "alias": "E3",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3.R0-R1-冻结与首批转译研究.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/R1-冻结与首批转译研究.md",
+          "type": "实施记录",
+          "alias": "E3.R0",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3.R1-审阅确认与标点职责迁移.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/审阅确认与标点职责迁移.md",
+          "type": "验证记录",
+          "alias": "E3.R1",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3.R1续-40份真实稿覆盖.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/续-40份真实稿覆盖.md",
+          "type": "实施记录",
+          "alias": "E3.R1",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3.R2-统一人物出口.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/统一人物出口.md",
+          "type": "实施记录",
+          "alias": "E3.R2"
+        },
+        {
+          "old": "docs/expression/E3.R3-完整独立会话对照与交接.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/完整独立会话对照与交接.md",
+          "type": "验证记录",
+          "alias": "E3.R3",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E3R-成稿转译修订路线.md",
+          "path": "docs/archive/expr/EXPR-003-表达引擎与冻结材料/成稿转译修订路线.md",
+          "type": "实施记录",
+          "alias": "E3R",
+          "date": "2026-11-16"
+        }
+      ]
+    },
+    {
+      "id": "EXPR-004",
+      "name": "语料与表达学习",
+      "records": [
+        {
+          "old": "docs/expression/E.L-20261118-收尾与接续.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/20261118-收尾与接续.md",
+          "type": "验证记录",
+          "alias": "E.L",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.L0-L1-微信语料前置工程与文件交接.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/微信语料前置工程与文件交接.md",
+          "type": "实施记录",
+          "alias": "E.L0-L1",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L1-微信私聊导入与原文核对.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/微信私聊导入与原文核对.md",
+          "type": "实施记录",
+          "alias": "E.L1",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L2-脱敏视图与交流分区.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/脱敏视图与交流分区.md",
+          "type": "实施记录",
+          "alias": "E.L2",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L3-扩大真实语料覆盖与审阅.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/扩大真实语料覆盖与审阅.md",
+          "type": "验证记录",
+          "alias": "E.L3",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L3-首批真实学习与提案审阅.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/首批真实学习与提案审阅.md",
+          "type": "验证记录",
+          "alias": "E.L3",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L4-作者审阅解盲与选材问题记录.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/作者审阅解盲与选材问题记录.md",
+          "type": "验证记录",
+          "alias": "E.L4",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L4-单人物16位四条件研究与审阅.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/单人物16位四条件研究与审阅.md",
+          "type": "验证记录",
+          "alias": "E.L4",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L4-新场景三链扩测.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/新场景三链扩测.md",
+          "type": "实施记录",
+          "alias": "E.L4",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.L4-正文装配修复与配对回归.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/正文装配修复与配对回归.md",
+          "type": "实施记录",
+          "alias": "E.L4",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.L4-研究资产接线与作者材料交接.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/研究资产接线与作者材料交接.md",
+          "type": "实施记录",
+          "alias": "E.L4",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L4-语义终选16位真实验证与审阅.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/语义终选16位真实验证与审阅.md",
+          "type": "验证记录",
+          "alias": "E.L4",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.L4-语义选材后的正文对照.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/语义选材后的正文对照.md",
+          "type": "验证记录",
+          "alias": "E.L4",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.L4-选材修订回归与语义终选待审.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/选材修订回归与语义终选待审.md",
+          "type": "实施记录",
+          "alias": "E.L4",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.L5-人物回复候选接入与验收.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/人物回复候选接入与验收.md",
+          "type": "验证记录",
+          "alias": "E.L5",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/真实聊天语料与MaiBot表达学习施工规划.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/真实聊天语料与MaiBot表达学习施工规划.md",
+          "type": "方案与决策",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/research/MaiBot-活人感机制深读-20261116.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/MaiBot-活人感机制深读-20261116.md",
+          "type": "研究笔记",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/research/MaiBot-表达机制源码研究-20261115.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/MaiBot-表达机制源码研究-20261115.md",
+          "type": "研究笔记",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/research/MaiBot固定版本私聊调用链与PCAR交接.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/MaiBot固定版本私聊调用链与PCAR交接.md",
+          "type": "研究笔记",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/research/MaiBot真实语料学习与SnowCat静默采集研究-20261117.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/MaiBot真实语料学习与SnowCat静默采集研究-20261117.md",
+          "type": "研究笔记",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/research/PCAR与MaiBot发言链路差距复核-20261118.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/PCAR与MaiBot发言链路差距复核-20261118.md",
+          "type": "研究笔记",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/research/微信与QQ群聊文件导出候补方案-20261117.md",
+          "path": "docs/archive/expr/EXPR-004-语料与表达学习/微信与QQ群聊文件导出候补方案-20261117.md",
+          "type": "方案与决策",
+          "date": "2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "EXPR-005",
+      "name": "回复链路与资料归属",
+      "records": [
+        {
+          "old": "docs/expression/E.N0-人物口吻与提示候选交付.md",
+          "path": "docs/archive/expr/EXPR-005-回复链路与资料归属/人物口吻与提示候选交付.md",
+          "type": "实施记录",
+          "alias": "E.N0",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.N0-作者否决与开发代理职责纠偏.md",
+          "path": "docs/archive/expr/EXPR-005-回复链路与资料归属/作者否决与开发代理职责纠偏.md",
+          "type": "作者否决",
+          "alias": "E.N0",
+          "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.N3-单角色来源归属修复与扩测.md",
+          "path": "docs/archive/expr/EXPR-005-回复链路与资料归属/单角色来源归属修复与扩测.md",
+          "type": "实施记录",
+          "alias": "E.N3"
+        },
+        {
+          "old": "docs/expression/E.N3-单角色留出对照.md",
+          "path": "docs/archive/expr/EXPR-005-回复链路与资料归属/单角色留出对照.md",
+          "type": "验证记录",
+          "alias": "E.N3",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.N4-原v8Pro基线与桌面呈现.md",
+          "path": "docs/archive/expr/EXPR-005-回复链路与资料归属/原v8Pro基线与桌面呈现.md",
+          "type": "实施记录",
+          "alias": "E.N4",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E阶段重构-人物回复链路开发指导.md",
+          "path": "docs/archive/expr/EXPR-005-回复链路与资料归属/E阶段重构-人物回复链路开发指导.md",
+          "type": "方案与决策",
+          "date": "2026-11-18"
+        }
+      ]
+    },
+    {
+      "id": "EXPR-006",
+      "name": "场景发言与接话决策",
+      "records": [
+        {
+          "old": "docs/expression/E.N5-人物接话专项修复施工指导.md",
+          "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/人物接话专项修复施工指导.md",
+          "type": "方案与决策",
+          "alias": "E.N5",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.N5-场景人设拆分与Jev决策施工指导.md",
+          "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/场景人设拆分与Jev决策施工指导.md",
+          "type": "方案与决策",
+          "alias": "E.N5",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.N5-接话决策与人物发言分工.md",
+          "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/接话决策与人物发言分工.md",
+          "type": "实施记录",
+          "alias": "E.N5",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.N5-连续发言客服感根因复核.md",
+          "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/连续发言客服感根因复核.md",
+          "type": "实施记录",
+          "alias": "E.N5"
+        },
+        {
+          "old": "docs/expression/E.N5-连续桌面体验.md",
+          "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/连续桌面体验.md",
+          "type": "实施记录",
+          "alias": "E.N5",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.N5-通用发言指导删除对照.md",
+          "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/通用发言指导删除对照.md",
+          "type": "验证记录",
+          "alias": "E.N5",
+          "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.N6-场景发言接入与回退.md",
+          "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/场景发言接入与回退.md",
+          "type": "实施记录",
+          "alias": "E.N6"
+        }
+      ]
+    },
+    {
+      "id": "IMPORT-001",
+      "name": "双人聊天与角色卡",
+      "records": [
+        {
+          "old": "docs/acceptance/LT-13-双人成卡与场景启用.md",
+          "path": "docs/archive/import/IMPORT-001-双人聊天与角色卡/双人成卡与场景启用.md",
+          "type": "实施记录",
+          "alias": "LT-13",
+          "group": "LT-13",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/research/LT-13-双人聊天提炼人设源码研究.md",
+          "path": "docs/archive/import/IMPORT-001-双人聊天与角色卡/双人聊天提炼人设源码研究.md",
+          "type": "研究笔记",
+          "alias": "LT-13",
+          "group": "LT-13",
+          "date": "2026-11-19"
+        },
+        {
+          "old": "docs/research/LT-13-聊天记录分析的LLM机制深读.md",
+          "path": "docs/archive/import/IMPORT-001-双人聊天与角色卡/聊天记录分析的LLM机制深读.md",
+          "type": "研究笔记",
+          "alias": "LT-13",
+          "group": "LT-13",
+          "date": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "id": "IMPORT-002",
+      "name": "双人画像证据与建角",
+      "records": [
+        {
+          "old": "docs/acceptance/LT-13-v2-双人画像证据与建角验收.md",
+          "path": "docs/archive/import/IMPORT-002-双人画像证据与建角/双人画像证据与建角验收.md",
+          "type": "验证记录",
+          "alias": "LT-13-v2",
+          "group": "LT-13"
+        }
+      ]
+    },
+    {
+      "id": "IMPORT-003",
+      "name": "外部历史接续",
+      "records": [
+        {
+          "old": "docs/acceptance/LT-13-外部历史接续验收.md",
+          "path": "docs/archive/import/IMPORT-003-外部历史接续/外部历史接续验收.md",
+          "type": "验证记录",
+          "alias": "LT-13",
+          "group": "LT-13"
+        },
+        {
+          "old": "docs/acceptance/工作台双人私聊导入与历史接续.md",
+          "path": "docs/archive/import/IMPORT-003-外部历史接续/工作台双人私聊导入与历史接续.md",
+          "type": "实施记录"
+        }
+      ]
+    },
+    {
+      "id": "KNOW-001",
+      "name": "本地知识与查证",
+      "records": [
+        {
+          "old": "docs/acceptance/PCAR同人格共用世界库施工方案.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR同人格共用世界库施工方案.md",
+          "type": "方案与决策"
+        },
+        {
+          "old": "docs/acceptance/PCAR普通发送与本地优先查证施工规划.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR普通发送与本地优先查证施工规划.md",
+          "type": "方案与决策"
+        },
+        {
+          "old": "docs/expression/PCAR本地知识优先检索与短答包0-冻结合同.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR本地知识优先检索与短答包0-冻结合同.md",
+          "type": "实施记录",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/expression/PCAR本地知识优先检索与短答包1-短答生成合同.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR本地知识优先检索与短答包1-短答生成合同.md",
+          "type": "实施记录",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/expression/PCAR本地知识优先检索与短答包2-增量库与本地检索.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR本地知识优先检索与短答包2-增量库与本地检索.md",
+          "type": "实施记录",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/expression/PCAR本地知识优先检索与短答包3-联网整理与重查.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR本地知识优先检索与短答包3-联网整理与重查.md",
+          "type": "实施记录",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/expression/PCAR本地知识优先检索与短答包4-时效合并与更正.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR本地知识优先检索与短答包4-时效合并与更正.md",
+          "type": "实施记录",
+          "date": "2026-11-20"
+        },
+        {
+          "old": "docs/expression/PCAR本地知识优先检索与短答施工规划.md",
+          "path": "docs/archive/know/KNOW-001-本地知识与查证/PCAR本地知识优先检索与短答施工规划.md",
+          "type": "方案与决策",
+          "date": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "KNOW-002",
+      "name": "世界知识与联网维护",
+      "records": [
+        {
+          "old": "docs/M9.A-1-检索等待生命周期实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/检索等待生命周期实施记录.md",
+          "type": "实施记录",
+          "alias": "M9.A-1",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-2-知识翻译与检索整理实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/知识翻译与检索整理实施记录.md",
+          "type": "实施记录",
+          "alias": "M9.A-2",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-3-官方Search与Fetch实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/官方Search与Fetch实施记录.md",
+          "type": "实施记录",
+          "alias": "M9.A-3",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-4-Jev单选路由实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/Jev单选路由实施记录.md",
+          "type": "实施记录",
+          "alias": "M9.A-4",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-5-完整20题AB择优结算.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/完整20题AB择优结算.md",
+          "type": "实施记录",
+          "alias": "M9.A-5",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-5-定向修复与真实复验.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/定向修复与真实复验.md",
+          "type": "验证记录",
+          "alias": "M9.A-5",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-5-配对实测与开发不限额实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/配对实测与开发不限额实施记录.md",
+          "type": "验证记录",
+          "alias": "M9.A-5",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-B方案持续维护衔接实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/B方案持续维护衔接实施记录.md",
+          "type": "方案与决策",
+          "alias": "M9.A",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/M9.A-B方案正式选型与本地百科清理.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/B方案正式选型与本地百科清理.md",
+          "type": "方案与决策",
+          "alias": "M9.A",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-B路线联合验收与迁移前置记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/B路线联合验收与迁移前置记录.md",
+          "type": "验证记录",
+          "alias": "M9.A",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/M9.A-世界知识自动维护施工计划.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/世界知识自动维护施工计划.md",
+          "type": "方案与决策",
+          "alias": "M9.A",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/M9.A-中文ANN世界知识库实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/中文ANN世界知识库实施记录.md",
+          "type": "实施记录",
+          "alias": "M9.A",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-工作台验收收尾与QQ中止记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/工作台验收收尾与QQ中止记录.md",
+          "type": "暂停或决策记录",
+          "alias": "M9.A",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/M9.A-未登记公共话题自动查询实施记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/未登记公共话题自动查询实施记录.md",
+          "type": "实施记录",
+          "alias": "M9.A",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/M9.A-桌面单入口交付结项.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/桌面单入口交付结项.md",
+          "type": "验证记录",
+          "alias": "M9.A",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/M9.A-检索决策与搜索增强下一阶段施工规划.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/检索决策与搜索增强下一阶段施工规划.md",
+          "type": "方案与决策",
+          "alias": "M9.A",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/M9.A.6-桌面正式接入记录.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/桌面正式接入记录.md",
+          "type": "实施记录",
+          "alias": "M9.A.6",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/M9-全阶段桌面交付验收.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/全阶段桌面交付验收.md",
+          "type": "验证记录",
+          "alias": "M9",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/acceptance/M9.A-1-检索等待验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/检索等待验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A-1"
+        },
+        {
+          "old": "docs/acceptance/M9.A-2-知识处理验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/知识处理验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A-2"
+        },
+        {
+          "old": "docs/acceptance/M9.A-3-联网工具验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/联网工具验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A-3"
+        },
+        {
+          "old": "docs/acceptance/M9.A-4-Jev路由验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/Jev路由验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A-4"
+        },
+        {
+          "old": "docs/acceptance/M9.A-5-完整配对与B方案接续手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/完整配对与B方案接续手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A-5",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/acceptance/M9.A-5-定向修复验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/定向修复验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A-5",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/acceptance/M9.A-5-配对与开发不限额验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/配对与开发不限额验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A-5",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/acceptance/M9.A-B方案持续维护验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/B方案持续维护验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/M9.A-B路线联合验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/B路线联合验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/M9.A-世界知识自动维护验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/世界知识自动维护验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/M9.A-公共话题自动定位验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/公共话题自动定位验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A",
+          "date": "2026-11-11"
+        },
+        {
+          "old": "docs/acceptance/M9.A-收尾验收手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/收尾验收手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/M9.A.6-正式桌面接入手册.md",
+          "path": "docs/archive/know/KNOW-002-世界知识与联网维护/正式桌面接入手册.md",
+          "type": "操作与准备",
+          "alias": "M9.A.6",
+          "date": "2026-11-12"
+        }
+      ]
+    },
+    {
+      "id": "KNOW-003",
+      "name": "原生联网与深度检索",
+      "records": [
+        {
+          "old": "docs/M9R-DeepSeek原生能力接入与后续研发规划.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/DeepSeek原生能力接入与后续研发规划.md",
+          "type": "方案与决策",
+          "alias": "M9R",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/M9R-两段式深度搜索与查找前发言调整.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/两段式深度搜索与查找前发言调整.md",
+          "type": "实施记录",
+          "alias": "M9R",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/M9R.0-范围与原生接口合同.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/范围与原生接口合同.md",
+          "type": "实施记录",
+          "alias": "M9R.0",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/M9R.1-4-原生联网开发与验收.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/原生联网开发与验收.md",
+          "type": "验证记录",
+          "alias": "M9R.1-4",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/M9R.5-本机验收与候选交付.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/本机验收与候选交付.md",
+          "type": "验证记录",
+          "alias": "M9R.5",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/M9R-30轮疲劳测试与最终审阅.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/30轮疲劳测试与最终审阅.md",
+          "type": "验证记录",
+          "alias": "M9R",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/M9R.0-接口合同与最小探针验收.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/接口合同与最小探针验收.md",
+          "type": "验证记录",
+          "alias": "M9R.0",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/M9R.1-4-原生联网验收结项.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/原生联网验收结项.md",
+          "type": "验证记录",
+          "alias": "M9R.1-4",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/M9R.5-另一台Windows定向验收.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/另一台Windows定向验收.md",
+          "type": "验证记录",
+          "alias": "M9R.5",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/M9R.5-隔离迁移记录复核与修复.md",
+          "path": "docs/archive/know/KNOW-003-原生联网与深度检索/隔离迁移记录复核与修复.md",
+          "type": "实施记录",
+          "alias": "M9R.5",
+          "date": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "MC-001",
+      "name": "配对与女仆工作委托",
+      "records": [],
+      "current": [
+        "docs/user/maid-work.md",
+        "integrations/minecraft/README.md"
+      ]
+    },
+    {
+      "id": "MEM-001",
+      "name": "长期记忆与长对话",
+      "records": [
+        {
+          "old": "docs/M4-开发准备.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/开发准备.md",
+          "type": "操作与准备",
+          "alias": "M4",
+          "date": "2026-10-26"
+        },
+        {
+          "old": "docs/M4-收尾总结.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/收尾总结.md",
+          "type": "验证记录",
+          "alias": "M4",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/M4.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M4",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/acceptance/M4-M5-机器验收总结.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/M5-机器验收总结.md",
+          "type": "验证记录",
+          "alias": "M4",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/acceptance/M4-真人记忆与长对话验收手册.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/真人记忆与长对话验收手册.md",
+          "type": "操作与准备",
+          "alias": "M4",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/acceptance/M4-补验跟踪.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/补验跟踪.md",
+          "type": "实施记录",
+          "alias": "M4",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/acceptance/阶段6-记忆修复验收手册.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/记忆修复验收手册.md",
+          "type": "操作与准备",
+          "alias": "阶段6",
+          "date": "2026-11-08"
+        },
+        {
+          "old": "docs/阶段6-记忆修复结果.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/记忆修复结果.md",
+          "type": "验证记录",
+          "alias": "阶段6",
+          "date": "2026-11-08"
+        },
+        {
+          "old": "docs/阶段6-记忆整理格式拒绝根因与修复方案.md",
+          "path": "docs/archive/mem/MEM-001-长期记忆与长对话/记忆整理格式拒绝根因与修复方案.md",
+          "type": "暂停或决策记录",
+          "alias": "阶段6",
+          "date": "2026-11-08"
+        }
+      ]
+    },
+    {
+      "id": "MEM-002",
+      "name": "上下文与工作集",
+      "records": [
+        {
+          "old": "docs/M7.2-CognitiveContext与工作集实施计划.md",
+          "path": "docs/archive/mem/MEM-002-上下文与工作集/CognitiveContext与工作集实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.2",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7.2.md",
+          "path": "docs/archive/mem/MEM-002-上下文与工作集/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M7.2",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.2-CognitiveContext与工作集验收手册.md",
+          "path": "docs/archive/mem/MEM-002-上下文与工作集/CognitiveContext与工作集验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.2",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.2-机器验收结论.md",
+          "path": "docs/archive/mem/MEM-002-上下文与工作集/机器验收结论.md",
+          "type": "验证记录",
+          "alias": "M7.2",
+          "date": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "id": "MEM-003",
+      "name": "自动记忆与召回",
+      "records": [
+        {
+          "old": "docs/M8.D-自动记忆实施记录.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/自动记忆实施记录.md",
+          "type": "实施记录",
+          "alias": "M8.D"
+        },
+        {
+          "old": "docs/PCAR-认知与召回优先级开发指导.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/PCAR-认知与召回优先级开发指导.md",
+          "type": "方案与决策",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/M8.D-自动记忆验收手册.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/自动记忆验收手册.md",
+          "type": "操作与准备",
+          "alias": "M8.D"
+        },
+        {
+          "old": "docs/acceptance/召回配套.0-2-开发与验证.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/2-开发与验证.md",
+          "type": "验证记录",
+          "alias": "召回配套.0",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/research/召回配套-上游复用台账.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/召回配套-上游复用台账.md",
+          "type": "研究笔记",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/召回配套.0-范围与实施合同.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/范围与实施合同.md",
+          "type": "实施记录",
+          "alias": "召回配套.0",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/召回配套.3-实施与验证.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/实施与验证.md",
+          "type": "验证记录",
+          "alias": "召回配套.3",
+          "date": "2026-11-16"
+        },
+        {
+          "old": "docs/召回配套.3-最小开工准备.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/最小开工准备.md",
+          "type": "操作与准备",
+          "alias": "召回配套.3",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/召回配套.3-连续体验与接入准备.md",
+          "path": "docs/archive/mem/MEM-003-自动记忆与召回/连续体验与接入准备.md",
+          "type": "操作与准备",
+          "alias": "召回配套.3",
+          "date": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "PERSONA-001",
+      "name": "角色版本与关系连续性",
+      "records": [
+        {
+          "old": "docs/M5-开发准备.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/开发准备.md",
+          "type": "操作与准备",
+          "alias": "M5",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/M5-收尾总结.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/收尾总结.md",
+          "type": "验证记录",
+          "alias": "M5",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/M5.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M5",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/M6.0-角色系统实施计划.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/角色系统实施计划.md",
+          "type": "方案与决策",
+          "alias": "M6.0",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/M6.0.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/M6.0.md",
+          "type": "实施记录",
+          "alias": "M6.0",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M5-人格与关系真人验收手册.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/人格与关系真人验收手册.md",
+          "type": "操作与准备",
+          "alias": "M5",
+          "date": "2026-10-27"
+        },
+        {
+          "old": "docs/acceptance/M6-角色与自然私聊验收手册.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/角色与自然私聊验收手册.md",
+          "type": "操作与准备",
+          "alias": "M6"
+        },
+        {
+          "old": "docs/acceptance/M6.0-角色系统验收手册.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/角色系统验收手册.md",
+          "type": "操作与准备",
+          "alias": "M6.0"
+        },
+        {
+          "old": "docs/acceptance/人格管理验收手册.md",
+          "path": "docs/archive/persona/PERSONA-001-角色版本与关系连续性/人格管理验收手册.md",
+          "type": "操作与准备",
+          "date": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "id": "PERSONA-002",
+      "name": "角色语义激活与选择",
+      "records": [
+        {
+          "old": "docs/M7.5-规划采纳与现状衔接.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/规划采纳与现状衔接.md",
+          "type": "方案与决策",
+          "alias": "M7.5",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.1-开发记录与本地模型探针.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/开发记录与本地模型探针.md",
+          "type": "实施记录",
+          "alias": "M7.5.1",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.1-本地Embedding底座与索引生命周期实施计划.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/本地Embedding底座与索引生命周期实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.5.1",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.2-开发记录与检索对照.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/开发记录与检索对照.md",
+          "type": "验证记录",
+          "alias": "M7.5.2",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.2-角色混合候选与依赖选择实施计划.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/角色混合候选与依赖选择实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.5.2",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.3-上下文接入与安全降级实施计划.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/上下文接入与安全降级实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.5.3",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.3-开发记录与集成自检.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/开发记录与集成自检.md",
+          "type": "实施记录",
+          "alias": "M7.5.3",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.4-R1-拒识校准修复与复验记录.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/拒识校准修复与复验记录.md",
+          "type": "验证记录",
+          "alias": "M7.5.4-R1",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.4-R2-云端候选选择与全系统适配实施计划.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/云端候选选择与全系统适配实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.5.4-R2",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.4-R2-架构决议与开发记录.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/架构决议与开发记录.md",
+          "type": "实施记录",
+          "alias": "M7.5.4-R2",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.4-剩余验收与实装续接计划.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/剩余验收与实装续接计划.md",
+          "type": "验证记录",
+          "alias": "M7.5.4",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.4-联合验收与M7实装实施计划.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/联合验收与M7实装实施计划.md",
+          "type": "验证记录",
+          "alias": "M7.5.4",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/M7.5.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M7.5",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/acceptance/M7.5-R2-控制台验收与使用说明.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/控制台验收与使用说明.md",
+          "type": "验证记录",
+          "alias": "M7.5-R2"
+        },
+        {
+          "old": "docs/acceptance/M7.5-云端候选选择联合验收结论.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/云端候选选择联合验收结论.md",
+          "type": "验证记录",
+          "alias": "M7.5",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/acceptance/M7.5-联合质量验收结论.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/联合质量验收结论.md",
+          "type": "验证记录",
+          "alias": "M7.5",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/acceptance/M7.5-联合验收与工作台使用手册.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/联合验收与工作台使用手册.md",
+          "type": "操作与准备",
+          "alias": "M7.5"
+        },
+        {
+          "old": "docs/acceptance/M7.5.4-R3-续验与实装结果.md",
+          "path": "docs/archive/persona/PERSONA-002-角色语义激活与选择/续验与实装结果.md",
+          "type": "验证记录",
+          "alias": "M7.5.4-R3",
+          "date": "2026-10-29"
+        },
+        {
+          "old": "docs/PCAR-M7.5-角色语义激活开发指导与施工计划.md",
+          "path": "docs/PCAR-M7.5-角色语义激活开发指导与施工计划.md",
+          "type": "方案与决策",
+          "alias": "M7.5",
+          "date": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "id": "PERSONA-003",
+      "name": "人格倾向与决策",
+      "records": [
+        {
+          "old": "docs/M7.6-人格倾向与交流决策总规划.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/人格倾向与交流决策总规划.md",
+          "type": "方案与决策",
+          "alias": "M7.6",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6-人格决策架构决议.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/人格决策架构决议.md",
+          "type": "实施记录",
+          "alias": "M7.6",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.0-合同与隔离决策原型实施计划.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/合同与隔离决策原型实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.6.0",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.0-开发记录与定向自检.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/开发记录与定向自检.md",
+          "type": "实施记录",
+          "alias": "M7.6.0",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.1-静态倾向与Shadow实施计划.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/静态倾向与Shadow实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.6.1",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.1.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/阶段说明.md",
+          "type": "实施记录",
+          "alias": "M7.6.1"
+        },
+        {
+          "old": "docs/M7.6.2-受控渲染与隔离Assist实施计划.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/受控渲染与隔离Assist实施计划.md",
+          "type": "方案与决策",
+          "alias": "M7.6.2",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/M7.6.2.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/M7.6.2.md",
+          "type": "实施记录",
+          "alias": "M7.6.2"
+        },
+        {
+          "old": "docs/acceptance/M7.6-三臂评测与发布规范.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/三臂评测与发布规范.md",
+          "type": "实施记录",
+          "alias": "M7.6",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/acceptance/M7.6-独立三臂与人工盲审结论.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/独立三臂与人工盲审结论.md",
+          "type": "验证记录",
+          "alias": "M7.6",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.1-静态倾向与Shadow验收记录.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/静态倾向与Shadow验收记录.md",
+          "type": "验证记录",
+          "alias": "M7.6.1",
+          "date": "2026-10-31"
+        },
+        {
+          "old": "docs/acceptance/M7.6.2-隔离Assist开发验证记录.md",
+          "path": "docs/archive/persona/PERSONA-003-人格倾向与决策/隔离Assist开发验证记录.md",
+          "type": "验证记录",
+          "alias": "M7.6.2"
+        }
+      ]
+    },
+    {
+      "id": "PROVIDER-001",
+      "name": "传输协议与服务恢复",
+      "records": [
+        {
+          "old": "docs/CR3-A.1-Anthropic-Messages恢复实测.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/Anthropic-Messages恢复实测.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/CR3-A.1-Responses恢复实测.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/Responses恢复实测.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/CR3-A.1-Windows冒烟前准备.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/Windows冒烟前准备.md",
+          "type": "操作与准备",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/CR3-A.1-供应商恢复续验.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/供应商恢复续验.md",
+          "type": "实施记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/CR3-A.1-流式单组真实冒烟结果.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/流式单组真实冒烟结果.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/CR3-A.1-流式恢复运行器与冒烟前收尾.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/流式恢复运行器与冒烟前收尾.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/CR3-A.1-网关500-524诊断与流式传输修复.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/网关500-524诊断与流式传输修复.md",
+          "type": "实施记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/DeepSeek-定向适配与供应商切换说明.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/DeepSeek-定向适配与供应商切换说明.md",
+          "type": "实施记录",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/CR3-A.1-Anthropic-Messages验收补充.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/Anthropic-Messages验收补充.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/acceptance/CR3-A.1-Responses验收补充.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/Responses验收补充.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/acceptance/CR3-A.1-供应商恢复续验验收补充.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/供应商恢复续验验收补充.md",
+          "type": "验证记录",
+          "alias": "CR3-A.1"
+        },
+        {
+          "old": "docs/acceptance/CR3-A.1-流式真实冒烟验收手册.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/流式真实冒烟验收手册.md",
+          "type": "操作与准备",
+          "alias": "CR3-A.1",
+          "date": "2026-11-03"
+        },
+        {
+          "old": "docs/模型连接超时排查与修复.md",
+          "path": "docs/archive/provider/PROVIDER-001-传输协议与服务恢复/模型连接超时排查与修复.md",
+          "type": "实施记录",
+          "date": "2026-10-30"
+        }
+      ]
+    },
+    {
+      "id": "PROVIDER-002",
+      "name": "空响应与自动重试",
+      "records": [
+        {
+          "old": "docs/M7.6.3-R1-Grok47适配与续验.md",
+          "path": "docs/archive/provider/PROVIDER-002-空响应与自动重试/Grok47适配与续验.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R1-三次自动重试与续验.md",
+          "path": "docs/archive/provider/PROVIDER-002-空响应与自动重试/三次自动重试与续验.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R1-供应商空响应排查.md",
+          "path": "docs/archive/provider/PROVIDER-002-空响应与自动重试/供应商空响应排查.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/M7.6.3-R3.1-新供应商240秒续验.md",
+          "path": "docs/archive/provider/PROVIDER-002-空响应与自动重试/新供应商240秒续验.md",
+          "type": "实施记录",
+          "alias": "M7.6.3-R3.1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R1-Grok47适配验收手册.md",
+          "path": "docs/archive/provider/PROVIDER-002-空响应与自动重试/Grok47适配验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R1",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R1-三次重试验收手册.md",
+          "path": "docs/archive/provider/PROVIDER-002-空响应与自动重试/三次重试验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R1"
+        },
+        {
+          "old": "docs/acceptance/M7.6.3-R3.1-240秒续验手册.md",
+          "path": "docs/archive/provider/PROVIDER-002-空响应与自动重试/240秒续验手册.md",
+          "type": "操作与准备",
+          "alias": "M7.6.3-R3.1",
+          "date": "2026-11-01"
+        }
+      ]
+    },
+    {
+      "id": "QQ-001",
+      "name": "私聊接入与历史桥接",
+      "records": [
+        {
+          "old": "docs/SnowCat-持续跟踪与QQ恢复开发指导.md",
+          "path": "docs/archive/qq/QQ-001-私聊接入与历史桥接/SnowCat-持续跟踪与QQ恢复开发指导.md",
+          "type": "方案与决策",
+          "date": "2026-12-02"
+        },
+        {
+          "old": "docs/acceptance/QQ-SnowLuma-接入验收手册.md",
+          "path": "docs/archive/qq/QQ-001-私聊接入与历史桥接/QQ-SnowLuma-接入验收手册.md",
+          "type": "操作与准备",
+          "date": "2026-11-12"
+        },
+        {
+          "old": "docs/acceptance/QQ-基础服务内部测试版-20261127.md",
+          "path": "docs/archive/qq/QQ-001-私聊接入与历史桥接/QQ-基础服务内部测试版-20261127.md",
+          "type": "实施记录",
+          "date": "2026-11-27"
+        },
+        {
+          "old": "docs/archive/M3-群聊开发准备-已撤出主线.md",
+          "path": "docs/archive/M3-群聊开发准备-已撤出主线.md",
+          "type": "操作与准备",
+          "alias": "M3",
+          "date": "2026-10-26"
+        }
+      ]
+    },
+    {
+      "id": "RELEASE-001",
+      "name": "跨机与平台验收",
+      "records": [
+        {
+          "old": "docs/acceptance/PCAR-dev38-第二台电脑定向复验.md",
+          "path": "docs/archive/release/RELEASE-001-跨机与平台验收/PCAR-dev38-第二台电脑定向复验.md",
+          "type": "验证记录",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/PCAR-第二台电脑验收复核与修复记录.md",
+          "path": "docs/archive/release/RELEASE-001-跨机与平台验收/PCAR-第二台电脑验收复核与修复记录.md",
+          "type": "验证记录",
+          "date": "2026-11-15"
+        },
+        {
+          "old": "docs/acceptance/PCAR-第二台电脑验收流程与通过标准.md",
+          "path": "docs/archive/release/RELEASE-001-跨机与平台验收/PCAR-第二台电脑验收流程与通过标准.md",
+          "type": "验证记录"
+        },
+        {
+          "old": "docs/acceptance/PCAR-第二台电脑验收结果记录表.md",
+          "path": "docs/archive/release/RELEASE-001-跨机与平台验收/PCAR-第二台电脑验收结果记录表.md",
+          "type": "验证记录"
+        },
+        {
+          "old": "docs/acceptance/R01-v0.5-开发验收.md",
+          "path": "docs/archive/release/RELEASE-001-跨机与平台验收/v0.5-开发验收.md",
+          "type": "验证记录",
+          "alias": "R01",
+          "date": "2026-11-23"
+        },
+        {
+          "old": "docs/acceptance/android-performance-2026-11-25.md",
+          "path": "docs/archive/release/RELEASE-001-跨机与平台验收/android-performance-2026-11-25.md",
+          "type": "实施记录",
+          "date": "2026-11-25"
+        },
+        {
+          "old": "docs/product/build-2.1.md",
+          "path": "docs/archive/release/RELEASE-001-跨机与平台验收/build-2.1.md",
+          "type": "实施记录"
+        }
+      ]
+    },
+    {
+      "id": "RELEASE-002",
+      "name": "验收方法与旧版记录",
+      "records": [
+        {
+          "old": "docs/acceptance/README.md",
+          "path": "docs/archive/release/RELEASE-002-验收方法与旧版记录/旧验收索引.md",
+          "type": "历史入口",
+          "date": "2026-11-25"
+        },
+        {
+          "old": "docs/acceptance/机器验收执行约定.md",
+          "path": "docs/archive/release/RELEASE-002-验收方法与旧版记录/机器验收执行约定.md",
+          "type": "验证记录",
+          "date": "2026-11-01"
+        },
+        {
+          "old": "docs/acceptance/阶段真人验收手册模板.md",
+          "path": "docs/archive/release/RELEASE-002-验收方法与旧版记录/阶段真人验收手册模板.md",
+          "type": "操作与准备"
+        }
+      ]
+    },
+    {
+      "id": "SEARCH-001",
+      "name": "中文全文与时间检索",
+      "records": [
+        {
+          "old": "docs/M7.1-中文全文与时间检索开工规划.md",
+          "path": "docs/archive/search/SEARCH-001-中文全文与时间检索/方案-v2.md",
+          "type": "修订方案 v2，已实施",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7.1-封存规划复评.md",
+          "path": "docs/archive/search/SEARCH-001-中文全文与时间检索/封存规划复评.md",
+          "type": "方案与决策",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7.1-检索选型与基准报告.md",
+          "path": "docs/archive/search/SEARCH-001-中文全文与时间检索/检索选型与基准报告.md",
+          "type": "验证记录",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/M7.1.md",
+          "path": "docs/archive/search/SEARCH-001-中文全文与时间检索/阶段说明.md",
+          "type": "当阶段验收完成",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.1-中文全文与时间检索验收手册.md",
+          "path": "docs/archive/search/SEARCH-001-中文全文与时间检索/中文全文与时间检索验收手册.md",
+          "type": "操作与准备",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.1-机器验收结论.md",
+          "path": "docs/archive/search/SEARCH-001-中文全文与时间检索/机器验收结论.md",
+          "type": "当阶段验收完成",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/acceptance/M7.1-检索施工与验收清单.md",
+          "path": "docs/archive/search/SEARCH-001-中文全文与时间检索/检索施工与验收清单.md",
+          "type": "操作与准备",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/archive/M7.1-sealed-20261028/M7.1-中文全文与时间检索开工规划.md",
+          "path": "docs/archive/M7.1-sealed-20261028/M7.1-中文全文与时间检索开工规划.md",
+          "type": "未实施的封存原案",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        },
+        {
+          "old": "docs/archive/M7.1-sealed-20261028/M7.1-检索施工与验收清单.md",
+          "path": "docs/archive/M7.1-sealed-20261028/M7.1-检索施工与验收清单.md",
+          "type": "未实施的封存原案",
+          "alias": "M7.1",
+          "date": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "id": "SEARCH-002",
+      "name": "通用检索与证据交接",
+      "records": [
+        {
+          "old": "docs/M9.B-通用检索重构与交付记录.md",
+          "path": "docs/archive/search/SEARCH-002-通用检索与证据交接/通用检索重构与交付记录.md",
+          "type": "实施记录",
+          "alias": "M9.B",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/PCAR-人物体验优先的通用检索原则.md",
+          "path": "docs/archive/search/SEARCH-002-通用检索与证据交接/PCAR-人物体验优先的通用检索原则.md",
+          "type": "方案与决策",
+          "date": "2026-11-14"
+        },
+        {
+          "old": "docs/acceptance/M9.B-通用检索交付结果.md",
+          "path": "docs/archive/search/SEARCH-002-通用检索与证据交接/通用检索交付结果.md",
+          "type": "验证记录",
+          "alias": "M9.B"
+        },
+        {
+          "old": "docs/acceptance/PCAR查前发言上下文补齐修复方案.md",
+          "path": "docs/archive/search/SEARCH-002-通用检索与证据交接/PCAR查前发言上下文补齐修复方案.md",
+          "type": "方案与决策"
+        },
+        {
+          "old": "docs/expression/PCAR包5-追问证据链根因与修复.md",
+          "path": "docs/archive/search/SEARCH-002-通用检索与证据交接/PCAR包5-追问证据链根因与修复.md",
+          "type": "实施记录"
+        },
+        {
+          "old": "docs/expression/检索交接根因与换题验收.md",
+          "path": "docs/archive/search/SEARCH-002-通用检索与证据交接/检索交接根因与换题验收.md",
+          "type": "验证记录"
+        }
+      ]
+    }
+  ]
+}

@@ -34,7 +34,7 @@ OUT=HOME/'exports/acceptance/M7.6.3-R3-selector-prerequisites'
 OLD=OUT.parent/'M7.6.3-R2.1-frozen-real-comparison'
 ALLOWED_CHANGES={'persona_runtime/character_selector_protocol.py','persona_runtime/prompt_assembly.py',
  'persona_runtime/__init__.py','pyproject.toml','uv.lock','AGENTS.md','README.md','docs/HANDOFF.md',
- 'docs/STATUS.md','docs/acceptance/README.md','docs/pcar_project_plan_zh.md','docs/后续开发指导与规划衔接.md'}
+ 'docs/STATUS.md','docs/acceptance/README.md','docs/archive/core/CORE-001-工程规划与协作/pcar_project_plan_zh.md','docs/archive/core/CORE-001-工程规划与协作/后续开发指导与规划衔接.md'}
 
 
 @contextmanager

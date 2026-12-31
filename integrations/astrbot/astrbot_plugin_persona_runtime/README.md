@@ -2,7 +2,7 @@
 
 ## 0.7.4 双后端
 
-qq_backend选择napcat或snowluma，统一复用persona-onebot平台与现有QQBridge账本。SL为独立客户端，输入前、投递领取前和发送前核对app_name、Bot及在线状态，私聊使用通用send_msg。工作台展示SL反向连接参数，PCAR释放所属连接，外部登录由独立SL管理。[接入手册](../../../docs/acceptance/QQ-SnowLuma-接入验收手册.md)
+qq_backend选择napcat或snowluma，统一复用persona-onebot平台与现有QQBridge账本。SL为独立客户端，输入前、投递领取前和发送前核对app_name、Bot及在线状态，私聊使用通用send_msg。工作台展示SL反向连接参数，PCAR释放所属连接，外部登录由独立SL管理。[接入手册](../../../docs/archive/qq/QQ-001-私聊接入与历史桥接/QQ-SnowLuma-接入验收手册.md)
 
 ## 0.6.0本地精确引用
 

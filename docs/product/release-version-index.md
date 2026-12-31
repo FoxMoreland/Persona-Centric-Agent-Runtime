@@ -39,6 +39,6 @@ GitHub Latest 提供 Windows 2.2.0 和配套联动附属 2.2.0。[图文指南](
 | 内部旧版 | 0.6.1.dev1，配置结构 4、运行库结构 41、聊天库结构 6 | [内部开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.6) |
 | QQ 主人私聊内测 | 0.6.1.dev1，已验收指定主人私聊，已对齐运行库 41 与聊天库 6 | [当前状态](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/codex/qq-owner-299/docs/STATUS.md) · [2026-11-29 原验收提交](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/cd7b8c1d65f7abe326278223392bb0850e0f0c9b) |
 
-社区 1.6.0 从独立的空库启动，旧数据库不兼容，旧会话、摘要及长期记忆不支持同步迁移。上述开发状态与已发布版本分别记录。真实 QQ 接入目前暂停，历史内测范围见下方链接。 [作者授权恢复 QQ 研发的原公告](../acceptance/QQ-基础服务内部测试版-20261127.md)
+社区 1.6.0 从独立的空库启动，旧数据库不兼容，旧会话、摘要及长期记忆不支持同步迁移。上述开发状态与已发布版本分别记录。真实 QQ 接入目前暂停，历史内测范围见下方链接。 [作者授权恢复 QQ 研发的原公告](../archive/qq/QQ-001-私聊接入与历史桥接/QQ-基础服务内部测试版-20261127.md)
 
 内部 0.6.0 检查点与旧方案供查档，沿现行开发基线接续。 [历史冻结清单](../development-baseline.md) · [安装与升级](../user/社区版.md)

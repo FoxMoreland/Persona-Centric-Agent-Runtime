@@ -15,4 +15,4 @@ From the repository root, using the existing Python environment:
 
 Pure interfaces are `validate_input`, `interpret`, `select_dispositions`, `decide`, and `run_case`. Inputs and outputs are frozen dataclasses with tuple members. Raw text stays in DecisionInput; DecisionRecord includes only bounded codes, IDs, positions, contributions and fingerprints. Source identity supplied by an artificial fixture is not a substitute for a future authority adapter.
 
-[Implementation contract](../../docs/M7.6.0-合同与隔离决策原型实施计划.md) · [Results, failures and limitations](../../docs/M7.6.0-开发记录与定向自检.md)
+[Implementation contract](../../docs/archive/persona/PERSONA-003-人格倾向与决策/合同与隔离决策原型实施计划.md) · [Results, failures and limitations](../../docs/archive/persona/PERSONA-003-人格倾向与决策/开发记录与定向自检.md)

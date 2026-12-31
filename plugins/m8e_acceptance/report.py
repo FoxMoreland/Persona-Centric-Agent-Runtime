@@ -13,9 +13,19 @@ from persona_runtime.security import unprotect
 
 BLOCKS={
     'docs/STATUS.md':'M8E_STATUS','docs/HANDOFF.md':'M8E_HANDOFF',
-    'docs/M8.E-工作台绑定运行实施记录.md':'M8E_REPORT','README.md':'M8E_README',
-    'docs/acceptance/M8.E-工作台绑定运行验收手册.md':'M8E_MANUAL'}
-EXTRA=('docs/acceptance/无人值守陪伴-阶段门与验收矩阵.md','docs/施工总计划/02-总施工路线图.md')
+    'docs/archive/core/CORE-002-自动运行与后台任务/工作台绑定运行实施记录.md':'M8E_REPORT','README.md':'M8E_README',
+    'docs/archive/core/CORE-002-自动运行与后台任务/工作台绑定运行验收手册.md':'M8E_MANUAL'}
+EXTRA=('docs/archive/core/CORE-002-自动运行与后台任务/无人值守陪伴-阶段门与验收矩阵.md','docs/archive/core/CORE-001-工程规划与协作/早期总计划-02-总施工路线图.md')
+
+
+def _report_destination(name):
+    # Historical run reports stay in the instance evidence directory.
+    root = (EVIDENCE / 'documents').resolve()
+    path = (root / name).resolve()
+    if not path.is_relative_to(root) or root.is_relative_to(ROOT.resolve()):
+        raise RuntimeError('unsafe_report_destination')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
 
 
 def document_hashes():
@@ -83,7 +93,7 @@ def finalize_amended():
         'M8E_STATUS':common+'\n\n'+boundary+' 详情见[M8.E实施记录](M8.E-工作台绑定运行实施记录.md)。下方为历史实施时点。',
         'M8E_HANDOFF':common+'\n\n'+next_step+'\n\n权威证据为D盘exports/acceptance/M8.E-20261108下tonight-closeout、formal-new-component-short-result、formal-exit-result及cleanup-result。'+boundary,
         'M8E_REPORT':common+'\n\n'+boundary+'\n\n'+next_step,
-        'M8E_README':'M8.E施工与即时验收已收口：工作台/托盘运行时自动工作，退出主动注销本次Bot并释放所属组件；不注册系统服务或自启。按用户断电安排，长时连续无人值守留到11月9日白天补验，不宣称稳定性全部通过。详见[当前状态](docs/STATUS.md)及[实施记录](docs/M8.E-工作台绑定运行实施记录.md)。',
+        'M8E_README':'M8.E施工与即时验收已收口：工作台/托盘运行时自动工作，退出主动注销本次Bot并释放所属组件；不注册系统服务或自启。按用户断电安排，长时连续无人值守留到11月9日白天补验，不宣称稳定性全部通过。详见[当前状态](docs/STATUS.md)及[实施记录](docs/archive/core/CORE-002-自动运行与后台任务/工作台绑定运行实施记录.md)。',
         'M8E_MANUAL':'状态：施工与即时验收完成，正式新版组件短验、正常注销/整体退出和清理已核验。按用户23:00断电安排，今晚两小时及自然午夜中止，仅长时连续无人值守留11月9日白天补验；未观察项不计通过。详见[实施记录](../M8.E-工作台绑定运行实施记录.md)。'}
     for name,marker in BLOCKS.items():
         text=(ROOT/name).read_text(encoding='utf-8');start='<!-- '+marker+'_BEGIN -->';end='<!-- '+marker+'_END -->'
@@ -98,8 +108,8 @@ def finalize_amended():
                 '| N1（用户调整） | 今晚两小时/自然午夜中止；11月9日白天补连续无人值守 | 仍待实测；不额外造调用，不把模拟时钟或白天当真实午夜 |')
             text=text.replace('删除未完成、正式QQ未确认或自然午夜未观察均不能标M8.E通过。',
                 '清理未完成或正式QQ未确认不能收口。用户已调整今晚长时门：施工与即时验收可先结束，长时连续运行单列白天待补；不得写全部稳定性验收通过。')
-        (ROOT/name).write_text(text,encoding='utf-8')
-    name='docs/acceptance/无人值守陪伴-阶段门与验收矩阵.md';text=(ROOT/name).read_text(encoding='utf-8')
+        _report_destination(name).write_text(text,encoding='utf-8')
+    name='docs/archive/core/CORE-002-自动运行与后台任务/无人值守陪伴-阶段门与验收矩阵.md';text=(ROOT/name).read_text(encoding='utf-8')
     replacements={'A08':'即时生命周期/托盘/注销实测通过；长时留白天，联合门未验收',
         'A09':'状态分层与受限恢复已验证；平台长时会话稳定待补',
         'A10':'I3A/I3B实际QQ通过；未知片保留未知，余片隔离且后续可交流',
@@ -110,13 +120,13 @@ def finalize_amended():
         for key,value in replacements.items():
             if line.startswith('| '+key+' |'):
                 fields=line.split('|');fields[-2]=' '+value+' ';lines[index]='|'.join(fields)
-    (ROOT/name).write_text('\n'.join(lines)+'\n',encoding='utf-8')
-    name='docs/施工总计划/02-总施工路线图.md';text=(ROOT/name).read_text(encoding='utf-8')
-    (ROOT/name).write_text(text.replace('| M8.E | 工作台绑定运行，施工中 |','| M8.E | 施工与即时验收收口，长时留白天补验 |'),encoding='utf-8')
-    name='docs/M8.E-受限兼容补验预览.md';text=(ROOT/name).read_text(encoding='utf-8')
+    _report_destination(name).write_text('\n'.join(lines)+'\n',encoding='utf-8')
+    name='docs/archive/core/CORE-001-工程规划与协作/早期总计划-02-总施工路线图.md';text=(ROOT/name).read_text(encoding='utf-8')
+    _report_destination(name).write_text(text.replace('| M8.E | 工作台绑定运行，施工中 |','| M8.E | 施工与即时验收收口，长时留白天补验 |'),encoding='utf-8')
+    name='docs/archive/core/CORE-002-自动运行与后台任务/受限兼容补验预览.md';text=(ROOT/name).read_text(encoding='utf-8')
     text=text.replace(text.splitlines()[2], '当前结论：v2正确测试Bot的V1/V2/V3通过，零模型/零消息；V4长时由用户延期。用户另行批准正式切换预览，4.18.42与独立资料目录已接入，正式短验及在线注销/整体退出通过。长时稳定性待白天补验。下文保留原预览与实施时点。',1)
     text+='\n\n最终接续：今晚23:00断电，用户中止两小时及自然午夜；v2已在线正常注销并释放所属进程。正式采用独立资料目录，不复制旧共享QQ资料，不改变系统设置或其他项目。旧组件及数据库保护备份保留；新版短验不证明平台长期会话问题已解决。\n'
-    (ROOT/name).write_text(text,encoding='utf-8')
+    _report_destination(name).write_text(text,encoding='utf-8')
     privacy=privacy_check()
     check=subprocess.run(['git','diff','--check'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     assert check.returncode==0, 'Source diff check needs review'
@@ -146,7 +156,7 @@ def finalize(n1,expected_hashes):
         'M8E_STATUS':common+' 详情见[M8.E实施记录](M8.E-工作台绑定运行实施记录.md)。下方保留实施时点。',
         'M8E_HANDOFF':common+'\n\n下一次由用户正常打开工作台进入运行，可能需要重新确认QQ登录。M8.E当前权威为D盘exports/acceptance/M8.E-20261108下final-result、N1-result、formal-exit-result和cleanup-result。旧源码、托盘崩溃、修复及付费位置原结果保留，不重放成功或未知效果。下一施工按后续项目规划，G-AUTO联合门保持未验收。',
         'M8E_REPORT':common+'\n\n工程主回归177项、兼容修复39项、最终退出/进程组/组件路径89项回归及24项专项分别通过；N1会话失效后追加16项定向和111项受影响检查通过，组间有重叠。平台曾使Bot会话失效，旧恢复逻辑误重启健康桥接；旧运行保留为中断证据，修复后重新登录、重新观察，不继承为连续通过。托盘原生重入、引用清理、整组优先级及退出元数据差异单独保留，成功计费位置不重跑。一次主进程退出中间快照随后已自行结束，不记成已证实的持续残留，未执行强制回收。正式受保护备份和隔离恢复通过；仅迁移/接入已确认日常角色范围。已验证中文空格路径、复用本应用组件与显式选择外部源，不再默认依赖其他项目目录；仍依赖上游组件与已安装QQ，完整一键安装部署留后续。下方为实施时点和历史限制。',
-        'M8E_README':'M8.E规定范围已交付：工作台运行及托盘驻留期间自动工作，关闭软件主动注销本次Bot并释放所属组件；不注册系统服务、登录任务或开机自启。实际QQ、资源和自然跨午夜证据分别见[实施记录](docs/M8.E-工作台绑定运行实施记录.md)及[验收手册](docs/acceptance/M8.E-工作台绑定运行验收手册.md)。约定提醒默认关闭，完整安装器与G-AUTO尚未交付。',
+        'M8E_README':'M8.E规定范围已交付：工作台运行及托盘驻留期间自动工作，关闭软件主动注销本次Bot并释放所属组件；不注册系统服务、登录任务或开机自启。实际QQ、资源和自然跨午夜证据分别见[实施记录](docs/archive/core/CORE-002-自动运行与后台任务/工作台绑定运行实施记录.md)及[验收手册](docs/archive/core/CORE-002-自动运行与后台任务/工作台绑定运行验收手册.md)。约定提醒默认关闭，完整安装器与G-AUTO尚未交付。',
         'M8E_MANUAL':'状态：规定范围通过；工程、实际QQ、资源、自然午夜和清理分别留证。软件已正常退出；下次由用户启动。详见[实施记录](../M8.E-工作台绑定运行实施记录.md)。'}
     updates={}
     for name,marker in BLOCKS.items():
@@ -159,11 +169,11 @@ def finalize(n1,expected_hashes):
         updates[name]=text
     for name in EXTRA:
         text=(ROOT/name).read_text(encoding='utf-8')
-        if name.startswith('docs/acceptance/'):
+        if name == EXTRA[0]:
             text=text.replace('| 待M8.E实测，不以源码完成代替 |','| M8.E规定范围实测通过；G-AUTO联合门未验收 |')
         else:text=text.replace('| M8.E | 工作台绑定运行，施工中 |','| M8.E | 工作台绑定运行，规定范围完成 |')
         updates[name]=text
-    for name,text in updates.items():(ROOT/name).write_text(text,encoding='utf-8')
+    for name,text in updates.items():_report_destination(name).write_text(text,encoding='utf-8')
     privacy=privacy_check()
     result=subprocess.run(['git','diff','--check'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     if result.returncode:raise RuntimeError('Source diff check needs review')

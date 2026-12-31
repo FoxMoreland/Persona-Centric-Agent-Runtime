@@ -212,7 +212,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 PCAR 也在招募美术与平面设计伙伴，欢迎参与界面、交互、Logo 和图标设计。
 
-[提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [贡献说明](CONTRIBUTING.md) · [从源码构建](docs/product/build-2.2.md) · [文档导航](docs/index.md) · [产品路线](docs/product/roadmap.md) · [历史发行](docs/product/release-version-index.md)
+[提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [开发手册](docs/development/README.md) · [贡献说明](CONTRIBUTING.md) · [从源码构建](docs/product/build-2.2.md) · [文档导航](docs/index.md) · [产品路线](docs/product/roadmap.md) · [历史发行](docs/product/release-version-index.md)
 
 由 [FoxMoreland](https://github.com/FoxMoreland) 维护。PCAR 源码及联动附属采用 [AGPL-3.0-only](LICENSE)。大肥鱼插画为 AI 辅助二创，设定参考 [YunYueSama 的项目](https://github.com/YunYueSama/codex-deepseek-pet)，详见[形象来源与许可](assets/readme/ATTRIBUTION.md)、[代码来源](docs/REUSE.md)及[模型许可](docs/licenses/THIRD-PARTY-MODELS.md)。
 

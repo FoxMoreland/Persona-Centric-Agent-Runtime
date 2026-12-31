@@ -75,7 +75,7 @@ def main():
                       '同请求输出差异不归因选择器；跨时重发无法保证模型输出不变。'],
         'decision':'保留实现与证据，默认v2/正式Shadow不变；未证实自然度净改善，不判阶段通过。'}
     atomic_json(out/'machine-review.json',analysis)
-    report_path=ROOT/'docs/M7.6.3-R1-续验与宽松适用性分析.md'
+    report_path=ROOT/'docs/archive/expr/EXPR-001-表达样例与独立评测/续验与宽松适用性分析.md'
     (SUPPLEMENT/'report.md').write_bytes(report_path.read_bytes())
     source_paths=[ROOT/name for name in subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z'],cwd=ROOT).decode('utf-8').split('\0') if name]
     hashes={str(p.relative_to(ROOT)).replace('\\','/'):sha(p) for p in source_paths if p.is_file()}
