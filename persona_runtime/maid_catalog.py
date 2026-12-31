@@ -107,6 +107,8 @@ def observation(packet):
             for k in ("art", "kind"):
                 if v := short(item.get(k)):
                     row[k] = v
+            if field == "items" and row.get("slot") in (-1, -2):
+                row["hand"] = "main_hand" if row["slot"] == -1 else "off_hand"
             if item.get("sealed") is True:
                 row["sealed"] = True
             if item.get("aim") is True:
@@ -181,7 +183,7 @@ def options(assets, frame):
             section = q[name]["criteria"]
             if len(section) >= 38:
                 break
-            section[v["key"]] = label
+            section[v.get("hand", v["key"])] = label
             if field == "items" and v.get("art"):
                 q["result"]["criteria"]["sa_" + v["key"]] = v["art"]
     return q
@@ -233,7 +235,7 @@ def choice_spec(picks, scene):
     for field, name in (("items", "gear"), ("targets", "target")):
         choice = spec[name]
         for v in scene.get(field, ()):
-            if choice == v["key"]:
+            if choice == v["key"] or (name == "gear" and choice == v.get("hand")):
                 spec[name] = v["key"]
                 spec[name + "_name"] = v["name"]
                 spec[name + "_type"] = v.get("type", "")

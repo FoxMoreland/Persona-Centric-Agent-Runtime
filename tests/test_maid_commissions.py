@@ -485,3 +485,19 @@ class OrderTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("801", text)
         hive = mc.choice_spec(dict(action="farm", result="bottle", count="2"), scene)
         self.assertEqual((hive["mode"], hive["result"], hive["count"]), ("honey", "bottle", 2))
+
+    async def test_hand_references_bind_to_the_seen_item_not_a_future_slot(self):
+        field = mc.observation(
+            self.cap
+            | {
+                "items": [
+                    dict(key="i7", name="800", kind="blade", slot=-1, art="902"),
+                    dict(key="i8", name="801", kind="bow", slot=-2),
+                ]
+            }
+        )
+        state = {"scene": {"maid": field}, "recent": [], "current": [{"text": "0"}]}
+        gear = mc.options(own_texts("700", "701").maid, state)["gear"]["criteria"]
+        self.assertEqual((gear["main_hand"], gear["off_hand"]), ("800", "801"))
+        for hand, key in [("main_hand", "i7"), ("off_hand", "i8"), ("specific", "specific")]:
+            self.assertEqual(mc.choice_spec(dict(action="attack", gear=hand), field)["gear"], key)
