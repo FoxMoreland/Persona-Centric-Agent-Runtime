@@ -6,6 +6,8 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 
 **[下载 Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0)
 
+> **升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要聊天记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。
+
 > **PCAR 2.2 更新 · 用自然语言指挥车万女仆**
 >
 > **原版车万女仆的 21 种工作模式**现已全部支持自然语言委托。你可以在工作台或 Minecraft 私聊里直接安排工作。装上对应模组后，还能指定**拔刀剑「重锋」的剑技**或 **TaCZ 原版枪械（默认枪包）**。
@@ -78,7 +80,7 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 在 Windows 11 x64 安装 PCAR，从开始菜单打开「PCAR 社区版」。准备好自己的模型 API Key，按现有资料选择一种方式。
 
 - **新建角色**　填写名字、人设和相处方式。保存手写人设无需调用模型。[首次设置](docs/user/社区版.md#从哪里开始)
-- **已有 PCAR 2.0 或 2.1.x 角色**　从托盘退出主机，备份后在原 Windows 用户下升级。人物和聊天记录继续保留。[升级与备份](docs/user/minecraft.md#已有-pcar-角色)
+- **已在使用 PCAR**　先核对当前版本。[备份和旧记录迁移协助](docs/user/minecraft.md#已有-pcar-角色)
 - **已有 DeepSeek 记录**　确认 App 里的消息已同步到网页，导出官方 ZIP v3。在 PCAR 首次设置中点「从 DeepSeek 继续」。以后可用新的导出包[追加经历](docs/user/minecraft.md#以后再追加)。
 
 ![PCAR 导入界面同时选择两个 DeepSeek 窗口，第二个窗口已展开分支、起止行和排除行](assets/readme/2.1/pick.png)

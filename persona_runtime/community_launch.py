@@ -157,7 +157,32 @@ def initialize(
         os.rename(stage.home, paths.home)
 
 
+def check_profile_before_open(paths, binding):
+    """Check the last complete profile before acquiring a lock inside its directory."""
+    if binding:
+        return
+    from .companion_identity import check_edition, CARD
+    from .community_models import JOURNAL
+
+    home = paths.home
+    journal = home / JOURNAL
+    if journal.is_file():
+        # A 2.2 settings transaction can have written a new card but not its new binding.
+        files = private(journal)["files"]
+        auth = files.get(AUTH)
+        saved = files.get(CARD)
+        if isinstance(auth, dict) and auth.get("community"):
+            card = json.loads(unprotect(saved["protected"])) if saved else None
+            check_edition(home, auth, saved=card)
+            return
+    require((home / AUTH).is_file(), "profile_unavailable")
+    auth = read(home / AUTH)
+    require(auth.get("community"), "profile_mismatch")
+    check_edition(home, auth)
+
+
 def open_work(paths, binding, transport=None, *, _held=False):
+    check_profile_before_open(paths, binding)
     paths.require_fresh_epoch()
     cfg = ConfigStore(paths)
     recover_settings(Store(paths))
@@ -328,6 +353,8 @@ async def launch(folder, background=False, headless=False, stop=False):
             if not background and not headless:
                 open_local(pending["url"])
             return
+    if (paths.home / MARKER).exists():
+        check_profile_before_open(paths, binding)
     lock = InstanceLock(paths.home.parent / ".locks" / (paths.home.name + ".lock"))
     server = world = link = game_lock = work_lock = None
     endpoint = paths.home / "runtime/relay-session.json"
@@ -379,6 +406,21 @@ async def launch(folder, background=False, headless=False, stop=False):
             lock.close()
 
 
+def startup_error(exc):
+    if str(exc) in {
+        "community_migration_required", "pcar_legacy_configuration_incompatible",
+        "pcar_legacy_database_incompatible", "community_edition_changed",
+        "pcar_legacy_private_assembly_incompatible", "community_schema_incompatible",
+        "profile_unavailable",
+    }:
+        return (
+            "资料版本较早或无法确认。PCAR 2.2 以前的数据库不再支持自动升级迁移。"
+            "请保留原目录，先备份。如有重要记录需要迁移，请联系项目开发者协助。\n"
+            "https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues"
+        )
+    return "工作台启动失败，请检查数据目录、人物配置和正在运行的主机。\n" + type(exc).__name__
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", type=Path)
@@ -398,7 +440,7 @@ def main():
             raise
         ctypes.windll.user32.MessageBoxW(
             None,
-            "工作台启动失败，请检查数据目录、人物配置和正在运行的主机。\n" + type(exc).__name__,
+            startup_error(exc),
             "PCAR " + VERSION,
             16,
         )

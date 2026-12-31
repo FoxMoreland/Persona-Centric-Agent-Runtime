@@ -41,13 +41,29 @@ def _persist(db, config, pid, pair, auth, texts):
     return auth
 
 
-def prepare(store, config, auth, held=False):
+def check_edition(home, auth, *, saved=None):
+    """Check the bound community identity before touching an older database."""
     from .community_launch import own_texts, private
+
+    require(auth.get("community_revision") == companion_schema.VERSION, "community_migration_required")
+    if saved is None:
+        saved = private(home / CARD)
+    texts = own_texts(*saved)
+    edition = auth.get("edition")
+    require(edition != texts.previous, "community_migration_required")
+    require(
+        bool(edition) and edition in (texts.digest, texts.first_220, texts.prior_220),
+        "community_edition_changed",
+    )
+    return saved, texts
+
+
+def prepare(store, config, auth, held=False):
     from .conversation_backup import backup
 
-    cfg, home = config.load(), config.paths.home
-    saved = private(home / CARD)
-    texts = own_texts(*saved)
+    home = config.paths.home
+    saved, texts = check_edition(home, auth)
+    cfg = config.load()
     with store.connection() as db:
         pid = store.current(db)
         pair = owner_dialogue._record(db, pid)
@@ -55,26 +71,18 @@ def prepare(store, config, auth, held=False):
         authority(db, config, cfg, pair)
         current = profile.head(db, pid, "core")["data"]
         require([current["name"], current["introduction"]] == saved, "profile_mismatch")
-        previous = auth.get("community_revision") == companion_schema.VERSION
-        if previous:
-            companion_schema.validate(db)
-            if auth["edition"] == texts.digest:
-                return auth, texts
-            require(auth["edition"] in (texts.previous, texts.first_220, texts.prior_220), "community_edition_changed")
-        else:
-            require("community_revision" not in auth and auth.get("unified"), "community_schema_incompatible")
+        companion_schema.validate(db)
+        if auth["edition"] == texts.digest:
+            return auth, texts
 
-    # Snapshot both original 2.0 imports and upgrades from a recognised 2.1 edition.
+    # Refresh only previously recognized 2.2 materials, preserving a rollback copy.
     recovery = backup(store.paths, _held=held)
     try:
         with store.connection(write=True) as db:
             require(owner_dialogue._record(db, pid) == pair, "settings_changed")
             authority(db, config, cfg, pair)
             _snapshot(home, pair["revision"])
-            if not previous:
-                companion_schema.install(db, recovery)
-            else:
-                db.execute("UPDATE companion_edition SET recovery=? WHERE slot=1", (recovery,))
+            db.execute("UPDATE companion_edition SET recovery=? WHERE slot=1", (recovery,))
             auth = _persist(db, config, pid, pair, auth, texts)
     except Exception:
         recover_settings(store)
