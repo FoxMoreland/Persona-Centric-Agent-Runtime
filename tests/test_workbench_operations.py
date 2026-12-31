@@ -525,6 +525,15 @@ class SupervisionTests(InstanceTest):
         self.assertTrue(reopened.run('check_storage',lambda:True,action,lambda:False))
         require_open(self.paths)
 
+    def test_shutdown_can_record_unavailable_sqlite_checkpoint(self):
+        import sqlite3
+        self.own()
+        with patch("persona_runtime.operations.shutdown_evidence.observe", side_effect=sqlite3.OperationalError):
+            report = self.controller.shutdown()
+        self.assertIn("checkpoint_unavailable", report["errors"])
+        self.assertTrue(report["settled"])
+        self.assertTrue(report["processes_released"])
+
     def test_shutdown_retries_owned_handles_and_duplicate_close_reuses_result(self):
         self.own();jobs=self.controller.app_processes
         original=jobs.close;attempts=[]

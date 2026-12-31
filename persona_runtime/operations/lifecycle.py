@@ -5,6 +5,7 @@ import math
 import os
 from pathlib import Path
 import socket
+import sqlite3
 import subprocess
 import threading
 import time
@@ -448,7 +449,6 @@ class ServiceController:
         if cfg['runtime']['qq_persona_id'] or not self.console_lease or self.closing.is_set():return
         database=self.paths.home/'data/database/runtime.sqlite3'
         if not database.exists():return
-        import sqlite3
         from contextlib import closing
         with closing(sqlite3.connect(database.as_uri()+'?mode=ro',uri=True)) as db:
             row=db.execute("SELECT value FROM settings WHERE key='current_persona'").fetchone()
