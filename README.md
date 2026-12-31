@@ -1,5 +1,9 @@
 # PCAR · 超级大肥鱼
 
+> **分支定位**　此分支保留旧架构 Windows 1.6 系列。实际发行源码请查 [Windows 1.6.0 标签](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.6.0)。主线与本分支分别维护。
+>
+> PCAR 2.2 以前的数据库不再支持自动升级迁移。请保留原件，重要记录请[联系开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)，请勿公开上传私人资料。参见[主线开发手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development/README.md)与[版本对照](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/product/release-version-index.md)。
+
 Windows 社区正式版为 **1.6.0**，采用配置结构 4、运行库结构 41 和独立聊天库结构 6。新版使用独立数据目录，旧数据库不支持同步迁移。Search V2 和 Search／Fetch 按现有会话授权使用。Windows 社区版未集成 QQ。 [现行开发基线与历史冻结清单](docs/development-baseline.md)
 
 **给你的 AI 伴侣，一个完整的一生。**
