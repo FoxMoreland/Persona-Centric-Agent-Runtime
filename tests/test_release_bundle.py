@@ -92,6 +92,15 @@ class ReleaseBundleTests(unittest.TestCase):
                     local = url.partition("#")[0]
                     if local and "://" not in local:
                         self.assertIn(posixpath.normpath(posixpath.join(posixpath.dirname(origin), local)), names)
+            topics = json.loads(kit.read("docs/development/topics.json"))["topics"]
+            for topic in topics:
+                for path in topic.get("current", []):
+                    self.assertIn(path, names)
+                for record in topic["records"]:
+                    self.assertIn(record["path"], names)
+            self.assertIn("docs/development/module-map.json", names)
+            self.assertIn("scripts/topic_index.py", names)
+            self.assertIn("tests/test_database_floor.py", names)
             album = json.loads(kit.read("assets/readme/provenance.json"))["files"]
             photos = [i for i in album if i["file"].startswith("2.1/")]
             self.assertEqual(len(photos), 15)

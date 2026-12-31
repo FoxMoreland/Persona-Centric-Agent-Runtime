@@ -101,6 +101,43 @@ def verify_prepared_sources(tree, base, files):
             raise ValueError('待发布文件与冻结源码树不符：' + relative)
 
 
+def navigation_sources():
+    """Keep the topic browser usable after extracting a source kit.
+
+    Read named public records only. Never walk all JSON files under docs.
+    """
+    index = 'docs/development/topics.json'
+    pages = json.loads((SOURCE / index).read_bytes())
+    paths = {
+        index, 'docs/development/module-map.json',
+        'docs/development/historical-link-sources.json',
+        'docs/archive/M7.1-sealed-20261028/manifest.json',
+        'docs/archive/pcar-project-plan-v1.0-20261029/manifest.json',
+        'docs/archive/pcar-project-plan-v1.2-20261031/manifest.json',
+        'scripts/topic_index.py', 'scripts/check_docs.py', 'scripts/check_layout.py',
+    }
+    for page in pages['topics']:
+        for item in page['records']:
+            name = item['path']
+            if name.endswith('.json'):
+                if not re.fullmatch(r'docs/expression/[^/\\:]+[.]json', name):
+                    raise ValueError('Unexpected archive manifest path')
+                paths.add(name)
+    for name in (
+        'catalog_boundary', 'chat_stream', 'companion_history', 'community_200',
+        'database_floor', 'dialogue_schema_migration', 'legacy_database_boundary',
+        'local_minecraft', 'local_relay', 'm2', 'maid_commissions', 'message_origin',
+        'release_bundle', 'runtime_layout', 'unified_conversation', 'world_link',
+    ):
+        paths.add('tests/test_' + name + '.py')
+    paths.add('tests/m71_fixtures.py')
+    for name in sorted(paths):
+        path = SOURCE / name
+        if not path.is_file() or path.is_symlink() or path.resolve() != path:
+            raise ValueError('Missing or unsafe guide dependency: ' + name)
+        yield name, path
+
+
 def build(destination,model=None,*,release_tag=None,source_revision=None,artificial_fixture=None,candidate_base_revision=None,
           prepared_tag=None,prepared_tree=None,profile='standard'):
     if profile not in ('standard','scene-desktop'):raise ValueError('安装包配置无效。')
@@ -144,6 +181,7 @@ def build(destination,model=None,*,release_tag=None,source_revision=None,artific
     files.update({p.relative_to(SOURCE).as_posix():p for p in documentation.rglob('*')
                   if p.is_file() and p.suffix.lower() in ('.md','.docx','.txt')})
     if source_revision or candidate_base_revision:
+        files.update(navigation_sources())
         files.update({n:SOURCE/n for n in ('CHANGELOG.md','CONTRIBUTING.md','docs/public/announcements.json',
                                            'scripts/build_community_setup.py','scripts/community_launcher.cpp',
                                            'scripts/community_setup.iss','scripts/prepare_character_embedding.py',
