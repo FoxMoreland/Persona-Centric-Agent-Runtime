@@ -1,5 +1,9 @@
 # 当前交接 · Windows 与联动附属
 
+## Windows 2.1.1 · 工作台图标更新 · 2026-12-31
+
+Windows 工作台改用 PCAR 字标、当前角色名和对话气泡。正式版号 2.1.1，公告 `release-2.1.1-windows`。使用原安装身份、资料目录及 42/7/1 数据结构。MC 附属维持 2.1.0，Android 维持 1.6.0。 [Windows 2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1)
+
 ## Windows 2.1.0 · 2026-12-31
 
 `pcar-v2.1.0` 同时固定工作台与附属源码。Windows 版号 2.1.0，内部核心 0.7.0.dev1，运行库 42、聊天库 7、伴侣扩展 1。游戏配对、回环通信、世界绑定分别使用 `pcar-offer-v1`、`pcar-local-v1`、`pcar-companion-v1`。

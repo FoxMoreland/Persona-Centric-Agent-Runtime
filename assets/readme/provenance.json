@@ -247,8 +247,7 @@
       "pages": [
         "README.md",
         "docs/user/minecraft.md"
-      ],
-      "usage": "Later approved illustration. Not an original acceptance capture for this snapshot."
+      ]
     },
     {
       "file": "2.1/history.png",
@@ -297,8 +296,7 @@
       "pages": [
         "README.md",
         "docs/user/minecraft.md"
-      ],
-      "usage": "Later approved illustration. Not an original acceptance capture for this snapshot."
+      ]
     }
   ],
   "generated_asset": {
@@ -403,7 +401,6 @@
       "2.1/return.png",
       "2.1/pairing.png"
     ],
-    "scope": "Rendered from the updated workbench using isolated copies of the existing demonstration session. No game or provider connected. PCAR 2.1.0 remains unchanged."
-  },
-  "public_revision": "Replaced historical pairing and conversation pictures with the exact reviewed 2.1.1 assets. No new acceptance claim."
+    "scope": "PCAR 2.1.1. Rendered with isolated copies of the demonstration session, without a game connection or new model requests."
+  }
 }

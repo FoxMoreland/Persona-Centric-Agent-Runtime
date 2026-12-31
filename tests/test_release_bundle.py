@@ -40,6 +40,11 @@ class ReleaseBundleTests(unittest.TestCase):
                 self.assertIn(verifier, manifest["files"])
             workbench = kit.read("persona_runtime/workbench_web/conversation.html").decode("utf-8")
             self.assertIn('<div class="brand">PCAR</div>', workbench)
+            from persona_runtime.community_launch import VERSION
+            self.assertIn(f"PCAR {VERSION} · 本机工作台", workbench)
+            setup = kit.read("persona_runtime/workbench_web/first_run.html").decode("utf8")
+            self.assertIn(f"PCAR {VERSION}</title>", setup)
+            self.assertIn(f"PCAR　/　{VERSION}", setup)
             self.assertIn('id="person"', workbench)
             self.assertNotIn('id="fox"', workbench)
             self.assertNotIn('href="#fox"', workbench)

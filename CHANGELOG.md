@@ -1,3 +1,7 @@
+## Windows 2.1.1 · 工作台图标更新 · 2026-12-31
+
+侧栏显示 PCAR 字标，聊天标题直接显示当前人物姓名。空白页和系统托盘改用对话气泡。更新工作台与配对截图。沿用 2.1.0 的资料、配对和 Minecraft 附属。 [Windows 2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1)
+
 ## Windows 2.1.0 · 把她带进你的世界 · 2026-12-31
 
 - Windows 2.0 用户保留原人物与交谈。新用户可以自己写卡，或从 DeepSeek 官方导出包选择多个窗口、分支与行范围，编辑草稿后开始。追加时预览差异，再单独决定人设变化。

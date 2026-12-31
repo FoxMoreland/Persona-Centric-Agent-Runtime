@@ -2,6 +2,22 @@
   "schema": 1,
   "entries": [
     {
+      "id": "release-2.1.1-windows",
+      "kind": "release",
+      "version": "2.1.1",
+      "date": "2026-12-31",
+      "platforms": [
+        "windows"
+      ],
+      "title": "PCAR 2.1.1 · Windows 工作台图标更新",
+      "items": [
+        "侧栏显示 PCAR 字标，聊天标题直接显示当前角色名，移除了固定的狐狸图标。",
+        "空白对话页、无搜索结果页面和 Windows 系统托盘统一使用对话气泡图标。",
+        "升级前请从系统托盘退出旧版。原有角色、人设版本、聊天记录、模型设置和游戏配对继续保留。",
+        "Minecraft 继续使用 2.1.0 联动附属。已经安装的用户无需更换 JAR。"
+      ]
+    },
+    {
       "id": "release-2.1.0-windows",
       "kind": "release",
       "version": "2.1.0",

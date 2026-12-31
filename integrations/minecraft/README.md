@@ -4,7 +4,7 @@
 
 ## 本次验证组合
 
-- Windows 11 x64，PCAR 社区版 2.1.0。
+- Windows 11 x64，PCAR 社区版 2.1.0 实测。Windows 2.1.1 沿用相同的联动附属和配对协议。
 - Minecraft Java 1.21.1，NeoForge 21.1.268，[车万女仆](https://tlmwiki.cfpa.team/wiki/intro/) 1.5.4。按模组页面安装所需依赖。
 - [Yes Steve Model](https://ysm.cfpa.team/wiki/animation/tlm/) 2.6.5 为可选外观。使用大肥鱼时从 [ccci202 的模型页面](https://ysmhub.top/models/model-1793433361353)获取原文件，遵守作者使用条件。
 

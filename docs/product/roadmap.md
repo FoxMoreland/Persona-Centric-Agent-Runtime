@@ -8,7 +8,7 @@ PCAR 的远期目标是一个以人格为中心的运行环境：人物有持续
 
 ## 一起住进一个世界
 
-[Windows 2.1.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.0) 把原来的工作台交谈接到 Minecraft 单人世界。已有的 2.0 角色沿用原记录。网页版和 App 认识的伴侣可以从 DeepSeek 导出包接续，也可以从一次初识开始。在游戏里陪你走一段路的她，回到电脑前还可以接着聊。[三种起点](../user/minecraft.md)
+[Windows 2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1) 把原来的工作台交谈接到 Minecraft 单人世界。已有的 2.0 角色沿用原记录。网页版和 App 认识的伴侣可以从 DeepSeek 导出包接续，也可以从一次初识开始。在游戏里陪你走一段路的她，回到电脑前还可以接着聊。[三种起点](../user/minecraft.md)
 
 这一步已经能试到的日常包括在女仆私聊里闲谈、跟随、坐下、看家和完成一件有进度的委托。退出世界后，游戏里的时间停下来，工作台仍可以交谈。新经历可以进入聊天记录，是否改写人设由使用者选择。
 

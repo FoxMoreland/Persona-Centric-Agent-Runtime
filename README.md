@@ -1,12 +1,10 @@
-> 公开修订说明。配对和交谈页面使用 2.1.1 经核准的演示截图，替代原始历史画面。这两张图仅用于说明入口，原始验收结论仍按当时的记录理解。
-
 # PCAR · 以人格为中心的 AI 伴侣系统
 
 PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你可以自己写人设，也可以[从 DeepSeek 导入聊天记录](docs/user/minecraft.md#从-deepseek-接着聊)。
 
 **角色的身份和记忆由 PCAR 管理。** 人设、你们的关系和历次交谈都保存在你的电脑上。更换模型、切换聊天入口或重启程序后，同一个角色仍能使用这些资料。
 
-**[下载 Windows 2.1.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/PCAR-2.1.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.0)
+**[下载 Windows 2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/PCAR-2.1.1-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1)
 
 ![PCAR 项目插画，社区角色大肥鱼](assets/readme/superfish-vision.webp)
 
@@ -63,9 +61,9 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 <details>
 <summary>查看记忆和跨端交谈的测试方法</summary>
 
-[长期记忆测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.0/tests/test_conversation_memory.py#L55-L79)用数字样本检查旧记录能否被找回。测试在首轮问答后追加 52 轮交谈并分段。再次提到相同数字时，首轮已经不在近期消息中，检索结果里仍能找到原话和对应的回复。测试还检查了撤回消息与重建索引后的结果。
+[长期记忆测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/tests/test_conversation_memory.py#L55-L79)用数字样本检查旧记录能否被找回。测试在首轮问答后追加 52 轮交谈并分段。再次提到相同数字时，首轮已经不在近期消息中，检索结果里仍能找到原话和对应的回复。测试还检查了撤回消息与重建索引后的结果。
 
-[跨端交谈测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.0/tests/test_unified_conversation.py#L78-L112)检查同一批输入的合并、回复去向和重复投递。两组测试验证 PCAR 怎样提供对话材料和传递消息。模型对材料的理解仍可能出错。
+[跨端交谈测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/tests/test_unified_conversation.py#L78-L112)检查同一批输入的合并、回复去向和重复投递。两组测试验证 PCAR 怎样提供对话材料和传递消息。模型对材料的理解仍可能出错。
 
 </details>
 
@@ -74,7 +72,7 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 在 Windows 11 x64 安装 PCAR，从开始菜单打开「PCAR 社区版」。准备好自己的模型 API Key，按现有资料选择一种方式。
 
 - **新建角色**　填写名字、人设和相处方式。保存手写人设无需调用模型。[首次设置](docs/user/社区版.md#从哪里开始)
-- **已有 PCAR 2.0 角色**　从托盘退出主机，备份后在原 Windows 用户下升级。人物和聊天记录继续保留。[升级与备份](docs/user/minecraft.md#已有-pcar-角色)
+- **已有 PCAR 2.0 或 2.1.0 角色**　从托盘退出主机，备份后在原 Windows 用户下升级。人物和聊天记录继续保留。[升级与备份](docs/user/minecraft.md#已有-pcar-角色)
 - **已有 DeepSeek 记录**　确认 App 里的消息已同步到网页，导出官方 ZIP v3。在 PCAR 首次设置中点「从 DeepSeek 继续」。以后可用新的导出包[追加经历](docs/user/minecraft.md#以后再追加)。
 
 ![PCAR 导入界面同时选择两个 DeepSeek 窗口，第二个窗口已展开分支、起止行和排除行](assets/readme/2.1/pick.png)
@@ -94,7 +92,7 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 
 </details>
 
-Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
+Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
 
 ## 应用场景
 
@@ -148,19 +146,19 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 | Minecraft | 女仆在世界里执行委托，私聊界面显示「羊 1/2」「羊 2/2」等实际进度 |
 | 电脑工作台 | 对照最初的请求、女仆的回复和实际进度，调整数量或继续同一项委托 |
 
-**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.1.0 正式版暂不支持直接接入 QQ。
+**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.1.1 正式版暂不支持直接接入 QQ。
 
-开发者可通过源码保留的[私聊接口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.0/persona_runtime/conversation.py#L101-L139)自行对接账号登录、消息收发和投递回执。离线补录的旧消息仅作为聊天记录保存。
+开发者可通过源码保留的[私聊接口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/persona_runtime/conversation.py#L101-L139)自行对接账号登录、消息收发和投递回执。离线补录的旧消息仅作为聊天记录保存。
 
 **通过 QQ 主动汇报结果**　接入方可以监听 PCAR 的任务状态，配置完成和异常通知，让女仆在做完任务或遇到问题时主动联系你。
 
-[共用交谈的实现说明](docs/unified-conversation.md) · [跨端接续测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.0/tests/test_unified_conversation.py#L17-L112)
+[共用交谈的实现说明](docs/unified-conversation.md) · [跨端接续测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/tests/test_unified_conversation.py#L17-L112)
 
 ### 车万女仆联动 · 安装与扩展
 
-Windows 2.1.0 自带工作台。游戏联动需要单独安装 PCAR 附属，实测环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。动作判断可以使用当前模型的工具调用，也可以单独配置 Jev。
+Windows 2.1.1 自带工作台，游戏联动沿用 PCAR 2.1.0 附属。已经装过该版本附属的玩家无需更换 JAR。实测环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。动作判断可以使用当前模型的工具调用，也可以单独配置 Jev。
 
-[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/pcar-tlm-2.1.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
+[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/pcar-tlm-2.1.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
 
 **后续扩展方向**　我们希望为更多[车万女仆工作模式](https://tlmwiki.cfpa.team/wiki/modpack/kjs-task/)接入自然语言控制和进度反馈，让你能从工作台、手机或游戏里直接请她**下矿、攻击敌对生物、做饭或种田**。
 
@@ -177,7 +175,7 @@ Windows 2.1.0 自带工作台。游戏联动需要单独安装 PCAR 附属，实
 
 </details>
 
-*工作台的交谈和配对截图来自当前源码版，用原演示记录的隔离副本重新渲染。Windows 2.1.0 安装包沿用发行时的界面。截图中的玩家消息由 Codex 按作者指定的原话发送，角色回复由 DeepSeek 生成。[素材说明](assets/readme/ATTRIBUTION.md)*
+*交谈与配对截图使用 PCAR 2.1.1 和演示记录的隔离副本。截图中的玩家消息由 Codex 按作者指定的原话发送，角色回复由 DeepSeek 生成。[素材说明](assets/readme/ATTRIBUTION.md)*
 
 ## 参与项目
 

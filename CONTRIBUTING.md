@@ -1,6 +1,6 @@
 # 一起建设超级大肥鱼
 
-Windows 2.1.0 与车万女仆联动附属在同一份[发行源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.1.0)里。反馈问题请注明 Windows、PCAR、游戏和模组版本。做开发时从最新的 `main` 新建分支，先核对[项目状态](docs/STATUS.md)与[交接记录](docs/HANDOFF.md)。
+Windows 2.1.1 与车万女仆联动附属 2.1.0在同一份[发行源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.1.1)里。反馈问题请注明 Windows、PCAR、游戏和模组版本。做开发时从最新的 `main` 新建分支，先核对[项目状态](docs/STATUS.md)与[交接记录](docs/HANDOFF.md)。
 
 PCAR 希望为数字人格提供持续的身份、自然的交流、自主的日常与长期成长空间。“超级大肥鱼”是这条路线对社区的邀请，运行时也面向其他人格。欢迎从一个具体问题参与。
 

@@ -1,6 +1,6 @@
 # 超级大肥鱼 · PCAR 文档导航
 
-**PCAR 2.1.0 · Windows**　[工作台和车万女仆附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.0) · [图文指南](user/minecraft.md) · [工作台手册](user/社区版.md) · [Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
+**PCAR 2.1.1 · Windows**　[工作台和车万女仆附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1) · [图文指南](user/minecraft.md) · [工作台手册](user/社区版.md) · [Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
 ## 使用 PCAR
 

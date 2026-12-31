@@ -1,14 +1,14 @@
-# 构建 PCAR 2.1.0
+# 构建 PCAR 2.1.1
 
-这份说明对应 [pcar-v2.1.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.1.0)。安装使用见[三端指南](../user/minecraft.md)。源码中 `0.7.0.dev1` 指内部运行时，社区启动器、附属和安装器使用 `2.1.0`。正式安装器从干净的 Git 提交读取版本与跟踪文件。请用 Git 检出发行标签，保留 `.git`。
+这份说明对应 [pcar-v2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.1.1)。安装使用见[三端指南](../user/minecraft.md)。源码中 `0.7.0.dev1` 指内部运行时，Windows 启动器与安装器使用 `2.1.1`，Minecraft 附属保持 `2.1.0`。正式安装器从干净的 Git 提交读取版本与跟踪文件。请用 Git 检出发行标签，保留 `.git`。
 
 ## 准备工作台
 
 本次在 Windows 11 x64 使用完整安装的 CPython 3.12.10 x64、uv、Git、带 x64 C++ 工具链的 Visual Studio 和 Inno Setup 7.1.1。需要 MSVC 运行库目录和简体中文语言文件。在能运行 `cl.exe` 的 x64 开发者 PowerShell 中，从空的工作区执行下列命令。构建区和模型区都放在仓库外。示例路径请按本机情况调整。
 
 ```powershell
-git clone --branch pcar-v2.1.0 --single-branch https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime.git PCAR-2.1.0
-Set-Location PCAR-2.1.0
+git clone --branch pcar-v2.1.1 --single-branch https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime.git PCAR-2.1.1
+Set-Location PCAR-2.1.1
 git status --porcelain
 $base = Join-Path (Split-Path -Parent $PWD.Path) "pcar-build"
 $env:UV_PROJECT_ENVIRONMENT = Join-Path $base "venv"
@@ -35,7 +35,7 @@ $iscc = "C:\Program Files (x86)\Inno Setup 7\ISCC.exe"
 & $python -E -s -B -X utf8 -m scripts.build_community_setup --work (Join-Path $base "windows") --public-model $env:PERSONA_RUNTIME_HOME --vc-runtime $redist --iscc $iscc
 ```
 
-产物目录中有安装器、`build.json` 和 `payload/release.json`。核对目标版本、提交、公告、签名状态、运行库 42、交谈库 7 和伴侣扩展 1。`--field-test` 仅用于单独的测试安装身份。发行附件以本次实际上传文件和 [SHA-256 清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.0/SHA256SUMS-Windows.txt)为准，自行重编译的安装器时间等信息可能不同。
+产物目录中有安装器、`build.json` 和 `payload/release.json`。核对目标版本、提交、公告、签名状态、运行库 42、交谈库 7 和伴侣扩展 1。`--field-test` 仅用于单独的测试安装身份。发行附件以本次实际上传文件和 [SHA-256 清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/SHA256SUMS-Windows.txt)为准，自行重编译的安装器时间等信息可能不同。
 
 ## 构建联动附属
 

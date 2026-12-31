@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## Windows 2.1.1 · 工作台图标更新 · 2026-12-31
+
+本次修正 Windows 工作台与托盘的固定狐狸图标。角色资料、消息处理、模型行为、游戏动作与现有配对保持不变。Android 继续独立提供 1.6.0。 [Windows 2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1)
+
 ## Windows 2.1.0 · 2026-12-31
 
 Windows 同一人物可从 DeepSeek 多窗口历史接续，或沿用 2.0 人物。工作台和私聊按同一份交谈记录，附属支持单人世界。实测路径包含 2.0 升级、官方 ZIP v3 首次多窗口选取、改变导入范围、重复导入、手写新角色、原生女仆与 YSM 换装、暂停和续做。第二份含手机追加内容的官方 ZIP 因限频未取得。网页核对后的补录与正式导出分开记录。
