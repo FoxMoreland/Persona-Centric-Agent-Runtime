@@ -6,6 +6,12 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 
 **[下载 Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0)
 
+> **PCAR 2.2 更新 · 用自然语言指挥车万女仆**
+>
+> **原版车万女仆的 21 种工作模式**现已全部支持自然语言委托。你可以在工作台或 Minecraft 私聊里直接安排工作。装上对应模组后，还能指定**拔刀剑「重锋」的剑技**或 **TaCZ 原版枪械（默认枪包）**。
+>
+> 女仆仍可能误解指令。我们正在持续改进她对目标、数量和装备名称的理解。[查看支持范围与用法](docs/user/maid-work.md)
+
 ![PCAR 项目插画，社区角色大肥鱼](assets/readme/superfish-vision.webp)
 
 *大肥鱼是 PCAR 的展示角色。你可以自定义角色的名字、性格和称呼。[插画来源与署名](assets/readme/ATTRIBUTION.md)*
@@ -135,7 +141,15 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 | 日常照料 | 喂食、剪毛、挤奶、给动物配种、沿路插火把、钓鱼、灭火 |
 | 一起下棋 | 等她入座，空手右键点棋盘下第一手。五子棋分出胜负才算一局，睡觉离席会中断对局 |
 
-这四组覆盖 **21 种原生模式**。选装 TaCZ 或 Superb Warfare 可以使用枪械模式。选装拔刀剑「重锋」可以指定佩刀和剑技，也可以请她自己决定何时出招。[每种工作的条件、进度和八种实测剑技](docs/user/maid-work.md)
+#### 拔刀剑与枪械
+
+把武器交给女仆后，在同一个聊天框里告诉她想用哪一把、要对付谁。
+
+- **拔刀剑「重锋」**　可以点名让她用阎魔刀使出次元斩，也可以只交代护卫，让她自己决定何时出招。重锋 2.2.3 已实测八种剑技。
+- **TaCZ 原版枪械**　支持默认枪包。可以按型号让她换枪、持枪护卫。缺弹时，她会等你补给，再继续原来的委托。
+- **Superb Warfare**　也可以单独安装这个模组，使用手枪或步枪护卫。
+
+[查看各项工作的条件、武器版本和实测剑技](docs/user/maid-work.md)
 
 #### 查看持续委托的进度
 
@@ -173,7 +187,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 [下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/pcar-tlm-2.2.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
 
-**后续扩展方向**　我们希望为更多[车万女仆工作模式](https://tlmwiki.cfpa.team/wiki/modpack/kjs-task/)接入自然语言控制和进度反馈，让你能从工作台、手机或游戏里直接请她独立完成**下矿、攻击敌对生物、做饭或种田**而不必时刻在游戏内陪同进行，实现一种“你在课堂/班上摸鱼和女仆聊天、女仆在家里的电脑上的 MC 存档里自主执行任务”的效果，往大了说，就是借助车万女仆这个模组实现 MC 里的有感情陪伴的 Agent ，让你的AI伴侣陪着你在 MC 里生活。
+**后续扩展方向**　我们计划把自然语言委托和进度反馈扩展到[车万女仆的自定义工作模式](https://tlmwiki.cfpa.team/wiki/modpack/kjs-task/)，让女仆也能独立下矿、做饭。
 
 <details>
 <summary>更多游戏实拍 · 存档环境、重进存档与 YSM 换装</summary>
@@ -188,7 +202,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 </details>
 
-*交谈与配对截图使用 PCAR 2.2.0 和演示记录的隔离副本。截图中的玩家消息由 Codex 按作者指定的原话发送，角色回复由 DeepSeek 生成。[素材说明](assets/readme/ATTRIBUTION.md)*
+*工作台的交谈与配对截图使用 PCAR 2.1.1 和演示记录的隔离副本。截图中的玩家消息由 Codex 按作者指定的原话发送，角色回复由 DeepSeek 生成。[素材说明](assets/readme/ATTRIBUTION.md)*
 
 ## 参与项目
 
