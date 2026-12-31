@@ -111,13 +111,13 @@ def read_exact(conn, selected_scope, target, audit=False):
     if turn_scope(conn, turn) != selected_scope: return {'status': 'not_found'}
     from .output_history import archive_replies,admitted_outputs
     if turn['source_key'].startswith('imported.'):
-        from .import_history import group
+        from persona_runtime.imports.import_history import group
         imported=group(conn,turn,selected_scope,target,audit)
         return imported if audit else archive_replies(imported,(),conn)
     members = load_turn_input(conn, turn)
     ids = load_turn_sources(conn, turn)
     blocked = any(conn.execute('SELECT 1 FROM source_exclusions WHERE event_id=?', (i,)).fetchone() for i in ids)
-    from .knowledge_service import turn_usable
+    from persona_runtime.retrieval.knowledge_service import turn_usable
     blocked = blocked or not turn_usable(conn, turn['id'])
     raw = [dict(r) for r in conn.execute('''SELECT r.id,e.id AS event_id,e.platform_id AS platform_message_id,e.platform_time,
         e.recorded_at AS received_at,r.representation FROM temp.chat_history_events e JOIN main.raw_events r ON r.event_id=e.id

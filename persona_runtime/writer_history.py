@@ -1,5 +1,6 @@
 """Bind the writer's conversation material to archived messages, senders, clocks and citation ranges."""
-from . import decision_sources, three_way_route
+from persona_runtime import decision_sources
+from persona_runtime.retrieval import three_way_route
 from .archive import encoded
 from .message_origin import ROLES
 from .models import RuntimeErrorBase

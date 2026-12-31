@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from persona_runtime.dialogue_assembly import load_bundle, load_offline_bundle
-from persona_runtime.expression_corpus_sources import approval_fields, register_bundle, reviewed_manifest, revoke_bundle, scope_record
+from persona_runtime.learning.expression_corpus_sources import approval_fields, register_bundle, reviewed_manifest, revoke_bundle, scope_record
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.storage import Store
 

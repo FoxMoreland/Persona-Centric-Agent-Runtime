@@ -3,9 +3,9 @@ import json
 import math
 from datetime import datetime
 
-from . import three_way_route
+from persona_runtime.retrieval import three_way_route
 from .archive import encoded,fingerprint
-from .memory_recall import _shortlist
+from persona_runtime.memory.memory_recall import _shortlist
 from .message_origin import spoken
 from .models import RuntimeErrorBase
 from .transcript import message_position as position, read_messages

@@ -9,9 +9,9 @@ from unittest.mock import patch
 from persona_runtime.archive import scope
 from persona_runtime.chat import ChatEngine, ModelError
 from persona_runtime.config import ConfigStore
-from persona_runtime.expression_assets import ExpressionAssets, ExpressionAssetError
-from persona_runtime.expression_runtime import ExpressionRuntime
-from persona_runtime.expression_publication import ExpressionPublication
+from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
+from persona_runtime.learning.expression_runtime import ExpressionRuntime
+from persona_runtime.learning.expression_publication import ExpressionPublication
 from persona_runtime.models import generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
@@ -42,7 +42,7 @@ class GateClient:
         self.calls.append(messages);self.callback=save_raw;self.started.set()
         if self.gate:await self.gate.wait()
         if self.failure:
-            from persona_runtime.expression_transport import ExpressionCallFailure
+            from persona_runtime.learning.expression_transport import ExpressionCallFailure
             raise ExpressionCallFailure(self.failure,{'request_headers_sent':True,'response_headers_received':False})
         save_raw(self.raw())
         if self.after_receipt:raise RuntimeError('local processing stopped')
@@ -328,7 +328,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         with self.store.connection(write=True) as db:
             db.execute('INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
                 (mid,self.pid,LOCAL_USER_ID,'preference','我喜欢山岚乌龙茶。',source['user_event_id'],mid,None,1,'active',source['created_at'],source['created_at']))
-        from persona_runtime.recall_runtime import RecallRuntime
+        from persona_runtime.memory.recall_runtime import RecallRuntime
         recall=RecallRuntime(self.store);recall.update(self.pid,True,0,identifier())
         for _ in range(20):
             recall.maintain(self.pid,pages=3)
@@ -390,7 +390,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.publisher.plan(self.pid,turn['session_id'],turn['id'])['state'],'closed')
 
     async def test_migration_pause_projects_only_confirmed_prefix_and_closes_unknown(self):
-        from persona_runtime.expression_compat import pause
+        from persona_runtime.learning.expression_compat import pause
         turn=await self.submit();self.acknowledge(turn,0);plan=self.publisher.plan(self.pid,turn['session_id'],turn['id'])
         last=self.publisher.offer(self.pid,turn['session_id'],turn['id'],plan['id'],1,1,'fixture')
         with self.store.connection(write=True) as db:
@@ -405,7 +405,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.main.calls),1);self.assertEqual(len(self.gate.calls),1)
 
     async def test_compatible_snapshot_refuses_unsettled_presentation(self):
-        from persona_runtime.recall_rollback import prepare_snapshot
+        from persona_runtime.memory.recall_rollback import prepare_snapshot
         turn=await self.submit()
         with self.assertRaisesRegex(ValueError,'pending_presentation'):prepare_snapshot(self.paths,target_schema=30)
         self.all_visible(turn);result=prepare_snapshot(self.paths,target_schema=30)
@@ -441,7 +441,7 @@ class PromotionParity(unittest.TestCase):
     def test_frozen_e1_materials_have_identical_prompts_selection_and_decoding(self):
         from tests.test_expression_e1 import FIXTURES,material
         from experiments.expression_e1.repair_protocol import build_messages as before,decode_output_for as decode_before,JSON_PROTOCOL
-        from persona_runtime.expression_realizer import build_messages as after,decode_output_for as decode_after
+        from persona_runtime.learning.expression_realizer import build_messages as after,decode_output_for as decode_after
         for index in range(len(FIXTURES['cases'])):
             item=material(index)
             with self.subTest(case=index):

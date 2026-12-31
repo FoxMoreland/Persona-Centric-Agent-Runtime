@@ -3,7 +3,7 @@ import json
 
 from .models import LOCAL_USER_ID
 from .turn_input import input_text, load_turn_input, render_input
-from .organization import eligible_turns
+from persona_runtime.memory.organization import eligible_turns
 from .profile import snapshot,head,active_state,source_blocked,model_persona_data
 from .profile import RELATIONSHIP_PREFIX, persona_prompt_fields
 from .prompt_assembly import PromptBlock, assemble
@@ -20,7 +20,7 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
     state=head(conn,turn['persona_id'],'state')
     state_active=active_state(state)
     text = input_text(conn, turn)
-    from .references import prepare, ReferenceError
+    from persona_runtime.retrieval.references import prepare, ReferenceError
     reference_block,reference_manifest=prepare(conn,turn)
     quoted = 'quote_window' in reference_manifest
     if quoted:
@@ -32,14 +32,14 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
         turns=[{'id':g['turn_id'],'ordinal':evidence['orders'][g['turn_id']]} for g in evidence['pool']]
         recent_queries=[render_input(i['group']['members']) for i in evidence['items'] if i['kind']=='recent']
     from .context_memory import rank_memories
-    from .recall_runtime import selection as recall_selection
+    from persona_runtime.memory.recall_runtime import selection as recall_selection
     recall_plan=None if quoted else recall_selection(conn,turn)
     from .quote_context import read as read_quote
     from .context_memory import quote_priorities
     pinned=quote_priorities(conn,turn,read_quote(conn,turn)) if quoted else None
     memories=[] if recall_plan is not None or (quoted and not pinned) else rank_memories(
         conn,turn,text,recent_queries,enforce_scope=quoted or evidence is not None,pinned=pinned)[:8]
-    from .organization_output import pending_conflicts
+    from persona_runtime.memory.organization_output import pending_conflicts
     pending = [] if quoted else pending_conflicts(conn, turn, {r[3]['id'] for r in memories})
     row = None if quoted else conn.execute("SELECT * FROM temp.chat_memory_summaries WHERE session_id=? AND channel=? AND status='active' AND end_row<? ORDER BY rowid DESC LIMIT 1", (turn['session_id'], turn['channel'], ordinal)).fetchone()
     summary = dict(row) if row else None
@@ -67,7 +67,7 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
         for previous in turns[-10:]:
             if previous['ordinal'] in covered:continue
             if previous.get('source_key','').startswith('imported.'):
-                from .import_history import group, chronological
+                from persona_runtime.imports.import_history import group, chronological
                 from .archive import turn_scope
                 entry=group(conn,previous,turn_scope(conn,previous),{'kind':'turn','id':previous['id']})
                 if entry['status']=='found':
@@ -92,7 +92,7 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
             if evidence['context_mode']=='legacy_recent' and evidence['orders'][tid] in covered:reason='covered_by_summary'
             pair=[{'role':'user','content':render_input(group['members'],bool(group['batch_id']))}]
             if group.get('coverage')=='imported_transcript':
-                from .import_history import chronological
+                from persona_runtime.imports.import_history import chronological
                 remaining = 6000 - used if evidence["context_mode"] == "working_set" else None
                 retained, pair, dates, omitted = fit_speech(chronological(group), native_bursts, remaining)
                 initial_removed.extend({"kind":"history_event","id":eid,"reason":"history_budget"} for eid in omitted)
@@ -118,12 +118,12 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     from .chat import terms, ModelError
     if experimental_context and experimental_blocks:
         raise ModelError('experimental_context_conflict')
-    from .references import ReferenceError
+    from persona_runtime.retrieval.references import ReferenceError
     from .companion import minimal,read as read_companion,MINIMAL_INSTRUCTION,MINIMAL_RENDERER,CHAT_VERSION,CONTRACT_VERSIONS,PERSONA_VERSION,RULES_VERSION,EXPERIENCE_VERSION,NATIVE_VERSION,IM_VERSION,SELECTIVE_VERSION,NATIVE_VERSIONS
     is_minimal=minimal(turn)
     is_native=is_minimal and read_companion(turn)['version'] in NATIVE_VERSIONS
     if is_minimal and (capsule or experimental_context or experimental_blocks):raise ModelError('companion_pipeline_conflict')
-    from .evaluation_material import variant
+    from persona_runtime.learning.evaluation.evaluation_material import variant
     evaluation=variant(engine,conn,turn)
     ablated=bool(evaluation and evaluation['arm']=='A')
     from .dialogue_voice import read as read_voice,render as render_voice,bubble_contract,placement as voice_placement
@@ -156,7 +156,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
         opening = opening_material(conn,turn)
         if opening:
             opening_history.append({'role':'assistant','content':opening['text']})
-    from .recall_runtime import selection as recall_selection,render as render_recall,accepted as recall_accepted,QUERY_VERSION
+    from persona_runtime.memory.recall_runtime import selection as recall_selection,render as render_recall,accepted as recall_accepted,QUERY_VERSION
     from . import quote_context
     quote = quote_context.read(conn, turn) if reference_manifest.get('quote_window') else None
     prefix = quote_context.branch_prefix(conn, turn) if not quote else []
@@ -164,7 +164,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     if prefix:
         reference_block = direct_reference + quote_context.branch_block(prefix)
     recall_plan=None if quote else recall_selection(conn,turn)
-    from .recall_runtime import project as project_recall
+    from persona_runtime.memory.recall_runtime import project as project_recall
     recall_items=project_recall(recall_plan['selected'],conn) if recall_plan else []
     from . import message_time
     from .history_context import delivery_bindings, time_block
@@ -188,17 +188,17 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     bindings = None
     pending = materials.get('pending_conflicts', [])
     memory_times=[]
-    from .automatic_memory import available
+    from persona_runtime.memory.automatic_memory import available
     if available(conn):
         for _,_,_,memory,*_ in memories:
             f=conn.execute('SELECT valid_from,valid_until FROM memory_facts WHERE memory_id=?',(memory['id'],)).fetchone()
             if f:
-                from .import_history import source_time
+                from persona_runtime.imports.import_history import source_time
                 source_times=sorted({when for r in conn.execute('SELECT id,created_at FROM temp.chat_history_events WHERE id=? OR id IN (SELECT event_id FROM memory_sources WHERE memory_id=?)',(memory['source_event_id'],memory['id']))
                                      if (when := source_time(conn,r['id']) if r['id'].startswith('imported.') else r['created_at'])})
                 memory_times.append({'id':memory['id'],'recorded_at':source_times,'valid_from':f['valid_from'],'valid_until':f['valid_until']})
     disputes=[]
-    from .automatic_memory import available,validate_sources
+    from persona_runtime.memory.automatic_memory import available,validate_sources
     from .archive import turn_scope
     from .models import RuntimeErrorBase
     if not quote and available(conn):
@@ -238,12 +238,12 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     protocol=prompt_contract(reply_mode,json.loads(turn['expression_snapshot']) if turn.get('expression_snapshot') else None) if reply_mode in ('context_structured','natural_structured') else ''
     if source_voice and reply_mode=='natural_structured':protocol=bubble_contract()
     if turn.get('_search_notice'):
-        from .knowledge_translation import SEARCH_NOTICE
+        from persona_runtime.retrieval.web.knowledge_translation import SEARCH_NOTICE
         protocol=SEARCH_NOTICE
     # Label the branch already used above; never introduce extra validation.
     expression=json.loads(turn['expression_snapshot']) if reply_mode in ('context_structured','natural_structured') and turn.get('expression_snapshot') else None
     format_renderer='plain-text'
-    from .knowledge_search_notice import read as read_search_notice, VERSION as NOTICE_VERSION
+    from persona_runtime.retrieval.web.knowledge_search_notice import read as read_search_notice, VERSION as NOTICE_VERSION
     spoken=None if turn.get('_search_notice') else read_search_notice(conn,turn)
     if spoken:
         base_blocks.append(PromptBlock('search_notice',
@@ -263,7 +263,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     character_parts = list(character['parts']) if character else []
     character_removed = [{'kind':p['kind'],'id':p['id'],'reason':'evaluation_ablation'} for p in character_parts if not p['required']] if ablated else []
     if ablated:character_parts=[p for p in character_parts if p['required']]
-    from .import_card_publish import uses_sparse_card
+    from persona_runtime.imports.import_card_publish import uses_sparse_card
     if character_parts and uses_sparse_card(conn, turn['persona_id']):
         character_removed.extend({'kind': part['kind'], 'id': part['id'], 'reason': 'unset_omitted'}
                                  for part in character_parts if unset_fact(part))
@@ -432,7 +432,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
             raise ModelError('companion_light_input_limit_exceeded')
         expression_renderer,format_renderer=INSTRUCTION_VERSION,FORMAT_RENDERER
         assembly.update(expression_renderer=expression_renderer,format_renderer=format_renderer)
-    from .style_study import policy_for as style_policy
+    from persona_runtime.learning.style_study import policy_for as style_policy
     study=style_policy(turn)
     study_record=None
     if is_native:
@@ -440,7 +440,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
         character_parts,consumption=consume(character_parts)
         character_removed.extend(consumption['excluded_parts'])
         if study is not None:
-            from .style_study import project_parts, filter_history, require
+            from persona_runtime.learning.style_study import project_parts, filter_history, require
             require(not turn.get('_search_notice') and shared_materials is None and not evaluation,
                     'incompatible_renderer')
             projected=False
@@ -478,8 +478,8 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
             character_audit['budgets']=dict(persona_diagnostic['budgets'])
             character_manifest['input_characters']=persona_diagnostic['budgets']['total']
     if turn.get('_search_notice'):
-        from .knowledge_translation import SEARCH_NOTICE, search_notice_input
-        from .knowledge_search_notice import VERSION as NOTICE_VERSION
+        from persona_runtime.retrieval.web.knowledge_translation import SEARCH_NOTICE, search_notice_input
+        from persona_runtime.retrieval.web.knowledge_search_notice import VERSION as NOTICE_VERSION
         blocks=[block for block in blocks if block.name!='reply_protocol']
         time_blocks = [b for b in blocks if b.name=="history_recorded_at"]
         blocks = [b for b in blocks if b.name!="history_recorded_at"]

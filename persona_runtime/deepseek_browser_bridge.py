@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from .config import atomic_json, ConfigStore
-from .deepseek_intake import DeepSeekInbox, JOB
+from persona_runtime.imports.deepseek_intake import DeepSeekInbox, JOB
 from .models import RuntimeErrorBase
 from .paths import RuntimePaths
 from .workbench_instance import wake_active

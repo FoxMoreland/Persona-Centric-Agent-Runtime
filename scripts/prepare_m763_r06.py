@@ -22,8 +22,8 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.decision_capsule import AssistAdmission
 from persona_runtime.disposition import DispositionService
 from persona_runtime.disposition_compile import parse_output
-from persona_runtime.evaluation import EvaluationStore
-from persona_runtime.evaluation_material import EvaluationSession
+from persona_runtime.learning.evaluation.evaluation import EvaluationStore
+from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec,identifier
 from persona_runtime.paths import RuntimePaths

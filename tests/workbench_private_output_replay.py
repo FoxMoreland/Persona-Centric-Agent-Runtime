@@ -12,7 +12,7 @@ import sys
 from unittest.mock import patch
 
 from persona_runtime.config import ConfigStore
-from persona_runtime.expression_contract import text_hash
+from persona_runtime.learning.expression_contract import text_hash
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_reply_output import ADVISORY_VERSION
@@ -59,7 +59,7 @@ def archive(path, tid):
 
 def service(module):
     from persona_runtime import server
-    from persona_runtime.private_lookup import visible_notice
+    from persona_runtime.retrieval.private_lookup import visible_notice
     def loopback(event,args):
         if event=='socket.connect' and isinstance(args[1],tuple):
             address=args[1][0]

@@ -3,7 +3,7 @@ from datetime import datetime,timedelta,timezone
 import json
 import unittest
 
-from persona_runtime.knowledge_native import public_query_span,NativeRetrieval,public_task
+from persona_runtime.retrieval.web.knowledge_native import public_query_span,NativeRetrieval,public_task
 from tests import test_m9r_native_retrieval as fixture
 
 

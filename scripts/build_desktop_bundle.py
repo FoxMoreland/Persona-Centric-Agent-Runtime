@@ -114,7 +114,7 @@ def build(destination,model=None,*,release_tag=None,source_revision=None,artific
                 or not prepared_tag or not re.fullmatch('[0-9a-f]{40}',prepared_tree or '')):
             raise ValueError('待发布包需要冻结源码树、基线提交、公开模型和对应版本的人工演练资料。')
     target_tag=release_tag or prepared_tag
-    from persona_runtime.import_prompts import BUNDLE_PATH, BUNDLE_SHA256, VERSION as PROMPT_VERSION
+    from persona_runtime.imports.import_prompts import BUNDLE_PATH, BUNDLE_SHA256, VERSION as PROMPT_VERSION
     if hashlib.sha256(BUNDLE_PATH.read_bytes()).hexdigest() != BUNDLE_SHA256:
         raise ValueError('双人角色卡发布提示词与冻结版本不符。')
     prompt_file = '双人角色卡提示词.json'

@@ -12,9 +12,9 @@ import socket
 import sqlite3
 import time
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
-from persona_runtime.expression_candidates import cosine, vector
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.expression_candidates import cosine, vector
 from .corpus_reply_study import adopted_assets, read_private, save_once
 from .corpus_reply_trial import authority_guard, parse_receipt
 
@@ -205,8 +205,8 @@ def qualify(assets, calibration, raw_scores, understanding_scores, situation_vec
 
 
 def run_local(study_root, root, provider):
-    from persona_runtime.corpus_dataset import DatasetCorpusStore
-    from persona_runtime.corpus_learning import CorpusLearning
+    from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+    from persona_runtime.learning.corpus_learning import CorpusLearning
     root, study_root = outside_repository(root), outside_repository(study_root)
     protocol = read_private(root / 'protocol.private.json')
     if (protocol['version'] != VERSION or protocol['background_count'] != 128

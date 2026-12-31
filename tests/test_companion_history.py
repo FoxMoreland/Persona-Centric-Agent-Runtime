@@ -8,12 +8,12 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from persona_runtime import companion_history as history
+from persona_runtime.imports import companion_history as history
 from persona_runtime import unified
 from persona_runtime.chat_record_store import integrity
 from persona_runtime.community_launch import initialize, open_work
-from persona_runtime.companion_export import Export, transcribe
-from persona_runtime.conversation_search import ConversationIndex
+from persona_runtime.imports.companion_export import Export, transcribe
+from persona_runtime.retrieval.conversation_search import ConversationIndex
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
 from tests.test_community_200 import Recording

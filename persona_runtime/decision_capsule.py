@@ -79,10 +79,10 @@ class LiveAdmission:
         from .private_personas import safe
         path=safe(self.release_report,store.paths.home/'exports/acceptance')
         report=json.loads(path.read_text(encoding='utf-8'))
-        from .evaluation_metrics import quality_gates
+        from persona_runtime.learning.evaluation.evaluation_metrics import quality_gates
         from hashlib import sha256
         code={p.name:sha256(p.read_bytes()).hexdigest() for p in Path(__file__).parent.glob('*.py')}
-        from .evaluation import EvaluationStore
+        from persona_runtime.learning.evaluation.evaluation import EvaluationStore
         evaluation=EvaluationStore(store.paths)
         with evaluation.connect(report['package_id']) as db:
             frozen=json.loads(db.execute("SELECT value FROM metadata WHERE key='frozen'").fetchone()[0])

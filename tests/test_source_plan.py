@@ -3,10 +3,11 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import decision_sources,session_privacy,source_plan,three_way_route as route,single_retrieval
+from persona_runtime import decision_sources, session_privacy
+from persona_runtime.retrieval import source_plan, three_way_route as route, single_retrieval
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import atomic_json
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import RuntimeErrorBase
 from tests import test_search_v2_knowledge as fixtures
 
@@ -179,7 +180,7 @@ class SourcePlanFlow(unittest.IsolatedAsyncioTestCase):
         async def receive(stage,packet,*args,**kwargs):
             packets.append(packet)
             return await fixtures.KnowledgeFlow.wire(self,stage,packet,*args,**kwargs)
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=receive):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=receive):
             tid=await self.submit('822-822-822，701，823-823-823')
             self.show(tid,'search_notice')
             self.reopen()

@@ -106,7 +106,7 @@ def receipt_origins(db,event_ids,*,output_source=None):
                 scope=turn_scope(db,dict(turn))
                 channel=scope['channel']
         if eid.startswith('imported.'):
-            from .import_history import imported_time
+            from persona_runtime.imports.import_history import imported_time
             tid = eid.split('.')[1]
             if tid not in imported:
                 record = db.execute('SELECT origin_json FROM turns WHERE id=? AND session_id=?',(tid,row['session_id'])).fetchone()

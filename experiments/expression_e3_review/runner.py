@@ -10,13 +10,13 @@ import time
 from persona_runtime.archive import scope
 from persona_runtime.chat import ChatCompletionsClient,ChatEngine,ModelError
 from persona_runtime.config import ConfigStore
-from persona_runtime.expression_assets import ExpressionAssets
-from persona_runtime.expression_publication import ExpressionPublication
-from persona_runtime.expression_runtime import ExpressionRuntime
-from persona_runtime.expression_transport import ExpressionHTTPClient
+from persona_runtime.learning.expression_assets import ExpressionAssets
+from persona_runtime.learning.expression_publication import ExpressionPublication
+from persona_runtime.learning.expression_runtime import ExpressionRuntime
+from persona_runtime.learning.expression_transport import ExpressionHTTPClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import PersonaSpec,generic_persona,identifier,timestamp
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.security import protect,unprotect
 from persona_runtime.service import RuntimeService
@@ -64,10 +64,10 @@ class Calls:
             if purpose in self.overrides:
                 value=await self.overrides[purpose](live,inputs,save_raw=save_raw)
             elif purpose=='jev':
-                from persona_runtime.knowledge_web_decision import execute
+                from persona_runtime.retrieval.web.knowledge_web_decision import execute
                 value=await execute(live,inputs)
             elif purpose=='tool_search':
-                from persona_runtime.knowledge_web_transport import request as tool_request
+                from persona_runtime.retrieval.web.knowledge_web_transport import request as tool_request
                 value=await tool_request('search',inputs,live)
             elif purpose=='expression':
                 def received(raw):

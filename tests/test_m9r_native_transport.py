@@ -11,7 +11,7 @@ from aiohttp.test_utils import TestServer
 
 from persona_runtime.chat import ChatCompletionsClient, ModelError
 from persona_runtime.deepseek_native_response import NativeResponse
-from persona_runtime.knowledge_native_store import save_receipt, load_receipt
+from persona_runtime.retrieval.web.knowledge_native_store import save_receipt, load_receipt
 from persona_runtime.models import RuntimeErrorBase
 from tests.test_m9r0_native_contract import model, response, sse
 

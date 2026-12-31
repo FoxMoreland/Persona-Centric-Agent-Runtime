@@ -250,7 +250,7 @@ class M5Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(new['data'],old['data'])
 
     async def test_daily_memory_update_does_not_edit_profile_or_relation(self):
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         await self.send('虚构偏好：喜欢桂花茶')
         self.cfg.update({'organization':{'model':{'base_url':'http://127.0.0.1:1','name':'offline-organizer'}}})
         class Organizer:

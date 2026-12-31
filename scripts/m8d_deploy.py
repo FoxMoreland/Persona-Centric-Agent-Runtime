@@ -20,7 +20,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.instance import InstanceLock
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import identifier,timestamp
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import DEFAULT_HOME,RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch,provider_identity,safe
 from persona_runtime.qq_testing import QQTesting

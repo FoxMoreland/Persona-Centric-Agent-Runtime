@@ -14,9 +14,9 @@ import sqlite3
 from persona_runtime.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import identifier,timestamp
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.storage import Store

@@ -3,7 +3,7 @@ import json
 import math
 
 from .archive import fingerprint
-from .knowledge_translation import SEARCH_NOTICE
+from persona_runtime.retrieval.web.knowledge_translation import SEARCH_NOTICE
 from .models import RuntimeErrorBase
 from .prompt_assembly import PromptBlock, assemble
 

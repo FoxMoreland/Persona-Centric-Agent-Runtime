@@ -9,12 +9,12 @@ import tempfile
 import unittest
 
 from persona_runtime.archive import scope
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_learning import CorpusLearning
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_learning import CorpusLearning
 from persona_runtime.dialogue_assembly import DialogueAssembly, load_bundle, load_offline_bundle
-from persona_runtime.expression_assets import asset, ExpressionAssetError
-from persona_runtime.expression_corpus_sources import approval_fields, document, REPLAY, register_bundle, revoke_bundle, scope_record
+from persona_runtime.learning.expression_assets import asset, ExpressionAssetError
+from persona_runtime.learning.expression_corpus_sources import approval_fields, document, REPLAY, register_bundle, revoke_bundle, scope_record
 from persona_runtime.models import generic_persona, identifier, PersonaSpec, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService

@@ -2,7 +2,8 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import persona_world, private_lookup, semantic_knowledge, single_retrieval as retrieval
+from persona_runtime import persona_world
+from persona_runtime.retrieval import private_lookup, semantic_knowledge, single_retrieval as retrieval
 from persona_runtime.config import atomic_json
 from tests import test_public_lookup as fixture
 
@@ -430,7 +431,7 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.providers.route='retrieve'
 
     async def test_semantic_egress_batches_aliases_and_sends_only_the_approved_item(self):
-        from persona_runtime import retrieval_egress
+        from persona_runtime.retrieval import retrieval_egress
         judge=AsyncMock(return_value=({'items':[{'id':1,'result':'allow'},{'id':2,'result':'private'}]},{}))
         self.enable_egress(judge)
         await self.seed_dialogue()
@@ -486,7 +487,7 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.get(tid)['status'],'interrupted')
 
     def test_malformed_egress_item_is_withheld_independently(self):
-        from persona_runtime.retrieval_egress import answers
+        from persona_runtime.retrieval.retrieval_egress import answers
         raw={'items':[{'id':1,'result':'allow'},{'id':2,'result':'private'},{'id':2,'result':'allow'},
                       {'id':3,'result':'outside'},{'id':8,'result':'allow'}]}
         self.assertEqual(answers(raw,{1,2,3,4}),{1:'allow',2:'uncertain',3:'outside',4:'uncertain'})
@@ -554,7 +555,7 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(follow['references'],[])
 
     async def test_egress_uses_public_sources_of_a_quoted_cross_session_hit(self):
-        from persona_runtime.retrieval_egress import review_basis
+        from persona_runtime.retrieval.retrieval_egress import review_basis
 
         origin_sid=self.sid
         self.queries=['701']

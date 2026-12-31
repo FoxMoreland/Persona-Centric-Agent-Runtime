@@ -17,7 +17,7 @@ from persona_runtime.config import ConfigStore
 from persona_runtime.migration import export_instance, import_instance, rollback_instance
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.recall_rollback import prepare_snapshot
+from persona_runtime.memory.recall_rollback import prepare_snapshot
 from persona_runtime.service import RuntimeService
 from persona_runtime.storage import Store, SCHEMA_VERSION
 
@@ -183,7 +183,7 @@ asyncio.run(run())
                     self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], SCHEMA_VERSION)
 
     def test_selected_corpus_only_and_rollback(self):
-        from persona_runtime.corpus_dataset import DatasetCorpusStore
+        from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
         self.store.initialize()
         corpus = DatasetCorpusStore(self.root/'corpus')
         info = corpus.initialize()
@@ -212,7 +212,7 @@ asyncio.run(run())
         self.assertEqual(migrated.inspect(did)['corpus_id'], ident)
 
     def test_selected_corpus_cannot_overwrite_existing_private_store(self):
-        from persona_runtime.corpus_dataset import DatasetCorpusStore
+        from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
         self.store.initialize()
         corpus = DatasetCorpusStore(self.root/'corpus')
         ident = corpus.initialize()['corpus_id']
@@ -229,7 +229,7 @@ asyncio.run(run())
         self.assertFalse(Store(target).path.exists())
 
     def test_corpus_catalog_verified_inside_package(self):
-        from persona_runtime.corpus_dataset import DatasetCorpusStore
+        from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
         self.store.initialize()
         corpus = DatasetCorpusStore(self.root/'corpus')
         info = corpus.initialize()

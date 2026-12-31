@@ -140,7 +140,7 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(selected['_qq_writer_system_sha256'],receipt['writer_identity']['system_sha256'])
 
     def test_qq_publication_requires_the_identity_receipt_from_generation(self):
-        from persona_runtime.expression_contract import text_hash
+        from persona_runtime.learning.expression_contract import text_hash
         from persona_runtime.ordinary_reply import OrdinaryReply
         config,base,provider,_,turn,_=self.set_scope('general')
         role=role_authority.project(config,base,provider,turn)
@@ -212,7 +212,8 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(fitted['evidence'],packet['evidence'])
 
     def test_capability_assessment_addresses_only_action_spans(self):
-        from persona_runtime import conversation_actions as acts,three_way_route
+        from persona_runtime import conversation_actions as acts
+        from persona_runtime.retrieval import three_way_route
         state=three_way_route.inputs([{'text':'811，812，813'}])
         operations=['express','act','answer']
         preset={'instructions':'821','criteria':{opt:'822' for opt in acts.OPTIONS}}

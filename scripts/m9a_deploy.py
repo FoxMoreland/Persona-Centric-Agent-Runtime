@@ -8,7 +8,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.instance import InstanceLock,process_identity_alive
 from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
 from persona_runtime.private_personas import PrivatePersonas,provider_identity,safe,guard_cloud_dispatch
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.storage import Store,SCHEMA_VERSION
 from persona_runtime.models import RuntimeErrorBase,timestamp
 from scripts.stage7_deploy import idle
@@ -83,8 +83,8 @@ def migrate(home,out):
 
 def activate(home,out):
     from persona_runtime.chat import ChatEngine
-    from persona_runtime.organization import OrganizationEngine
-    from persona_runtime.knowledge_service import POLICY,read as control
+    from persona_runtime.memory.organization import OrganizationEngine
+    from persona_runtime.retrieval.knowledge_service import POLICY,read as control
     paths=RuntimePaths(Path(home).resolve());out=safe(Path(out).resolve(),paths.home/'exports/acceptance');plan=read(out/'plan.json');pid=plan['persona_id']
     require(read(out/'migration.json')['schema']==SCHEMA_VERSION,'knowledge_rollout_migration_required')
     with stopped(paths):

@@ -141,7 +141,7 @@ def _archive_cache(store, pid):
 def _drafts(paths, pid):
     from .config import atomic_json
     from .security import protect, unprotect
-    from .submissions import SubmissionJournal
+    from persona_runtime.learning.evaluation.submissions import SubmissionJournal
     from .private_personas import safe
     journal = SubmissionJournal(paths,'webview')
     with journal._locked():

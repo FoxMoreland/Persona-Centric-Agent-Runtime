@@ -1,7 +1,7 @@
 """Present actual incoming user messages separately from attributed dialogue and scoped lookup material."""
 from datetime import datetime,timedelta,timezone
 
-from . import source_plan,three_way_route
+from persona_runtime.retrieval import source_plan, three_way_route
 from .archive import encoded
 from .models import RuntimeErrorBase
 

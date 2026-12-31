@@ -7,7 +7,7 @@ import unittest
 
 from experiments.corpus_reply_study import read_private, save_once
 from experiments.fresh_scene_review import export, freeze_key
-from persona_runtime.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_files import CorpusError, digest
 
 
 def fixture(root):

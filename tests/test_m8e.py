@@ -16,7 +16,7 @@ from persona_runtime.config import atomic_json
 from persona_runtime.delivery import DeliveryService
 from persona_runtime.instance import current_process_identity
 from persona_runtime.models import RuntimeErrorBase,identifier
-from persona_runtime.organization import encoded
+from persona_runtime.memory.organization import encoded
 from persona_runtime.storage import Store
 
 

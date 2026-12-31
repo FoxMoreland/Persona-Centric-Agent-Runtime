@@ -4,8 +4,8 @@ import unittest
 from copy import deepcopy
 
 from persona_runtime.character import validate_character
-from persona_runtime.import_card_fields import admit_cards, blank_card, build_source, ordinary_preview, validate_edit
-from persona_runtime.import_library import FIELDS
+from persona_runtime.imports.import_card_fields import admit_cards, blank_card, build_source, ordinary_preview, validate_edit
+from persona_runtime.imports.import_library import FIELDS
 
 
 def drafts():
@@ -93,7 +93,7 @@ class CardFieldCases(unittest.TestCase):
         self.assertTrue(all("proposal" not in i for i in cards["B"]["issues"]))
 
     def workflow(self, value, data=None):
-        from persona_runtime.import_card_fields import normalize_workbench_reply, workflow_cards
+        from persona_runtime.imports.import_card_fields import normalize_workbench_reply, workflow_cards
         data = data or drafts()
         _, refs = build_source(data)
         return workflow_cards(admit_cards(normalize_workbench_reply(value,refs), data, refs), data, value, refs)
@@ -119,7 +119,7 @@ class CardFieldCases(unittest.TestCase):
         self.assertNotIn("common",validate_edit(edited,a)["generated_fields"])
 
     def test_conflict_from_omitted_input_and_two_distinct_forms(self):
-        from persona_runtime.import_card_fields import unresolved_conflicts
+        from persona_runtime.imports.import_card_fields import unresolved_conflicts
         data = drafts()
         data["A"]["claims"][0]["counter_evidence"] = deepcopy(data["A"]["claims"][0]["evidence"])
         value = {"A":{"scenes":{"help":"410"}}, "B":{"scenes":{"daily":"101","help":"702"},
@@ -144,7 +144,7 @@ class CardFieldCases(unittest.TestCase):
         self.assertEqual(confirmed["scenes"]["help"],"")
 
     def test_incompatible_age_policies_allow_unrelated_voice(self):
-        from persona_runtime.import_card_fields import unresolved_conflicts
+        from persona_runtime.imports.import_card_fields import unresolved_conflicts
         value = {"A":{"character.age.fixed_age":slot(20,"A1"),"character.age.birth_date":slot("2000-01-01","A1"),
                       "common":"100","scenes":{"closing":"200"}}, "B":{"common":"300"}}
         a = self.workflow(value)["A"]
@@ -155,7 +155,7 @@ class CardFieldCases(unittest.TestCase):
         self.assertEqual(a["scenes"]["closing"],"200")
 
     def test_conflicting_age_forms_retain_each_role_owned_quote_and_typed_value(self):
-        from persona_runtime.import_card_fields import unresolved_conflicts
+        from persona_runtime.imports.import_card_fields import unresolved_conflicts
         data = drafts()
         c = data["A"]["claims"][0]
         c["evidence"] = [dict(c["evidence"][0],quote="25岁",date="2020-03-01",end=3)]
@@ -176,7 +176,7 @@ class CardFieldCases(unittest.TestCase):
         self.assertNotIn("observations",wrong)
 
     def test_consistent_dated_age_and_birth_select_native_calendar(self):
-        from persona_runtime.import_card_fields import unresolved_conflicts
+        from persona_runtime.imports.import_card_fields import unresolved_conflicts
         data = drafts()
         c = data["A"]["claims"][0]
         c["evidence"] = [dict(c["evidence"][0],quote="20岁",date="2020-03-01",end=3)]

@@ -9,9 +9,9 @@ import sqlite3
 from statistics import median
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
-from persona_runtime.knowledge_web_decision import usage
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
+from persona_runtime.retrieval.web.knowledge_web_decision import usage
 from .corpus_reply_study import read_private,save_once
 from .corpus_reply_trial_report import save_text_once
 from .en5_d3_live_review import audit_arm,blind_view

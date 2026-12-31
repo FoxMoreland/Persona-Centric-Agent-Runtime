@@ -180,7 +180,7 @@ def collect(engine, tid):
             for kind, values in (('user', group['members']), ('assistant', group['replies'])):
                 for m in values:
                     history.append(Source('history', m['id'], '1', m['text'], kind, m.get('created_at', '')))
-        from persona_runtime.references import prepare
+        from persona_runtime.retrieval.references import prepare
         block, refs = prepare(db, turn)
         references = (Source('reference', 'accepted', fingerprint(refs), block),) if block else ()
         profile = json.loads(turn['profile_snapshot'])

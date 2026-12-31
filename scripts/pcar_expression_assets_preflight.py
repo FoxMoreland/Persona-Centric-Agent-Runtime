@@ -9,7 +9,7 @@ from scripts.pcar_expression_preflight import check_core, source_digest
 
 
 CHANGED = {'persona_runtime/storage.py', 'persona_runtime/__init__.py', 'persona_runtime/migration.py',
-           'persona_runtime/recall_rollback.py', 'scripts/pcar_recall_preflight.py',
+           'persona_runtime/memory/recall_rollback.py', 'scripts/pcar_recall_preflight.py',
            'scripts/pcar_upgrade_check.py', 'pyproject.toml', 'uv.lock'}
 
 

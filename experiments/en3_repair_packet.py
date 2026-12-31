@@ -5,11 +5,11 @@ from html import escape
 import json
 from pathlib import Path
 
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.dialogue_assembly import load_bundle, load_offline_bundle
-from persona_runtime.expression_corpus_sources import document, register_bundle
+from persona_runtime.learning.expression_corpus_sources import document, register_bundle
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once
 from .en3_holdout_packet import ReplayAssembly, assembly_sources as baseline_sources, details, first_request, target

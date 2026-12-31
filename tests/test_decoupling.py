@@ -274,7 +274,7 @@ class PrivateMigrationTests(unittest.TestCase):
         from io import StringIO
         from persona_runtime.installation import configure_model
         from persona_runtime.private_personas import PrivatePersonas,guard_cloud_dispatch
-        from persona_runtime.knowledge_routing import configured_model
+        from persona_runtime.retrieval.knowledge_routing import configured_model
         record=self.private.import_original(self.store,self.rec['id']);pid=record['persona_id'];self.service.use_persona(pid)
         old={'base_url':'https://jev.fixture.invalid/v1','name':'jev-fixture','encrypted_key':'old-jev-dpapi-fixture'}
         atomic_json(self.paths.home/'private/knowledge-router/config.json',old)

@@ -104,7 +104,7 @@ class DisplayGate(unittest.IsolatedAsyncioTestCase):
 
     async def test_service_reopen_uses_parked_preface_without_another_notice(self):
         from persona_runtime.chat import ChatEngine
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         turn,args=await self.start()
         async with asyncio.timeout(6):
             while True:

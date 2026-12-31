@@ -63,7 +63,7 @@ def summary_usable(conn,turn,summary):
                 if len(rows)!=1 or rows[0]['digest']!=ref['hash']:
                     return False
                 if 'subject_citations' in ref:
-                    from .memory_evidence import summary_subjects_match
+                    from persona_runtime.memory.memory_evidence import summary_subjects_match
                     if not summary_subjects_match(conn,selected['persona_id'],rows[0],ref['subject_citations'],fragment_items):
                         return False
                 continue
@@ -83,7 +83,7 @@ def memory_usable(conn,turn,memory,*,for_review=False,purpose='dialogue',provide
     """Human corrections remain authoritative; withdrawn evidence does not."""
     from .archive import find_turn
     from .turn_input import load_turn_sources
-    from .automatic_memory import usable_fact
+    from persona_runtime.memory.automatic_memory import usable_fact
     if not for_review and not usable_fact(conn,memory):return False
     sessions = portable_memory_sessions(conn, memory['id'])
     if sessions and turn.get('session_id') not in sessions and (not for_review or turn.get('session_id') is not None):
@@ -98,14 +98,14 @@ def memory_usable(conn,turn,memory,*,for_review=False,purpose='dialogue',provide
         if selected['channel']=='qq' and ident==memory['source_event_id']:
             fact=conn.execute('SELECT * FROM memory_facts WHERE memory_id=? AND batch_id IS NOT NULL',(memory['id'],)).fetchone()
             if fact:
-                from .memory_evidence import fact_visible
+                from persona_runtime.memory.memory_evidence import fact_visible
                 if not fact_visible(conn,fact,selected,turn.get('session_id') or event['session_id']):
                     return False
         source=find_turn(conn,'event',ident)
         if source:
             if source['status']!='completed' or turn_scope(conn,source)!=selected:return False
             if ident.startswith("imported.") and purpose != "evidence":
-                from .import_history import history_allowed
+                from persona_runtime.imports.import_history import history_allowed
                 if not history_allowed(conn,source["session_id"],purpose,providers):
                     return False
             if turn['channel']=='qq' and event['role']!='user':return False
@@ -186,7 +186,7 @@ class DialogueBuilder:
         budget=Budget();started=time.perf_counter();mode=policy_for(turn)['context_mode'];reason=None
         corpus={'groups':[],'documents':[],'orders':{},'digest':None};terms=[];literals=[];query_info={}
         if turn['channel']=='test':return None
-        from .references import prepare
+        from persona_runtime.retrieval.references import prepare
         # Explicit references are mandatory and must not be converted into a
         # successful optional-retrieval fallback.
         with self.store.connection() as conn:prepare(conn,turn)

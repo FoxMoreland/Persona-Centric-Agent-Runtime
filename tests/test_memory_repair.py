@@ -5,8 +5,8 @@ from copy import deepcopy
 
 from tests import test_m4 as fixtures
 from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.organization import OrganizationEngine, encoded
-from persona_runtime.organization_output import parse, receipt, pending_conflicts
+from persona_runtime.memory.organization import OrganizationEngine, encoded
+from persona_runtime.memory.organization_output import parse, receipt, pending_conflicts
 from persona_runtime.storage import Store
 
 
@@ -137,7 +137,7 @@ class MemoryRepairTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'candidate_not_pending'):
             self.org.candidates.accept(candidate['id'],identifier(),target_memory_id=old,expected_revision=1)
         with self.store.connection(write=True) as db:
-            from persona_runtime.memory_policy import exclude_memory
+            from persona_runtime.memory.memory_policy import exclude_memory
             memory=dict(db.execute('SELECT * FROM memories WHERE id=?',(old,)).fetchone())
             exclude_memory(db,memory,'user_withdrawn')
         with self.store.connection() as db,self.assertRaisesRegex(RuntimeErrorBase,'organization_invalid_output'):
@@ -145,7 +145,7 @@ class MemoryRepairTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_sealed_session_uses_existing_memories_and_rebuilds_invalidated_coverage(self):
         from persona_runtime.sessions import SessionService
-        from persona_runtime.session_organization import SessionOrganization
+        from persona_runtime.memory.session_organization import SessionOrganization
         old,_,turn=await self.fixture()
         sessions=SessionService(self.store)
         sid=turn['session_id'];pid=self.persona['id']

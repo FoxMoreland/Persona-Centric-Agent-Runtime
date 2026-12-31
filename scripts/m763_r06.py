@@ -15,8 +15,8 @@ from persona_runtime.character_policy import choose
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.decision_capsule import AssistAdmission
-from persona_runtime.evaluation import EvaluationStore
-from persona_runtime.evaluation_material import EvaluationSession
+from persona_runtime.learning.evaluation.evaluation import EvaluationStore
+from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
 from persona_runtime.instance import InstanceLock
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService
@@ -88,7 +88,7 @@ def validate_repair(old,identity,tests):
     if (not tests.get('passed') or tests.get('source_hashes')!=identity['source_hashes'] or
         tests.get('runner_hash')!=identity['runner_hash'] or tests.get('provider_gate_hash')!=identity['provider_gate_hash'] or
         tests.get('retry_tool_hash')!=identity.get('retry_tool_hash') or tests.get('retry_policy_hash')!=identity.get('retry_policy_hash') or
-        not changed<=set(('persona_runtime/character_selector.py','persona_runtime/evaluation_material.py')) or
+        not changed<=set(('persona_runtime/character_selector.py','persona_runtime/learning/evaluation/evaluation_material.py')) or
         any(old[k]!=identity[k] for k in ('fixture_hash','prepared_hash','models'))):
         raise ValueError('Repair evidence does not cover frozen run')
 

@@ -10,8 +10,8 @@ import sqlite3
 
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.dialogue_generation import GenerationHTTPClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.paths import RuntimePaths
@@ -21,7 +21,7 @@ from persona_runtime.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en3_holdout_trial import FirstReceipts
 from .en5_style_packet import STUDY, assemble, file_hash, inputs_page, require
-from persona_runtime.corpus_files import digest
+from persona_runtime.learning.corpus_files import digest
 
 
 def scope(contract, checksum):

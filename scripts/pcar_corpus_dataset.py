@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.corpus_files import CorpusError
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_dataset_export import export_dataset
+from persona_runtime.learning.corpus_files import CorpusError
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_dataset_export import export_dataset
 
 
 def main(argv=None):

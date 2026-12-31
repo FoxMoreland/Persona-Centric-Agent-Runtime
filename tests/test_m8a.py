@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from tests import test_m4 as fixtures
 from persona_runtime.models import identifier,RuntimeErrorBase
-from persona_runtime.organization import OrganizationEngine,encoded
+from persona_runtime.memory.organization import OrganizationEngine,encoded
 from persona_runtime.private_personas import PrivatePersonas,provider_identity
 
 
@@ -134,7 +134,7 @@ class ManagedTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.org.show(t['id'])['status'],'completed')
 
     async def test_source_withdrawal_after_dispatch_blocks_publication(self):
-        from persona_runtime.memory_policy import exclude_sources
+        from persona_runtime.memory.memory_policy import exclude_sources
         turn=(await self.seed())[0];p=self.org.preview(turn['session_id']);t=self.org.submit(p,'withdraw')
         self.model.gate=asyncio.Event();running=asyncio.create_task(self.org.run_next())
         while not self.model.calls:await asyncio.sleep(.01)

@@ -127,7 +127,7 @@ class ReportDecision(unittest.TestCase):
         import sqlite3
         from experiments.en5_experience_report import web_calls,web_provenance
         from persona_runtime.deepseek_native_contract import VERSION
-        from persona_runtime.knowledge_native_store import save_receipt
+        from persona_runtime.retrieval.web.knowledge_native_store import save_receipt
         from persona_runtime.models import LOCAL_USER_ID
         turn={'id':'T','persona_id':'P','session_id':'S'}
         model={'name':'deepseek-flash','base_url':'https://api.deepseek.com','_native_web_profile':{'mode':'deep'}}

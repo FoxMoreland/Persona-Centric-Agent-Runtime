@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from persona_runtime.config import atomic_json
-from persona_runtime.evaluation import EvaluationStore
+from persona_runtime.learning.evaluation.evaluation import EvaluationStore
 from persona_runtime.paths import RuntimePaths
 from scripts.m763_retries import RetryQueue,VERSION,current_slot
 

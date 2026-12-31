@@ -7,7 +7,7 @@ from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.storage import Store
-from persona_runtime.submissions import SubmissionJournal
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
 VERSION = 'companion-c2-integration-v1'
 NAMESPACE = 'companion-c2-integration'

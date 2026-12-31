@@ -11,7 +11,7 @@ from persona_runtime.context_builders import DialogueBuilder
 from persona_runtime.generation_retry import audited_complete
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.profile import snapshot
-from persona_runtime.references import prepare as references
+from persona_runtime.retrieval.references import prepare as references
 from persona_runtime.turn_input import load_turn_input
 
 from .en5_decision_contract import target_list

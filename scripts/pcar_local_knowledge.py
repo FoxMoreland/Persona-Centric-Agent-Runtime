@@ -3,8 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
-from persona_runtime import local_knowledge as library
-from persona_runtime import semantic_knowledge as semantic
+from persona_runtime.retrieval import local_knowledge as library
+from persona_runtime.retrieval import semantic_knowledge as semantic
 from persona_runtime import session_privacy
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import RuntimeErrorBase

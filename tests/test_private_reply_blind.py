@@ -8,8 +8,8 @@ import unittest
 from experiments import private_reply_blind as review
 from experiments.corpus_reply_study import save_once
 from persona_runtime.character_embedding import file_hash
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import fingerprint
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import fingerprint
 
 
 class BlindReview(unittest.TestCase):

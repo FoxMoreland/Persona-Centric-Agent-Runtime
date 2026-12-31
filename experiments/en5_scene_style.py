@@ -2,9 +2,9 @@
 import re
 
 from persona_runtime.chat_display import protected_ranges
-from persona_runtime.expression_contract import ProtectedSpan
-from persona_runtime.expression_protocol import bubble_plan
-from persona_runtime.expression_sources import protected
+from persona_runtime.learning.expression_contract import ProtectedSpan
+from persona_runtime.learning.expression_protocol import bubble_plan
+from persona_runtime.learning.expression_sources import protected
 from persona_runtime.qq_text import is_code_line
 
 VERSION = 'en5-jev-short-chat-v1'

@@ -4,18 +4,12 @@ import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from persona_runtime import (
-    chat_record_links,
-    decision_sources,
-    owner_window,
-    session_privacy,
-    single_retrieval,
-    three_way_route,
-    writer_history,
-)
+from persona_runtime import chat_record_links, decision_sources, owner_window, session_privacy
+from persona_runtime.retrieval import single_retrieval, three_way_route
+from persona_runtime import writer_history
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import atomic_json
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import RuntimeErrorBase, identifier
 from tests.test_owner_dialogue import PairFixture
 
@@ -58,7 +52,7 @@ class DecisionPath(PairFixture):
         self.providers.connections = {}
         self.providers.jev_factory = lambda model: SimpleNamespace(complete=self.local_decide)
         self.values = {"01": "none", "31": "express", "11": "s1", "21": "r1"}
-        pass_rank = patch("persona_runtime.semantic_knowledge.rank", return_value=[])
+        pass_rank = patch("persona_runtime.retrieval.semantic_knowledge.rank", return_value=[])
         pass_rank.start()
         self.addCleanup(pass_rank.stop)
 
@@ -115,7 +109,7 @@ class DecisionPath(PairFixture):
             )
 
     async def test_owner_link_integrity_refuses_mismatched_scope(self):
-        from persona_runtime.chat_record_memory import integrity
+        from persona_runtime.memory.chat_record_memory import integrity
 
         self.present(await self.finish(self.send("desktop", "10111")))
         self.values.update({"01": "memory", "31": "answer"})

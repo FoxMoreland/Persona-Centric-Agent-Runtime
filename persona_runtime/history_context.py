@@ -48,7 +48,7 @@ def capture(db, turn, details):
 def validate(db, turn, proof, *, recipient=None):
     if not proof:
         return
-    from .import_history import history_allowed
+    from persona_runtime.imports.import_history import history_allowed
     scope = turn_scope(db,turn)
     model = json.loads(turn["model_snapshot"]) if recipient is None else recipient
     for tid, expected in proof.items():
@@ -58,7 +58,7 @@ def validate(db, turn, proof, *, recipient=None):
             raise RuntimeErrorBase("历史原话的使用范围已变化。")
 
 def references_allowed(db,turn,recipient):
-    from .references import prepare
+    from persona_runtime.retrieval.references import prepare
     _, references = prepare(db,turn)
     proof = capture(db,turn,{"references":references})
     try:

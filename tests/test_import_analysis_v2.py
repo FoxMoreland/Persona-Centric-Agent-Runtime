@@ -7,11 +7,11 @@ from types import SimpleNamespace
 import unittest
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_learning_transport import CorpusCallFailure
-from persona_runtime.import_admission_v2 import InvalidObservation, admit_extraction, admit_merge
-from persona_runtime.import_analysis_v2 import ImportAnalysisV2, VERSION
-from persona_runtime.import_library import ImportLibrary, encode
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
+from persona_runtime.imports.import_admission_v2 import InvalidObservation, admit_extraction, admit_merge
+from persona_runtime.imports.import_analysis_v2 import ImportAnalysisV2, VERSION
+from persona_runtime.imports.import_library import ImportLibrary, encode
 from persona_runtime.paths import RuntimePaths
 
 

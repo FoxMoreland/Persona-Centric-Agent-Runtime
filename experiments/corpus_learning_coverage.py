@@ -11,11 +11,11 @@ import json
 import os
 from pathlib import Path
 
-from persona_runtime.corpus_files import CorpusError,digest
-from persona_runtime.corpus_store import encoded,fingerprint,outside_repository
-from persona_runtime.expression_learning import learning_messages
+from persona_runtime.learning.corpus_files import CorpusError,digest
+from persona_runtime.learning.corpus_store import encoded,fingerprint,outside_repository
+from persona_runtime.learning.expression_learning import learning_messages
 from persona_runtime.provider_compat import build_request
-from persona_runtime.corpus_learning_review import export_learning_review
+from persona_runtime.learning.corpus_learning_review import export_learning_review
 
 
 SELECTION_VERSION='real-corpus-coverage-v1'
@@ -293,8 +293,8 @@ def export_coverage(corpus,learning,envelope_path,output):
 
 def main(argv=None):
     import argparse,asyncio,sqlite3
-    from persona_runtime.corpus_dataset import DatasetCorpusStore
-    from persona_runtime.corpus_learning import CorpusLearning
+    from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+    from persona_runtime.learning.corpus_learning import CorpusLearning
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--corpus',type=Path,required=True);parser.add_argument('--ledger',type=Path,required=True)
     sub=parser.add_subparsers(dest='action',required=True)

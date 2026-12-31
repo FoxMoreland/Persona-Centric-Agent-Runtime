@@ -269,7 +269,7 @@ class ChatEngine:
             live_admission.check(store,config,persona_id)
             return 'live'
         store.new_identity_mode=new_identity_mode
-        from .knowledge_service import KnowledgeService
+        from persona_runtime.retrieval.knowledge_service import KnowledgeService
         self.knowledge = KnowledgeService(store)
         from .cognitive import CognitiveService
         self.cognitive=CognitiveService(store,self)
@@ -287,7 +287,7 @@ class ChatEngine:
         self.preparations = set()
         self.locks = defaultdict(asyncio.Lock)
         self.draining = False
-        from .expression_runtime import ExpressionRuntime
+        from persona_runtime.learning.expression_runtime import ExpressionRuntime
         self.expression = expression_runtime or ExpressionRuntime(store)
         from .dialogue_outlet import DirectReplies
         self.direct = DirectReplies(self.expression, dialogue_generation)
@@ -344,10 +344,10 @@ class ChatEngine:
 
     def _recover_saved_replies(self, *, pending_only=False):
         from .desktop_recovery import contract, validate_turn
-        from .expression_runtime import enabled
+        from persona_runtime.learning.expression_runtime import enabled
         from .scene_publication import native_policy
         from .private_personas import guard_cloud_dispatch
-        from .expression_contract import text_hash
+        from persona_runtime.learning.expression_contract import text_hash
         if pending_only and not self.pending_settlements:
             return
         with self.store.connection() as db:
@@ -467,11 +467,11 @@ class ChatEngine:
         if lookup_span is not None and public_task is not None:
             raise RuntimeErrorBase('private_lookup_scope_changed')
         if channel=='desktop' and not test and public_task is not None:
-            from .private_lookup import composer_span
+            from persona_runtime.retrieval.private_lookup import composer_span
             approved=composer_span(self.store,self.config,request_id,public_task,batch=False)
             if approved is not None:lookup_span,public_task=approved,None
         if public_task is not None:
-            from .knowledge_native import public_task as validate_public_task
+            from persona_runtime.retrieval.web.knowledge_native import public_task as validate_public_task
             public_task=validate_public_task(public_task)
             if channel!='desktop' or test:raise RuntimeErrorBase('native_public_task_channel_invalid')
         if channel not in ("desktop", "qq", "test") or (channel == "test") != test:
@@ -494,7 +494,7 @@ class ChatEngine:
             old = conn.execute("SELECT id,user_event_id FROM turns WHERE source_key=?", (source_key,)).fetchone()
             if old:
                 previous = self._view(conn, old[0])
-                from .knowledge_service import read
+                from persona_runtime.retrieval.knowledge_service import read
                 prior_public=read(conn,'native.public_event.'+(old['user_event_id'] or ''),{})['data'].get('task')
                 if prior_public!=public_task:raise RuntimeErrorBase('submission_conflict')
                 previous_span=conn.execute("SELECT value FROM knowledge_control WHERE key=?",('private.lookup.span.'+(old['user_event_id'] or ''),)).fetchone()
@@ -520,7 +520,7 @@ class ChatEngine:
                 admit_roleplay(self.store.paths, channel, self.config.load()["model"],
                                public_lookup=public_task is not None or lookup_span is not None)
             if channel=='qq':
-                from .expression_utterance import require_supported_channel
+                from persona_runtime.learning.expression_utterance import require_supported_channel
                 require_supported_channel(conn,persona_id,channel)
             from .private_personas import guard_acceptance_write
             guard_acceptance_write(self.store,persona_id)
@@ -531,7 +531,7 @@ class ChatEngine:
             if not test:
                 session_id = self._session(conn, persona_id, channel, session_id, origin=origin or ({'bot':self.config.load()['bot_qq'],'sender':self.config.load()['owner_qq']} if channel=='qq' else None))
             if not test and channel=='desktop':
-                from .import_history_service import must_prepare
+                from persona_runtime.imports.import_history_service import must_prepare
                 if must_prepare(conn,session_id):
                     raise RuntimeErrorBase('history_preparation_pending')
             event_id = None if test else identifier()
@@ -540,13 +540,13 @@ class ChatEngine:
                              "VALUES (?,?,?,?, 'user',?,?)",
                              (event_id, session_id, persona_id, LOCAL_USER_ID, text, timestamp()))
                 if public_task is not None:
-                    from .knowledge_native import bind_public_event
+                    from persona_runtime.retrieval.web.knowledge_native import bind_public_event
                     bind_public_event(conn,event_id,persona_id,session_id,channel,text,public_task)
                 if lookup_span is not None:
-                    from .private_lookup import bind_span
+                    from persona_runtime.retrieval.private_lookup import bind_span
                     bind_span(conn,self.config,session_id,event_id,text,lookup_span)
                 if long_requested:
-                    from .private_lookup import bind_long
+                    from persona_runtime.retrieval.private_lookup import bind_long
                     bind_long(conn,self.config,event_id,text)
             turn_id = identifier()
             model = self.config.load()["model"]
@@ -651,7 +651,7 @@ class ChatEngine:
         value["delivery"] = delivery[0] if delivery else None
         value['selection_attempts']=[{k:v for k,v in dict(r).items() if k!='model_snapshot'} for r in conn.execute('SELECT * FROM character_selection_attempts WHERE turn_id=? ORDER BY rowid',(turn_id,))]
         value["attempt_count"] = conn.execute("SELECT count(*) FROM attempts WHERE turn_id=?", (turn_id,)).fetchone()[0]
-        from .expression_runtime import enabled as expression_enabled
+        from persona_runtime.learning.expression_runtime import enabled as expression_enabled
         from .dialogue_generation import enabled as direct_enabled
         if direct_enabled(conn, turn_id):
             value['dialogue_generation']={'enabled':True}
@@ -683,12 +683,12 @@ class ChatEngine:
             value['presentation']['planned_wait_ms']=sum(m['wait_ms'] for m in value['display_messages'])
         delivery_stream=conn.execute('SELECT s.id,s.state,s.revision,s.blocked_reason,s.blocked_part_id,count(p.id) AS part_count,sum(CASE WHEN p.state="sent" THEN 1 ELSE 0 END) AS sent_count FROM reply_delivery_streams s JOIN reply_delivery_parts p ON p.stream_id=s.id WHERE p.turn_id=? GROUP BY s.id',(turn_id,)).fetchone()
         value['delivery_stream']=dict(delivery_stream) if delivery_stream else None
-        from .knowledge_search_notice import read as read_search_notice
+        from persona_runtime.retrieval.web.knowledge_search_notice import read as read_search_notice
         value['search_notice']=read_search_notice(conn,value)
         context = conn.execute("SELECT details_json FROM context_uses WHERE turn_id=? ORDER BY rowid DESC LIMIT 1", (turn_id,)).fetchone()
         value['context'] = json.loads(context[0]) if context else None
         if reply_batch:
-            from .knowledge_service import turn_usable
+            from persona_runtime.retrieval.knowledge_service import turn_usable
             if not turn_usable(conn, turn_id):
                 value.update(status='failed',error_code='knowledge_evidence_changed',reply=None,
                              display_reply=None,reply_batch=None,display_messages=[])
@@ -912,11 +912,11 @@ class ChatEngine:
                 companion=companion_read(accepted_turn)
                 pro_test = json.loads(accepted_turn.get('context_policy_snapshot') or '{}').get('qq_pro_test')
                 from .scene_policy import frozen as scene_frozen
-                from .import_style import frozen as import_frozen, validate as validate_import
+                from persona_runtime.imports.import_style import frozen as import_frozen, validate as validate_import
                 scene_on = bool(scene_frozen(accepted_turn) or import_frozen(accepted_turn))
                 if scene_on and self.dialogue_pipeline is not None:
                     raise ModelError('scene_pipeline_conflict')
-                from .style_study import policy_for as style_policy, verify_dispatch
+                from persona_runtime.learning.style_study import policy_for as style_policy, verify_dispatch
                 study=style_policy(accepted_turn)
                 if study is not None:
                     if not callable(getattr(self,'style_study_dispatch_guard',None)):
@@ -960,7 +960,7 @@ class ChatEngine:
                     if not direct_on:guard_cloud_dispatch(self.store,turn['persona_id'],'main',model)
                     if not roleplay:
                         prepared=self.cognitive.finalize(conn,turn,prepared)
-                    from .expression_runtime import enabled as expression_enabled
+                    from persona_runtime.learning.expression_runtime import enabled as expression_enabled
                     expression_on=not roleplay and not direct_on and expression_enabled(conn,turn_id)
                     if expression_on and import_frozen(turn):raise ModelError('import_style_route_conflict')
                     if prepared["details"].get("import_history_sources") and not (roleplay or scene_on or expression_on or direct_on):
@@ -1024,7 +1024,7 @@ class ChatEngine:
                     conn.execute("INSERT OR IGNORE INTO context_uses VALUES (?,?,?,?,?,?)", (attempt_id, turn_id, turn["persona_id"], LOCAL_USER_ID,
                                  json.dumps(turn["_context_details"], ensure_ascii=False), timestamp()))
                     conn.execute("UPDATE turns SET status='running', updated_at=? WHERE id=?", (timestamp(), turn_id))
-                    from .references import record_check
+                    from persona_runtime.retrieval.references import record_check
                     record_check(conn,turn,turn["_context_details"].get("references",{}),attempt_id=attempt_id)
                     record_progress(conn, turn_id, "provider_started", attempt_id)
                     if direct_on:
@@ -1068,7 +1068,7 @@ class ChatEngine:
                                 raise ModelError('scene_first_attempt_only')
                             self.scene.selected(conn,current)
                             validate_import(self.store,conn,current,prepared['details'].get('import_style'))
-                            from .expression_sources import validate
+                            from persona_runtime.learning.expression_sources import validate
                             validate(self.store,conn,current,expression_context)
                         fresh=(prepare_story(self,conn,current) if roleplay
                                else self.cognitive.finalize(conn,current,prepared))
@@ -1156,7 +1156,7 @@ class ChatEngine:
                 interrupted = isinstance(error, asyncio.CancelledError) or str(error) == 'knowledge_stopped'
                 if getattr(error,'usage',None) is not None:usage=error.usage
                 from .reply_batch import ReplySchemaError
-                from .references import ReferenceError,record_check
+                from persona_runtime.retrieval.references import ReferenceError,record_check
                 code = str(error) if isinstance(error, (RuntimeErrorBase,ModelError,ReplySchemaError,ReferenceError)) else ("request_interrupted" if interrupted else "request_failed")
                 with self.store.connection(write=True) as conn:
                     if initial["channel"] == "desktop":
@@ -1237,7 +1237,7 @@ class ChatEngine:
             if active['status']!='running' or active['cancelled_at'] or active['execution_revision']!=turn['execution_revision']:
                 raise ModelError('generation_cancelled')
             details=dict(turn['_context_details'])
-            from .knowledge_handoff import repeated_notice,reject_echo
+            from persona_runtime.retrieval.knowledge_handoff import repeated_notice,reject_echo
             if validation_error is None and repeated_notice(conn,turn,reply_batch.text,details):
                 conn.execute("UPDATE attempts SET status='completed',usage_json=? WHERE id=?",
                              (json.dumps(usage),attempt_id))
@@ -1269,15 +1269,15 @@ class ChatEngine:
             current = conn.execute("SELECT * FROM turns WHERE id=?", (turn_id,)).fetchone()
             if current["status"] != "running" or current["cancelled_at"] or current["execution_revision"] != turn["execution_revision"]:
                 raise ModelError("generation_cancelled")
-            from .recall_runtime import validate as validate_recall
+            from persona_runtime.memory.recall_runtime import validate as validate_recall
             validate_recall(conn,turn,details.get('recall_support'))
             if source_check:
-                from .expression_sources import validate
+                from persona_runtime.learning.expression_sources import validate
                 validate(self.store, conn, turn, source_check)
             details['presentation']=presentation
             from .history_context import validate as validate_history
             validate_history(conn,turn,details.get("import_history_sources"))
-            from .knowledge_service import validate_used
+            from persona_runtime.retrieval.knowledge_service import validate_used
             validate_used(conn,self.store.paths,turn['persona_id'],turn['channel'],details.get('knowledge'))
             conn.execute('UPDATE context_uses SET details_json=? WHERE attempt_id=?',
                          (json.dumps(details,ensure_ascii=False),attempt_id))
@@ -1304,7 +1304,7 @@ class ChatEngine:
             if turn["channel"] == "desktop":
                 from .desktop_recovery import finish
                 finish(conn,turn_id)
-            from .recall_runtime import queue_feedback
+            from persona_runtime.memory.recall_runtime import queue_feedback
             queue_feedback(conn,turn,attempt_id,'main',details.get('recall_support'))
 
     async def retry(self, turn_id):
@@ -1336,7 +1336,7 @@ class ChatEngine:
             if turn['persona_id']:active(conn,turn['persona_id'])
             if turn["status"] not in ("failed", "interrupted"):
                 return turn
-            from .style_study import KEY as study_key
+            from persona_runtime.learning.style_study import KEY as study_key
             from .context_policy import current as live_context
             frozen_row=conn.execute('SELECT context_policy_snapshot FROM turns WHERE id=?',(turn_id,)).fetchone()
             study=json.loads(frozen_row[0] or '{}').get(study_key)
@@ -1403,7 +1403,7 @@ class ChatEngine:
                 require(source and not self.scene_publication.view(db,turn_id),'first_position_preserved')
                 self.scene_publication.issue(db,turn|{'status':'running'},source)
                 return self._view(db,turn_id)
-            from .import_style import frozen as import_frozen
+            from persona_runtime.imports.import_style import frozen as import_frozen
             from .scene_policy import frozen as scene_frozen
             if not import_frozen(turn) and scene_frozen(turn):self.scene.current(db,turn|{'status':'queued'})
             from .desktop_recovery import release_for_continuation
@@ -1464,7 +1464,7 @@ class ChatEngine:
                 raise RuntimeErrorBase('private_reply_route_required')
         with self.store.connection() as db:direct=self.direct.generation.enabled(db,turn_id)
         if direct:return await self.resume_direct(turn_id)
-        from .expression_runtime import enabled as expression_enabled
+        from persona_runtime.learning.expression_runtime import enabled as expression_enabled
         with self.store.connection() as db:
             if not expression_enabled(db,turn_id):raise RuntimeErrorBase('expression_turn_not_enabled')
         await self.expression.execute(turn_id,self.config.load()['model'])
@@ -1510,10 +1510,10 @@ class ChatEngine:
                 task.cancel()
                 await asyncio.gather(task,return_exceptions=True)
             return self.get(turn_id)
-        from .expression_runtime import enabled as expression_enabled
+        from persona_runtime.learning.expression_runtime import enabled as expression_enabled
         with self.store.connection() as conn:expression_on=expression_enabled(conn,turn_id)
         if expression_on:
-            from .expression_publication import ExpressionPublication
+            from persona_runtime.learning.expression_publication import ExpressionPublication
             result=ExpressionPublication(self.expression).cancel(turn_id)
             if result.get('already_done'):return self.get(turn_id)
             task=self.tasks.get(turn_id)

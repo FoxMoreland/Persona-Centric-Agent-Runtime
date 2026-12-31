@@ -248,7 +248,7 @@ class ContextTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('preparation_ms',p['manifest'])
 
     async def test_memory_human_revision_survives_raw_suppression_but_withdrawal_does_not(self):
-        from persona_runtime.memory_policy import exclude_sources
+        from persona_runtime.memory.memory_policy import exclude_sources
         self.seed();memory=self.service.add_memory('preference','人工偏好：青禾书店喜欢红色','book-e2')
         corrected=self.service.revise_memory(memory['id'],'人工纠正：青禾书店喜欢蓝色')
         t=await self.turn();p=self.engine.cognitive.prepare(t['id'])
@@ -337,7 +337,7 @@ class ContextTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.model.calls),1)
 
     async def test_reflection_calls_and_probes_persist_exact_manifest_before_send(self):
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         from tests.test_m4 import OrganizerModel
         model=OrganizerModel();org=OrganizationEngine(self.store,self.config,model,self.engine)
         self.config.update({'organization':{'reuse_chat':True}})
@@ -358,7 +358,7 @@ class ContextTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(json.loads(db.execute('SELECT manifest_json FROM context_manifests WHERE organization_task_id=?',(task['id'],)).fetchone()[0])['purpose'],'provider_probe')
 
     async def test_reflection_manifest_failure_has_no_attempt_or_provider_call(self):
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         from tests.test_m4 import OrganizerModel
         model=OrganizerModel();org=OrganizationEngine(self.store,self.config,model,self.engine)
         self.config.update({'organization':{'reuse_chat':True}});self.seed(1)

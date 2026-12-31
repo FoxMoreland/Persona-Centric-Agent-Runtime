@@ -1,8 +1,8 @@
 """Bounded, transaction-consistent projections of canonical ordinary archives."""
 from .archive import encoded, fingerprint, project_turn
 from .archive_query import MAX_DOCUMENTS, MAX_SOURCE_CHARS, SearchFailure
-from .import_history import group as imported_group
-from .import_memory_scope import imported
+from persona_runtime.imports.import_history import group as imported_group
+from persona_runtime.imports.import_memory_scope import imported
 from .models import LOCAL_USER_ID, timestamp
 
 
@@ -52,7 +52,7 @@ def capture_connection(conn,spec,budget,*,before_order=None,prefer_session=None,
     else:
         sql += ' ORDER BY t.rowid DESC,t.id ASC LIMIT ?'
     args.append(50 if spec['window']=='recent_50' or spec['window'].startswith('dialogue_') else MAX_DOCUMENTS+1)
-    from .knowledge_service import turn_usable
+    from persona_runtime.retrieval.knowledge_service import turn_usable
     turns = [dict(r) for r in conn.execute(sql,args) if turn_usable(conn,r['id'])]
     if len(turns)>MAX_DOCUMENTS:
         raise SearchFailure('query_budget_exceeded')

@@ -9,17 +9,17 @@ from zipfile import ZipFile
 
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.deepseek_export import revise_markdown
-from persona_runtime.import_card_publish import CardPublisher
-from persona_runtime.import_library import ImportLibrary
-from persona_runtime.import_markdown import parse
-from persona_runtime.import_personas import PersonaImports
-from persona_runtime.import_plan import parse_source
-from persona_runtime.import_scope import selected
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.deepseek_export import revise_markdown
+from persona_runtime.imports.import_card_publish import CardPublisher
+from persona_runtime.imports.import_library import ImportLibrary
+from persona_runtime.imports.import_markdown import parse
+from persona_runtime.imports.import_personas import PersonaImports
+from persona_runtime.imports.import_plan import parse_source
+from persona_runtime.imports.import_scope import selected
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import PRIVATE_CHAT, ROLEPLAY, PersonaSpec, RuntimeErrorBase, identifier
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.roleplay_prompts import APPROVAL_REQUIRED, OFFICIAL, PURPOSES, VERSION as PROMPTS_VERSION
 from persona_runtime.service import RuntimeService

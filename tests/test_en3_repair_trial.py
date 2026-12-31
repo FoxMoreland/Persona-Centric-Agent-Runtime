@@ -12,7 +12,7 @@ from experiments.en3_holdout_packet import first_request
 from experiments.en3_holdout_trial import FirstReceipts
 from experiments.en3_repair_packet import BRANCHES, STUDY, VERSION, ComparisonAssembly, openings, original_regression
 from experiments.en3_repair_trial import perform, run, use_scope, validate_use
-from persona_runtime.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_files import CorpusError, digest
 from tests.test_en3_holdout_trial import CREDS, Local, pair
 
 

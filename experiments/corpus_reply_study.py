@@ -10,9 +10,9 @@ from html import escape
 import json
 from pathlib import Path
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
-from persona_runtime.expression_candidates import matching_terms, rendered
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.expression_candidates import matching_terms, rendered
 
 
 VERSION = 'corpus-reply-study-preparation-v1'
@@ -313,8 +313,8 @@ def main(argv=None):
     parser.add_argument('--upstream', type=Path)
     parser.add_argument('--upstream-excerpts', type=Path)
     args = parser.parse_args(argv)
-    from persona_runtime.corpus_dataset import DatasetCorpusStore
-    from persona_runtime.corpus_learning import CorpusLearning
+    from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+    from persona_runtime.learning.corpus_learning import CorpusLearning
     class NoTransport:
         async def complete(self, *_args, **_kwargs):
             raise CorpusError('reply_study_preparation_has_no_transport')

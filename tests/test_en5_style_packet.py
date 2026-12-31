@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.corpus_files import digest
+from persona_runtime.learning.corpus_files import digest
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.dialogue_receipt import parse_receipt
 from experiments.corpus_reply_study import read_private,save_once

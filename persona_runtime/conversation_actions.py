@@ -5,7 +5,7 @@ from .archive import fingerprint
 from .character_embedding import safe_path
 from .decision_sources import bounded
 from .models import RuntimeErrorBase
-from .three_way_route import memory_scope,registration_path
+from persona_runtime.retrieval.three_way_route import memory_scope,registration_path
 from .transcript import read_messages
 
 

@@ -63,7 +63,7 @@ class OfflineArchiveCopyTests(unittest.IsolatedAsyncioTestCase):
     restore=imported.HistoryMemoryTests.restore
 
     def test_withdrawing_import_removes_its_derived_memory_from_model_history(self):
-        from persona_runtime.import_history_service import HistoryService
+        from persona_runtime.imports.import_history_service import HistoryService
         sid=self.restore()
         archive=TranscriptService(self.store)
         inputs=archive.read(self.pid,sid)['messages']
@@ -80,7 +80,7 @@ class OfflineArchiveCopyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(db.execute('SELECT body FROM chatlog.messages WHERE event_id=?',(first['event_id'],)).fetchone()[0],first['text'])
 
     def test_migration_requires_pair_and_pauses_imported_grants(self):
-        from persona_runtime import import_history
+        from persona_runtime.imports import import_history
         from persona_runtime.migration import _sanitize_database
         sid=self.restore()
         missing=self.paths.home/'single.sqlite3'

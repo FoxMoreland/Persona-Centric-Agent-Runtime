@@ -3,7 +3,9 @@
 import asyncio
 import re
 
-from . import persona_world, public_lookup, semantic_knowledge as semantic
+from persona_runtime import persona_world
+from persona_runtime.retrieval.web import public_lookup
+from persona_runtime.retrieval import semantic_knowledge as semantic
 from .archive import encoded, fingerprint
 
 
@@ -57,7 +59,7 @@ def fields(db, turn, consent):
     ids=[fact_id for fact_id,_ in chosen['facts']]
     shared=persona_world.eligible_fact_ids(db,turn,base,ids)
     ids=[fact_id for fact_id in ids if fact_id in shared and shared[fact_id]!=turn['session_id']]
-    from .local_lookup_route import query
+    from persona_runtime.retrieval.local_lookup_route import query
     # Use the same current member range that selected the frozen titles.
     question=query(db,turn,chosen['target'])
     live={f['id']:semantic.public_material(f) for f in semantic.materials(db,turn,base,question,ids=ids)}
@@ -69,7 +71,7 @@ def fields(db, turn, consent):
 
 def referenced_passages(db,turn,base,question):
     """Resolve one explicitly linked public resource for a local continuation of an older topic."""
-    from . import local_knowledge as library
+    from persona_runtime.retrieval import local_knowledge as library
     from .models import RuntimeErrorBase
     raw=set(re.findall(r'https?://[^\s，。；！？）)]+',question))
     if len(raw)!=1 or not persona_world.active(db,turn,base):
@@ -91,7 +93,7 @@ def referenced_passages(db,turn,base,question):
 
 def partial_parent(db, turn, work, consent):
     """Only an assessed, still readable public source can link a supplementary lookup."""
-    from . import research_contract
+    from persona_runtime.retrieval import research_contract
     assessed=research_contract.coverage(db,turn['id'],'local')
     if not assessed or assessed['outcome']!='partial':
         return None

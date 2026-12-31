@@ -74,10 +74,10 @@ def event_messages(db, pid, event):
     turn = find_turn(db, 'event', event_id)
     if not turn or turn['status'] != 'completed' or turn['cancelled_at'] or turn_scope(db, turn) != scope(pid, 'desktop'):
         return []
-    from .knowledge_service import turn_usable
+    from persona_runtime.retrieval.knowledge_service import turn_usable
     if not turn_usable(db, turn['id']):
         return []
-    from .import_history import history_allowed, source_time
+    from persona_runtime.imports.import_history import history_allowed, source_time
     if event_id.startswith('imported.'):
         if not history_allowed(db, event['session_id'], 'dialogue'):
             return []

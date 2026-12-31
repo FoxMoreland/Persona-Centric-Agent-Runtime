@@ -3,7 +3,7 @@
 from persona_runtime import chat_record_store
 from persona_runtime.conversation_backup import backup, restore
 from persona_runtime.conversation_host import Desktop
-from persona_runtime.conversation_search import ConversationIndex
+from persona_runtime.retrieval.conversation_search import ConversationIndex
 from persona_runtime.local_workbench import Workbench, create
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import RuntimePaths

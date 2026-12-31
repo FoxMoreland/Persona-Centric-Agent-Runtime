@@ -8,11 +8,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.dialogue_assembly import load_offline_bundle
-from persona_runtime.expression_corpus_sources import document, register_bundle
+from persona_runtime.learning.expression_corpus_sources import document, register_bundle
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request
@@ -31,7 +31,7 @@ def assembly_sources():
     repo = Path(__file__).resolve().parents[1]
     paths = ('experiments/en3_holdout_packet.py', 'experiments/fresh_scene_assembly.py',
              'persona_runtime/dialogue_assembly.py','persona_runtime/dialogue_repair.py',
-             'persona_runtime/dialogue_display.py','persona_runtime/expression_protocol.py',
+             'persona_runtime/dialogue_display.py','persona_runtime/learning/expression_protocol.py',
              'persona_runtime/turn_input.py','persona_runtime/provider_compat.py')
     return {name:digest((repo/name).read_bytes().replace(b'\r\n',b'\n')) for name in paths}
 

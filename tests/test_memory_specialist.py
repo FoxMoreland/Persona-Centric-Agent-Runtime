@@ -3,10 +3,10 @@ import time
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import memory_specialist as specialist
+from persona_runtime.memory import memory_specialist as specialist
 from persona_runtime.archive import fingerprint,scope
-from persona_runtime.memory_evidence import source_link
-from persona_runtime.memory_recall import MemoryRecall
+from persona_runtime.memory.memory_evidence import source_link
+from persona_runtime.memory.memory_recall import MemoryRecall
 from persona_runtime.models import RuntimeErrorBase
 from tests import test_transcript as fixture
 
@@ -30,7 +30,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         self.assertNotIn('memory_focus',MemoryRecall._question_fields(question,{}))
 
     def test_multiple_recall_targets_keep_the_ranked_turn_and_its_reply(self):
-        from persona_runtime.memory_recall import _paired_exchanges
+        from persona_runtime.memory.memory_recall import _paired_exchanges
         rows=[{'turn_id':str(i),'role':role,'id':str(i)+role,'recorded_at':'1','text':str(i)}
               for i in range(26) for role in ('user','persona')]
         ranked=[rows[0],*rows[-23:]]
@@ -57,7 +57,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         for peer,other in (peers,peers[::-1]):
             args=(self.pid,windows[peer],'qq','700',peer)
             foreign=(self.pid,windows[other],'qq','700',other)
-            with patch('persona_runtime.semantic_knowledge.rank',return_value=[]):
+            with patch('persona_runtime.retrieval.semantic_knowledge.rank',return_value=[]):
                 plan=service.prepare(self.pid,windows[peer],f'event:{peer}-2-e1','qq','700',peer)
             self.assertEqual([r['id'] for r in plan['packet']['candidates']],[f'event:{peer}-1-e1'])
             output={'version':1,'state':'found','items':[{'message_id':f'event:{other}-1-e1','quote':other}]}
@@ -72,7 +72,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         self.add(self.sid,'b')
         service=MemoryRecall(self.store)
         args={'persona_id':self.pid,'session_id':self.sid}
-        with patch('persona_runtime.semantic_knowledge.rank',return_value=[]):
+        with patch('persona_runtime.retrieval.semantic_knowledge.rank',return_value=[]):
             plan=service.prepare(**args,question_id='event:b-e1')
         candidates=plan['packet']['candidates']
         self.assertEqual({r['id'] for r in candidates},{'event:a-e1','event:a-e2'})
@@ -91,7 +91,7 @@ class MemoryEvidenceTests(unittest.TestCase):
             service.resolve(plan['receipt'],good,**args)
 
     def test_recent_bubbles_retain_both_speakers_and_older_distinct_turns(self):
-        from persona_runtime.memory_recall import _recent_speakers
+        from persona_runtime.memory.memory_recall import _recent_speakers
         def row(n,role,i):
             return {'id':str(i),'turn_id':n,'role':role,'recorded_at':'1','text':str(i)}
         history=[row(str(i),'user',i) for i in range(20)]
@@ -199,7 +199,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         client=AsyncMock()
         client.complete.return_value=json.dumps(reply),{'total_tokens':2}
         api=MemoryRecall(self.store,client=client)
-        with patch('persona_runtime.semantic_knowledge.rank',return_value=[]):
+        with patch('persona_runtime.retrieval.semantic_knowledge.rank',return_value=[]):
             plan=api.prepare(self.pid,self.sid,'event:b-e1')
         args=(plan['receipt'],self.pid,self.sid)
         with self.assertRaisesRegex(RuntimeErrorBase,'review_required'):
@@ -229,7 +229,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         client.complete.assert_awaited_once()
         with self.store.connection() as db:
             self.assertEqual(db.execute("select count(*) from model_call_meter where category='memory_specialist_recall'").fetchone()[0],1)
-        with patch('persona_runtime.semantic_knowledge.rank',return_value=[]):
+        with patch('persona_runtime.retrieval.semantic_knowledge.rank',return_value=[]):
             other=api.prepare(self.pid,self.sid,'event:b-e2')
         second_wire,_=build_request(model|{'_json_output':True},specialist.messages('recall','JSON',other['packet']))
         spec['allowed_requests'].append(fingerprint(second_wire))
@@ -243,7 +243,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'dispatch_unsettled'):
             asyncio.run(api.select(other['receipt'],self.pid,self.sid))
         self.assertEqual(client.complete.await_count,2)
-        with patch('persona_runtime.memory_recall._shortlist',return_value=([],'changed')):
+        with patch('persona_runtime.memory.memory_recall._shortlist',return_value=([],'changed')):
             self.assertEqual(api.prepare(self.pid,self.sid,'event:b-e1'),plan)
             self.assertEqual(api.prepare(self.pid,self.sid,'event:b-e2'),other)
         self.api.authorize_history(self.pid,self.sid,False)

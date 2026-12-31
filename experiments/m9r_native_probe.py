@@ -48,8 +48,8 @@ SYSTEM = ('这是公开人工材料的接口验证。按本轮任务提供简短
 SOURCE_FILES = ('persona_runtime/deepseek_native_contract.py',
     'persona_runtime/provider_compat.py', 'persona_runtime/chat.py',
     'experiments/m9r_native_probe.py')
-LIVE_FILES = ('persona_runtime/knowledge_general.py', 'persona_runtime/knowledge_web_decision.py',
-    'persona_runtime/knowledge_translation.py', 'persona_runtime/knowledge_processing.py',
+LIVE_FILES = ('persona_runtime/retrieval/knowledge_general.py', 'persona_runtime/retrieval/web/knowledge_web_decision.py',
+    'persona_runtime/retrieval/web/knowledge_translation.py', 'persona_runtime/retrieval/knowledge_processing.py',
     'persona_runtime/companion_prompt_light.py')
 
 

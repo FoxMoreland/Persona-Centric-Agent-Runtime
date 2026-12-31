@@ -6,7 +6,7 @@ import urllib.request
 from urllib.parse import quote
 
 from .models import RuntimeErrorBase
-from .submissions import SubmissionJournal
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
 
 class LocalAPIError(RuntimeErrorBase):

@@ -140,7 +140,7 @@ async def prepare(root, *, real):
         item = await base.admit(store, cfg, {'persona_id': original['persona_id']}, cases[original['case_id']], original['role_id'])
         with store.connection() as db:
             turn = dict(db.execute('SELECT * FROM turns WHERE id=?', (item['turn_id'],)).fetchone())
-            from persona_runtime.references import prepare as references
+            from persona_runtime.retrieval.references import prepare as references
             refs, _ = references(db, turn)
         from persona_runtime.character_selector_protocol import messages
         selector_messages = messages(original['pool'], cases[item['case_id']]['members'], refs, 4,
@@ -281,7 +281,7 @@ def collect(engine, item, selected, root):
                     history.append(source)
                     if item_history['turn_id'] in item['history_ids']:
                         aliases[f'H{item["history_ids"].index(item_history["turn_id"])}' + ('U' if speaker == 'user' else 'A')] = source.key
-        from persona_runtime.references import prepare as references
+        from persona_runtime.retrieval.references import prepare as references
         block, metadata = references(db, turn)
         refs = (Source('reference', 'accepted', fingerprint(metadata), block),) if block else ()
         if refs: aliases['REF'] = refs[0].key

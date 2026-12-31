@@ -45,7 +45,7 @@ def prepare(resume=False):
     from persona_runtime.storage import Store
     from persona_runtime.service import RuntimeService
     from persona_runtime.chat import ChatEngine
-    from persona_runtime.organization import OrganizationEngine
+    from persona_runtime.memory.organization import OrganizationEngine
     store=Store(paths);store.initialize();service=RuntimeService(store)
     spec=replace(generic_persona(),name='M8.E 人工验收角色',introduction='仅用于 M8.E 隔离验收，不代表真实用户或私人角色。')
     persona=service.create_persona(spec);pid=persona['id'];service.use_persona(pid);sid=service.create_session()['id']

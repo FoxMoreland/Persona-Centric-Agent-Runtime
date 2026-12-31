@@ -25,9 +25,9 @@ from persona_runtime import (
 from persona_runtime.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.expression_utterance_publication import SpeechPublication
+from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from persona_runtime.ingress import IngressService
-from persona_runtime.memory_recall import MemoryRecall
+from persona_runtime.memory.memory_recall import MemoryRecall
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
@@ -923,7 +923,7 @@ class History(PairFixture):
         tid = await self.finish(q)
         recall = MemoryRecall(self.store)
         mid = "event:" + past["event_id"]
-        with patch("persona_runtime.semantic_knowledge.rank", return_value=[]):
+        with patch("persona_runtime.retrieval.semantic_knowledge.rank", return_value=[]):
             plan = recall.prepare(self.pid, self.desktop, "event:" + q["event_id"])
         self.assertIn(mid, {r["id"] for r in plan["packet"]["candidates"]})
         self.assertNotIn("event:" + q["event_id"], {r["id"] for r in plan["packet"]["candidates"]})
@@ -944,7 +944,7 @@ class History(PairFixture):
         q = self.send("desktop", "963")
         tid = await self.finish(q)
         recall = MemoryRecall(self.store)
-        with patch("persona_runtime.semantic_knowledge.rank", return_value=[]):
+        with patch("persona_runtime.retrieval.semantic_knowledge.rank", return_value=[]):
             for ask in (held, q):
                 plan = recall.prepare(self.pid, self.desktop, "event:" + ask["event_id"])
                 expected = {"event:" + prior["event_id"]}
@@ -964,7 +964,7 @@ class History(PairFixture):
         self.assertNotIn("971", self.text(self.providers.packets[-1]["dialogue"]))
         with (
             self.store.connection() as db,
-            patch("persona_runtime.semantic_knowledge.rank", return_value=[]),
+            patch("persona_runtime.retrieval.semantic_knowledge.rank", return_value=[]),
         ):
             turn, base, mat = self.chat.private_reply.ordinary._snapshot(db, tid)
             members = speaking_members(db, turn)
@@ -988,11 +988,12 @@ class History(PairFixture):
         self.present(answered)
         q = self.send("qq", "982")
         tid = await self.finish(q)
-        from persona_runtime import single_retrieval, source_evidence
+        from persona_runtime.retrieval import single_retrieval
+        from persona_runtime import source_evidence
 
         with (
             self.store.connection(write=True) as db,
-            patch("persona_runtime.semantic_knowledge.rank", return_value=[]),
+            patch("persona_runtime.retrieval.semantic_knowledge.rank", return_value=[]),
         ):
             turn, base, material = self.chat.private_reply.ordinary._snapshot(db, tid)
             members = speaking_members(db, turn)

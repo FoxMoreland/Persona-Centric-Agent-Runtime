@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 from experiments.corpus_reply_trial import (KINDS, TrialLedger, assemble_new, bind_canonical_ledger,
     parse_receipt, public_model, substitute)
-from persona_runtime.corpus_files import CorpusError
-from persona_runtime.corpus_learning_transport import CorpusCallFailure
-from persona_runtime.corpus_store import fingerprint
+from persona_runtime.learning.corpus_files import CorpusError
+from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
+from persona_runtime.learning.corpus_store import fingerprint
 from persona_runtime.provider_compat import build_request
 
 

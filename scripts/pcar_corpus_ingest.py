@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.corpus_files import CorpusError, ENCODINGS
-from persona_runtime.corpus_ingest import MoectCorpusStore
-from persona_runtime.corpus_review import export_review
+from persona_runtime.learning.corpus_files import CorpusError, ENCODINGS
+from persona_runtime.learning.corpus_ingest import MoectCorpusStore
+from persona_runtime.learning.corpus_review import export_review
 
 
 def execute(action, corpus, request):

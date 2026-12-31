@@ -5,12 +5,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import import_prompts as prompts
+from persona_runtime.imports import import_prompts as prompts
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_card_job import CardJobs
-from persona_runtime.import_library import ImportLibrary, encode
-from persona_runtime.import_profile_workspace import ProfileWorkspace
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_card_job import CardJobs
+from persona_runtime.imports.import_library import ImportLibrary, encode
+from persona_runtime.imports.import_profile_workspace import ProfileWorkspace
 from persona_runtime.paths import RuntimePaths
 
 

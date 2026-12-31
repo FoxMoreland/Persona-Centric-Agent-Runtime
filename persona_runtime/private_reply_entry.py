@@ -9,7 +9,7 @@ from .archive import encoded, fingerprint
 from .call_limits import gate, resume_on_limit, turn_scope
 from .character import head as character_head
 from .config import same_credential
-from .expression_contract import text_hash
+from persona_runtime.learning.expression_contract import text_hash
 from .models import RuntimeErrorBase, identifier, timestamp
 from .profile import snapshot
 from .turn_input import load_turn_input

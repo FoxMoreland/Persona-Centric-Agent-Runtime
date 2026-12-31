@@ -8,8 +8,8 @@ from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import encoded, fingerprint
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import encoded, fingerprint
 from persona_runtime.instance import InstanceLock
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import SCHEMA, TrialLedger

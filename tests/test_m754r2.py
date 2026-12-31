@@ -190,7 +190,7 @@ class SelectorTests(prior.IntegrationTests):
         self.assertEqual(json.loads(self.raw(tid)['context_policy_snapshot'])['character_retrieval']['mode'],'hybrid_llm')
 
     async def test_reference_failed_before_and_after_selection(self):
-        from persona_runtime.references import ReferenceError
+        from persona_runtime.retrieval.references import ReferenceError
         for after in (False,True):
             self.enable();t=await self.turn('书店'+str(after));responded=False
             def references(conn,turn):
@@ -200,7 +200,7 @@ class SelectorTests(prior.IntegrationTests):
                 nonlocal responded
                 responded=True
                 return '{"schema_version":1,"lore_ids":[],"example_ids":[]}',{}
-            with patch.object(self.rt,'local_pool',side_effect=self.pool),patch('persona_runtime.references.prepare',side_effect=references),patch.object(self.model,'complete',side_effect=provider) as call:
+            with patch.object(self.rt,'local_pool',side_effect=self.pool),patch('persona_runtime.retrieval.references.prepare',side_effect=references),patch.object(self.model,'complete',side_effect=provider) as call:
                 await self.engine._run(t['id'])
             self.assertEqual(call.call_count,1 if after else 0)
             self.assertEqual(self.engine.get(t['id'])['attempt_count'],0)

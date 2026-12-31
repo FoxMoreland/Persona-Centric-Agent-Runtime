@@ -2,7 +2,7 @@
 import re
 import unicodedata
 
-from persona_runtime.corpus_files import digest
+from persona_runtime.learning.corpus_files import digest
 from persona_runtime.qq_text import is_code_line
 
 

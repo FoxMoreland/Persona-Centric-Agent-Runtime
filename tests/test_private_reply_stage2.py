@@ -14,8 +14,8 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.storage import Store
 from persona_runtime import session_privacy
-from persona_runtime.expression_utterance_publication import SpeechPublication
-from persona_runtime.import_memory_scope import source_group
+from persona_runtime.learning.expression_utterance_publication import SpeechPublication
+from persona_runtime.imports.import_memory_scope import source_group
 from persona_runtime.archive import turn_scope
 
 
@@ -223,10 +223,10 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_full_local_qq_runs_reviewed_route_and_keeps_knowledge_disabled(self):
         from persona_runtime.config import atomic_json
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         from persona_runtime.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
         from persona_runtime.private_reply_entry import RESEARCH
-        from persona_runtime import private_lookup
+        from persona_runtime.retrieval import private_lookup
         from tests.test_m8d import Model
 
         self.providers.research = True
@@ -472,7 +472,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([previous['text'][m['start']:m['end']] for m in times],
                          [m['text'] for m in bubbles])
         with self.store.connection() as db:
-            from persona_runtime.recall_runtime import render
+            from persona_runtime.memory.recall_runtime import render
             body = render([{'kind':'dialogue','source_type':'assistant_statement','source_id':previous['id'],
                             'text':previous['text']}], db, delivery_times=True)
             self.assertEqual(json.loads(body.splitlines()[-1])['message_times'], times)
@@ -597,7 +597,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
                                       state['recipient_hash'],identifier(),state['protocol'])
 
     async def test_imported_explicit_reference_under_session_consent(self):
-        from persona_runtime.import_history import restore
+        from persona_runtime.imports.import_history import restore
         from persona_runtime.ingress import IngressService
         from persona_runtime.desktop_recovery import intent_binding
         self.consent(True)
@@ -626,7 +626,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_automatic_memory_reviews_visible_source_and_is_used_next_turn(self):
         from tests.test_m8d import Model
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         self.config.update({'organization':{'reuse_chat':True}})
         self.consent(True)
         memory=Model()
@@ -675,7 +675,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_revoke_between_memory_extract_and_verify(self):
         from tests.test_m8d import Model
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         self.config.update({'organization':{'reuse_chat':True}})
         self.consent(True)
         memory=Model();org=OrganizationEngine(self.store,self.config,memory,self.chat)

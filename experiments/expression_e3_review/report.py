@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 
 from persona_runtime.deepseek_native_contract import tool_accounting
-from persona_runtime.knowledge_search_notice import read as read_notice
+from persona_runtime.retrieval.web.knowledge_search_notice import read as read_notice
 
 from .common import digest,load,read,sha,write_once
 

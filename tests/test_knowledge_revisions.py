@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from threading import Barrier, Event
 from unittest.mock import Mock
 
-from persona_runtime import local_knowledge as lib
+from persona_runtime.retrieval import local_knowledge as lib
 from persona_runtime.automatic_backup import Backups
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
@@ -199,7 +199,7 @@ class RevisionTests(InstanceTest):
 
     def test_restore_distinguishes_a_locked_live_index_from_an_unavailable_one(self):
         from unittest.mock import patch
-        from persona_runtime.knowledge_revision_restore import reconcile
+        from persona_runtime.retrieval.knowledge_revision_restore import reconcile
         with self.store.connection(write=True) as db:
             self.admit(db,'701','https://example.org/a','a','2026-01-01')
         image=self.base/'image.sqlite3'
@@ -299,8 +299,8 @@ class WorkbenchRevisionTests(unittest.IsolatedAsyncioTestCase):
         self.extract=lambda sources:[initial([s])[0] for s in sources]
 
     async def test_source_withdrawal_updates_details_and_blocks_selected_primary(self):
-        from persona_runtime import private_lookup
-        from persona_runtime.knowledge_service import KnowledgeService
+        from persona_runtime.retrieval import private_lookup
+        from persona_runtime.retrieval.knowledge_service import KnowledgeService
         tid=await self.cold();self.show(tid,'main')
         facts=self.providers.bodies[-1][1]['research']['facts']
         self.assertEqual((len(facts),len(facts[0]['evidence'])),(1,2))
@@ -331,8 +331,8 @@ class WorkbenchRevisionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(db.execute('select count(*) from local_knowledge_facts where withdrawn=0').fetchone()[0],0)
 
     async def test_workbench_correction_is_admitted_with_its_own_quote(self):
-        from persona_runtime import private_lookup
-        from persona_runtime.knowledge_service import KnowledgeService
+        from persona_runtime.retrieval import private_lookup
+        from persona_runtime.retrieval.knowledge_service import KnowledgeService
         self.consent(True)
         self.sources=self.sources[:1]
         first=await self.cold();self.show(first,'main')

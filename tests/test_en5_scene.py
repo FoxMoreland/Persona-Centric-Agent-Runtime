@@ -12,7 +12,7 @@ from experiments.en5_scene_voice import SCENES, VERSION, context, decision
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
-from persona_runtime.memory_policy import exclude_sources
+from persona_runtime.memory.memory_policy import exclude_sources
 from persona_runtime.server import create_app
 from tests import test_en4_workbench_loopback as workbench
 from tests import test_en5_d3_desktop as desktop
@@ -212,6 +212,6 @@ class Desktop(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(messages[0]['content'].startswith('ID-help'))
             self.assertEqual(messages[0]['content'].count('ID-help'),1)
             self.assertNotIn('ID-daily',str(messages))
-        from persona_runtime.knowledge_translation import GUIDANCE
+        from persona_runtime.retrieval.web.knowledge_translation import GUIDANCE
         self.assertNotIn(GUIDANCE,self.provider.calls[0][1][0]['content'])
         self.assertNotIn('ID-help',str(native.calls))

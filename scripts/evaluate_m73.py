@@ -17,7 +17,7 @@ from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import SessionService
 from persona_runtime.storage import Store
 from persona_runtime.topics import TopicService
-from persona_runtime.memory_policy import exclude_sources
+from persona_runtime.memory.memory_policy import exclude_sources
 from tests.m71_fixtures import seed_turn
 
 

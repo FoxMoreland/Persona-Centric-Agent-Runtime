@@ -32,7 +32,7 @@ def limits(phase, mode, *, compact_notice=False, conversation=False):
 
 
 def assess(body, detail, contract, *, advisory=False):
-    from .private_lookup import sentence_count
+    from persona_runtime.retrieval.private_lookup import sentence_count
     failed = []
     sentence_total = sentence_count(body)
     if 'max_bubble_chars' not in contract:

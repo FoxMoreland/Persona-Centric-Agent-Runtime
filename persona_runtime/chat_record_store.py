@@ -139,7 +139,7 @@ def read_views(db):
         AND NOT EXISTS(SELECT 1 FROM chatlog.messages before WHERE before.turn_id=m.turn_id AND before.role='user' AND before.retired=1)""")
     db.execute("""CREATE TEMP VIEW IF NOT EXISTS chat_history_outputs AS SELECT turn_id,'main' AS phase,id AS event_id,
         publication_id,text AS body,recorded_at AS at FROM chat_history_events WHERE role='persona' AND channel<>'deepseek'""")
-    from .chat_record_memory import read_views as memory_views
+    from persona_runtime.memory.chat_record_memory import read_views as memory_views
     memory_views(db)
 
 
@@ -174,7 +174,7 @@ def install(db, *, previous=0):
     install_links(db)
     from .chat_record_metadata import install_clocks
     install_clocks(db)
-    from .chat_record_memory import install as install_memory
+    from persona_runtime.memory.chat_record_memory import install as install_memory
     install_memory(db)
     chat_record_ingest.install_source_controls(db)
     from .unified_schema import install as install_unified
@@ -272,7 +272,7 @@ def integrity(db):
         WHERE m.retired OR l.label_start<0 OR l.label_end<=l.label_start OR l.line_end>length(m.body)
           OR substr(m.body,l.label_start+1,l.label_end-l.label_start)<>l.label LIMIT 1""").fetchone():
         raise RuntimeErrorBase('chat_record_label_mismatch')
-    from .chat_record_memory import integrity as check_memory
+    from persona_runtime.memory.chat_record_memory import integrity as check_memory
     check_memory(db)
     if db.execute("""SELECT 1 FROM chatlog.messages m LEFT JOIN chatlog.message_clocks c USING(event_id)
         WHERE m.retired=0 AND (c.event_id IS NULL OR c.source<>json_extract(m.origin_json,'$.time_source')

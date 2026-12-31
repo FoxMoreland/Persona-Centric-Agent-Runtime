@@ -3,11 +3,11 @@ import argparse
 import json
 from pathlib import Path
 
-from persona_runtime.expression_runtime import ExpressionRuntime
-from persona_runtime.expression_publication import ExpressionPublication
+from persona_runtime.learning.expression_runtime import ExpressionRuntime
+from persona_runtime.learning.expression_publication import ExpressionPublication
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.storage import Store
-from persona_runtime.recall_rollback import prepare_snapshot
+from persona_runtime.memory.recall_rollback import prepare_snapshot
 
 
 def execute(action, paths, request):

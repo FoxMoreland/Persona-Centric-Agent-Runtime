@@ -9,7 +9,7 @@ import sqlite3
 import time
 from uuid import UUID
 
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.en5_display import read_receipts
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase
@@ -40,7 +40,7 @@ def plan_for(material, binding, part, checksum):
         require(task is None or isinstance(task,dict) and isinstance(task.get('question'),str) and
                 task['question'].strip(), 'public_question')
         if task is not None:
-            from persona_runtime.knowledge_native import public_task
+            from persona_runtime.retrieval.web.knowledge_native import public_task
             canonical=public_task(task)
             require(task['question']==canonical['question'],'public_question_changed')
             task=canonical

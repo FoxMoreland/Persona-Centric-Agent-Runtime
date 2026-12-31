@@ -151,7 +151,7 @@ def build_manifest(conn, row):
         if t['reply_event_id']: linked.add(t['reply_event_id'])
         target = {'kind':'turn','id':t['id']}
         if t['source_key'].startswith('imported.'):
-            from .import_history import group
+            from persona_runtime.imports.import_history import group
             ordinary = group(conn,t,selected,target,purpose='evidence')
         else:
             ordinary = read_exact(conn,selected,target)

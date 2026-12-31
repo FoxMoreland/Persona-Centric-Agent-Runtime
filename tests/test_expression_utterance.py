@@ -4,8 +4,8 @@ import json
 import sqlite3
 import unittest
 
-from persona_runtime.expression_persona_draft import PROFILE
-from persona_runtime.expression_utterance_publication import SpeechPublication
+from persona_runtime.learning.expression_persona_draft import PROFILE
+from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from persona_runtime.models import identifier
 from tests import test_m9r_native_retrieval as fixture
 
@@ -79,7 +79,7 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
         self.present(turn,uid);await asyncio.wait_for(self.chat.wait(),10)
         result=self.chat.get(turn['id']);self.assertEqual(result['search_notice']['text'],'我去翻翻，等下跟你说')
         self.assertEqual(len(self.provider.calls),1);self.assertEqual(len(self.main.notice_calls),1)
-        from persona_runtime.knowledge_handoff import VERSION as HANDOFF
+        from persona_runtime.retrieval.knowledge_handoff import VERSION as HANDOFF
         with self.store.connection() as db:
             version=db.execute("""SELECT json_extract(details_json,'$.knowledge.translation.handoff_version')
                 FROM context_uses WHERE turn_id=? ORDER BY rowid DESC LIMIT 1""",(turn['id'],)).fetchone()
@@ -187,7 +187,7 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
         two=self.pub.offer(self.pid,turn['session_id'],uid,plan['id'],1,1,'fixture')
         with self.store.connection(write=True) as db:
             before=db.execute('SELECT raw_response,raw_hash,usage_json FROM expression_speech_runs WHERE utterance_id=?',(uid,)).fetchone()
-            from persona_runtime.expression_compat import pause
+            from persona_runtime.learning.expression_compat import pause
             pause(db)
             after=db.execute('SELECT raw_response,raw_hash,usage_json FROM expression_speech_runs WHERE utterance_id=?',(uid,)).fetchone()
             self.assertEqual(tuple(before),tuple(after))
@@ -211,7 +211,7 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
         self.assertIn('```python\nprint(1)\n```',self.chat.get(turn['id'])['search_notice']['text'])
 
     async def test_minimal_profile_cannot_silently_use_unadapted_character_channel(self):
-        from persona_runtime.expression_utterance import require_supported_channel
+        from persona_runtime.learning.expression_utterance import require_supported_channel
         with self.store.connection() as db:
             require_supported_channel(db,self.pid,'desktop')
             with self.assertRaisesRegex(ValueError,'channel_not_enabled'):require_supported_channel(db,self.pid,'qq')

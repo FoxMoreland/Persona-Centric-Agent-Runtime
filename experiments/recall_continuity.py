@@ -6,8 +6,8 @@ from .recall_preparation import MEMORIES,CONVERSATION
 from persona_runtime.archive import scope,fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import identifier
-from persona_runtime.recall_runtime import RecallRuntime
-from persona_runtime.recall_support import RecallSupport
+from persona_runtime.memory.recall_runtime import RecallRuntime
+from persona_runtime.memory.recall_support import RecallSupport
 from persona_runtime.service import RuntimeService
 
 SMOKE=[{'text':'今晚想喝点不甜的，你还记得我平时喜欢什么茶吗？'},

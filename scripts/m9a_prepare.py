@@ -14,7 +14,7 @@ sys.path.insert(0, str(REPO))
 
 from persona_runtime.config import atomic_json
 from persona_runtime.instance import current_process_identity
-from persona_runtime.knowledge_package import PackageInstaller, utc_now
+from persona_runtime.retrieval.knowledge_package import PackageInstaller, utc_now
 from persona_runtime.paths import RuntimePaths
 
 
@@ -29,7 +29,7 @@ def main():
     paths.initialize()
     evidence = paths.home / "exports/acceptance/M9.A-20261109" / args.run
     evidence.mkdir(parents=True, exist_ok=False)
-    files = ("persona_runtime/knowledge_package.py", "persona_runtime/knowledge_package_repair.py", "scripts/m9a_prepare.py",
+    files = ("persona_runtime/retrieval/knowledge_package.py", "persona_runtime/retrieval/knowledge_package_repair.py", "scripts/m9a_prepare.py",
              "templates/knowledge-retrieval-cases.json", "tests/test_knowledge_package.py",
              "tests/test_knowledge_package_repair.py")
     frozen = []

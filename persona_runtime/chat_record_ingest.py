@@ -264,7 +264,7 @@ def flush(db):
         if revoke and db.execute('SELECT 1 FROM chatlog.sessions WHERE session_id=?',(sid,)).fetchone():
             db.execute('INSERT INTO chatlog.grants VALUES(?,0,?) ON CONFLICT(session_id) DO UPDATE SET enabled=0,changed_at=excluded.changed_at',
                        (sid,revoke[0]))
-    from .chat_record_memory import admit,append_citations
+    from persona_runtime.memory.chat_record_memory import admit,append_citations
     for kind in ('fact','summary'):
         for ident in by_kind.get(kind,()):
             admit(db,kind,ident)

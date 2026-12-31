@@ -3,7 +3,7 @@ import json
 import re
 
 from .archive import fingerprint
-from .public_lookup import saved
+from persona_runtime.retrieval.web.public_lookup import saved
 
 
 VERSION = 'lookup-reply-provenance-v1'
@@ -13,7 +13,7 @@ OPTIONS = ('grounded','unbound')
 
 def scope(db, turn, research):
     """Use the existing retrieval, topic and task decisions to recognize a continuation."""
-    from .private_lookup import intent
+    from persona_runtime.retrieval.private_lookup import intent
     current=intent(db,turn['id'])
     active=bool(current and current['choice']=='retrieve')
     if not active:
@@ -104,7 +104,7 @@ def references(body,detail,annotation,facts):
 
 def literal_citations(db,tid,body,detail,research,declared=()):
     """Project exact quoted text from an already verified coverage witness."""
-    from . import research_contract
+    from persona_runtime.retrieval import research_contract
     retained=research.get('retained_read')
     stage='readback' if retained or research.get('lookup_outcome')=='studied' else 'local'
     coverage=research_contract.coverage(db,retained['origin'] if retained else tid,stage) or {}

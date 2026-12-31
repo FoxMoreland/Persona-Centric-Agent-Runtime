@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import lookup_target, private_lookup, semantic_knowledge
+from persona_runtime.retrieval import lookup_target, private_lookup, semantic_knowledge
 from persona_runtime.models import RuntimeErrorBase, identifier
 from tests import test_knowledge_study as study
 

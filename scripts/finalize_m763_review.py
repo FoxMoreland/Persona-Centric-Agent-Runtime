@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import atomic_json
-from persona_runtime.evaluation import EvaluationStore
-from persona_runtime.evaluation_metrics import quality_gates, wilson
+from persona_runtime.learning.evaluation.evaluation import EvaluationStore
+from persona_runtime.learning.evaluation.evaluation_metrics import quality_gates, wilson
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe
 

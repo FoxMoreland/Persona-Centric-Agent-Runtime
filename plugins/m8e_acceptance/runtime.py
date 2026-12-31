@@ -122,7 +122,7 @@ def install_service():
             atomic_json(file,row);raise
     ChatCompletionsClient.complete=complete
     if paths.home!=DEFAULT_HOME:
-        from persona_runtime.automatic_memory import AutomaticMemory
+        from persona_runtime.memory.automatic_memory import AutomaticMemory
         commit=AutomaticMemory.commit
         def fault(automatic,db,batch,payload,proposals,decisions):
             marker=out/'I1-receipt-crash.json'

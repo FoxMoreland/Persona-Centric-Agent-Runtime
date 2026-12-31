@@ -2,7 +2,7 @@ import json
 import unittest
 from hashlib import sha256
 
-from persona_runtime import private_lookup
+from persona_runtime.retrieval import private_lookup
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
 from persona_runtime.private_reply_output import (
@@ -332,8 +332,9 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
 
         from unittest.mock import AsyncMock
         from persona_runtime.provider_compat import build_request
-        from persona_runtime import lookup_target, session_privacy
-        from persona_runtime.knowledge_routing import configured_model
+        from persona_runtime.retrieval import lookup_target
+        from persona_runtime import session_privacy
+        from persona_runtime.retrieval.knowledge_routing import configured_model
         dedicated={'name':'deepseek-v4-flash','base_url':'https://api.deepseek.com'}
         prev=session_privacy.recipients(self.config,self.config.load())
         self.config.update({'lookup_target_model':dedicated|{'api_key':'811'}})
@@ -359,7 +360,8 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(messages[1]['content']),state)
         self.assertNotIn('tools',build_request(sent,messages)[0])
         from unittest.mock import patch
-        from persona_runtime import knowledge_coverage, public_lookup
+        from persona_runtime import knowledge_coverage
+        from persona_runtime.retrieval.web import public_lookup
         from persona_runtime.chat import ModelCompletion
         from persona_runtime.archive import fingerprint
         bundle['public_lookup_version']=public_lookup.VERSION
@@ -404,7 +406,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(endpoint,'https://api.deepseek.com/chat/completions')
             self.assertEqual([m['role'] for m in messages],['system','user'])
             self.assertTrue(messages[-1]['content'].endswith('821'))
-        with patch('persona_runtime.knowledge_web_transport.request',new=AsyncMock(return_value=('{}',{}))) as capture:
+        with patch('persona_runtime.retrieval.web.knowledge_web_transport.request',new=AsyncMock(return_value=('{}',{}))) as capture:
             send,endpoint,payload=signed.bind_retrieve('search','822',{'query':'821'},search)
             await send()
             self.assertEqual(capture.await_args.args[1],payload)
@@ -452,7 +454,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         router=self.paths.home/'private/knowledge-router/config.json'
         bundle['jev']={'base_url':gateway,'name':'jev-1.14'}
         atomic_json(router,json.loads(router.read_bytes())|bundle['jev'])
-        from persona_runtime import research_contract
+        from persona_runtime.retrieval import research_contract
         bundle['research_coverage']={'version':research_contract.VERSION,'model':official_flash,
                                      'system':bundle['knowledge_study']['instructions']}
         path.write_text(json.dumps(bundle),encoding='utf-8')

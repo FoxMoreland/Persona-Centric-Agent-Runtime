@@ -11,11 +11,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import CorpusStore
-from persona_runtime.corpus_moect import parse_private_export, render_markdown, speaker_token
-from persona_runtime.corpus_ingest import MoectCorpusStore
-from persona_runtime.corpus_review import export_review
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import CorpusStore
+from persona_runtime.learning.corpus_moect import parse_private_export, render_markdown, speaker_token
+from persona_runtime.learning.corpus_ingest import MoectCorpusStore
+from persona_runtime.learning.corpus_review import export_review
 from scripts.pcar_corpus_ingest import main as ingest_main
 
 

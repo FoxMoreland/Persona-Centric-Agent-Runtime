@@ -3,8 +3,8 @@
 from unicodedata import category
 
 from .chat_display import SEPARATORS, protected_ranges
-from .expression_contract import text_hash
-from .expression_sources import protected
+from persona_runtime.learning.expression_contract import text_hash
+from persona_runtime.learning.expression_sources import protected
 from .models import RuntimeErrorBase
 
 MAX_BUBBLE_CHARS = 75

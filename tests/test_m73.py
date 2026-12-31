@@ -18,9 +18,9 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import SessionService,OrganizationDecisionProvider
 from persona_runtime.topics import TopicService
-from persona_runtime.organization import OrganizationEngine
-from persona_runtime.session_organization import SessionOrganization
-from persona_runtime.memory_policy import exclude_sources
+from persona_runtime.memory.organization import OrganizationEngine
+from persona_runtime.memory.session_organization import SessionOrganization
+from persona_runtime.memory.memory_policy import exclude_sources
 from tests.m71_fixtures import seed_turn
 
 
@@ -199,7 +199,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_legacy_desktop_coverage_reused_and_previous_revalidated(self):
         from tests.test_m4 import OrganizerModel
-        from persona_runtime.session_organization import valid
+        from persona_runtime.memory.session_organization import valid
         self.seed();legacy=OrganizerModel();self.org.client=legacy
         task=self.org.submit(self.org.preview(self.sid),'before-seal')
         await self.org.run_next();self.assertEqual(self.org.show(task['id'])['status'],'completed')

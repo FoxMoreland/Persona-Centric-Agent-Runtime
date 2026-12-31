@@ -7,7 +7,7 @@ import statistics
 
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.storage import Store
-from persona_runtime.knowledge_search_notice import read as notice
+from persona_runtime.retrieval.web.knowledge_search_notice import read as notice
 from .study import load
 from experiments.expression_e3_review.common import read,sha
 

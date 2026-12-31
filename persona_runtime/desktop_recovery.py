@@ -165,7 +165,7 @@ def intent_binding(db, store, config, payload):
     from .character import head
     from .sessions import owned, assert_writable
     from .persona_management import active
-    from .knowledge_routing import configured_model
+    from persona_runtime.retrieval.knowledge_routing import configured_model
     pid, sid = payload["persona_id"], payload["session_id"]
     selected = scope(pid, "desktop")
     active(db, pid)
@@ -193,7 +193,7 @@ def intent_binding(db, store, config, payload):
                 reference = binding(result)
                 event_id = payload['reference'].get('id', '')
                 if payload['reference'].get('kind') == 'event' and event_id.startswith('imported.'):
-                    from .import_history import history_allowed
+                    from persona_runtime.imports.import_history import history_allowed
                     if not history_allowed(db, result['session_id'], 'dialogue'):
                         raise RuntimeErrorBase('reference_unavailable')
     policy = current(db, pid, "desktop", store)
@@ -260,7 +260,7 @@ def lookup_intent(db, payload):
         status = "awaiting_confirmation" if receipt["awaiting_confirmation"] else receipt["batch_state"]
         return {"receipt_id": receipt["receipt_id"], "received_at": receipt["received_at"], "batch_id": receipt["batch_id"], "event_id": receipt["event_id"],
                 "turn_id": receipt["turn_id"], "status": receipt["turn_state"] or status}
-    from .knowledge_service import read as knowledge_read
+    from persona_runtime.retrieval.knowledge_service import read as knowledge_read
     public = knowledge_read(db, "native.public_event." + (old["event_id"] or ""), {})["data"].get("task")
     if payload["text"] != old["text"] or payload.get("reference") or payload.get("public_task") != public:
         raise RuntimeErrorBase("submission_conflict")

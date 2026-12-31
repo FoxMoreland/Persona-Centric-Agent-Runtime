@@ -247,7 +247,7 @@ def read_messages(db, persona_id, session_id, channel='desktop', bot='', peer=''
         if not row['recorded_at'] or _instant(row['recorded_at'])>until:
             continue
         if (row['turn_id'] or '').startswith('imported.') or (row['event_id'] or '').startswith('imported.'):
-            from .import_history import history_allowed
+            from persona_runtime.imports.import_history import history_allowed
             if not history_allowed(db,row['session_id'],'dialogue'):
                 continue
         bound=allowed[row['session_id']]

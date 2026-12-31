@@ -15,7 +15,7 @@ import tempfile
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.deepseek_native_contract import PRICE_VERSION, tool_accounting
-from persona_runtime.knowledge_native_store import load_receipt
+from persona_runtime.retrieval.web.knowledge_native_store import load_receipt
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_policy import require_generation_provider
@@ -232,7 +232,7 @@ def read_turn(db, turn, paints, prior_sources, *, displayed_body=None):
     ordered_search,usable_web,reuse=web_provenance(db,turn,retrieval if same else {},prior_sources,web,extra,
                                                   pre_at if notice_call and notice.get('fully_presented') is True else None)
     from persona_runtime.dialogue_generation import enabled as direct_enabled
-    from persona_runtime.expression_runtime import enabled as rewrite_enabled
+    from persona_runtime.learning.expression_runtime import enabled as rewrite_enabled
     stages=db.execute("""SELECT 1 FROM dialogue_generation_stages s JOIN dialogue_generation_units u
                          ON u.id=s.unit_id WHERE u.turn_id=? LIMIT 1""",(tid,)).fetchone()
     legacy=db.execute('SELECT 1 FROM expression_runs WHERE turn_id=? UNION ALL SELECT 1 FROM expression_main_receipts WHERE turn_id=? LIMIT 1',
@@ -349,7 +349,7 @@ def collect(home):
                     expected=inputs[number-1]['turns'][len(turns)]
                     if [b['text'] for b in expected['bubbles']] != turn['user']:
                         turn['issues'].append('输入与已审原始气泡不符')
-                    from persona_runtime.knowledge_native import public_task
+                    from persona_runtime.retrieval.web.knowledge_native import public_task
                     approved=[public_task(expected['public_task'])] if expected.get('public_task') else []
                     if approved!=turn['explicit_public_tasks']:
                         turn['issues'].append('公开检索任务与已审材料不符')

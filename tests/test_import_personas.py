@@ -9,13 +9,13 @@ from unittest.mock import patch
 from persona_runtime.archive import read_exact, scope
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_analysis import checked_result
-from persona_runtime.import_history import chronological, page
-from persona_runtime.import_library import CONTRACT
-from persona_runtime.import_markdown import parse,assign
-from persona_runtime.import_personas import PersonaImports
-from persona_runtime.import_style import attach_references, compatible_samples, rank_samples
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_analysis import checked_result
+from persona_runtime.imports.import_history import chronological, page
+from persona_runtime.imports.import_library import CONTRACT
+from persona_runtime.imports.import_markdown import parse,assign
+from persona_runtime.imports.import_personas import PersonaImports
+from persona_runtime.imports.import_style import attach_references, compatible_samples, rank_samples
 from persona_runtime.models import identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
@@ -133,7 +133,7 @@ class ImportCases(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(d["status"],"ready")
         self.assertEqual(len(self.transport.calls),2)
         d=self.fill(d)
-        with patch("persona_runtime.import_style.provider_for",return_value=Vector()):
+        with patch("persona_runtime.imports.import_style.provider_for",return_value=Vector()):
             pid=self.imp.create(self.ident,d["revision"],["B"],True,"301",True)[0]
             service=RuntimeService(self.store)
             service.use_persona(pid)

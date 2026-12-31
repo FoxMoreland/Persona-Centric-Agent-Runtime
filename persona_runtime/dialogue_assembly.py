@@ -6,12 +6,12 @@ import re
 import sqlite3
 
 from .archive import read_exact, turn_scope
-from .corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 from .dialogue_display import project_display
 from .dialogue_repair import repair_messages
-from .expression_corpus_sources import CANDIDATE, REPLAY, require, resolve_bundle, source_window
-from .expression_protocol import bubble_plan, local_baseline_plan
-from .expression_sources import protected
+from persona_runtime.learning.expression_corpus_sources import CANDIDATE, REPLAY, require, resolve_bundle, source_window
+from persona_runtime.learning.expression_protocol import bubble_plan, local_baseline_plan
+from persona_runtime.learning.expression_sources import protected
 from .models import RuntimeErrorBase
 from .provider_compat import build_request
 from .provider_policy import require_generation_provider
@@ -136,7 +136,7 @@ class DialogueAssembly:
         if phase == 'main':
             require(messages[-1] == {'role':'user', 'content':current}, 'v8_target_changed')
         else:
-            from .knowledge_search_notice import VERSION
+            from persona_runtime.retrieval.web.knowledge_search_notice import VERSION
             require(clean.get('_search_notice_profile') == VERSION, 'reviewed_notice_required')
         moment(accepted_at)
         return {'version':'direct-reviewed-assembly-v1', 'bundle_id':bundle_id, 'turn_id':turn['id'],

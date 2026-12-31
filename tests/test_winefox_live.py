@@ -159,11 +159,11 @@ class Live(GameCase):
     async def test_entire_desktop_paragraph_bypasses_splitters(self):
         self.provider.body = ("  …！？　\n\n 🦊\t" * 2000) + "  "
         with (
-            patch("persona_runtime.expression_sources.protected", side_effect=AssertionError),
+            patch("persona_runtime.learning.expression_sources.protected", side_effect=AssertionError),
             patch("persona_runtime.im_punctuation.outbound_bubbles", side_effect=AssertionError),
             patch("persona_runtime.scene_style.short_frames", side_effect=AssertionError),
-            patch("persona_runtime.expression_utterance_publication.MAX_BUBBLE_CHARS", object()),
-            patch("persona_runtime.private_lookup.waiting_for_notice_display", side_effect=AssertionError),
+            patch("persona_runtime.learning.expression_utterance_publication.MAX_BUBBLE_CHARS", object()),
+            patch("persona_runtime.retrieval.private_lookup.waiting_for_notice_display", side_effect=AssertionError),
         ):
             tid = await self.finish(self.d.submit("no-split", "2"))
             lease = self.desktop_offer(tid)

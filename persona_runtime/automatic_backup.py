@@ -14,7 +14,7 @@ from uuid import UUID
 from .character_embedding import private_directory, safe_path
 from .config import ConfigStore, atomic_json
 from .instance import InstanceLock
-from .knowledge_transfer import backup_dependencies, backup_manifest
+from persona_runtime.retrieval.knowledge_transfer import backup_dependencies, backup_manifest
 from .models import RuntimeErrorBase, identifier
 
 KEEP = 7
@@ -357,7 +357,7 @@ class Backups:
                     live={t:db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in info["counts"]}
             except (OSError,sqlite3.Error):pass
             result=info|{"file":entry["file"],"at":entry["at"],"live_counts":live}
-            from .knowledge_revision_restore import reconcile
+            from persona_runtime.retrieval.knowledge_revision_restore import reconcile
             overlay=reconcile(database,self.paths.home/"data/database/runtime.sqlite3",ConfigStore(self.paths))
             if overlay is not None:
                 backup_manifest(database,include_empty=True)

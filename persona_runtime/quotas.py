@@ -4,7 +4,7 @@ import time
 
 from .config import atomic_json
 from .instance import InstanceLock
-from .memory_policy import project_calls
+from persona_runtime.memory.memory_policy import project_calls
 from .generation_retry import call_count
 from .models import RuntimeErrorBase, timestamp
 
@@ -13,7 +13,7 @@ FIELDS = ('project_hourly', 'background_hourly', 'background_daily', 'selector_h
 
 def reserve_organization(conn,config,task,now,*,waived=False):
     """Same transaction as the attempt: no second quota authority or fake turn."""
-    from .memory_policy import project_capacity_used
+    from persona_runtime.memory.memory_policy import project_capacity_used
     from .models import identifier
     cfg=config.load();limits=cfg['organization']
     conn.execute("UPDATE organization_reservations SET state='released' WHERE state='active' AND expires_epoch<=?",(now,))
@@ -61,7 +61,7 @@ class QuotaService:
                 if conn.execute("SELECT 1 FROM sqlite_master WHERE name='model_call_waits'").fetchone():
                     from .call_limits import pending
                     waits=pending(conn)
-                from .memory_policy import automatic_calls
+                from persona_runtime.memory.memory_policy import automatic_calls
                 used = {'project_hourly': automatic_calls(conn, now-3600),
                         'all_hourly':project_calls(conn,now-3600),
                         'manual_hourly':project_calls(conn,now-3600)-automatic_calls(conn,now-3600),

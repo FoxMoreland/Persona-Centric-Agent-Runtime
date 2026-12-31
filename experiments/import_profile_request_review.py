@@ -9,12 +9,12 @@ import sqlite3
 from persona_runtime.archive import fingerprint
 from persona_runtime.character_embedding import private_directory, safe_path
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
-from persona_runtime.import_analysis_v2 import ImportAnalysisV2, VERSION
-from persona_runtime.import_library import ImportLibrary, require
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
+from persona_runtime.imports.import_analysis_v2 import ImportAnalysisV2, VERSION
+from persona_runtime.imports.import_library import ImportLibrary, require
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.import_prompts import contract_source
+from persona_runtime.imports.import_prompts import contract_source
 
 
 def _active_plan(library, document, plan_id):

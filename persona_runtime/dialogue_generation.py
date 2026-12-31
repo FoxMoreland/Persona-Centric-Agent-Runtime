@@ -5,11 +5,11 @@ from contextlib import contextmanager, nullcontext
 import json
 import re
 
-from .corpus_files import CorpusError, digest
-from .corpus_learning_transport import CorpusLearningHTTPClient
-from .corpus_store import encoded, fingerprint
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
+from persona_runtime.learning.corpus_store import encoded, fingerprint
 from .dialogue_receipt import parse_receipt
-from .expression_assets import ExpressionAssets, persona, revision_checked
+from persona_runtime.learning.expression_assets import ExpressionAssets, persona, revision_checked
 from .models import RuntimeErrorBase, identifier, timestamp
 from .private_personas import guard_cloud_dispatch, PrivatePersonas
 from .provider_compat import build_request
@@ -68,7 +68,7 @@ class DialogueGeneration:
         self.client = client if client is not None else GenerationHTTPClient()
         self.active = set()
         if context_guard is None:
-            from .expression_sources import validate
+            from persona_runtime.learning.expression_sources import validate
             context_guard = lambda db, turn, context: validate(store, db, turn, context)
         self.context_guard = context_guard
 

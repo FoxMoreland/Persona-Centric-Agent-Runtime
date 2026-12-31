@@ -4,7 +4,10 @@ import json
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import private_lookup, public_lookup, semantic_knowledge, session_privacy
+from persona_runtime.retrieval import private_lookup
+from persona_runtime.retrieval.web import public_lookup
+from persona_runtime.retrieval import semantic_knowledge
+from persona_runtime import session_privacy
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.private_reply_output import FACT_REVIEW_VERSION
 from tests import test_lookup_target as target
@@ -110,7 +113,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_world_rechecks_origin_correction_and_recipient(self):
         from persona_runtime import persona_world as world
-        from persona_runtime.knowledge_service import KnowledgeService
+        from persona_runtime.retrieval.knowledge_service import KnowledgeService
         instance=self.config.load()['instance_id']
         self.enable_world()
         await self.check_local_clock(new_window=True)
@@ -424,7 +427,8 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertIn('error',unpack('{"body":"7","claims":[],"claims":[]}',False)[1])
 
     def test_literal_quote_uses_unique_coverage_witness_without_inventing_claims(self):
-        from persona_runtime import reply_provenance,research_contract
+        from persona_runtime import reply_provenance
+        from persona_runtime.retrieval import research_contract
         from persona_runtime.archive import fingerprint
         fact={'id':'701','text':'702 703 702','title':'704','url':'https://example.org/704'}
         alternate=dict(fact,id='705')
@@ -455,7 +459,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(unpack(long_echo,True,mode='long_detail'),({'body':'701','detail':'702'},{'claims':[]}))
 
     def test_quoted_roles_recover_a_single_current_span_from_a_public_title(self):
-        from persona_runtime.lookup_target import quoted_selection
+        from persona_runtime.retrieval.lookup_target import quoted_selection
         ref='r/701/702'
         catalogue={'fields':[{'ref':ref,'text':'710 711','revision':'720'},
                              {'ref':'703','text':'712 713','revision':'721'}]}
@@ -470,7 +474,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             quoted_selection({'parts':parts+[{'ref':'S1','quote':'713','role':'qualifier'}]},catalogue,aliases,{'703'})
 
     async def test_ambiguous_followup_recovers_a_public_subject_from_preceding_acquisition(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         from persona_runtime.config import atomic_json
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
         marker=self.config.paths.home/'private/ordinary-reply/registration.json'
@@ -506,7 +510,8 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.providers.lookups[sent][2]['question'],'701 778')
 
     async def test_unresolved_lookup_shows_no_search_status_after_rejected_drafts(self):
-        from persona_runtime import lookup_target, reply_provenance
+        from persona_runtime.retrieval import lookup_target
+        from persona_runtime import reply_provenance
         from persona_runtime.workbench_timeline import page
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
         self.providers.provenance_version=reply_provenance.VERSION
@@ -530,7 +535,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.out.list(self.pid,self.sid,tid))
 
     def enable_research_contract(self,assessment):
-        from persona_runtime import lookup_target, research_contract
+        from persona_runtime.retrieval import lookup_target, research_contract
         from persona_runtime.config import atomic_json
         self.providers.research_contract_version=research_contract.VERSION
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
@@ -594,7 +599,8 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         await self.check_missing_clock(new_window=True)
 
     async def test_world_does_not_share_passages_rejected_on_readback(self):
-        from persona_runtime import persona_world, research_contract
+        from persona_runtime import persona_world
+        from persona_runtime.retrieval import research_contract
         self.enable_world()
         judge=AsyncMock(return_value=({'outcome':'insufficient','gap':'information','witnesses':[]},{}))
         self.enable_research_contract(judge)
@@ -610,7 +616,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(persona_world.attestations(db,self.config.load()['instance_id'],self.pid))
 
     async def check_missing_clock(self,*,new_window):
-        from persona_runtime import research_contract
+        from persona_runtime.retrieval import research_contract
         date='701 778 2026-12-24'
         clock=date+' 08:15'
         await self.seed_research_contract(date)
@@ -651,7 +657,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         await self.check_local_clock(new_window=False)
 
     async def test_standalone_reference_retries_resolution_before_any_public_call(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         await self.seed_research_contract('701 778 2026-12-24 08:15')
         self.enable_research_contract(AsyncMock(return_value=(
             {'outcome':'insufficient','gap':'information','witnesses':[]},{})))
@@ -679,7 +685,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(public_lookup.saved(db,public_lookup.key(tid,'order')))
 
     async def test_reference_recovery_keeps_requested_attribute_and_uses_public_subject(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         from persona_runtime.config import atomic_json
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
         atomic_json(self.config.paths.home/'private/ordinary-reply/registration.json',
@@ -750,7 +756,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(semantic_knowledge.materials(db,turn,base,'701',ids=[historical[0]['id']]),[])
 
     async def test_persona_world_j4_none_continues_explicit_public_reference_only(self):
-        from persona_runtime import research_contract
+        from persona_runtime.retrieval import research_contract
         self.enable_world()
         text=self.sources[0]['content']
         await self.seed_research_contract(text)
@@ -806,7 +812,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.providers.lookups),before)
 
     async def test_independent_acquisitions_keep_one_copy_of_public_body(self):
-        from persona_runtime import local_knowledge
+        from persona_runtime.retrieval import local_knowledge
         self.enable_world()
         turns=[]
         for index in range(2):
@@ -824,7 +830,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(local_knowledge.document_body(db,docs[1]),docs[0]['body'])
 
     async def check_local_clock(self,*,new_window):
-        from persona_runtime import research_contract
+        from persona_runtime.retrieval import research_contract
         clock='701 778 2026-12-24 08:15'
         await self.seed_research_contract(clock)
         if new_window:
@@ -879,7 +885,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(actual['facts'],[])
 
     def test_readback_preserves_distinct_quotes_from_the_same_passage(self):
-        from persona_runtime import research_contract
+        from persona_runtime.retrieval import research_contract
 
         passages=[{'id':'701','text':'702 703'}]
         answer={'outcome':'partial','gap':'information','witnesses':[
@@ -934,7 +940,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             private_lookup.details(self.store,self.pid,self.sid,tid,'research')
 
     def test_frozen_coverage_offer_can_resume_with_exact_revisions(self):
-        from persona_runtime import research_contract
+        from persona_runtime.retrieval import research_contract
         from persona_runtime.archive import fingerprint
         fact={'id':'701','text':'702'}
         need={'precision':'clock_time'}
@@ -953,7 +959,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
                 research_contract.restore_offer(db,'703',need|{'precision':'unspecified'},'local',[new],read)
 
     async def switched_main_with_readback(self):
-        from persona_runtime import knowledge_study
+        from persona_runtime.retrieval import knowledge_study
         clock='701 778 2026-12-24 08:15'
         self.config.update({'private_research_account':'native_web',
                             'native_web_model':{'name':'deepseek-flash','base_url':'https://api.deepseek.com','api_key':'820'}})
@@ -979,7 +985,8 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         return source,clock
 
     async def test_persona_withdrawal_applies_to_legacy_retained_readback(self):
-        from persona_runtime import lookup_continuation,persona_world
+        from persona_runtime.retrieval import lookup_continuation
+        from persona_runtime import persona_world
         source,_=await self.switched_main_with_readback()
         instance=self.config.load()['instance_id']
         with self.store.connection(write=True) as db:
@@ -1036,7 +1043,8 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
                 private_lookup.details(self.store,self.pid,self.sid,turn,'research')
 
     async def test_visible_citation_can_anchor_a_followup_search_and_preserve_local_partial(self):
-        from persona_runtime import reply_provenance,research_contract
+        from persona_runtime import reply_provenance
+        from persona_runtime.retrieval import research_contract
         source,clock=await self.switched_main_with_readback()
         self.providers.route='none'
         self.providers.provenance_version=reply_provenance.VERSION
@@ -1168,7 +1176,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             private_lookup.details(self.store,self.pid,self.sid,tid,'citations')
 
     async def test_scope_recovery_keeps_subject_and_attribute_after_change_of_topic(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
         self.consent(True)
         self.grant()
@@ -1288,7 +1296,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         detail=private_lookup.details(self.store,self.pid,self.sid,second,'research')
         self.assertEqual({s['qualification'] for s in detail['sources']},{'710','712'})
         self.assertEqual({s['content'] for s in detail['sources']},{'701 702 703','701 702 711'})
-        from persona_runtime import local_knowledge
+        from persona_runtime.retrieval import local_knowledge
         with self.store.connection(write=True) as db:
             local_knowledge.withdraw_document(db,next(s['id'] for s in detail['sources'] if s['qualification']=='710'))
         self.assertEqual([s['qualification'] for s in private_lookup.details(self.store,self.pid,self.sid,second,'research')['sources']],['712'])
@@ -1362,7 +1370,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
     async def test_timed_public_lookup_reopens_with_the_same_sources_and_delivery(self):
         from persona_runtime import message_time
         from persona_runtime.ingress import IngressService
-        from persona_runtime.recall_runtime import render
+        from persona_runtime.memory.recall_runtime import render
         from persona_runtime.workbench_timeline import page
 
         ingress=IngressService(self.chat)
@@ -1444,7 +1452,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.providers.lookups),count)
 
     async def test_unknown_compact_reference_requires_explicit_query_or_skip(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         from persona_runtime.workbench_timeline import page
 
         self.providers.lookup_target_version=lookup_target.SHORT_REFS_VERSION
@@ -1468,7 +1476,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.resolve.assert_awaited_once()
 
     async def test_recent_context_recovers_in_background_and_preserves_the_public_scope(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
 
         self.providers.lookup_target_version=lookup_target.RECENT_CONTEXT_VERSION
         self.providers.lookup_target_budget=lambda:20000
@@ -1511,7 +1519,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.providers.lookups[-1][2]['query'],'701 702')
 
     async def test_recent_context_exhaustion_completes_without_a_manual_lookup(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         from persona_runtime.workbench_timeline import page
 
         self.providers.lookup_target_version=lookup_target.RECENT_CONTEXT_VERSION
@@ -1536,7 +1544,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_plain_desktop_send_starts_and_extends_a_public_topic_when_the_model_decides_to_retrieve(self):
         from persona_runtime.ingress import IngressService
-        from persona_runtime import local_knowledge, lookup_target
+        from persona_runtime.retrieval import local_knowledge, lookup_target
         from persona_runtime.config import atomic_json
 
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
@@ -1628,7 +1636,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.resolve.await_count,3)
 
     async def test_existing_context_grant_does_not_authorize_a_new_public_question(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         from persona_runtime.config import atomic_json
 
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
@@ -1659,7 +1667,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.providers.lookups)
 
     async def test_local_only_scope_applies_to_the_whole_desktop_batch(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         from persona_runtime.config import atomic_json
         from persona_runtime.ingress import IngressService
 
@@ -1694,7 +1702,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.providers.lookups)
 
     async def test_plain_web_link_respects_the_automatic_public_lookup_grant(self):
-        from persona_runtime import lookup_target
+        from persona_runtime.retrieval import lookup_target
         from persona_runtime.config import atomic_json
 
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
@@ -1719,7 +1727,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_reviewed_notice_receives_bounded_current_context_before_dispatch(self):
         from persona_runtime.profile import snapshot
-        from persona_runtime.search_notice_context import SITUATION, valid_packet
+        from persona_runtime.retrieval.search_notice_context import SITUATION, valid_packet
         from persona_runtime.archive import fingerprint
 
         self.providers.phase_scoped_search=True

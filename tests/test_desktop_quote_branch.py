@@ -3,9 +3,9 @@ from unittest.mock import patch
 
 from persona_runtime import desktop_messages, quote_context
 from persona_runtime.context_m4 import collect_context_materials
-from persona_runtime.import_history import page as history_page
+from persona_runtime.imports.import_history import page as history_page
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
-from persona_runtime.references import prepare, ReferenceError
+from persona_runtime.retrieval.references import prepare, ReferenceError
 from persona_runtime.sessions import SessionService
 from persona_runtime.workbench_import import WorkbenchData
 from tests import test_desktop_recovery as fixture, test_workbench_continuity as workbench
@@ -47,7 +47,7 @@ class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
             for key, start, end in [('before', 10, 30), ('after', 31, 51), ('latest', 80, 90)]:
                 self.assertEqual([r['id'] for r in window[key]], [f'event-{80000+n}' for n in range(start, end)])
             with patch('persona_runtime.context_memory.rank_memories', side_effect=AssertionError), \
-                    patch('persona_runtime.recall_runtime.selection', side_effect=AssertionError):
+                    patch('persona_runtime.memory.recall_runtime.selection', side_effect=AssertionError):
                 material = collect_context_materials(self.chat, db, turn)
             self.assertEqual(material['history'], [])
             self.assertEqual(material['reference_manifest'], quote_context.manifest(window))

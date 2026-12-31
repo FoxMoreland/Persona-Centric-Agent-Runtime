@@ -14,13 +14,13 @@ import sqlite3
 from persona_runtime.archive import fingerprint
 from persona_runtime.chat import ModelError
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.dialogue_generation import GenerationHTTPClient
 from persona_runtime.instance import InstanceLock
-from persona_runtime.knowledge_routing import binding as provider_binding, configured_model
-from persona_runtime.knowledge_web_decision import execute, usage
+from persona_runtime.retrieval.knowledge_routing import binding as provider_binding, configured_model
+from persona_runtime.retrieval.web.knowledge_web_decision import execute, usage
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
 from persona_runtime.reply_batch import ReplySchemaError, validate_reply

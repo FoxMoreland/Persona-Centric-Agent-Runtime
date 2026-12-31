@@ -1,10 +1,10 @@
 """仅从角色口吻资料与完整主稿装配请求；不读取业务上下文。"""
 import json
 
-from persona_runtime.expression_protocol import (
+from persona_runtime.learning.expression_protocol import (
     ExpressionPayloadError,bubble_plan,map_sentences,protected_in_expression,_unique_object,
 )
-from persona_runtime.expression_sources import protected
+from persona_runtime.learning.expression_sources import protected
 
 PROFILE='expression-persona-draft-v1'
 VOICE_LIMIT=1200

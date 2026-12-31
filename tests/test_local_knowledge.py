@@ -5,7 +5,7 @@ import sqlite3
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import local_knowledge as library, private_lookup
+from persona_runtime.retrieval import local_knowledge as library, private_lookup
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.private_reply_output import SEMANTIC_REVIEW_VERSION
 from tests import test_private_reply_stage3 as fixture
@@ -275,7 +275,7 @@ class LocalKnowledge(unittest.IsolatedAsyncioTestCase):
         tid=await self.submit('测试甲属性乙')
         self.assertIn('903',self.show(tid,'main'))
         self.assertEqual(len(self.providers.lookups),1)
-        from persona_runtime.knowledge_service import KnowledgeService
+        from persona_runtime.retrieval.knowledge_service import KnowledgeService
         private_lookup.edit_source(KnowledgeService(self.store),self.pid,source['id'],'withdrawn',0,'pkg2-withdraw',None)
         self.assertNotEqual(self.find('测试甲属性乙')[0],'hit')
 
@@ -291,7 +291,7 @@ class LocalKnowledge(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.providers.lookups),1)
 
     def test_legacy_source_is_checked_again_on_use(self):
-        from persona_runtime.knowledge_store import key
+        from persona_runtime.retrieval.knowledge_store import key
         page,doc,batch,claim='page-1','doc-1','batch-1','claim-1'
         body='701 903'
         from time import time

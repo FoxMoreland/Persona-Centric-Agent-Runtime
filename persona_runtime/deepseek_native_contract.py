@@ -156,7 +156,7 @@ Neither failed nor unknown requests are reissued through a fallback chain.
         return {'tool': 'search', 'input': {'query': public_query.strip()[:128]},
             'new_action': True, 'replay': False}
     if intent == 'explicit_link' and isinstance(url, str):
-        from .knowledge_general import public_url
+        from persona_runtime.retrieval.knowledge_general import public_url
         return {'tool': 'fetch', 'input': {'url': public_url(url)},
             'new_action': True, 'replay': False}
     return None

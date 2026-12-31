@@ -6,8 +6,8 @@ from contextvars import ContextVar
 from .archive import fingerprint, read_exact, turn_scope
 from .config import ConfigStore
 from .context_builders import memory_usable, portable_memory_sessions
-from .import_history import chronological, history_allowed
-from .knowledge_routing import configured_model
+from persona_runtime.imports.import_history import chronological, history_allowed
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from .models import RuntimeErrorBase
 from .session_privacy import current, destination, recipients
 from .transcript import intake_boundary, message_position, read_messages
@@ -46,7 +46,7 @@ def full_revision(store, db, pid, sid, model, role):
 
 
 def memory_in_session(db, mid, pid, sid):
-    from .import_memory_scope import memory_source_ids
+    from persona_runtime.imports.import_memory_scope import memory_source_ids
     ids = memory_source_ids(db,mid)
     return bool(ids) and all(db.execute("""SELECT 1 FROM temp.chat_history_events WHERE id=? AND persona_id=? AND session_id=?""",
                                         (event,pid,sid)).fetchone() for event in ids)
@@ -137,7 +137,7 @@ def _confirmed(db,tid,event):
 
 def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, window=None):
     from .chat import terms
-    from .references import prepare, ReferenceError
+    from persona_runtime.retrieval.references import prepare, ReferenceError
     from .profile import model_persona_data, source_blocked
     from . import desktop_messages, quote_context
     pid,sid = turn['persona_id'],turn['session_id']
@@ -262,7 +262,7 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, wi
             memory_ids.append(mid)
             if mid in pinned:
                 quoted_memory_ids.append(mid)
-        from .import_history import META
+        from persona_runtime.imports.import_history import META
         from .scene_policy import read as read_state
         if window:
             ids=history
@@ -285,7 +285,7 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, wi
             if not recent_ids:
                 recent_ids = writer_history[-10:]
     from .character_context import select_context, unset_fact
-    from .import_card_publish import uses_sparse_card
+    from persona_runtime.imports.import_card_publish import uses_sparse_card
     chosen=select_context(json.loads(turn['character_snapshot']), ' '.join(row['text'] for row in current_rows),
                           example_limit=0)
     character=[]

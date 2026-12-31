@@ -6,7 +6,7 @@ import unittest
 
 from experiments.corpus_reply_study import save_once
 from experiments.en3_holdout_blind import assemble_review, export, freeze, KEY
-from persona_runtime.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_files import CorpusError, digest
 
 
 class HoldoutBlind(unittest.TestCase):

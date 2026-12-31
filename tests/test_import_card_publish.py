@@ -12,9 +12,9 @@ from persona_runtime.models import identifier
 from persona_runtime.service import RuntimeService
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.import_card_publish import CardPublisher
-from persona_runtime.import_library import ImportLibrary, require
-from persona_runtime.import_style import REVOKED
+from persona_runtime.imports.import_card_publish import CardPublisher
+from persona_runtime.imports.import_library import ImportLibrary, require
+from persona_runtime.imports.import_style import REVOKED
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.prompt_assembly import PromptBlock, assemble
 from persona_runtime.scene_voice import SCENES, decision, jev_request, project
@@ -81,13 +81,13 @@ class CardPublicationTests(unittest.IsolatedAsyncioTestCase):
             return context_policy.current(db,pid,"desktop",self.store).get(scene_policy.KEY)
 
     def test_two_cards_with_history_only_for_counterparty(self):
-        from persona_runtime.import_history_service import HistoryService
-        from persona_runtime.import_history import page
+        from persona_runtime.imports.import_history_service import HistoryService
+        from persona_runtime.imports.import_history import page
         workflow=HistoryService(self.store,self.library,self.publisher)
         creation={"roles":["A","B"],"card_revision":3,"plan_id":self.plan,"enable_scene":False}
         preview=workflow.preview(self.document,2,"A",{"X":"A","Y":"B"},creation=creation)
         from unittest.mock import patch
-        with patch("persona_runtime.import_history_service.restore",side_effect=RuntimeError("101")):
+        with patch("persona_runtime.imports.import_history_service.restore",side_effect=RuntimeError("101")):
             with self.assertRaises(RuntimeError):
                 workflow.commit(preview,"110",True,creation)
         with self.store.connection() as db:

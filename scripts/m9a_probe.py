@@ -26,7 +26,7 @@ from persona_runtime.app_processes import AppProcesses
 from persona_runtime.character_embedding import safe_path
 from persona_runtime.config import atomic_json
 from persona_runtime.instance import ProcessIdentityHandle
-from persona_runtime.knowledge_package import DATA_REVISION, PROGRAM, PackageInstaller, file_digest, utc_now
+from persona_runtime.retrieval.knowledge_package import DATA_REVISION, PROGRAM, PackageInstaller, file_digest, utc_now
 from persona_runtime.lifecycle import listener
 from persona_runtime.paths import RuntimePaths
 
@@ -52,8 +52,8 @@ def memory_counters(handle):
 
 
 def adapter_probe(paths, package, fixtures, evidence, manifest):
-    from persona_runtime.knowledge_lexical import ChineseLexicalIndex
-    from persona_runtime.knowledge_retrieval import KnowledgeRetriever
+    from persona_runtime.retrieval.knowledge_lexical import ChineseLexicalIndex
+    from persona_runtime.retrieval.knowledge_retrieval import KnowledgeRetriever
     parent_initial = memory_counters(wintypes.HANDLE(-1)).rss
     index = ChineseLexicalIndex(paths).prepare(package)
     backend = KnowledgeRetriever(paths, package, index)

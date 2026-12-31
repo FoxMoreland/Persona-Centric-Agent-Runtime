@@ -12,9 +12,9 @@ from persona_runtime.character import CharacterService
 from persona_runtime.chat import ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.continuous_decision_use import current
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.deepseek_reply_decision import BASE
 from persona_runtime.dialogue_generation import GenerationHTTPClient
 from persona_runtime.dialogue_receipt import parse_receipt

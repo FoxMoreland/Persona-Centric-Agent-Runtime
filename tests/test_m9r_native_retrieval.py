@@ -89,7 +89,7 @@ class Integration(unittest.IsolatedAsyncioTestCase):
             self.assertIsNotNone(packet)
 
     async def test_explicit_composer_search_is_a_scoped_input_to_router(self):
-        from persona_runtime.knowledge_native import public_task
+        from persona_runtime.retrieval.web.knowledge_native import public_task
         self.enable()
         turn=await self.ask('810 811',public={'question':'811','request_search':True})
         self.assertEqual(turn['status'],'completed')

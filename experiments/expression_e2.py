@@ -7,9 +7,9 @@ from pathlib import Path
 
 from persona_runtime.archive import scope
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.expression_assets import ExpressionAssets, ExpressionAssetError
-from persona_runtime.expression_candidates import ExpressionCandidates
-from persona_runtime.expression_learning import ExpressionLearning
+from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
+from persona_runtime.learning.expression_candidates import ExpressionCandidates
+from persona_runtime.learning.expression_learning import ExpressionLearning
 from persona_runtime.models import PersonaSpec, generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_policy import require_generation_provider

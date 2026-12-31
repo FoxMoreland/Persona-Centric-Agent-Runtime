@@ -2,10 +2,10 @@
 import json
 import unittest
 
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_library import encode
-from persona_runtime.import_markdown import assign, learning_view, parse, partition_rows
-from persona_runtime.import_plan import build_plan, parse_source, source_span, wire_records
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_library import encode
+from persona_runtime.imports.import_markdown import assign, learning_view, parse, partition_rows
+from persona_runtime.imports.import_plan import build_plan, parse_source, source_span, wire_records
 
 
 class ImportPlanCases(unittest.TestCase):
@@ -22,8 +22,8 @@ class ImportPlanCases(unittest.TestCase):
     def test_invalid_source_time_keeps_speech_and_recalculates_old_preview_bounds(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from persona_runtime.import_history import source_detail
-        from persona_runtime.import_library import ImportLibrary
+        from persona_runtime.imports.import_history import source_detail
+        from persona_runtime.imports.import_library import ImportLibrary
         from persona_runtime.paths import RuntimePaths
 
         raw = b"## X [2026-02-28T10:00+08:00]\n101\n## Y [2026-02-31 10:01]\n201\n## X\n102"

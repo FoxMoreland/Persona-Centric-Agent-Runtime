@@ -37,7 +37,7 @@ from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.storage import Store
 from persona_runtime.turn_input import load_turn_input
-from persona_runtime.references import prepare as references
+from persona_runtime.retrieval.references import prepare as references
 from tests.expression_selection_fixture import fixture
 from tests.m71_fixtures import seed_turn
 

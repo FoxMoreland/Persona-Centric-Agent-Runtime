@@ -149,8 +149,8 @@ class CommunityWorld(unittest.IsolatedAsyncioTestCase):
             self.pair.propose("select", self.data)
 
     async def test_transcribed_message_keeps_unknown_time_in_game_history(self):
-        from persona_runtime.companion_export import transcribe
-        from persona_runtime.companion_history import Plan, commit
+        from persona_runtime.imports.companion_export import transcribe
+        from persona_runtime.imports.companion_history import Plan, commit
 
         self.connect()
         link = self.host.world

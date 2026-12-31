@@ -10,9 +10,9 @@ from pathlib import Path
 import socket
 import time
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
-from persona_runtime.expression_candidates import cosine
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.expression_candidates import cosine
 from .corpus_reply_study import read_private, save_once
 from .corpus_scene_selection import (encode_texts, load_materials, quantile_nearest,
                                     select_background, validate_cache)
@@ -142,8 +142,8 @@ def select_responses(assets, calibration, scores, situation_vectors, wrapper, *,
 
 
 def run_local(study_root, root, provider):
-    from persona_runtime.corpus_dataset import DatasetCorpusStore
-    from persona_runtime.corpus_learning import CorpusLearning
+    from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+    from persona_runtime.learning.corpus_learning import CorpusLearning
     root, study_root = outside_repository(root), outside_repository(study_root)
     protocol = read_private(root / 'protocol.private.json')
     prior_root = study_root / 'selection-repair-v1'

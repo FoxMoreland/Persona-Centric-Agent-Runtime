@@ -212,7 +212,7 @@ class SearchNoticeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(first['search_notice']['text'],json.dumps(self.main.calls[-1],ensure_ascii=False))
 
     def test_link_and_ordinary_inputs_use_deep_search_for_new_tasks_only(self):
-        from persona_runtime.knowledge_native import request_model,RETRIEVAL_PROFILE
+        from persona_runtime.retrieval.web.knowledge_native import request_model,RETRIEVAL_PROFILE
         from persona_runtime.provider_compat import build_request
         model={'base_url':'https://api.deepseek.com/v1','name':'deepseek-flash','max_tokens':2048}
         inputs={'public_task':{'question':'读取公开页面','intent':'read_link','url':'https://example.org/','depth':'ordinary'},'retrieval_profile':RETRIEVAL_PROFILE}

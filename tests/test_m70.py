@@ -8,9 +8,9 @@ from tests import test_m61 as m61
 from persona_runtime.archive import ArchiveService, scope, resolve, target_spec
 from persona_runtime.delivery import DeliveryService
 from persona_runtime.models import identifier, RuntimeErrorBase, generic_persona
-from persona_runtime.memory_policy import exclude_sources
+from persona_runtime.memory.memory_policy import exclude_sources
 from persona_runtime.sdk_reference_guard import install
-from persona_runtime.submissions import SubmissionJournal
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 from aiohttp.test_utils import TestServer
 from aiohttp import ClientSession
 from persona_runtime.server import create_app

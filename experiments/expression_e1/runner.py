@@ -57,7 +57,7 @@ def prepare(root, materials_root, upstream, *, repo=REPO):
     fixtures = load(frozen / 'public_fixtures.json')
     cfg = load(frozen / 'call_plan.json')
     source_names = sorted(p.relative_to(repo).as_posix() for p in (repo / 'experiments/expression_e1').glob('*.py') if p.name != 'review.py')
-    source_names += ['persona_runtime/expression_contract.py', 'scripts/pcar_expression_preflight.py',
+    source_names += ['persona_runtime/learning/expression_contract.py', 'scripts/pcar_expression_preflight.py',
                      'experiments/expression_e0/call_plan.json', 'experiments/expression_e0/materials_manifest.json',
                      'experiments/expression_e0/public_fixtures.json', 'docs/expression/E0-core-baseline.json',
                      'docs/licenses/MaiBot-GPL-3.0.txt']

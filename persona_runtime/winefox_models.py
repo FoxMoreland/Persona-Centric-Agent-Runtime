@@ -137,7 +137,7 @@ def proxy_target():
 
 
 def session_pins(config, cfg, *, desktop_only=False, community=False):
-    from .knowledge_routing import configured_model
+    from persona_runtime.retrieval.knowledge_routing import configured_model
     from .session_privacy import destination
 
     main = cfg["model"]
@@ -184,7 +184,7 @@ class Transport:
     community = False
 
     def __init__(self, config, texts, *, desktop_only=False,community=False):
-        from .knowledge_routing import configured_model
+        from persona_runtime.retrieval.knowledge_routing import configured_model
         from .scene_jev import JevTransport
 
         self.config = config

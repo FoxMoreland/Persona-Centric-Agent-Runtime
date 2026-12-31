@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from .archive import encoded, fingerprint, scope
 from .config import atomic_json
-from .knowledge_routing import configured_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from .models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from .security import protect, unprotect
 from .sessions import owned
@@ -163,7 +163,7 @@ def status(store, config, persona_id, session_id):
         if main_reply.settings(cfg)['active'] in main_reply.WRITERS:
             result['main_reply_writer']=writer_consent(db,config,cfg,persona_id,session_id)
         if public['available']:
-            from .single_retrieval import HISTORY_TURNS
+            from persona_runtime.retrieval.single_retrieval import HISTORY_TURNS
             result['retrieval_history_turns']=HISTORY_TURNS
         return result
 

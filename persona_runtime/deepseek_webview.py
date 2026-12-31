@@ -5,7 +5,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 import webbrowser
 
-from .deepseek_intake import DeepSeekInbox
+from persona_runtime.imports.deepseek_intake import DeepSeekInbox
 from .models import RuntimeErrorBase
 from .network_proxy import configured_proxy
 
@@ -276,7 +276,7 @@ class ExportBrowser:
         from uuid import uuid4
         from .config import ConfigStore
         from .desktop_activation import DesktopActivation
-        from .deepseek_intake import MAX_ARCHIVE_BYTES
+        from persona_runtime.imports.deepseek_intake import MAX_ARCHIVE_BYTES
 
         operation = args.DownloadOperation
         filename = Path(str(args.ResultFilePath)).suffix.lower()
@@ -314,7 +314,7 @@ class ExportBrowser:
         operation.StateChanged += changed
 
     def _received(self, target):
-        from .deepseek_export import inspect
+        from persona_runtime.imports.deepseek_export import inspect
         try:
             inspect(target)
             self.inbox.enqueue(target, owned=True)

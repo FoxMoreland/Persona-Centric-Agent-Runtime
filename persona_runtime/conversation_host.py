@@ -11,7 +11,7 @@ from .owner_timeline import read_pair
 def document():
     root = Path(__file__).with_name("workbench_web")
     page = (root / "conversation.html").read_text(encoding="utf8")
-    from .companion_intake import panel
+    from persona_runtime.imports.companion_intake import panel
     page = page.replace("<!-- companion -->", (root / "companion_panel.html").read_text(encoding="utf8"))
     return page.replace("<!-- intake -->", panel())
 

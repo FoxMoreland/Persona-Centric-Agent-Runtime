@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from experiments.body_repair_review import export_review, freeze_sides
 from experiments.corpus_reply_study import read_private, save_once
-from persona_runtime.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_files import CorpusError, digest
 
 
 class RepairReviewTests(unittest.TestCase):

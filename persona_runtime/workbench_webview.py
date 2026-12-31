@@ -119,7 +119,7 @@ class DesktopControls(WorkbenchData):
 
     def start_deepseek_export(self, choose_folder=False):
         import webbrowser
-        from .deepseek_download import DeepSeekDownloadWatch, windows_downloads
+        from persona_runtime.imports.deepseek_download import DeepSeekDownloadWatch, windows_downloads
         from .deepseek_webview import SITE
         from webview import FileDialog
 

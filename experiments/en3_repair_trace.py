@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.dialogue_receipt import parse_receipt
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once

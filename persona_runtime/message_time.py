@@ -15,7 +15,7 @@ def enabled(turn):
 
 
 def stamp(value, source, receipt_id=None, raw=None):
-    from .import_markdown import valid_message_date
+    from persona_runtime.imports.import_markdown import valid_message_date
     if not isinstance(value, str) or not valid_message_date(value):
         return None
     if datetime.fromisoformat(value).tzinfo is None:

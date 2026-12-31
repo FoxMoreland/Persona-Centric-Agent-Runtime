@@ -5,7 +5,7 @@ from unittest.mock import patch
 from persona_runtime import call_limits
 from persona_runtime.config import atomic_json
 from persona_runtime.models import identifier
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.quotas import QuotaService,FIELDS
 from tests import test_desktop_recovery as desktop
 from tests import test_m9r_native_retrieval as native, test_m8d as memory
@@ -184,7 +184,7 @@ class Scheduling(unittest.IsolatedAsyncioTestCase):
         self.org.foreground_only=False
         with patch.object(self.org.knowledge,'tick',side_effect=RuntimeError()), \
                 patch.object(self.org.automatic,'tick',side_effect=RuntimeError()), \
-                patch('persona_runtime.recall_runtime.RecallRuntime.maintain',side_effect=RuntimeError()), \
+                patch('persona_runtime.memory.recall_runtime.RecallRuntime.maintain',side_effect=RuntimeError()), \
                 patch('logging.Logger.warning',side_effect=OSError()):
             self.worker=asyncio.create_task(self.org.worker())
             turn=await self.ask()
@@ -212,7 +212,7 @@ class Scheduling(unittest.IsolatedAsyncioTestCase):
             self.org.foreground_only=True
             self.worker=asyncio.create_task(self.org.worker())
             chat=asyncio.create_task(self.ask())
-            from persona_runtime.knowledge_wait import required_tasks
+            from persona_runtime.retrieval.web.knowledge_wait import required_tasks
             def waiting():
                 with self.store.connection() as db:return required_tasks(db)
             await until(waiting)

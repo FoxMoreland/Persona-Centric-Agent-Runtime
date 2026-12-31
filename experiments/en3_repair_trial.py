@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import encoded, fingerprint, outside_repository
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.dialogue_generation import GenerationHTTPClient
-from persona_runtime.expression_corpus_sources import approval_fields, register_bundle, scope_record
+from persona_runtime.learning.expression_corpus_sources import approval_fields, register_bundle, scope_record
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths

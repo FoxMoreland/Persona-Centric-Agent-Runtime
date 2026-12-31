@@ -86,7 +86,7 @@ def capture(case, builder=build_context):
             append_version(db, pid, 'relationship', {'description': '人工关系说明'}, source_ids=['h0-e1'])
             append_version(db, pid, 'state', {'text': '人工临时状态', 'expires_at': '2000-01-01T00:00:00+00:00' if case.get('expired') else '2099-01-01T00:00:00+00:00'})
             if case.get('reference'):
-                from persona_runtime.references import capture as bind
+                from persona_runtime.retrieval.references import capture as bind
                 bind(db, 'current-e1', scope(pid, channel, bot, peer), {'kind': 'event', 'id': 'h0-e1'})
             if case.get('blocked'):
                 insert(db, 'source_exclusions', dict(event_id='h0-e1', persona_id=pid, user_id=LOCAL_USER_ID, reason='artificial withdrawal', created_at=DAY))

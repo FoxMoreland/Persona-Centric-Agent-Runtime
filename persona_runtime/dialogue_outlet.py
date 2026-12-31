@@ -4,8 +4,8 @@ import json
 
 from .archive import fingerprint
 from .dialogue_generation import DialogueGeneration
-from .expression_contract import text_hash
-from .expression_utterance_publication import SpeechPublication
+from persona_runtime.learning.expression_contract import text_hash
+from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from .models import RuntimeErrorBase, timestamp
 from .progress import record
 
@@ -155,7 +155,7 @@ class DirectReplies:
             if existing:return
         # execute consults the immutable stage before allowing an unsent request.
         value=await self.notice_result(unit_id,model)
-        from .organization_output import receipt
+        from persona_runtime.memory.organization_output import receipt
         from .generation_retry import safe_diagnostics
         audit=receipt(value[0])
         audit.update(status='received',provider=safe_diagnostics(value.diagnostics))

@@ -11,7 +11,7 @@ import unittest
 
 from experiments.expression_persona_draft import protocol as p,study
 from experiments.expression_persona_draft.review import report
-from persona_runtime.expression_transport import ExpressionCallFailure
+from persona_runtime.learning.expression_transport import ExpressionCallFailure
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request
 

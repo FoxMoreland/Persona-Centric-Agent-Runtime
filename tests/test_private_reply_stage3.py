@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from persona_runtime import private_lookup
+from persona_runtime.retrieval import private_lookup
 from persona_runtime.models import RuntimeErrorBase,identifier
 from persona_runtime.ingress import IngressService
 from tests import test_private_reply_stage2 as ordinary
@@ -214,7 +214,7 @@ class ResearchTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(RuntimeErrorBase):private_lookup.details(self.store,self.pid,self.sid,next_turn,'long')
 
     async def test_retracted_evidence_blocks_pending_main_and_private_cache_is_scoped(self):
-        from persona_runtime.knowledge_service import KnowledgeService
+        from persona_runtime.retrieval.knowledge_service import KnowledgeService
         self.consent(True)
         tid=await self.submit('13800000000')
         self.show(tid,'search_notice');await self.continue_turn(tid)
@@ -230,7 +230,7 @@ class ResearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.chat.get(tid)['reply_event_id'])
 
     async def test_corrected_source_invalidates_old_detail_and_next_turn_uses_new_version(self):
-        from persona_runtime.knowledge_service import KnowledgeService
+        from persona_runtime.retrieval.knowledge_service import KnowledgeService
         self.consent(True)
         tid=await self.submit('13800000000')
         self.show(tid,'search_notice');await self.continue_turn(tid);self.show(tid,'main')

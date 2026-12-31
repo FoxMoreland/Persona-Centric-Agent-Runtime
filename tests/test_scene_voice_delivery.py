@@ -279,7 +279,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('ID-CARD-',wire)
         self.assertIn(self.cards['daily'],self.main.calls[0][0]['content'])
         self.assertNotIn(preview['text'],self.main.calls[0][0]['content'])
-        from persona_runtime.knowledge_translation import SEARCH_NOTICE
+        from persona_runtime.retrieval.web.knowledge_translation import SEARCH_NOTICE
         self.assertNotIn(SEARCH_NOTICE,self.main.calls[0][0]['content'])
         self.assertEqual(self.main.calls[0][-1]['content'],'ID-USER ID-PUBLIC')
         with self.store.connection() as db:
@@ -318,7 +318,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(RuntimeErrorBase):retrieved_notes(self.store,self.pid,sid,tid)
 
     async def test_imported_history_reaches_jev_preface_and_main_only(self):
-        from persona_runtime.import_personas import PersonaImports
+        from persona_runtime.imports.import_personas import PersonaImports
         imports = PersonaImports(self.store,self.cfg)
         d = imports.library.add(b"## 1\n88101\n## 1\n88102\n## 2 [2018-12-12 09:45]\n88201\n## 2 [2018-12-12T10:30:00+02:00]\n88202\n> 88909\n")
         preview = imports.history.preview(d["id"],d["revision"],"A",d["mapping"],persona_id=self.pid)

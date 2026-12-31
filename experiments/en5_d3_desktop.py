@@ -9,12 +9,12 @@ from persona_runtime.archive import fingerprint, read_exact, turn_scope
 from persona_runtime.chat import ChatEngine
 from persona_runtime.deepseek_reply_decision import parse_receipt as parse_tool_receipt
 from persona_runtime.dialogue_receipt import parse_receipt
-from persona_runtime.expression_runtime import enabled as expression_enabled
+from persona_runtime.learning.expression_runtime import enabled as expression_enabled
 from persona_runtime.generation_retry import audited_complete
 from persona_runtime.instance import InstanceLock
 from persona_runtime.profile import snapshot
 from persona_runtime.prompt_assembly import fit_manifest
-from persona_runtime.references import prepare as references
+from persona_runtime.retrieval.references import prepare as references
 from persona_runtime.server import create_app
 from persona_runtime.turn_input import load_turn_input, render_input
 from .en5_decision_contract import DecisionWindow, flash_base, flash_wire, persona_projection, pro_wire, require, target_list

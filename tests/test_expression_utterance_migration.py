@@ -22,8 +22,8 @@ class Migration(unittest.IsolatedAsyncioTestCase):
 
     @unittest.skipUnless(os.environ.get('PCAR_RC6_SOURCE'),'provide preserved rc6 source for actual old-program check')
     async def test_old31_writes_new_business_then_upgrade32_preserves_receipts_and_original(self):
-        from persona_runtime.expression_persona_draft import PROFILE
-        from persona_runtime.recall_rollback import prepare_snapshot
+        from persona_runtime.learning.expression_persona_draft import PROFILE
+        from persona_runtime.memory.recall_rollback import prepare_snapshot
         self.runtime.configure(self.pid,{'protocol':PROFILE},self.runtime.policy(self.pid)['revision'],identifier())
         self.gate.raw_override=json.dumps({'body':self.gate.body,'segments':self.gate.parts},ensure_ascii=False)
         turn=await self.submit();self.all_visible(turn)

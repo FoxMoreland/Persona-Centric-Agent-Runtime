@@ -14,9 +14,9 @@ import sqlite3
 import time
 from uuid import uuid4
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import encoded, fingerprint, outside_repository
-from persona_runtime.corpus_learning_transport import CorpusLearningHTTPClient
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
+from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
 from persona_runtime.provider_compat import build_request, usage_fields
 from .corpus_reply_study import read_private, save_once
 
@@ -593,8 +593,8 @@ def main(argv=None):
     parser.add_argument('--asset-acceptance', type=Path)
     parser.add_argument('--source-home', type=Path)
     args = parser.parse_args(argv)
-    from persona_runtime.corpus_dataset import DatasetCorpusStore
-    from persona_runtime.corpus_learning import CorpusLearning
+    from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+    from persona_runtime.learning.corpus_learning import CorpusLearning
     if args.action == 'prepare':
         if not all((args.approval, args.corpus, args.learning, args.asset_package, args.asset_acceptance, args.source_home)):
             parser.error('all_explicit_source_paths_required')

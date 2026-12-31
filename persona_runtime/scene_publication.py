@@ -1,10 +1,11 @@
 """Use the existing utterance outlet for native scene replies and confirmed history."""
 import json
 
-from . import scene_policy, import_style
+from persona_runtime import scene_policy
+from persona_runtime.imports import import_style
 from .archive import fingerprint
-from .expression_contract import text_hash
-from .expression_utterance_publication import SpeechPublication
+from persona_runtime.learning.expression_contract import text_hash
+from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from .models import RuntimeErrorBase, timestamp
 from .presentation import batch_view
 from .progress import record
@@ -116,7 +117,7 @@ class ScenePublication:
         else:
             selected = self.engine.scene.selected(db,turn)
             require(selected and context['details']['scene_voice']['card_sha256']==fingerprint(selected[1]),'source_changed')
-            from .knowledge_handoff import VERSION as HANDOFF
+            from persona_runtime.retrieval.knowledge_handoff import VERSION as HANDOFF
             translation=(context['details'].get('knowledge') or {}).get('translation') or {}
             body = batch_view(speech(source['raw_text'],selected[0],
                                      post_search_answer=translation.get('handoff_version')==HANDOFF))[0]
@@ -139,7 +140,7 @@ class ScenePublication:
             self.issue(db,turn,source)
 
     def validate(self, db, turn, unit):
-        from .expression_sources import validate
+        from persona_runtime.learning.expression_sources import validate
         context = json.loads(unit['context_json'])
         require(native_policy(turn)==json.loads(unit['policy_json']),'source_changed')
         if import_style.frozen(turn):

@@ -14,8 +14,8 @@ from .logging_safe import setup
 from .models import PersonaSpec, RuntimeErrorBase, generic_persona, identifier
 from .paths import RuntimePaths
 from .storage import SCHEMA_VERSION, Store
-from .submissions import SubmissionJournal
-from .organization import OrganizationEngine
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
+from persona_runtime.memory.organization import OrganizationEngine
 from .profile import ProfileService
 from .character import CharacterService
 from .ingress import IngressService
@@ -59,7 +59,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     if not pending_migration:organization.recover()
     from .sessions import SessionService
     from .topics import TopicService
-    from .session_organization import SessionOrganization
+    from persona_runtime.memory.session_organization import SessionOrganization
     sessions=SessionService(store)
     if not pending_migration:sessions.restart_observation()
     topics=TopicService(store);session_organization=SessionOrganization(organization)
@@ -68,8 +68,8 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     dispositions=DispositionService(store,ingress)
     compiler=DispositionCompiler(dispositions,config,engine.client)
     if not pending_migration:compiler.recover()
-    from .import_personas import PersonaImports
-    from .import_card_fields import ordinary_preview
+    from persona_runtime.imports.import_personas import PersonaImports
+    from persona_runtime.imports.import_card_fields import ordinary_preview
     imports=PersonaImports(store,config)
     profiles=ProfileService(store)
     characters=CharacterService(store)
@@ -79,7 +79,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     archive_search=ArchiveSearchService(store)
     from .transcript import TranscriptService
     transcript=TranscriptService(store)
-    from .memory_recall import MemoryRecall
+    from persona_runtime.memory.memory_recall import MemoryRecall
     memory_recall=MemoryRecall(store)
     admin, bridge = config.token(), config.token("bridge")
 
@@ -264,7 +264,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
                 wait=read(conn,'desktop.network.'+row['id'])
                 offline=bool(wait and row['status']=='queued' and row['channel']=='desktop'
                              and wait['revision']==row['execution_revision'] and row['error_code'] in ('desktop_network_wait','desktop_storage_wait'))
-            from .knowledge_wait import is_waiting
+            from persona_runtime.retrieval.web.knowledge_wait import is_waiting
             if not private and not offline and companion_read(accepted) is None and not is_waiting(store, accepted):
                 raise RuntimeErrorBase("queue_cancellation_disabled")
         return web.json_response(await engine.cancel(request.match_info["id"]))
@@ -321,7 +321,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             raise web.HTTPForbidden()
         bridge_persona(request)
         from .qq_native_reply import QQNativeDelivery
-        from .expression_utterance_publication import SpeechPublication
+        from persona_runtime.learning.expression_utterance_publication import SpeechPublication
         queue = QQNativeDelivery(store,config,SpeechPublication(engine.expression.outlet))
         value = await body(request)
         operation = request.match_info['operation']
@@ -413,7 +413,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         if action in ('character.pack.sessions', 'character.pack.preview_export', 'character.pack.export',
                       'character.pack.preview_import', 'character.pack.import'):
             from .character_pack import CharacterPacks
-            from .organization import local_maintenance
+            from persona_runtime.memory.organization import local_maintenance
             packs = CharacterPacks(store)
             if action in ('character.pack.preview_export', 'character.pack.export'):
                 if (action == 'character.pack.export') != (args.get('expected') is not None):
@@ -479,7 +479,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             from .workbench_timeline import retrieved_notes
             return web.json_response(await asyncio.to_thread(retrieved_notes,store,**args))
         if action == "desktop.lookup.detail":
-            from .private_lookup import details
+            from persona_runtime.retrieval.private_lookup import details
             return web.json_response(await asyncio.to_thread(details,store,**args))
         if action == "desktop.stage.retry":
             from .desktop_turn_retry import retry
@@ -488,7 +488,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
                 ingress.schedule_committed()
             return web.json_response(applied)
         if action == "desktop.lookup.confirm":
-            from .private_lookup import confirm
+            from persona_runtime.retrieval.private_lookup import confirm
             applied=confirm(store,**args)
             ingress.schedule_committed()
             return web.json_response(applied)
@@ -508,7 +508,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         if action.startswith('persona.import.'):
             name=action.removeprefix('persona.import.')
             if name == "prompt_status":
-                from .import_prompts import prompt_bundle_status
+                from persona_runtime.imports.import_prompts import prompt_bundle_status
                 return web.json_response(await asyncio.to_thread(prompt_bundle_status, imports.library))
             local={'list':imports.library.list,'status':imports.library.status,'evidence':imports.library.evidence,
                    'prepare':imports.library.prepare,'edit':imports.library.edit,'create':imports.create,
@@ -522,7 +522,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
                    'plan_archive':imports.profiles.archive,'review':imports.profiles.review,'review_all':imports.profiles.review_all,
                    'style':imports.info,'update':imports.update,'feedback':imports.feedback}
             if name=='history':
-                from .import_history import page
+                from persona_runtime.imports.import_history import page
                 return web.json_response(await asyncio.to_thread(page,store,**args))
             if name=='replay':return web.json_response(imports.analyze(**args,confirmed=True,cached_only=True))
             if name=='card_compose':
@@ -556,8 +556,8 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
                 'knowledge.source.list':knowledge.sources,
                 'knowledge.source.update':knowledge.update_sources,
                 'knowledge.invalidation.update':knowledge.invalidate}
-            from .knowledge_admin import overview, rollback
-            from .knowledge_transfer import restore
+            from persona_runtime.retrieval.knowledge_admin import overview, rollback
+            from persona_runtime.retrieval.knowledge_transfer import restore
             handlers.update({'knowledge.manage.show': lambda persona_id: overview(knowledge, persona_id),
                 'knowledge.package.rollback': lambda expected_revision, operation_id: rollback(knowledge, expected_revision, operation_id),
                 'knowledge.restore.submit': lambda name, expected_revision, operation_id: restore(knowledge, name, expected_revision, operation_id),
@@ -565,7 +565,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             handlers.update({'knowledge.processing.policy.current':organization.processing.policy,
                 'knowledge.processing.policy.update':organization.processing.update_policy,
                 'knowledge.processing.show':organization.processing.show,'knowledge.general.update':organization.processing.enable_for_persona})
-            from .answer_knowledge import manage
+            from persona_runtime.retrieval.answer_knowledge import manage
             handlers.update({'knowledge.filing.status':lambda:manage(store),
                              'knowledge.filing.run_now':lambda:manage(store,manual=True),
                              'knowledge.filing.update':lambda enabled,expected_revision:manage(store,enabled,expected_revision)})
@@ -593,12 +593,12 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             if action == 'knowledge.search':args.setdefault('timeout', 0)
             return web.json_response(await asyncio.to_thread(handlers[action],**args))
         if action.startswith('evaluation.'):
-            from .evaluation import EvaluationStore
+            from persona_runtime.learning.evaluation.evaluation import EvaluationStore
             evaluation=EvaluationStore(paths)
             handlers={'evaluation.status':evaluation.status,'evaluation.review.load':evaluation.load,
                       'evaluation.review.save':evaluation.save,'evaluation.review.export':evaluation.export}
             if action.startswith('evaluation.ai.'):
-                from .evaluation_assistant import EvaluationAssistantStore
+                from persona_runtime.learning.evaluation.evaluation_assistant import EvaluationAssistantStore
                 assisted=EvaluationAssistantStore(paths)
                 handlers.update({'evaluation.ai.status':assisted.status,'evaluation.ai.load':assisted.load,
                                  'evaluation.ai.approve':assisted.approve,
@@ -642,7 +642,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             "memory.history": service.memory_history,
             "organization.rebuild.preview": organization.automatic.rebuild_preview,
             "organization.rebuild.submit": organization.automatic.rebuild_submit,
-            "persona.import-export": lambda package,expected_selected,operation_id: __import__('persona_runtime.portable_memory',fromlist=['import_export']).import_export(store,package,expected_selected,operation_id),
+            "persona.import-export": lambda package,expected_selected,operation_id: __import__('persona_runtime.memory.portable_memory',fromlist=['import_export']).import_export(store,package,expected_selected,operation_id),
             "organization.retry": organization.retry, "organization.cancel": organization.cancel,
             "organization.skip": organization.skip, "organization.status": organization.schedule.status,
             "organization.automatic": organization.schedule.set_automatic,
@@ -654,15 +654,15 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             "candidate.list": organization.candidates.list, "candidate.show": organization.candidates.show,
             "candidate.accept": organization.candidates.accept, "candidate.reject": organization.candidates.reject,
             "recall.explain": organization.explain,
-            "recall.support.policy.current":lambda persona_id:__import__('persona_runtime.recall_runtime',fromlist=['RecallRuntime']).RecallRuntime(store).policy(persona_id),
-            "recall.support.policy.update":__import__('persona_runtime.recall_runtime',fromlist=['RecallRuntime']).RecallRuntime(store).update,
-            "recall.support.status":__import__('persona_runtime.recall_runtime',fromlist=['RecallRuntime']).RecallRuntime(store).status,
+            "recall.support.policy.current":lambda persona_id:__import__('persona_runtime.memory.recall_runtime',fromlist=['RecallRuntime']).RecallRuntime(store).policy(persona_id),
+            "recall.support.policy.update":__import__('persona_runtime.memory.recall_runtime',fromlist=['RecallRuntime']).RecallRuntime(store).update,
+            "recall.support.status":__import__('persona_runtime.memory.recall_runtime',fromlist=['RecallRuntime']).RecallRuntime(store).status,
         }
         if action in organization_handlers:
             return web.json_response(organization_handlers[action](**args))
-        from .expression_publication import ExpressionPublication
+        from persona_runtime.learning.expression_publication import ExpressionPublication
         expression_publication=ExpressionPublication(engine.expression)
-        from .expression_utterance_publication import SpeechPublication
+        from persona_runtime.learning.expression_utterance_publication import SpeechPublication
         speech_publication=SpeechPublication(engine.expression.outlet)
         expression_handlers={
             'dialogue.generation.policy.current':engine.direct.generation.policy,
@@ -802,7 +802,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             handler=engine.cognitive.characters.status if action.endswith('status') else engine.cognitive.characters.request_prepare
             return web.json_response(await asyncio.to_thread(handler,**args))
         if action == 'persona.purge':
-            from .organization import local_maintenance
+            from persona_runtime.memory.organization import local_maintenance
             return web.json_response(await local_maintenance(handlers[action],**args))
         if action in ('character.update','character.restore','character.import'):
             return web.json_response(await asyncio.to_thread(handlers[action],**args))
@@ -885,7 +885,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             await asyncio.sleep(5)
 
     async def startup(_):
-        from .temporary_search import sweep
+        from persona_runtime.retrieval.web.temporary_search import sweep
         while await asyncio.to_thread(sweep,paths.home):
             pass
         from .call_limits import draining as quota_draining

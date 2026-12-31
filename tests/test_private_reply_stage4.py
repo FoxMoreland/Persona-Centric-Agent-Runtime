@@ -281,7 +281,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_search_and_fetch_detect_refused_local_proxy_before_send(self):
         from persona_runtime.deepseek_native_transport import DeepSeekNativeClient
-        from persona_runtime.knowledge_web_transport import request
+        from persona_runtime.retrieval.web.knowledge_web_transport import request
         from persona_runtime.generation_retry import pause_before_send
         from tests.test_m9r0_native_contract import model
         native=model();live=self.config.load()['model']

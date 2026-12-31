@@ -1,7 +1,7 @@
 """Production-path integration, source races and durable local maintenance."""
 import asyncio,json,time,unittest
-from persona_runtime.recall_runtime import RecallRuntime
-from persona_runtime.recall_sources import epoch
+from persona_runtime.memory.recall_runtime import RecallRuntime
+from persona_runtime.memory.recall_sources import epoch
 from persona_runtime.models import identifier
 from tests import test_recall_support as fixture
 

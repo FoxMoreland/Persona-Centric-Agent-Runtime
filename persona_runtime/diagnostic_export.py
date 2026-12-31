@@ -136,7 +136,7 @@ def _write(folder, filename, contents):
 
 
 def export_logs(paths, service_state=None, key_state=None):
-    from .deepseek_download import windows_downloads
+    from persona_runtime.imports.deepseek_download import windows_downloads
 
     events, sources = _events(paths)
     operations = _operations(paths)

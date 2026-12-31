@@ -5,7 +5,8 @@ import time
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import answer_knowledge, search_v2_knowledge, temporary_search
+from persona_runtime.retrieval import answer_knowledge
+from persona_runtime.retrieval.web import search_v2_knowledge, temporary_search
 from tests import test_search_v2_knowledge as flow
 from tests.test_search_v2_tools import completion, envelope
 
@@ -33,7 +34,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                 from tests.test_search_v2_tools import call
                 return envelope(completion(*[call(i,'web_search',{'query':str(891+count+i),'count':50}) for i in range(3 if not count else 2)]))
             return envelope(completion())
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=wire):
             tid=await self.submit('701')
             self.assertFalse(self.requests)
             self.show(tid,'search_notice')
@@ -83,7 +84,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(packet['answers'])
             return '790。',{}
         self.providers.bind_phase_reply=lambda phase:recall if phase=='search_recall' else self.providers.reply
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.submit('701')
             self.show(tid,'search_notice')
             await self.continue_turn(tid)
@@ -133,13 +134,13 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_clock_boundary_and_metadata_receipt_survives(self):
         from hashlib import sha256
-        from persona_runtime.search_v2_receipts import ReceiptLedger
+        from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
         home=self.store.paths.home
         ledger=ReceiptLedger(home,home/'private/clock-fixture').use_temporary()
         ledger.bind('701')
         self.assertTrue(ledger.reserve('tool:0','search','702',total_tool_limit=2))
         at='2026-11-29T00:00:00+00:00'
-        with patch('persona_runtime.search_v2_receipts.timestamp',return_value=at):
+        with patch('persona_runtime.retrieval.web.search_v2_receipts.timestamp',return_value=at):
             ledger.finish('tool:0','702','complete',raw=b'{"results":[]}',result={'results':[]})
         boundary=temporary_search.epoch(at)+86400
         digest=sha256(b'{"results":[]}').hexdigest()
@@ -155,7 +156,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_cross_session_page_reuse_requires_both_current_grants(self):
         from persona_runtime import session_privacy
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             old=await self.submit('701')
             self.show(old,'search_notice')
             await self.continue_turn(old)
@@ -203,7 +204,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         signed=('JSON',{'name':'deepseek-flash','base_url':'https://api.deepseek.com',
                'max_tokens':8192,'max_input_chars':24000})
         with patch.object(answer_knowledge,'asset',return_value=signed), patch(
-             'persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+             'persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             for number in ('801','802'):
                 self.providers.body=number+'。'
                 turn=await self.submit('701')
@@ -225,7 +226,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
 
     async def test_inline_recovery_uses_the_emitted_text_and_receipt_hash(self):
-        from persona_runtime import private_lookup
+        from persona_runtime.retrieval import private_lookup
         self.providers.route='none'
         self.providers.body='701。'
         tid=await self.submit('701')
@@ -301,7 +302,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
     async def test_manual_workflow_cleans_first_then_writes_answer_knowledge(self):
         from types import SimpleNamespace
         from unittest.mock import AsyncMock
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.submit('701')
             self.show(tid,'search_notice')
             await self.continue_turn(tid)
@@ -354,7 +355,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         self.providers.route='retrieve'
         self.providers.recent_notice_model=lambda:('1',{})
         self.providers.contextual_notice=AsyncMock(return_value=('731。',{}))
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.submit('701')
             self.providers.contextual_notice.assert_awaited_once()
             request,_=self.providers.contextual_notice.await_args.args

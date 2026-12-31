@@ -4,8 +4,8 @@ import unittest
 
 from experiments.corpus_scene_selection import (calibrate, encode_texts, qualify,
     quantile_nearest, select_background, validate_cache)
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint
 
 
 WRAPPER = {'prefix': 'PREFIX-ID\n', 'item_format': '{situation}/{style}', 'suffix_if_present': '\n\n'}

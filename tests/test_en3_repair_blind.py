@@ -5,7 +5,7 @@ import unittest
 
 from experiments.corpus_reply_study import save_once
 from experiments.en3_repair_blind import bound_review, export, freeze, KEY, STUDY
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 
 
 class RepairReview(unittest.TestCase):

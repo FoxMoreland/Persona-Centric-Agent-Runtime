@@ -12,12 +12,12 @@ from aiohttp.payload import JsonPayload
 from experiments.import_card_request_review import export_review
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_learning_transport import CorpusCallFailure
-from persona_runtime.import_analysis_v2 import VERSION as PROFILE_VERSION
-from persona_runtime.import_card_job import CardJobs, VERSION
-from persona_runtime.import_library import ImportLibrary, encode
-from persona_runtime.import_profile_workspace import blank_drafts
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
+from persona_runtime.imports.import_analysis_v2 import VERSION as PROFILE_VERSION
+from persona_runtime.imports.import_card_job import CardJobs, VERSION
+from persona_runtime.imports.import_library import ImportLibrary, encode
+from persona_runtime.imports.import_profile_workspace import blank_drafts
 from persona_runtime.models import timestamp
 from persona_runtime.paths import RuntimePaths
 
@@ -186,7 +186,7 @@ class CardJobTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["cards"]["B"]["issues"])
 
     async def test_conflict_resolution_remembers_explicit_clear_through_readmission(self):
-        from persona_runtime.import_card_fields import unresolved_conflicts
+        from persona_runtime.imports.import_card_fields import unresolved_conflicts
         self.approve()
         self.double.mode="conflict"
         data = await self.dispatch()
@@ -240,7 +240,7 @@ class CardJobTests(unittest.IsolatedAsyncioTestCase):
         with store.connection() as db:self.assertFalse(call_limits.pending(db))
 
     async def test_startup_recovers_abandoned_local_reservation_without_repeating_dispatch(self):
-        from persona_runtime.import_analysis import ImportAnalysis
+        from persona_runtime.imports.import_analysis import ImportAnalysis
         self.approve()
         self.jobs.start(self.ident,self.rev,self.pid,True)
         # Simulate shutdown before _reserve crosses the physical dispatch boundary.
@@ -387,13 +387,13 @@ class CardJobTests(unittest.IsolatedAsyncioTestCase):
         authority = approval_path.read_bytes()
         with self.lib.db() as db:
             call_before = tuple(db.execute("SELECT * FROM calls").fetchone())
-        from persona_runtime.import_card_fields import admit_cards as original
+        from persona_runtime.imports.import_card_fields import admit_cards as original
         def revised(value, drafts, lookup):
             cards = original(value, drafts, lookup)
             cards["A"]["common"] = "1010"
             cards["B"]["common"] = "1020"
             return cards
-        with patch("persona_runtime.import_card_job.admit_cards", revised):
+        with patch("persona_runtime.imports.import_card_job.admit_cards", revised):
             with self.assertRaises(ValueError):
                 self.jobs.readmit(self.ident, "0"*64)
             result = self.jobs.readmit(self.ident, old_hash)

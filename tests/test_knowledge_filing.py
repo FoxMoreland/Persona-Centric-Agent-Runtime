@@ -4,9 +4,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import knowledge_filing as filing
-from persona_runtime import knowledge_filing_worker as worker
-from persona_runtime import recall_policy
+from persona_runtime.retrieval import knowledge_filing as filing
+from persona_runtime.retrieval import knowledge_filing_worker as worker
+from persona_runtime.memory import recall_policy
 from tests import test_search_v2_knowledge as flow
 from tests.test_search_v2_knowledge import URL
 
@@ -30,7 +30,7 @@ class FilingFlow(unittest.IsolatedAsyncioTestCase):
         wire.start()
         self.addCleanup(wire.stop)
         with patch(
-            "persona_runtime.search_v2.official_json_post", side_effect=self.wire
+            "persona_runtime.retrieval.web.search_v2.official_json_post", side_effect=self.wire
         ):
             tid = await self.completed()
         self.seed_legacy_passages(tid)
@@ -41,8 +41,9 @@ class FilingFlow(unittest.IsolatedAsyncioTestCase):
 
     def seed_legacy_passages(self,tid):
         # Exercise the old queue explicitly as migration/recovery fixture data.
-        from persona_runtime import knowledge_study, private_lookup, temporary_search
-        from persona_runtime.search_v2_knowledge import handoff, _live_base, verification_id
+        from persona_runtime.retrieval import knowledge_study, private_lookup
+        from persona_runtime.retrieval.web import temporary_search
+        from persona_runtime.retrieval.web.search_v2_knowledge import handoff, _live_base, verification_id
         with self.store.connection(write=True) as db:
             turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(tid,)).fetchone())
             report=handoff(db,tid)
@@ -120,7 +121,7 @@ class FilingFlow(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("@", row["id"])
             filing.configure(db, False, 0)
             self.assertIsNone(worker.idle(db, at + 9999))
-        from persona_runtime import local_knowledge
+        from persona_runtime.retrieval import local_knowledge
 
         with patch.object(local_knowledge, "local_only", return_value=True):
             followup = await self.submit("701")
@@ -136,7 +137,7 @@ class FilingFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(uses, len({r["id"] for r in facts}))
 
     async def test_foreground_only_service_leaves_retired_page_queue_untouched(self):
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
 
         await self.prepare()
         client=AsyncMock()
@@ -334,7 +335,7 @@ class FilingFlow(unittest.IsolatedAsyncioTestCase):
             db.execute("UPDATE web_filing_passages SET state='done'")
         self.sent.clear()
         with patch(
-            "persona_runtime.search_v2.official_json_post", side_effect=self.wire
+            "persona_runtime.retrieval.web.search_v2.official_json_post", side_effect=self.wire
         ):
             again = await self.completed()
         self.assertNotEqual(first, again)
@@ -498,7 +499,7 @@ class TimeProjection(unittest.TestCase):
         import tempfile
         from pathlib import Path
 
-        from persona_runtime import semantic_knowledge as semantic
+        from persona_runtime.retrieval import semantic_knowledge as semantic
         from persona_runtime.character_embedding import DIMENSION, numpy_module
         from persona_runtime.paths import RuntimePaths
 

@@ -585,7 +585,7 @@ class Relay:
             }
 
     def confirm(self, request_id, publication_id, revision, lease, digest, state, *, proof=None):
-        from .expression_utterance_publication import project_notice
+        from persona_runtime.learning.expression_utterance_publication import project_notice
 
         require(state in ("collected", "relayed", "unknown"), "local_receipt_invalid")
         with self.store.connection(write=True) as db:

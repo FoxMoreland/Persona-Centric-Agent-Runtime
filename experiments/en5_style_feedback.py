@@ -2,8 +2,8 @@
 import argparse
 from pathlib import Path
 
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
 from .corpus_reply_study import read_private,save_once
 from .en3_repair_feedback import unpack,save_raw
 from .en5_style_packet import require

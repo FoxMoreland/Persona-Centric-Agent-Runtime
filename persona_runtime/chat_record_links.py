@@ -105,7 +105,7 @@ def groups_for_output(db,child,*,window=None):
 def link_new_output(db,row):
     """Bind actual decided source IDs at admission. Historical writer contexts are never imported as new edges."""
     if row['role']!='persona' or not row['turn_id']:return
-    from . import single_retrieval
+    from persona_runtime.retrieval import single_retrieval
     frame=single_retrieval.saved(db,row['turn_id'],'source_index')
     if not frame or frame.get('archive_id')!=id_of(db):return
     refs=single_retrieval.saved(db,row['turn_id'],'memory') or ()

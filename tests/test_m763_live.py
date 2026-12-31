@@ -42,7 +42,7 @@ class Live(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(FileNotFoundError):self.mode('live')
 
     async def test_runtime_recovery_uses_original_request_without_dispatch(self):
-        from persona_runtime.evaluation import EvaluationStore
+        from persona_runtime.learning.evaluation.evaluation import EvaluationStore
         store=EvaluationStore(self.paths)
         store.create('recovery',[{'id':str(i),'scenario':'人工模拟','author_summary':'人工资料'} for i in range(100)],
             {'runtime_home':str(self.paths.home.resolve()),'persona_id':self.pid,'channel':'desktop'},simulated=True)
@@ -57,7 +57,7 @@ class Live(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(slot['output'],'模拟回复');self.assertIsNotNone(slot['attempt_id'])
 
     async def test_release_evidence_and_new_identity_defaults(self):
-        from persona_runtime.evaluation import EvaluationStore
+        from persona_runtime.learning.evaluation.evaluation import EvaluationStore
         from persona_runtime.archive import fingerprint
         from persona_runtime.config import atomic_json
         from persona_runtime.models import generic_persona
@@ -122,7 +122,7 @@ class Arms(unittest.IsolatedAsyncioTestCase):
     source=prior.M762.source;document=prior.M762.document;publish=prior.M762.publish;queued=prior.M762.queued;admit=prior.M762.admit;mode=prior.M762.mode
 
     async def matrix(self,members=None):
-        from persona_runtime.evaluation_material import EvaluationSession
+        from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
         from persona_runtime.character import CharacterService,empty_character
         from tests.test_m753 import lore
         self.publish();self.admit()
@@ -192,7 +192,7 @@ class Arms(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(Exception):await self.engine.selector.prepare(turns['C'])
 
     async def test_restart_material_restore_without_another_selection(self):
-        from persona_runtime.evaluation_material import EvaluationSession
+        from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
         session,turns,b,c=await self.prepare_matrix()
         restored=EvaluationSession(self.engine.assist_admission).attach(self.engine);restored.register(self.engine,turns)
         before=len(self.fake.calls)
@@ -226,7 +226,7 @@ class Arms(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(b['messages'][-1]['content'],c['messages'][-1]['content'])
 
     async def test_independent_instances_sessions_and_shared_selection(self):
-        from persona_runtime.evaluation_material import EvaluationSession
+        from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
         from persona_runtime.character import CharacterService,empty_character
         from persona_runtime.character_retrieval import load_config
         from persona_runtime.character_selector_protocol import candidates

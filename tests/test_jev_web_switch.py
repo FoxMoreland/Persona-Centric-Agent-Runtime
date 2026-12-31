@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.knowledge_web_decision import request,parse,execute
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.web.knowledge_web_decision import request,parse,execute
+from persona_runtime.retrieval.knowledge_routing import configured_model
 
 
 class DecisionContractTests(unittest.TestCase):

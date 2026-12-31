@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import knowledge_study as study, local_knowledge as knowledge, private_lookup
+from persona_runtime.retrieval import knowledge_study as study, local_knowledge as knowledge, private_lookup
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.private_reply_output import FACT_REVIEW_VERSION, SEMANTIC_REVIEW_VERSION, VERSION
 from tests import test_private_reply_stage3 as fixture
@@ -118,7 +118,7 @@ class Study(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(db.execute('select 1 from knowledge_study_commits').fetchone())
             self.assertEqual(db.execute("select state from private_lookup_calls where step='organize'").fetchone()[0],'received')
         self.reopen();self.chat.recover()
-        with patch('persona_runtime.knowledge_translation.readable_excerpt',side_effect=AssertionError('re-ranked sent material')), \
+        with patch('persona_runtime.retrieval.web.knowledge_translation.readable_excerpt',side_effect=AssertionError('re-ranked sent material')), \
                 patch.object(study,'reread',side_effect=asyncio.CancelledError),self.assertRaises(asyncio.CancelledError):
             await self.continue_turn(tid)
         self.reopen();self.chat.recover()

@@ -160,7 +160,7 @@ class PrivatePersonas:
                 cfg=ConfigStore(self.paths).load()
                 model=cfg['model'] if kind in ('main','proactive','expression','expression_learning') or cfg['organization']['reuse_chat'] else cfg['organization']['model']
                 if kind=='knowledge_router':
-                    from .knowledge_routing import configured_model
+                    from persona_runtime.retrieval.knowledge_routing import configured_model
                     model=configured_model(self.paths)
                 if kind=='selector':model=cfg['character_selector']
                 if kind==OPENROUTER_WRITER_PERMISSION:

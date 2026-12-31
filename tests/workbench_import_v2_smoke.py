@@ -15,11 +15,11 @@ from aiohttp import web
 
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_card_job import CardJobs
-from persona_runtime.import_prompts import BUNDLE_PATH, prompt_bundle_status
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_card_job import CardJobs
+from persona_runtime.imports.import_prompts import BUNDLE_PATH, prompt_bundle_status
 from persona_runtime.scene_voice import SCENES
-from persona_runtime.import_library import FIELDS, ImportLibrary
+from persona_runtime.imports.import_library import FIELDS, ImportLibrary
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
@@ -357,8 +357,8 @@ def exercise(home, existing, baseline=None, *, history=False, import_quota=False
                         expression_style="903",values_and_boundaries=["904"],initial_background="905")
         old_person=RuntimeService(store).create_persona(PersonaSpec.from_dict(template))
         if history:
-            from persona_runtime.import_history import restore
-            from persona_runtime.import_markdown import assign,parse
+            from persona_runtime.imports.import_history import restore
+            from persona_runtime.imports.import_markdown import assign,parse
             original_file=home/"legacy.md"
             original_raw=b"## X\n97000\n## Y\n97001\n"
             original_file.write_bytes(original_raw)
@@ -601,7 +601,7 @@ def exercise(home, existing, baseline=None, *, history=False, import_quota=False
         finally:
             window.destroy()
     try:
-        with patch("persona_runtime.corpus_learning_transport.CorpusLearningHTTPClient.complete", marker.extract):
+        with patch("persona_runtime.learning.corpus_learning_transport.CorpusLearningHTTPClient.complete", marker.extract):
             webview.start(flow, gui="edgechromium", private_mode=True, storage_path=str(home/"browser"))
     finally:
         asyncio.run_coroutine_threadsafe(runner.cleanup(), loop).result(35)
@@ -628,7 +628,7 @@ def check_baseline(home, baseline, existing):
 import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
-from persona_runtime.import_history import page
+from persona_runtime.imports.import_history import page
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.storage import Store
@@ -642,7 +642,7 @@ with store.connection() as db:
     heights = [head(db,p["id"])["data"]["appearance"]["height_cm"] for p in people]
     assert heights.count(177) == int(sys.argv[4]) and heights.count(None) == len(people)-int(sys.argv[4])
 """
-    assert (baseline/"persona_runtime"/"import_history.py").is_file()
+    assert (baseline/"persona_runtime"/"imports"/"import_history.py").is_file()
     subprocess.run([sys.executable, "-B", "-I", "-X", "utf8", "-c", probe, str(baseline), str(home),
                     str(3 if existing else 2), str(int(existing))], check=True, timeout=30)
 

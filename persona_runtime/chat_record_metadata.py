@@ -85,7 +85,7 @@ def save_clock(db,row,origin):
         entry=db.execute('SELECT id FROM main.ingress_receipts WHERE event_id=?',(row['event_id'],)).fetchone()
         receipt=entry[0] if entry else None
     if kind=='imported':
-        from .import_history import imported_time
+        from persona_runtime.imports.import_history import imported_time
         split=row['event_id'].split('.')
         saved=db.execute('SELECT origin_json FROM main.turns WHERE id=?',(split[1],)).fetchone()
         metadata=json.loads(saved[0] or '{}') if saved else {}

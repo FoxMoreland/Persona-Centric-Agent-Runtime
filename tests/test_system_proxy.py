@@ -70,7 +70,7 @@ class ProxyWireTests(unittest.IsolatedAsyncioTestCase):
                         "Answer": [{"name": "example.com", "type": kind, "data": "93.184.216.34" if kind == 1 else "2606:4700::1111"}]})
                 return Response({"query": {"search": []}})
         model = {"base_url": "https://api.deepseek.com/v1", "name": "deepseek-flash", "encrypted_key": "", "max_tokens": 50, "timeout": 10}
-        from persona_runtime import knowledge_web_transport as web, knowledge_wikimedia as wiki, knowledge_dns as dns
+        from persona_runtime.retrieval.web import knowledge_web_transport as web, knowledge_wikimedia as wiki, knowledge_dns as dns
         with patch("persona_runtime.network_proxy.configured_proxy", return_value=proxy), \
                 patch("aiohttp.ClientSession", Session), patch.object(web, "unprotect", return_value="test"), \
                 patch.object(wiki, "public_target", new=AsyncMock(return_value={"via_system_proxy": True})), \
@@ -93,7 +93,7 @@ class ProxyWireTests(unittest.IsolatedAsyncioTestCase):
                 await ChatCompletionsClient(allow_loopback_fixture=True, ).complete(model, [{"role": "user", "content": "public"}])
 
     async def test_public_target_never_uses_direct_system_dns(self):
-        from persona_runtime.knowledge_dns import public_target
+        from persona_runtime.retrieval.web.knowledge_dns import public_target
         with patch.object(asyncio.get_running_loop(), "getaddrinfo", side_effect=AssertionError("direct DNS")), \
-                patch("persona_runtime.knowledge_dns.https_answers", new=AsyncMock(return_value=(["93.184.216.34"], True))):
+                patch("persona_runtime.retrieval.web.knowledge_dns.https_answers", new=AsyncMock(return_value=(["93.184.216.34"], True))):
             self.assertTrue((await public_target("example.com", 443, 10))["via_system_proxy"])

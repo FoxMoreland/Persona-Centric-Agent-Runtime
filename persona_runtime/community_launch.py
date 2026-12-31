@@ -148,7 +148,8 @@ def initialize(
         with store.connection(write=True) as db:
             install(db)
         if _history is not None:
-            from . import companion_history, owner_dialogue
+            from persona_runtime.imports import companion_history
+            from persona_runtime import owner_dialogue
             source, windows, lines = _history
             with store.connection(write=True) as db:
                 cid = owner_dialogue._record(db,pid)["conversation_id"]
@@ -273,7 +274,7 @@ async def setup(paths, folder, show):
     token = secrets.token_urlsafe(32)
     event = asyncio.Event()
     active = False
-    from .companion_intake import Intake, panel
+    from persona_runtime.imports.companion_intake import Intake, panel
     intake = Intake()
     page = (SOURCE / "persona_runtime/workbench_web/first_run.html").read_text("utf8")
     page = page.replace("<!-- intake -->",panel())

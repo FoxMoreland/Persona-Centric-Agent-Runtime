@@ -7,7 +7,7 @@ import sqlite3
 from .models import (CATEGORIES, LOCAL_USER_ID, ROLES, PersonaSpec, RuntimeErrorBase,
                      identifier, require_text, timestamp)
 from .storage import Store
-from .memory_policy import exclude_memory
+from persona_runtime.memory.memory_policy import exclude_memory
 
 
 class RuntimeService:
@@ -191,7 +191,7 @@ class RuntimeService:
             raise RuntimeErrorBase("limit must be between 1 and 1000")
         with self.store.connection() as conn:
             persona_id = self._persona(conn)["id"]
-            from .automatic_memory import usable_fact
+            from persona_runtime.memory.automatic_memory import usable_fact
             return [dict(row) for row in conn.execute(
                 "SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND user_id=? AND status='active' "
                 "AND instr(text, ?) > 0 ORDER BY updated_at DESC, id DESC LIMIT ?",
@@ -205,7 +205,7 @@ class RuntimeService:
                 fact=conn.execute('SELECT * FROM memory_facts WHERE memory_id=?',(memory_id,)).fetchone()
                 result['lifecycle']=dict(fact) if fact else None
             result["source"] = self._owned(conn, "events", result["source_event_id"], persona_id)
-            from .chat_record_memory import citations
+            from persona_runtime.memory.chat_record_memory import citations
             result["sources"] = citations(conn,memory_id)
             result["history"] = []
             for row in conn.execute(
@@ -241,7 +241,7 @@ class RuntimeService:
                 raise RuntimeErrorBase("Only the active memory revision can be revised")
             source = old["source_event_id"] if source_event_id is None else source_event_id
             self._owned(conn, "events", source, persona_id)
-            from .automatic_memory import supersede_fact,copy_manual_fact,human_source_check
+            from persona_runtime.memory.automatic_memory import supersede_fact,copy_manual_fact,human_source_check
             human_source_check(conn,old,[source])
             fact=supersede_fact(conn,old)
             now = timestamp()
@@ -347,7 +347,7 @@ class RuntimeService:
                 inherited=conn.execute('SELECT 1 FROM persona_lifecycle WHERE (persona_id=? AND privacy_root IS NOT NULL) OR privacy_root=? LIMIT 1',(persona['id'],persona['id'])).fetchone()
                 payload['private_protected']=bool(inherited or any(r.get('persona_id')==persona['id'] for r in records))
             if knowledge:
-                from .knowledge_transfer import snapshot
+                from persona_runtime.retrieval.knowledge_transfer import snapshot
                 payload['knowledge'] = snapshot(conn, persona['id'])
                 if payload['knowledge'].get('web'):payload['format_version']=23 if payload['knowledge']['web']['version']==3 else 22 if payload['knowledge']['web']['version']==2 else 21
         path = self._output_path("exports", name, ".json")
@@ -374,7 +374,7 @@ class RuntimeService:
             with closing(sqlite3.connect(path)) as destination:
                 if destination.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                     raise RuntimeErrorBase("Backup integrity check failed")
-            from .knowledge_transfer import backup_manifest
+            from persona_runtime.retrieval.knowledge_transfer import backup_manifest
             backup_manifest(path)
         except BaseException:
             path.unlink(missing_ok=True)

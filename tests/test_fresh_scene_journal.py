@@ -7,7 +7,7 @@ import unittest
 
 from experiments.corpus_reply_trial import public_model
 from experiments.fresh_scene_journal import Journal
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.provider_compat import build_request
 
 

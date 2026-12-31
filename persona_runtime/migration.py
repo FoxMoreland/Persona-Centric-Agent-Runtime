@@ -153,7 +153,7 @@ def _sanitize_database(path):
                 grant.update(organize=False,providers={},migration_requires_review=True,revision=grant['revision']+1)
                 db.execute('UPDATE knowledge_control SET value=? WHERE key=?',(json.dumps(grant,ensure_ascii=False),entry['key']))
                 changes['imported_history_grants_paused']=changes.get('imported_history_grants_paused',0)+1
-            from .knowledge_native import POLICY as NATIVE_POLICY
+            from persona_runtime.retrieval.web.knowledge_native import POLICY as NATIVE_POLICY
             for (persona_id,) in db.execute('SELECT id FROM personas').fetchall():
                 key='knowledge.native.policy.'+persona_id
                 old=db.execute('SELECT value FROM knowledge_control WHERE key=?',(key,)).fetchone()
@@ -198,7 +198,7 @@ def _sanitize_database(path):
                 value=json.loads(raw);value['enabled']=False
                 db.execute('UPDATE recall_runtime_policies SET revision=revision+1,data_json=? WHERE rowid=?',(json.dumps(value,ensure_ascii=False),rowid))
         if 'expression_asset_policies' in tables:
-            from .expression_compat import pause as pause_expression
+            from persona_runtime.learning.expression_compat import pause as pause_expression
             changes.update(pause_expression(db))
         chat_record_ingest.flush(db)
         if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok' or db.execute('PRAGMA foreign_key_check').fetchone():raise RuntimeErrorBase('migration_database_invalid')
@@ -449,10 +449,10 @@ def activate_instance(paths,*,apply=False,authorize_visible=False,resume_backgro
         if not model['base_url'] or not model['name'] or not model['encrypted_key']:raise RuntimeErrorBase('请先配置后台整理模型和密钥。')
         private.authorize_model(store,pid,'organization',provider_identity(model),'migration-organization-'+value['migration_id']+'-'+pid)
     with store.connection() as db:
-        from .knowledge_service import read,POLICY
+        from persona_runtime.retrieval.knowledge_service import read,POLICY
         knowledge=bool(pid and read(db,'policy.'+pid,POLICY)['data']['enabled'])
     if knowledge:
-        from .knowledge_routing import configured_model
+        from persona_runtime.retrieval.knowledge_routing import configured_model
         jev=configured_model(paths)
         if private.protected(pid):private.authorize_model(store,pid,'knowledge_router',provider_identity(jev),'migration-jev-'+value['migration_id']+'-'+pid)
     value.update(state='active',resume_background=bool(resume_background));atomic_json(marker_file(paths),value)

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_store import outside_repository
 from .corpus_reply_study import read_private
 from .corpus_reply_trial_report import save_text_once
 from .en5_style_packet import LABEL, STUDY, file_hash, require

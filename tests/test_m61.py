@@ -18,8 +18,8 @@ from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
 from persona_runtime.ingress import IngressService
 from persona_runtime.character import CharacterService,empty_character
 from persona_runtime.turn_input import load_turn_input
-from persona_runtime.organization import eligible_turns,OrganizationEngine
-from persona_runtime.memory_policy import exclude_sources
+from persona_runtime.memory.organization import eligible_turns,OrganizationEngine
+from persona_runtime.memory.memory_policy import exclude_sources
 from persona_runtime.server import create_app
 
 class Fake:

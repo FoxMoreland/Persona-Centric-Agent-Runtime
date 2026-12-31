@@ -3,10 +3,10 @@ import sqlite3
 from threading import RLock
 
 from .config import ConfigStore
-from .corpus_files import read_supplied
+from persona_runtime.learning.corpus_files import read_supplied
 from .desktop_client import LocalClient
 from .storage import Store
-from .import_library import ImportLibrary, require
+from persona_runtime.imports.import_library import ImportLibrary, require
 from .tk_notice import CONTRACT
 from .models import PersonaSpec, RuntimeErrorBase
 
@@ -49,7 +49,7 @@ class WorkbenchData:
         require(names[0].lower().endswith(".md"),"请选择 Markdown 文件。")
         raw=read_supplied(names[0]);self._require_open()
         if choose_scope:
-            from .import_markdown import parse
+            from persona_runtime.imports.import_markdown import parse
             return self._stage_import({"raw": raw, "parsed": parse(raw)})
         return self._library.add(raw)
 
@@ -65,8 +65,8 @@ class WorkbenchData:
                     "chat_mode": source["parsed"].get("chat_mode", PRIVATE_CHAT)}
 
     def commit_import_scope(self, token, count, mode, confirmed=False):
-        from .deepseek_intake import DeepSeekInbox, archive_identity
-        from .import_scope import selected
+        from persona_runtime.imports.deepseek_intake import DeepSeekInbox, archive_identity
+        from persona_runtime.imports.import_scope import selected
         self._require_open()
         with self._selection_lock:
             require(self._import_selection is not None and token == self._import_selection[0],
@@ -96,8 +96,8 @@ class WorkbenchData:
 
     def _set_deepseek_file(self, path, task=None):
         from pathlib import Path
-        from .deepseek_export import inspect
-        from .deepseek_intake import archive_identity
+        from persona_runtime.imports.deepseek_export import inspect
+        from persona_runtime.imports.deepseek_intake import archive_identity
         self._require_open()
         path = Path(path)
         snapshot = archive_identity(path)
@@ -105,7 +105,7 @@ class WorkbenchData:
             require(snapshot == task["identity"], "浏览器下载文件已变化，请重新选择。")
         data = inspect(path)
         require(snapshot == archive_identity(path), "导出文件在读取时发生变化，请重新选择。")
-        from .deepseek_intake import DeepSeekInbox
+        from persona_runtime.imports.deepseek_intake import DeepSeekInbox
         preference = None if task else DeepSeekInbox(self._config.paths).preferred()
         target = (task or preference or {}).get("target")
         with self._selection_lock:
@@ -121,19 +121,19 @@ class WorkbenchData:
         return None
 
     def deepseek_pending(self):
-        from .deepseek_intake import DeepSeekInbox
+        from persona_runtime.imports.deepseek_intake import DeepSeekInbox
         task = DeepSeekInbox(self._config.paths).pending()
         return {"id": task["id"]} if task else None
 
     def open_deepseek_pending(self, ident):
-        from .deepseek_intake import DeepSeekInbox
+        from persona_runtime.imports.deepseek_intake import DeepSeekInbox
         self._require_open()
         task = DeepSeekInbox(self._config.paths).pending()
         require(task and task["id"] == ident, "浏览器导入任务已变化。")
         return self._set_deepseek_file(task["path"], task)
 
     def discard_deepseek_pending(self, ident):
-        from .deepseek_intake import DeepSeekInbox
+        from persona_runtime.imports.deepseek_intake import DeepSeekInbox
         self._require_open()
         inbox = DeepSeekInbox(self._config.paths)
         task = inbox.pending()
@@ -141,8 +141,8 @@ class WorkbenchData:
         inbox.finish(ident, "cancelled")
 
     def import_deepseek_session(self, ident, branch=None):
-        from .deepseek_export import inspect
-        from .deepseek_intake import archive_identity
+        from persona_runtime.imports.deepseek_export import inspect
+        from persona_runtime.imports.deepseek_intake import archive_identity
         self._require_open()
         with self._selection_lock:
             require(self._deepseek is not None, "请先选择 DeepSeek 导出文件。")
@@ -155,8 +155,8 @@ class WorkbenchData:
             return {"scope": self._stage_import({"deepseek": picked, "origin": self._deepseek})}
 
     def revise_deepseek_markdown(self, ident, edits):
-        from .deepseek_export import revise_markdown
-        from .import_markdown import DEEPSEEK_FORMAT, parse
+        from persona_runtime.imports.deepseek_export import revise_markdown
+        from persona_runtime.imports.import_markdown import DEEPSEEK_FORMAT, parse
         self._require_open()
         original = self._library.row(ident)
         source = self._library.deepseek_source(ident)
@@ -176,7 +176,7 @@ class WorkbenchData:
     def save_deepseek_markdown(self, ident):
         from pathlib import Path
         from webview import FileDialog
-        from .import_markdown import DEEPSEEK_FORMAT
+        from persona_runtime.imports.import_markdown import DEEPSEEK_FORMAT
         self._require_open()
         row = self._library.row(ident)
         require(row["format"] == DEEPSEEK_FORMAT and row["status"] != "revoked", "DeepSeek 来源已不可用。")
@@ -192,7 +192,7 @@ class WorkbenchData:
     def import_prompt_file(self):
         self._require_open()
         from webview import FileDialog
-        from .import_prompts import import_prompt_file
+        from persona_runtime.imports.import_prompts import import_prompt_file
         names = self._window().create_file_dialog(
             FileDialog.OPEN, allow_multiple=False, file_types=("PCAR 提示词 (*.json)",))
         self._require_open()
@@ -432,7 +432,7 @@ class WorkbenchData:
         self._require_open()
         if public_search is not False:
             from .private_reply_entry import selected,RESEARCH
-            from .knowledge_native import public_task
+            from persona_runtime.retrieval.web.knowledge_native import public_task
             chosen=text if public_search is True else public_search
             with Store(self._config.paths).connection() as db:
                 research=selected(db,self._config.load()['instance_id'],pid)==RESEARCH

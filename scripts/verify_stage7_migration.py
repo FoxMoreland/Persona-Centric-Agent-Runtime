@@ -29,13 +29,13 @@ def verify(source, out):
         with closing(sqlite3.connect(backup)) as target:db.backup(target)
     paths=RuntimePaths(out/'copy');paths.initialize();store=Store(paths)
     shutil.copy2(backup,store.path)
-    from persona_runtime.organization_output import migrate
+    from persona_runtime.memory.organization_output import migrate
     def fault(conn):
         migrate(conn)
         raise OSError('injected receipt migration failure')
     with patch('socket.socket.connect',side_effect=AssertionError('offline migration')):
         try:
-            with patch('persona_runtime.organization_output.migrate',side_effect=fault):store.initialize()
+            with patch('persona_runtime.memory.organization_output.migrate',side_effect=fault):store.initialize()
         except OSError:pass
         else:raise AssertionError('Fault not injected')
         with closing(sqlite3.connect(store.path)) as db:

@@ -7,9 +7,9 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.chat import ModelError
-from persona_runtime.search_v2_agent import JevReceipt, PublicTask, S3_OUTPUT_TOKENS, retrieve
-from persona_runtime.search_v2_protocol import SearchV2Error
-from persona_runtime.search_v2_receipts import ReceiptLedger
+from persona_runtime.retrieval.web.search_v2_agent import JevReceipt, PublicTask, S3_OUTPUT_TOKENS, retrieve
+from persona_runtime.retrieval.web.search_v2_protocol import SearchV2Error
+from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
 from tests.test_m9r0_native_contract import local_temp
 from tests.test_search_v2_tools import MODEL, call, completion, envelope
 
@@ -34,7 +34,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                         ledger=ledger, authorize=authorize, **limits)
 
     async def test_jev_none_and_unbound_task_have_zero_network(self):
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock()) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock()) as post:
             none = await retrieve(decision=decision('none'), public_task=None, model=None, ledger=None, authorize=None)
             mismatch = await retrieve(decision=decision('web', self.task), public_task=PublicTask('702'),
                                       model=None, ledger=None, authorize=None)
@@ -57,7 +57,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([m['arguments']['query'] for m in json.loads(packet['messages'][0]['content'])['materials']],['701','702'])
                 return envelope(completion(call(1,'web_search',{'query':'701'})))
             return envelope(completion())
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=wire):
             result=await self.run_web(ledger,task=task)
             self.assertEqual([stage for stage,_ in actual],['search','search','flash','flash'])
             self.assertEqual(result,await self.run_web(ledger,task=task))
@@ -68,7 +68,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
     async def test_direct_fetch_precedes_model_stop(self):
         url='https://example.org/701'
         task=PublicTask('701',(url,),('701',))
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=[
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=[
                 envelope({'title':'702','content':'703'}), envelope(completion())]) as post:
             result=await self.run_web(self.ledger(),task=task)
         self.assertEqual([c.args[0] for c in post.await_args_list],['fetch','flash'])
@@ -95,7 +95,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
             if len(messages)==2:
                 return envelope(completion(call(2,'web_fetch',{'url':'https://example.org/701'})))
             return envelope(completion())
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=wire):
             result=await self.run_web(self.ledger(),task=task,planner_system='702',system_prompt='703')
         self.assertEqual(result.state,'complete')
         self.assertEqual(actual,['flash','search','flash','fetch','flash'])
@@ -103,7 +103,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
     async def test_planner_failure_and_quota_have_distinct_outcomes(self):
         from persona_runtime.call_limits import CallLimitPending
         task=PublicTask('701',context='{}')
-        with patch('persona_runtime.search_v2.official_json_post',return_value=envelope(completion())) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',return_value=envelope(completion())) as post:
             result=await self.run_web(self.ledger(),task=task,planner_system='702')
             self.assertEqual(result.stop_reason,'search_v2_planner_invalid')
             self.assertEqual(post.await_count,1)
@@ -135,7 +135,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(payload, {'url': page})
             return envelope({'title': '711', 'content': '# 711\n\n712'})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send):
             result = await self.run_web(ledger)
         self.assertEqual([stage for stage, _ in observed], ['flash', 'search', 'flash', 'fetch', 'flash', 'search', 'flash'])
         self.assertEqual((result.state, result.stop_reason, result.tool_rounds), ('complete', 'model_stop', 3))
@@ -165,7 +165,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0)
             return envelope({'results': [{'url': 'https://forum.example.org/701'}]})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as post:
             result = await self.run_web(ledger)
             self.assertEqual(post.await_count, 4)
             # Restart from the same receipts, including the aliased call IDs.
@@ -192,7 +192,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                         return envelope(next(flash))
                     return envelope({'results': [{'url': 'https://forum.example.org/701'}]})
 
-                with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as post:
+                with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as post:
                     brief = await self.run_web(ledger, max_rounds=max_rounds, tool_limit=tool_limit)
                 self.assertEqual((brief.state, brief.stop_reason), ('partial', expected))
                 self.assertIsNone(brief.text)
@@ -206,7 +206,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                 return envelope(completion(call(0, 'web_search', {'query': '701'}), reasoning='7' * 500))
             return envelope({'results': [{'url': 'https://forum.example.org/701'}]})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as post:
             result = await self.run_web(ledger, continuation_chars=240)
         self.assertEqual((result.state, result.stop_reason), ('partial', 'search_v2_model_input_too_large'))
         self.assertEqual(len(result.materials), 1)
@@ -229,7 +229,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                 return envelope({'results': [{'url': url, 'title': '711', 'summary': '7' * 6000}]})
             return envelope({'title': '711', 'content': '8' * 2000})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as post:
             result = await self.run_web(ledger, continuation_chars=limit)
         self.assertEqual((result.state, result.tool_rounds, post.await_count), ('complete', 2, 5))
         self.assertEqual(messages[-1][1], messages[1][1])
@@ -259,7 +259,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
             seen.append(args['url'])
             return envelope({'title': '701', 'content': '702'})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send):
             result = await self.run_web(ledger, task=task)
         self.assertEqual(seen, [seed])
         self.assertEqual(result.state, 'complete')
@@ -277,7 +277,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
             grant = False
             return envelope({'results': [{'url': 'https://forum.example.org/701'}]})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as post:
             result = await self.run_web(ledger, authorize=lambda *_: grant)
         self.assertEqual((result.state, result.stop_reason), ('denied', 'search_v2_egress_denied'))
         self.assertEqual(result.materials, ())
@@ -301,7 +301,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0)
             return envelope({'results': [{'url': 'https://forum.example.org/702'}]})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as post:
             result = await self.run_web(ledger)
             self.assertEqual(result.state, 'blocked_unknown')
             self.assertEqual(len(result.materials), 1)
@@ -321,14 +321,14 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                 e.diagnostics = {'request_headers_sent': True}
                 raise
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as post:
             result = await self.run_web(ledger, total_timeout=.2)
         self.assertEqual((result.state, result.stop_reason), ('blocked_unknown', 'task_deadline'))
         self.assertEqual(post.await_count, 2)
         self.assertIsNone(ledger.summary()[-1]['usage']['estimated_amount_usd'])
 
     async def test_model_stops_without_material_does_not_export_unverified_brief(self):
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock(return_value=envelope(completion()))) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock(return_value=envelope(completion()))) as post:
             result = await self.run_web(self.ledger())
         self.assertEqual((result.state, result.stop_reason, result.text), ('unavailable', 'model_stop', None))
         self.assertEqual(post.await_count, 1)
@@ -350,11 +350,11 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                 return envelope(next(flashes))
             return envelope({'results': [{'url': 'https://forum.example.org/701'}]})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send_old):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send_old):
             result = await self.run_web(ledger, output_tokens=None)
         self.assertEqual((result.state, result.stop_reason), ('partial', 'search_v2_model_length'))
         baseline = ledger.summary()
-        with patch('persona_runtime.search_v2.official_json_post',
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',
                    new=AsyncMock(return_value=envelope(completion()))) as post:
             final = await self.run_web(ledger, resume_saved_length=True)
             self.assertEqual(await self.run_web(ledger, resume_saved_length=True), final)
@@ -373,10 +373,10 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         truncated['usage'] = {'completion_tokens': 52}
         bad = self.ledger('unconfirmed_length')
         absent = self.ledger('never_dispatched')
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock(return_value=envelope(truncated))):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock(return_value=envelope(truncated))):
             await self.run_web(bad, output_tokens=None)
             await self.run_web(absent, output_tokens=None, authorize=lambda *_: False)
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock()) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock()) as post:
             with self.assertRaisesRegex(SearchV2Error, 'saved_length_required'):
                 await self.run_web(bad, resume_saved_length=True)
             with self.assertRaisesRegex(SearchV2Error, 'saved_history_incomplete'):
@@ -388,10 +388,10 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         truncated = completion()
         truncated['choices'][0]['finish_reason'] = 'length'
         truncated['usage'] = {'completion_tokens': 8192}
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock(return_value=envelope(truncated))):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock(return_value=envelope(truncated))):
             await self.run_web(ledger, output_tokens=None)
         error = ModelError('web_transport_unconfirmed', diagnostics={'request_headers_sent': True})
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock(side_effect=error)) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock(side_effect=error)) as post:
             first = await self.run_web(ledger, resume_saved_length=True)
             second = await self.run_web(ledger, resume_saved_length=True)
             self.assertEqual(first, second)

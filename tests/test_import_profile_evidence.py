@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from experiments.import_profile_evidence import audit_database, audit_snapshot
-from persona_runtime.import_library import ImportLibrary, encode
+from persona_runtime.imports.import_library import ImportLibrary, encode
 from persona_runtime.paths import RuntimePaths
 
 

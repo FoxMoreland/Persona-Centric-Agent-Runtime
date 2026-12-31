@@ -78,7 +78,7 @@ def grant(store, db, pid, sid, model):
 
 
 def local_fact(db, mid, pid, sid):
-    from .import_memory_scope import memory_source_ids
+    from persona_runtime.imports.import_memory_scope import memory_source_ids
     sources=memory_source_ids(db,mid)
     return bool(sources) and all(eid and not eid.startswith('imported.') and db.execute(
         """SELECT 1 FROM events WHERE id=? AND persona_id=? AND session_id=? AND user_id=?""",
@@ -88,8 +88,8 @@ def local_fact(db, mid, pid, sid):
 
 def check_task(store, db, task, payload, model):
     """A session grant is usable only by the extract/verify tasks owned by its memory batch."""
-    from .import_history import chronological
-    from .import_memory_scope import source_group, imported
+    from persona_runtime.imports.import_history import chronological
+    from persona_runtime.imports.import_memory_scope import source_group, imported
     meta=payload['automatic_memory']
     pid,sid=task['persona_id'],task['session_id']
     full=meta.get('session_privacy_revision')
@@ -124,7 +124,7 @@ def check_task(store, db, task, payload, model):
         actual=source_group(db,payload['scope'],dict(turn),model=model)
         if actual['status']!='found':raise RuntimeErrorBase('source_expired')
         if meta.get('specialist'):
-            from .memory_evidence import extraction_turn
+            from persona_runtime.memory.memory_evidence import extraction_turn
             group,refs=extraction_turn(db,payload['scope'],sid,turn)
             events.extend(group)
             specialist_sources.update(refs)

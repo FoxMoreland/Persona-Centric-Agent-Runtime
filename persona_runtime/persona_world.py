@@ -3,10 +3,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import local_knowledge as library
-from . import public_lookup as public
+from persona_runtime.retrieval import local_knowledge as library
+from persona_runtime.retrieval.web import public_lookup as public
 from .archive import encoded, fingerprint
-from .knowledge_revisions import canonical_url
+from persona_runtime.retrieval.knowledge_revisions import canonical_url
 from .models import RuntimeErrorBase
 from .scene_policy import read, save
 from .session_privacy import PROTOCOL, _public_key
@@ -167,14 +167,14 @@ def _authority(db, instance, pid, tid, live=None):
 
 def register_baseline_acquisition(db,turn,base,signature):
     """Attach shared storage to the existing local-first acquisition, without a new model decision."""
-    from .private_lookup import intent
+    from persona_runtime.retrieval.private_lookup import intent
     if not active(db,turn,base):
         return
     acquisition=intent(db,turn['id'])
     consent=base['consent']
     if not acquisition or not acquisition['query_json']:
         return
-    from . import single_retrieval
+    from persona_runtime.retrieval import single_retrieval
     batch=single_retrieval.saved(db,turn['id'],'batch')
     extra={'public_scope':batch['scope'],'items':batch['items']} if batch else {}
     save(db,'private.persona_world.acquisition.'+turn['id'],{
@@ -195,7 +195,7 @@ def _source_signature(source):
 
 
 def _original_sources(db, tid, work):
-    from .search_v2_knowledge import public_source_receipts
+    from persona_runtime.retrieval.web.search_v2_knowledge import public_source_receipts
     external = public_source_receipts(db, tid, work)
     if external is not None:
         return external
@@ -203,7 +203,7 @@ def _original_sources(db, tid, work):
     rows = db.execute("""SELECT step,attempt_id,result_json FROM private_lookup_calls WHERE turn_id=?
         AND state='received' AND step IN ('native','search','fetch') ORDER BY rowid""", (tid,))
     if 'items' in work:
-        from . import single_retrieval
+        from persona_runtime.retrieval import single_retrieval
         plan=single_retrieval.saved(db,tid,'plan')
         hashes={q['id']:fingerprint(q['text']) for q in plan['queries'] if q['id'] in work['items']}
         children=db.execute("""SELECT i.step,c.attempt_id,c.result_json,i.item_id,i.query_hash
@@ -249,10 +249,10 @@ def public_body(db, instance, pid, tid, source):
 
 def inspect_turn(db, instance, pid, tid, *, live=None):
     """Return reference metadata for live, committed public passages without modifying the database."""
-    from .private_lookup import evidence
-    from .lookup_target import excluded_sources
-    from . import research_contract
-    from .search_v2_knowledge import handoff as external_handoff, verification_id
+    from persona_runtime.retrieval.private_lookup import evidence
+    from persona_runtime.retrieval.lookup_target import excluded_sources
+    from persona_runtime.retrieval import research_contract
+    from persona_runtime.retrieval.web.search_v2_knowledge import handoff as external_handoff, verification_id
     work = _authority(db, instance, pid, tid, live)
     if not work:
         return []

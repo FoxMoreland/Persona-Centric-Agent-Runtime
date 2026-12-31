@@ -62,7 +62,7 @@ def selection(store, persona_id):
                                FROM sessions s LEFT JOIN session_lifecycle l ON l.session_id=s.id
                                LEFT JOIN knowledge_control n ON n.key='{SESSION_TITLES}' || s.id
                                WHERE {DESKTOP} ORDER BY s.created_at,s.rowid""", (persona_id,LOCAL_USER_ID))
-        from .import_history_service import must_prepare
+        from persona_runtime.imports.import_history_service import must_prepare
         sessions = [dict(row, history_preparing=must_prepare(db,row["id"],complete=False)) for row in rows]
         head = db.execute("""SELECT session_id FROM session_heads WHERE persona_id=? AND user_id=?
                              AND channel='desktop' AND bot='' AND peer=''""",(persona_id,LOCAL_USER_ID)).fetchone()
@@ -107,7 +107,7 @@ def visible_reference(db,pid,sid,event_id,store=None):
     if unconfirmed_event(db,event_id):
         return None
     if event_id.startswith("imported."):
-        from .import_history import history_allowed
+        from persona_runtime.imports.import_history import history_allowed
         from .ordinary_materials import main_history_access
         with main_history_access(store,db,pid,sid):
             if not history_allowed(db,sid,"dialogue"):
@@ -163,8 +163,8 @@ def latest_status(store,db,pid,sid):
 def turn_card(db,row,store=None):
     from .turn_input import load_turn_input
     from .scene_publication import ScenePublication
-    from .knowledge_search_notice import read as read_notice
-    from .knowledge_service import turn_usable
+    from persona_runtime.retrieval.web.knowledge_search_notice import read as read_notice
+    from persona_runtime.retrieval.knowledge_service import turn_usable
     from .desktop_messages import visible_legacy_reply
     turn=dict(row)
     tid=turn["id"]
@@ -197,15 +197,17 @@ def turn_card(db,row,store=None):
     from .private_reply_entry import candidate,RESEARCH
     route=candidate(db,tid)
     if store and route and card['error_code']=='desktop_presentation_unknown' and not turn['cancelled_at']:
-        from .private_lookup import recovered_main
+        from persona_runtime.retrieval.private_lookup import recovered_main
         try:
             card['inline_reply']=recovered_main(db,store,turn,fragments=True)
         except RuntimeErrorBase:
             pass
     if route and route['route']==RESEARCH:
-        from .private_lookup import intent,saved_failed_research
+        from persona_runtime.retrieval.private_lookup import intent,saved_failed_research
         lookup=intent(db,tid)
-        from . import lookup_continuation, public_lookup, research_contract
+        from persona_runtime.retrieval import lookup_continuation
+        from persona_runtime.retrieval.web import public_lookup
+        from persona_runtime.retrieval import research_contract
         if progress:=research_contract.progress(db,turn):
             card['research_progress']=progress
         if turn['status'] in ('queued','running') and research_contract.active(db,tid):
@@ -224,7 +226,7 @@ def turn_card(db,row,store=None):
                     {'step':a['step'],'state':a['state'],'results':a['results']} for a in audited['calls']]}
         if lookup and lookup['state']=='waiting' and not turn['cancelled_at']:
             card['lookup_confirmation']=lookup['binding']
-            from .lookup_target import saved
+            from persona_runtime.retrieval.lookup_target import saved
             target = saved(db,tid)
             if target:
                 card['lookup_target_status'] = target['status']
@@ -279,7 +281,7 @@ def turn_card(db,row,store=None):
                                        AND json_extract(details_json,'$.import_style') IS NOT NULL LIMIT 1""",(tid,)).fetchone()) if card["reply_event_id"] else False
     activity=db.execute("SELECT event FROM request_activity WHERE turn_id=? ORDER BY seq DESC LIMIT 1",(tid,)).fetchone()
     card["phase"]=activity[0] if activity else turn["status"]
-    from .private_lookup import background_lookup
+    from persona_runtime.retrieval.private_lookup import background_lookup
     plans = card["desktop_publications"]
     if any(plan["phase"] == "search_notice" for plan in plans) and background_lookup(db,tid):
         for plan in plans:
@@ -297,9 +299,9 @@ def turn_card(db,row,store=None):
 
 
 def retrieved_notes(store,pid,sid,tid):
-    from .knowledge_general import validate_record
-    from .knowledge_native_memory import source_states,state_for_source
-    from .knowledge_service import POLICY,read,public_turn_usable as turn_usable
+    from persona_runtime.retrieval.knowledge_general import validate_record
+    from persona_runtime.retrieval.web.knowledge_native_memory import source_states,state_for_source
+    from persona_runtime.retrieval.knowledge_service import POLICY,read,public_turn_usable as turn_usable
     from .archive import fingerprint
     with store.connection() as db:
         require_session(db,pid,sid)
@@ -335,7 +337,7 @@ def retrieved_notes(store,pid,sid,tid):
 def page(store,pid,sid,version=None,before=None,after=None,anchor=None):
     from .tk_notice import waiting
     from .scene_policy import read
-    from .import_history import META
+    from persona_runtime.imports.import_history import META
     for value in (version,before,after,anchor):
         if value is not None and (type(value) is not int or not 0<=value<2**63):
             raise RuntimeErrorBase("invalid_page_cursor")
@@ -346,7 +348,7 @@ def page(store,pid,sid,version=None,before=None,after=None,anchor=None):
         latest=db.execute("SELECT coalesce(max(seq),0) FROM request_activity").fetchone()[0]
         meta=read(db,META+sid) or {}
         excluded=db.execute("SELECT coalesce(max(rowid),0) FROM source_exclusions").fetchone()[0]
-        from .import_history import history_allowed
+        from persona_runtime.imports.import_history import history_allowed
         from .ordinary_materials import main_history_access
         with main_history_access(store,db,pid,sid) if meta else nullcontext():
             permitted=history_allowed(db,sid,"dialogue") if meta else False

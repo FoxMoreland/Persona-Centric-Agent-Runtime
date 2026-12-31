@@ -342,7 +342,7 @@ class Store:
                 migrate_observation(conn)
             refresh_development_scope_trigger(conn)
             if version < 21 and SCHEMA_VERSION >= 21:
-                from .organization_output import migrate as migrate_organization_receipts
+                from persona_runtime.memory.organization_output import migrate as migrate_organization_receipts
                 migrate_organization_receipts(conn)
             if version < 22 and SCHEMA_VERSION >= 22:
                 from .schema_m8a import migrate as migrate_managed
@@ -419,14 +419,14 @@ class Store:
                 conn.execute("""CREATE INDEX IF NOT EXISTS structured_turns_by_session ON turns(persona_id,session_id,channel)
                                 WHERE reply_mode_snapshot='natural_structured'""")
                 conn.execute("CREATE INDEX IF NOT EXISTS context_uses_turn ON context_uses(turn_id)")
-                from .portable_memory import protect_history_remaps
+                from persona_runtime.memory.portable_memory import protect_history_remaps
                 protect_history_remaps(conn)
             if conn.execute("PRAGMA foreign_key_check").fetchone():
                 raise RuntimeErrorBase("Migration foreign key verification failed")
             if version == 0:
-                from .knowledge_filing import SCHEMA as filing_schema
+                from persona_runtime.retrieval.knowledge_filing import SCHEMA as filing_schema
                 execute_schema(conn, filing_schema)
-                from .answer_knowledge import SCHEMA as answer_schema
+                from persona_runtime.retrieval.answer_knowledge import SCHEMA as answer_schema
                 execute_schema(conn, answer_schema)
                 from .chat_record_store import install
                 install(conn)

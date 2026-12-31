@@ -298,7 +298,7 @@ class DeliveryService:
         request_hash = _fingerprint(request)
         with self.store.connection(write=True) as conn:
             stream = self._stream(conn, stream_id); self._scope(stream, persona_id, origin)
-            from .knowledge_service import check_batch
+            from persona_runtime.retrieval.knowledge_service import check_batch
             knowledge_part=conn.execute('SELECT reply_batch_id FROM reply_delivery_parts WHERE id=? AND stream_id=?',(part_id,stream_id)).fetchone()
             if knowledge_part:
                 try:check_batch(conn,self.store.paths,knowledge_part['reply_batch_id'])

@@ -19,10 +19,10 @@ from persona_runtime.chat import ChatEngine, ChatCompletionsClient, ModelComplet
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.deepseek_native_contract import VERSION, CONFLICTS, official_endpoint
 from persona_runtime.generation_retry import audited_complete
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import PersonaSpec, identifier, timestamp
 from persona_runtime.network_proxy import outbound_proxy
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request, describe_request
 from persona_runtime.service import RuntimeService

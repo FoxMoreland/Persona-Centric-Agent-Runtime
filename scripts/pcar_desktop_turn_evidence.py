@@ -111,7 +111,7 @@ def collect(home: Path, request_id: str) -> dict:
                         """SELECT a.id,k.value FROM private_reply_attempts a JOIN knowledge_control k
                            ON k.key='private.reply.format.'||a.id WHERE a.turn_id=? ORDER BY a.rowid""",(turn_id,))]
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='private_lookup_calls'").fetchone():
-            from persona_runtime import public_lookup
+            from persona_runtime.retrieval.web import public_lookup
             trace=public_lookup.trace(db,turn_id)
             if trace:
                 revision=trace.get('revision')

@@ -23,7 +23,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.desktop_client import LocalClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import generic_persona,identifier,timestamp
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import DEFAULT_HOME,RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.service import RuntimeService

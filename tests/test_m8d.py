@@ -2,7 +2,7 @@
 import json
 import unittest
 from tests import test_m4 as fixtures
-from persona_runtime.automatic_memory_output import parse
+from persona_runtime.memory.automatic_memory_output import parse
 from persona_runtime.models import RuntimeErrorBase, identifier
 
 
@@ -109,7 +109,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_saved_bad_summary_source_rebinds_without_repeating_extraction(self):
         from unittest.mock import patch
-        from persona_runtime.organization_output import receipt
+        from persona_runtime.memory.organization_output import receipt
 
         turn, = await self.seed()
         model=self.install_model()
@@ -164,7 +164,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         await self.finish();self.assertEqual(len(m.calls),2)
 
     async def test_revocation_invalidates_published_fact_and_rebuilds_remaining_fragment(self):
-        from persona_runtime.memory_policy import exclude_sources
+        from persona_runtime.memory.memory_policy import exclude_sources
         turns=await self.seed(2);m=self.install_model();self.enable();await self.finish()
         with self.store.connection(write=True) as db:
             exclude_sources(db,self.persona['id'],[turns[0]['user_event_id']],'withdrawn')
@@ -214,7 +214,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.org.automatic.coverage()['batches'][0]['state'],'blocked_unknown')
 
     async def test_expired_memory_not_in_current_search_context_but_history_retained(self):
-        from persona_runtime.automatic_memory import usable_fact
+        from persona_runtime.memory.automatic_memory import usable_fact
         await self.seed();m=self.install_model();self.enable()
         def review(kind,item,d,p):
             if kind=='candidates':d.update(effective_at='2025-01-01T00:00:00+00:00',valid_until='2025-01-02T00:00:00+00:00')
@@ -225,7 +225,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_export18_import17_and18_preserve_history_without_live_authority(self):
         from pathlib import Path
-        from persona_runtime.portable_memory import import_export
+        from persona_runtime.memory.portable_memory import import_export
         await self.seed();self.install_model();self.enable();await self.finish()
         exported=self.service.export_persona('portable')
         package=json.loads(Path(exported['path']).read_text(encoding='utf-8'));self.assertEqual(package['format_version'],20)
@@ -243,7 +243,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_future_temporal_version_has_one_current_value_at_each_time(self):
         from datetime import datetime,timezone,timedelta
-        from persona_runtime.automatic_memory import usable_fact
+        from persona_runtime.memory.automatic_memory import usable_fact
         await self.seed();m=self.install_model();self.enable();await self.finish()
         old=self.service.search_memories()[0]
         with self.store.connection() as db:f=dict(db.execute('SELECT * FROM memory_facts WHERE memory_id=?',(old['id'],)).fetchone())
@@ -296,7 +296,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_changed_content_same_import_operation_rejected_atomically(self):
         from pathlib import Path
-        from persona_runtime.portable_memory import import_export
+        from persona_runtime.memory.portable_memory import import_export
         from persona_runtime.models import RuntimeErrorBase
         await self.seed();package=json.loads(Path(self.service.export_persona('portable-conflict')['path']).read_text(encoding='utf-8'))
         import_export(self.store,package,self.persona['id'],'one')
@@ -343,7 +343,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(m.calls),2);self.assertEqual(len(self.service.search_memories()),1)
 
     async def test_same_scope_two_workers_share_one_batch_and_execution_owner(self):
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         await self.seed(11);m=self.install_model();self.enable()
         second=OrganizationEngine(self.store,self.cfg,m,self.chat)
         self.org.automatic.tick(force=True);second.automatic.tick(force=True)
@@ -357,7 +357,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(new['data']['memory_automation']);self.assertFalse(new['data']['enabled'])
 
     async def test_source_withdrawal_between_extraction_and_review_never_publishes(self):
-        from persona_runtime.memory_policy import exclude_sources
+        from persona_runtime.memory.memory_policy import exclude_sources
         turns=await self.seed(2);m=self.install_model();self.enable();self.org.automatic.tick(force=True);await self.org.run_next()
         with self.store.connection(write=True) as db:exclude_sources(db,self.persona['id'],[turns[0]['user_event_id']],'withdrawn_before_review')
         await self.finish();await self.finish()

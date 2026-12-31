@@ -9,15 +9,15 @@ from experiments.corpus_reply_study import read_private, save_once
 from experiments.corpus_reply_trial_report import save_text_once
 from experiments.en5_experience_setup import binding_at, use_scope
 from experiments.fresh_scene_material import IDENTIFIER
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import outside_repository
 
 
 VERSION='en5-original-inputs-v1'
 ASSEMBLERS=('experiments/en5_experience_replay.py','experiments/en5_experience_material.py',
             'experiments/en5_experience_setup.py','persona_runtime/en5_display.py','persona_runtime/desktop.py',
-            'persona_runtime/en5_replay_scope.py','persona_runtime/knowledge_native.py')
+            'persona_runtime/en5_replay_scope.py','persona_runtime/retrieval/web/knowledge_native.py')
 
 
 def require(test, detail):

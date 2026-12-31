@@ -66,7 +66,8 @@ class ContextLinks(unittest.TestCase):
             self.assertFalse(context.accepts_link(action,True))
 
     def test_only_bound_optional_attempt_can_degrade_without_resending(self):
-        from persona_runtime import ordinary_reply,single_retrieval
+        from persona_runtime import ordinary_reply
+        from persona_runtime.retrieval import single_retrieval
         db=sqlite3.connect(':memory:')
         self.addCleanup(db.close)
         db.executescript("""

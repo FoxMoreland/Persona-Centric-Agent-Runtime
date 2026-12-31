@@ -11,9 +11,9 @@ from secrets import SystemRandom
 from persona_runtime.archive import fingerprint
 from persona_runtime.companion_im import INSTRUCTION
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.dialogue_generation import GenerationHTTPClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.paths import RuntimePaths

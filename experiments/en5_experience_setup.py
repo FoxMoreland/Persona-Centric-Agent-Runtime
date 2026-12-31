@@ -13,11 +13,11 @@ from aiohttp import web
 from persona_runtime.archive import scope
 from persona_runtime.character import CharacterService
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.instance import InstanceLock
-from persona_runtime.knowledge_native_route import flash_model
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.web.knowledge_native_route import flash_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, guard_cloud_dispatch, provider_identity, safe
@@ -280,7 +280,7 @@ def activate(root,approval_path=None):
         slots_hash=None
         if binding['mode']=='author_material_replay':
             from .en5_experience_replay import plan_for
-            from persona_runtime.knowledge_native import public_task
+            from persona_runtime.retrieval.web.knowledge_native import public_task
             material=read_private(root/'materials.private.json')
             slots={}
             for part,sid in enumerate(binding['sessions'],1):
@@ -297,7 +297,7 @@ def activate(root,approval_path=None):
         private.save_record(record | {'en5_approval_sha256':grant_hash,'en5_slots_sha256':slots_hash})
         check_grants()
         from persona_runtime.chat import ChatEngine
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         chat=ChatEngine(store,cfg)
         org=OrganizationEngine(store,cfg,chat.client,chat,foreground_only=True)
         try:

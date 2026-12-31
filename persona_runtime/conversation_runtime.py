@@ -5,7 +5,7 @@ import hashlib
 from contextlib import suppress
 
 from .character_embedding import SemanticFailure, provider_for
-from .conversation_search import ConversationIndex
+from persona_runtime.retrieval.conversation_search import ConversationIndex
 from .instance import InstanceLock
 from .local_relay import require
 from .local_service import Loopback

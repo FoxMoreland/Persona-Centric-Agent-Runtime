@@ -133,7 +133,7 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
     async def test_manual_confirmation_survives_restart_and_is_idempotent(self):
         from persona_runtime.desktop_recovery import lookup_intent
         from persona_runtime.ingress import IngressService
-        from persona_runtime.recall_sources import material
+        from persona_runtime.memory.recall_sources import material
         from persona_runtime.workbench_timeline import page
 
         policy = self.set_buffer(12000, True)

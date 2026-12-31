@@ -10,7 +10,7 @@ import aiohttp
 
 from .config import ConfigStore, atomic_json
 from .models import identifier, RuntimeErrorBase
-from .submissions import SubmissionJournal
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 from .qq_text import plain_qq_text
 from .presentation import render, assert_transport
 

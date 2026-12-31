@@ -200,7 +200,7 @@ class DesktopFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.provider.calls),0)
 
     async def test_source_withdrawal_during_flash_blocks_main(self):
-        from persona_runtime.memory_policy import exclude_sources
+        from persona_runtime.memory.memory_policy import exclude_sources
         self.flash.gate=asyncio.Event()
         await self.submit('U1');await self.until(lambda:len(self.flash.calls)==1)
         with self.store.connection(write=True) as db:

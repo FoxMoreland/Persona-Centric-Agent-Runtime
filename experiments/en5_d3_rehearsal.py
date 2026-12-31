@@ -17,8 +17,8 @@ from persona_runtime.archive import fingerprint
 from persona_runtime.character import CharacterService
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import generic_persona
 from persona_runtime.paths import RuntimePaths

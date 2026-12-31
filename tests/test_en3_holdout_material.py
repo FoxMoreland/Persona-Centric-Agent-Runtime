@@ -2,7 +2,7 @@
 import unittest
 
 from experiments.en3_holdout_material import scene_window, user_batches
-from persona_runtime.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_files import CorpusError, digest
 
 
 def message(ordinal, epoch, role, text, kind='text'):

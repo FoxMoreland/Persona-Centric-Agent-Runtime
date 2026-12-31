@@ -2,7 +2,7 @@
 import json
 
 from .character_embedding import safe_path
-from .corpus_files import digest
+from persona_runtime.learning.corpus_files import digest
 from .models import RuntimeErrorBase
 
 VERSION = "pcar-roleplay-prompts-06"

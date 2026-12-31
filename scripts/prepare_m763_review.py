@@ -16,7 +16,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.evaluation import EvaluationStore
+from persona_runtime.learning.evaluation.evaluation import EvaluationStore
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe
 from scripts.check_m763_r06 import inspect

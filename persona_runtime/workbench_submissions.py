@@ -9,7 +9,7 @@ from .config import atomic_json
 from .security import protect, unprotect
 from .models import RuntimeErrorBase
 from .storage import Store
-from .submissions import SubmissionJournal
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
 
 class WorkbenchSubmissions:

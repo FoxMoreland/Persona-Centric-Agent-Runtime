@@ -17,8 +17,8 @@ from persona_runtime.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.decision_capsule import AssistAdmission
-from persona_runtime.evaluation import EvaluationStore
-from persona_runtime.evaluation_material import EvaluationSession
+from persona_runtime.learning.evaluation.evaluation import EvaluationStore
+from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.storage import Store

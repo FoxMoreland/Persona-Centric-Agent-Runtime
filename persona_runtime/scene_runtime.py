@@ -20,7 +20,7 @@ class SceneDialogue(DialogueBuilder):
         messages, details = super().render(db,turn,evidence,character,capsule)
         selected = self.engine.scene.selected(db,turn)
         if selected is None:
-            from .import_style import project as imported_projection
+            from persona_runtime.imports.import_style import project as imported_projection
             return imported_projection(self.engine,db,turn,messages,details)
         scene, body = selected
         result, assembly = project(messages,details['prompt_assembly'],body,notice=bool(turn.get('_search_notice')))
@@ -53,7 +53,7 @@ class SceneRuntime:
         from .companion import read
         require((read(turn) or {}).get('version')==scene_policy.BASELINE,'v8_policy_required')
         from .dialogue_generation import enabled as direct_enabled
-        from .expression_runtime import enabled as expression_enabled
+        from persona_runtime.learning.expression_runtime import enabled as expression_enabled
         require(not direct_enabled(db,turn['id']) and not expression_enabled(db,turn['id']),'competing_generation')
         catalog, _ = scene_policy.material(self.store.paths,policy)
         require(scene_policy.head(db,persona)==(catalog['character_version'],catalog['profile_sha256'])
@@ -65,7 +65,7 @@ class SceneRuntime:
 
     @staticmethod
     def targets(db, turn):
-        from .references import prepare as references
+        from persona_runtime.retrieval.references import prepare as references
         from .tk_notice import already_presented
         ordered = {}
         ids_by_seq = {}
@@ -97,7 +97,7 @@ class SceneRuntime:
             if not group.get('usable'):
                 continue
             if group.get("coverage") == "imported_transcript":
-                from .import_history import history_allowed
+                from persona_runtime.imports.import_history import history_allowed
                 if not history_allowed(db,turn["session_id"],"jev"):
                     continue
             for event in group['members']:
@@ -113,7 +113,7 @@ class SceneRuntime:
                 require(db.execute('SELECT 1 FROM turns WHERE id=? AND session_id=?',
                                    (group['turn_id'],turn['session_id'])).fetchone(),'reference_scope')
                 if any(e["id"].startswith("imported.") for e in group["members"] + group["replies"]):
-                    from .import_history import history_allowed
+                    from persona_runtime.imports.import_history import history_allowed
                     if not history_allowed(db,turn["session_id"],"jev"):
                         continue
                 for event in [*group['members'],*group['replies']]:
@@ -254,7 +254,7 @@ class SceneRuntime:
                 self.revise(tid,scene='fallback',reason='transport_unconfirmed',diagnostics=diagnostics)
                 return
             elapsed = received.result()-wire_start
-            from .knowledge_web_decision import usage
+            from persona_runtime.retrieval.web.knowledge_web_decision import usage
             try:
                 value = json.loads(raw)
                 measured = usage(value) if isinstance(value,dict) else None

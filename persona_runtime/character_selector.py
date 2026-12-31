@@ -10,7 +10,7 @@ from .character_policy import read
 from .character_runtime import validate_snapshot
 from .character_selector_protocol import messages, parse_output, apply_selection, PROMPT_VERSION, encode, prompt_for
 from .config import SELECTOR_TIMEOUT_MAX
-from .memory_policy import project_capacity_used
+from persona_runtime.memory.memory_policy import project_capacity_used
 from .models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from .turn_input import speaking_members
 
@@ -64,7 +64,7 @@ class SelectorService:
             expected=read(policy_for(dict(current))).get('selector_contract',{}).get('prompt')
             if expected!=prompt_version:raise RuntimeErrorBase('selector_prompt_snapshot_mismatch')
             validate_snapshot(conn,dict(current))
-            from .references import prepare
+            from persona_runtime.retrieval.references import prepare
             prepare(conn,dict(current))
             old=conn.execute('SELECT id FROM character_selection_attempts WHERE turn_id=? AND execution_revision=?',(turn['id'],turn['execution_revision'])).fetchone()
             if old and not conn.execute('''SELECT 1 FROM desktop_stage_attempts WHERE turn_id=? AND stage='selector'
@@ -152,7 +152,7 @@ class SelectorService:
                             raise RuntimeErrorBase('selector_request_inactive')
                         guard_cloud_dispatch(self.store,persona_id,'selector',model)
                         if digest(validate_snapshot(conn,current))!=initial_source:raise RuntimeErrorBase('character_source_changed')
-                        from .references import prepare
+                        from persona_runtime.retrieval.references import prepare
                         refs,_=prepare(conn,current)
                         if refs:
                             from .history_context import references_allowed
@@ -212,7 +212,7 @@ class SelectorService:
             if policy['mode']!='hybrid_llm' or turn['channel']=='test':return None
             version=validate_snapshot(conn,turn)
             if version is None:return None
-            from .references import prepare
+            from persona_runtime.retrieval.references import prepare
             references,_=prepare(conn,turn)
             spoken_members=speaking_members(conn,turn)
             members=[m['text'] for m in spoken_members]

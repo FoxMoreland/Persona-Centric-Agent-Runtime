@@ -32,7 +32,7 @@ class PrivateCopyAuthorizationTests(unittest.TestCase):
 
     def test_jev_switch_requires_its_own_provider_grant(self):
         copied,paths,store,cfg,private=self.copy();pid=copied['persona_id']
-        from persona_runtime.knowledge_routing import configured_model
+        from persona_runtime.retrieval.knowledge_routing import configured_model
         atomic_json(paths.home/'private/knowledge-router/config.json',{'base_url':'https://decision.fixture.invalid/v1','name':'jev-test','encrypted_key':'artificial-protected-jev'})
         model=configured_model(paths)
         with self.assertRaisesRegex(RuntimeErrorBase,'private_cloud_provider_not_authorized'):
@@ -104,7 +104,7 @@ class PrivateCopyAuthorizationTests(unittest.TestCase):
         import asyncio
         from persona_runtime.chat import ChatEngine
         from persona_runtime.copy_session_memory import set_consent,check_task,local_fact
-        from persona_runtime.organization import OrganizationEngine
+        from persona_runtime.memory.organization import OrganizationEngine
         from persona_runtime.models import identifier
         from tests.test_desktop_recovery import Completion
         from tests.test_m8d import Model

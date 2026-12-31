@@ -10,8 +10,8 @@ from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import TrialLedger, parse_receipt
 from .corpus_reply_trial_report import PRICE_URL, estimated_peak, save_text_once
 from .semantic_body_comparison import ReviewedSources, complete_receipt, file_hash, frozen_json, require
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import fingerprint
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import fingerprint
 
 
 def stored_body(ledger, slot):

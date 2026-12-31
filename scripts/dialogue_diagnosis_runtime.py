@@ -71,7 +71,7 @@ def confined(path):
 
 
 def sources():
-    paths = list((ROOT / 'persona_runtime').glob('*.py')) + list((ROOT / 'persona_runtime').glob('*.json'))
+    paths = list((ROOT / 'persona_runtime').rglob('*.py')) + list((ROOT / 'persona_runtime').glob('*.json'))
     paths += [ROOT / name for name in ('scripts/dialogue_diagnosis.py', 'scripts/dialogue_diagnosis_runtime.py',
               'scripts/dialogue_refactor.py', 'scripts/example_calibration_r2.py', 'tests/dialogue_diagnosis_fixture.py',
               'tests/dialogue_diagnosis_responses.py', 'tests/m71_fixtures.py')]
@@ -228,7 +228,7 @@ async def prepare(root):
                 scenarios = [s['act'] for s in resolve_behavior('\n\n'.join(members))['signals']]
                 character = json.loads(turn['character_snapshot'])
                 pool = engine.cognitive.characters.local_pool(character, policy, members, scenarios)
-                from persona_runtime.references import prepare as references
+                from persona_runtime.retrieval.references import prepare as references
                 with store.connection() as db:
                     ref, _ = references(db, turn)
                 from persona_runtime.character_selector_protocol import messages
@@ -356,7 +356,7 @@ def collect(engine, item, selection):
                         alias = f'H{item["history_ids"].index(selected["turn_id"])}' + ('U' if speaker == 'user' else 'A')
                         require(alias not in aliases, 'cr1_ambiguous_history_alias')
                         aliases[alias] = src.key
-        from persona_runtime.references import prepare as references
+        from persona_runtime.retrieval.references import prepare as references
         block, metadata = references(db, turn)
         refs = (Source('reference', 'accepted', fingerprint(metadata), block),) if block else ()
         if refs:

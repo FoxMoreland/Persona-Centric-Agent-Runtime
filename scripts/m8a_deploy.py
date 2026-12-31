@@ -19,7 +19,7 @@ from persona_runtime.desktop_client import LocalClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import identifier,timestamp
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import DEFAULT_HOME,RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas,provider_identity,safe
 from persona_runtime.qq_testing import QQTesting
@@ -127,7 +127,7 @@ def run(out,task_id=None):
     write_new(out/'R6-started.json',{'at':timestamp(),'position':'R6','kind':'candidates','no_automatic_review':True,'receipt_recovery':bool(task_id)})
     with store.connection() as db:
         require(Store.current(db)==p['persona_id'],'target_changed');idle(db)
-        from persona_runtime.organization import eligible_turns
+        from persona_runtime.memory.organization import eligible_turns
         sessions=db.execute("SELECT session_id FROM turns WHERE persona_id=? AND channel='desktop' AND status='completed' ORDER BY rowid DESC",(p['persona_id'],)).fetchall()
         chosen=None
         for (sid,) in sessions:

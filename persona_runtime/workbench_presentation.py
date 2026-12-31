@@ -2,7 +2,7 @@
 from threading import RLock
 
 from .desktop_client import LocalAPIError, TransportUnknown
-from .submissions import SubmissionJournal
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
 
 class WorkbenchPresentation:

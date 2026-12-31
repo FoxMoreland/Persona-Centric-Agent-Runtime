@@ -32,7 +32,7 @@ def _quoted_material(db, turn):
 
 
 def _history(db, turn, remaining, omit):
-    from .import_history import chronological
+    from persona_runtime.imports.import_history import chronological
     scope = turn_scope(db, turn)
     rows = db.execute("""SELECT id FROM turns WHERE persona_id=? AND session_id=?
         AND status='completed' AND rowid<(SELECT rowid FROM turns WHERE id=?)
@@ -60,9 +60,9 @@ def prepare(engine, db, turn):
     from .context_builders import memory_usable, summary_usable
     from .context_memory import rank_memories
     from .history_context import capture, validate
-    from .organization import latest_summary
+    from persona_runtime.memory.organization import latest_summary
     from .profile import persona_prompt_fields, source_blocked
-    from .import_card_publish import uses_sparse_card
+    from persona_runtime.imports.import_card_publish import uses_sparse_card
     from .quote_context import branch_prefix, projection
     from .turn_input import load_turn_input
 

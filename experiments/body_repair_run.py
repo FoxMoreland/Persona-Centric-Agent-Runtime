@@ -7,9 +7,9 @@ from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_learning_transport import CorpusLearningHTTPClient
-from persona_runtime.corpus_store import encoded, fingerprint, outside_repository
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
+from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.instance import InstanceLock
 from persona_runtime.provider_compat import build_request
 from persona_runtime.provider_policy import require_generation_provider

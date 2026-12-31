@@ -11,7 +11,7 @@ from persona_runtime.storage import Store
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
 from persona_runtime.service import RuntimeService
 from persona_runtime.chat import ChatEngine
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.server import create_app
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer

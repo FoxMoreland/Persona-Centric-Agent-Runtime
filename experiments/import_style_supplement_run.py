@@ -8,9 +8,9 @@ import sqlite3
 from persona_runtime.archive import fingerprint
 from persona_runtime.character_embedding import private_directory
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
-from persona_runtime.import_analysis import CONTRACT, ImportAnalysis, checked_result, make_wire
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
+from persona_runtime.imports.import_analysis import CONTRACT, ImportAnalysis, checked_result, make_wire
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_policy import require_generation_provider
 from .import_style_supplement import ROLES, read_study, reviewed_wires

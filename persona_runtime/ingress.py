@@ -422,12 +422,12 @@ class IngressService:
             from .tk_notice import CONTRACT
             if channel!='desktop' or value['desktop_presentation']!=CONTRACT:raise RuntimeErrorBase('invalid_desktop_presentation')
         if channel=='desktop' and 'public_task' in value and 'lookup_span' not in value:
-            from .private_lookup import composer_span
+            from persona_runtime.retrieval.private_lookup import composer_span
             span=composer_span(self.store,self.config,rid,value['public_task'],batch=True)
             if span is not None:
                 value={k:v for k,v in value.items() if k!='public_task'}|{'lookup_span':span}
         if 'public_task' in value:
-            from .knowledge_native import public_task
+            from persona_runtime.retrieval.web.knowledge_native import public_task
             if channel!='desktop':raise RuntimeErrorBase('native_public_task_channel_invalid')
             value={**value,'public_task':public_task(value['public_task'])}
         if 'lookup_span' in value and (channel!='desktop' or 'public_task' in value):
@@ -503,7 +503,7 @@ class IngressService:
             if channel=='qq':
                 self.engine.require_direct_persona(channel,pid,roleplay,qq_scope=(pid,sid,origin))
             if channel=='desktop':
-                from .import_history_service import must_prepare
+                from persona_runtime.imports.import_history_service import must_prepare
                 if must_prepare(conn,sid):
                     raise RuntimeErrorBase('history_preparation_pending')
             policy={**buffer_policy(pol),'id':pol['id'],'mode':pol['mode'],'reply_mode':pol['reply_mode'],'revision':pol['revision'],'context':context_snapshot(pol,conn,self.store),'expression':json.loads(pol['data_json']).get('expression') or expression_snapshot(pol['reply_mode'],pol['id'],version=1)}
@@ -637,19 +637,19 @@ class IngressService:
                 conn.execute('UPDATE input_batches SET observation_model_snapshot=? WHERE id=?',(encoded(freeze_auxiliary(cfg['character_selector'],policy['context'])),bid))
             conn.execute("INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES (?,?,?,?,'user',?,?)",(eid,sid,pid,LOCAL_USER_ID,text,timestamp()))
             if 'public_task' in value:
-                from .knowledge_native import bind_public_event
+                from persona_runtime.retrieval.web.knowledge_native import bind_public_event
                 bind_public_event(conn,eid,pid,sid,channel,text,value['public_task'])
             if 'lookup_span' in value:
-                from .private_lookup import bind_span
+                from persona_runtime.retrieval.private_lookup import bind_span
                 bind_span(conn,self.config,sid,eid,text,value['lookup_span'])
             if value.get('long_requested'):
-                from .private_lookup import bind_long
+                from persona_runtime.retrieval.private_lookup import bind_long
                 bind_long(conn,self.config,eid,text)
             conn.execute('INSERT INTO raw_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(rawid,pid,LOCAL_USER_ID,eid,channel,bot,peer,value.get('platform_message_id'),value.get('platform_time'),timestamp(),'normalized_payload',2 if 'reference' in value else 1,encoded(payload),fp))
             conn.execute('INSERT INTO ingress_receipts(id,source_key,request_id,persona_id,user_id,channel,bot,peer,session_id,fingerprint,raw_event_id,event_id,batch_id,received_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(receipt,source,rid,pid,LOCAL_USER_ID,channel,bot,peer,sid,fp,rawid,eid,bid,timestamp()))
             if 'reference' in value:
                 from .archive import scope as archive_scope
-                from .references import capture
+                from persona_runtime.retrieval.references import capture
                 from .ordinary_materials import full_revision,history_access
                 full=channel=='desktop' and full_revision(self.store,conn,pid,sid,cfg['model'],'main')
                 with history_access(conn,sid,bool(full)):

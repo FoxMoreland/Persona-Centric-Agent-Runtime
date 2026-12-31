@@ -78,7 +78,7 @@ class KnowledgeUI:
                 task.update(intent='read_link',url=text)
             if retain.get() and task['intent']!='read_link':
                 self.notice.set('保留正文时，请单独填写一个公开网页链接。');return
-            from .knowledge_native import public_task
+            from persona_runtime.retrieval.web.knowledge_native import public_task
             try:task=public_task(task)
             except Exception:
                 self.notice.set('请填写可访问的公开网页链接。');return

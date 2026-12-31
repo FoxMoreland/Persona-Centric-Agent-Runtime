@@ -127,7 +127,7 @@ class RuntimeTransfer(unittest.IsolatedAsyncioTestCase):
     def all_visible(self,turn):return self._fixture.Runtime.all_visible(self,turn)
 
     async def test_real_runtime_routes_two_inputs_without_candidate_lookup(self):
-        from persona_runtime.expression_candidates import ExpressionCandidates
+        from persona_runtime.learning.expression_candidates import ExpressionCandidates
         with patch.object(ExpressionCandidates,'select',side_effect=AssertionError('new profile must not select candidates')):
             turn=await self.submit()
         self.assertEqual(turn['expression']['publication']['producer_kind'],'artifact')
@@ -160,7 +160,7 @@ class RuntimeTransfer(unittest.IsolatedAsyncioTestCase):
 
     async def test_search_notice_delegates_punctuation_when_structure32_handles_translation(self):
         from types import SimpleNamespace
-        from persona_runtime.knowledge_search_notice import SearchNotice,request_model
+        from persona_runtime.retrieval.web.knowledge_search_notice import SearchNotice,request_model
         turn=await self.submit()
         processor=SimpleNamespace(store=self.store,engine=SimpleNamespace(chat=self.chat))
         with self.store.connection() as db:

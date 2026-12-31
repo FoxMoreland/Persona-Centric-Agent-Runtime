@@ -8,8 +8,8 @@ from pathlib import Path
 import secrets
 from statistics import median
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import encoded, fingerprint, outside_repository
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import TrialLedger, parse_receipt
 

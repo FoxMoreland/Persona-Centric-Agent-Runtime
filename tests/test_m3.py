@@ -18,7 +18,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
 from persona_runtime.storage import Store, SCHEMA, SCHEMA2, SCHEMA3, execute_schema
-from persona_runtime.submissions import SubmissionJournal
+from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 from persona_runtime.qq_bridge import QQBridge
 from concurrent.futures import ThreadPoolExecutor
 

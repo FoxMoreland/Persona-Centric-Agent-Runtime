@@ -12,15 +12,15 @@ import unittest
 from unittest.mock import patch
 from contextlib import redirect_stdout
 
-from persona_runtime.corpus_files import CorpusError,digest
-from persona_runtime.corpus_store import fingerprint
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_learning import CorpusLearning
-from persona_runtime.corpus_learning_bundle import load_approved_bundle
-from persona_runtime.corpus_learning_transport import CorpusCallFailure
-from persona_runtime.corpus_learning_review import export_learning_review,peak_estimate
+from persona_runtime.learning.corpus_files import CorpusError,digest
+from persona_runtime.learning.corpus_store import fingerprint
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_learning import CorpusLearning
+from persona_runtime.learning.corpus_learning_bundle import load_approved_bundle
+from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
+from persona_runtime.learning.corpus_learning_review import export_learning_review,peak_estimate
 from scripts.pcar_corpus_learning import main as learning_main
-from persona_runtime.expression_learning import learning_messages
+from persona_runtime.learning.expression_learning import learning_messages
 from persona_runtime.provider_compat import build_request
 from persona_runtime.vendor.maibot_expression_learning_prompt import PROMPT
 from tests.test_corpus_moect import document,message,pair
@@ -95,7 +95,7 @@ class LearningFixture(unittest.TestCase):
         self.preview=self.directory/'preview';self.preview.mkdir()
         root=Path(__file__).resolve().parents[1]
         manifest={'view_id':view['id'],'view_payload_hash':view['payload_hash'],'batches':[],
-                  'legacy_assembler':{'path':'persona_runtime/expression_learning.py'},
+                  'legacy_assembler':{'path':'persona_runtime/learning/expression_learning.py'},
                   'vendor_template':{'path':'persona_runtime/vendor/maibot_expression_learning_prompt.py','prompt_utf8_sha256':digest(PROMPT.encode())},
                   'wire_serializer':{'path':'persona_runtime/provider_compat.py'}}
         for name in ('legacy_assembler','vendor_template','wire_serializer'):
@@ -214,7 +214,7 @@ class LearningFixture(unittest.TestCase):
 
     def test_local_finalization_failure_recovers_from_receipt_without_new_call(self):
         job=self.prepare()
-        with patch('persona_runtime.corpus_learning.filter_candidates',side_effect=OSError('LOCAL-001')):
+        with patch('persona_runtime.learning.corpus_learning.filter_candidates',side_effect=OSError('LOCAL-001')):
             with self.assertRaises(OSError):self.run_job(job)
         self.assertIsNotNone(self.learning.status(job)['raw_response_hash'])
         result=self.learning.finalize(job)

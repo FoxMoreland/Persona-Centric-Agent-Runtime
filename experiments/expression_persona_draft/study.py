@@ -12,7 +12,7 @@ import time
 from contextlib import closing
 
 from persona_runtime.config import ConfigStore
-from persona_runtime.expression_transport import ExpressionHTTPClient
+from persona_runtime.learning.expression_transport import ExpressionHTTPClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase,identifier,timestamp
 from persona_runtime.network_proxy import outbound_proxy
@@ -31,7 +31,7 @@ def realizer(profile):
     if profile==PROFILE:
         from . import protocol
         return protocol
-    from persona_runtime import expression_persona_draft
+    from persona_runtime.learning import expression_persona_draft
     if profile==expression_persona_draft.PROFILE:return expression_persona_draft
     raise RuntimeErrorBase('persona_study_profile_unsupported')
 
@@ -134,7 +134,7 @@ def load(root,*,check_source=True):
             if not recovery or suffix['previous_recovery_sha256']!=sha((root/'local-recovery-sources.json').read_bytes()):
                 raise RuntimeErrorBase('persona_local_recovery_binding_invalid')
             recovery=suffix
-        allowed={'persona_runtime/expression_persona_draft.py','experiments/expression_persona_draft/study.py'}
+        allowed={'persona_runtime/learning/expression_persona_draft.py','experiments/expression_persona_draft/study.py'}
         if recovery and (plan['version']!=CONTINUATION_VERSION or recovery['plan_sha256']!=sha((root/'plan.json').read_bytes()) or set(recovery['files'])-allowed):
             raise RuntimeErrorBase('persona_local_recovery_binding_invalid')
         for name,expected in plan['source_hashes'].items():

@@ -11,7 +11,7 @@ from unittest.mock import patch
 from persona_runtime.dialogue_assembly import DialogueAssembly
 from persona_runtime.dialogue_generation import DialogueGeneration
 from persona_runtime.dialogue_portable import PROFILE, adapt_bundle, review_manifest
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 
 
 STAMP = '2026-11-18T12:00:00+08:00'
@@ -151,8 +151,8 @@ class DesktopPortable(unittest.IsolatedAsyncioTestCase):
     asyncTearDown = fixtures.ReviewedIngress.asyncTearDown
 
     async def asyncSetUp(self):
-        from persona_runtime.expression_corpus_sources import approval_fields, document, register_bundle, scope_record
-        from persona_runtime.corpus_files import digest
+        from persona_runtime.learning.expression_corpus_sources import approval_fields, document, register_bundle, scope_record
+        from persona_runtime.learning.corpus_files import digest
         from persona_runtime.models import identifier
         await self.fixtures.ReviewedIngress.asyncSetUp(self)
         self.need_web = False

@@ -3,14 +3,14 @@ import asyncio
 import json
 import unittest
 
-from persona_runtime import import_history
+from persona_runtime.imports import import_history
 from persona_runtime import scene_policy
 from persona_runtime.archive import scope
-from persona_runtime.import_markdown import assign
-from persona_runtime.import_plan import parse_source
+from persona_runtime.imports.import_markdown import assign
+from persona_runtime.imports.import_plan import parse_source
 from persona_runtime.migration import _sanitize_database
 from persona_runtime.models import LOCAL_USER_ID, identifier
-from persona_runtime.session_organization import SessionOrganization
+from persona_runtime.memory.session_organization import SessionOrganization
 from persona_runtime.sessions import SessionService
 from tests import test_m4
 from tests.test_m8d import Model
@@ -82,9 +82,9 @@ class HistoryMemoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_default_organizes_import_and_uses_original_time_for_decay(self):
         from datetime import datetime,timezone
-        from persona_runtime.recall_support import RecallSupport
-        from persona_runtime.recall_policy import priority, INITIAL_PRIORITY
-        from persona_runtime.recall_sources import epoch
+        from persona_runtime.memory.recall_support import RecallSupport
+        from persona_runtime.memory.recall_policy import priority, INITIAL_PRIORITY
+        from persona_runtime.memory.recall_sources import epoch
 
         sid=self.restore(explicit_policy=False)
         self.assertTrue(self.org.managed.current_policy()["data"]["memory_automation"])
@@ -103,7 +103,7 @@ class HistoryMemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertLess(recall.inspect(ident,selected)["priority"],INITIAL_PRIORITY)
 
     def history_memory_state(self,sid):
-        from persona_runtime.import_history_service import HistoryService
+        from persona_runtime.imports.import_history_service import HistoryService
         with self.store.connection() as db:
             return HistoryService._memory_state(db,sid)
 
@@ -242,8 +242,8 @@ class HistoryMemoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(providers,["fake-organizer","717"])
 
     async def test_withdrawal_invalidates_only_imported_material_and_keeps_local_bubbles(self):
-        from persona_runtime.import_history_service import HistoryService
-        from persona_runtime.recall_sources import material
+        from persona_runtime.imports.import_history_service import HistoryService
+        from persona_runtime.memory.recall_sources import material
         import time
         sid=self.restore()
         await self.finish()
@@ -279,7 +279,7 @@ class HistoryMemoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_large_fragment_backlog_uses_bounded_reads_and_preserves_recent_order(self):
         from unittest.mock import patch
-        from persona_runtime import automatic_memory
+        from persona_runtime.memory import automatic_memory
         sid=self.restore()
         await self.finish()
         with self.store.connection(write=True) as db:

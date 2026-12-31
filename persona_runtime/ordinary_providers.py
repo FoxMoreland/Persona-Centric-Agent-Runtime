@@ -11,8 +11,8 @@ import re
 
 from .archive import encoded
 from .chat import ChatCompletionsClient
-from .knowledge_routing import configured_model, binding as jev_binding
-from .knowledge_web_decision import usage
+from persona_runtime.retrieval.knowledge_routing import configured_model, binding as jev_binding
+from persona_runtime.retrieval.web.knowledge_web_decision import usage
 from .models import RuntimeErrorBase
 from .provider_compat import build_request
 from .scene_jev import JevTransport
@@ -34,7 +34,7 @@ class ReviewedPrivateChatProviders:
     requires_reviewed_role=True
 
     def three_way_retrieval(self,base):
-        from .three_way_route import registration_path
+        from persona_runtime.retrieval.three_way_route import registration_path
         return registration_path(self.config,base).is_file()
 
     no_message_review = True
@@ -83,7 +83,7 @@ class ReviewedPrivateChatProviders:
             raise RuntimeErrorBase('private_chat_review_incomplete')
         self.context_search = doc.get('context_search')
         if 'context_search' in doc:
-            from .single_retrieval import CONTEXT_VERSION, INPUT_CHARS
+            from persona_runtime.retrieval.single_retrieval import CONTEXT_VERSION, INPUT_CHARS
             policy = self.context_search
             if (not isinstance(policy,dict) or set(policy)!={'version','translate_chars','search_chars','planner','synthesis'}
                     or policy['version']!=CONTEXT_VERSION
@@ -173,7 +173,7 @@ class ReviewedPrivateChatProviders:
         return partial(self._choose,self._model('jev'))
 
     def bind_retrieval(self,base,state,phase):
-        from .single_retrieval import check_recipient,validate_packet
+        from persona_runtime.retrieval.single_retrieval import check_recipient,validate_packet
         if not self.context_search:
             raise RuntimeErrorBase('context_search_review_required')
         if phase!='translate':
@@ -283,14 +283,14 @@ class ReviewedPrivateChatProviders:
         return model
 
     def can_recall_answer(self):
-        from .answer_knowledge import asset
+        from persona_runtime.retrieval.answer_knowledge import asset
         try:
             return asset(self.config,'notice') is not None
         except (OSError,KeyError,TypeError,ValueError,RuntimeErrorBase):
             return False
 
     async def _recall_answer(self,attempt,packet):
-        from .answer_knowledge import asset
+        from persona_runtime.retrieval.answer_knowledge import asset
         signed=asset(self.config,'notice')
         if signed is None:
             raise RuntimeErrorBase('answer_recall_input_unregistered')
@@ -301,8 +301,8 @@ class ReviewedPrivateChatProviders:
         return await self.organizer.complete(model,messages)
 
     def recent_notice_model(self):
-        from .answer_knowledge import asset
-        from .recent_search_notice import ROLE,MAX_TOKENS,approved_system
+        from persona_runtime.retrieval.answer_knowledge import asset
+        from persona_runtime.retrieval.web.recent_search_notice import ROLE,MAX_TOKENS,approved_system
         signed=asset(self.config,ROLE)
         if signed is None:
             return None
@@ -369,7 +369,7 @@ class ReviewedPrivateChatProviders:
         lookup_finished=(packet.get('phase')=='main' and
                          research.get('retrieval',{}).get('tool') in ('acquired','empty','failed'))
         if self.phase_scoped_search and packet.get('phase')=='search_notice':
-            from .search_notice_context import valid_packet
+            from persona_runtime.retrieval.search_notice_context import valid_packet
             valid=valid_packet(packet) if self.notice_context_profiles else (
                 set(packet)=={'phase','mode','output_constraints'} and packet['mode']=='short_answer')
             if not valid:

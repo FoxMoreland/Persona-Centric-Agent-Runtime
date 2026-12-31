@@ -2,7 +2,7 @@
 import asyncio
 import json
 import unittest
-from persona_runtime.expression_persona_draft import decode_output,STRING_SEGMENTS,OBJECT_SEGMENTS
+from persona_runtime.learning.expression_persona_draft import decode_output,STRING_SEGMENTS,OBJECT_SEGMENTS
 from tests import test_im_punctuation_transfer as fixtures
 
 

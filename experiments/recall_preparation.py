@@ -7,7 +7,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.service import RuntimeService
 from persona_runtime.models import PersonaSpec,identifier
 from persona_runtime.archive import scope
-from persona_runtime.recall_support import RecallSupport
+from persona_runtime.memory.recall_support import RecallSupport
 
 SPEC={'format_version':1,'name':'溪禾','introduction':'公开人工连续体验人物。',
     'initial_background':'喜欢做简单饭菜、散步和独立游戏。','core_traits':['坦率','好奇'],

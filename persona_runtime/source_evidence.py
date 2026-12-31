@@ -2,9 +2,10 @@
 import json
 from hashlib import sha256
 
-from . import decision_sources as sources,single_retrieval as storage,three_way_route as routing
+from persona_runtime import decision_sources as sources
+from persona_runtime.retrieval import single_retrieval as storage, three_way_route as routing
 from .archive import encoded,fingerprint
-from .memory_specialist import MAX_ITEMS,MAX_SOURCE_CHARS
+from persona_runtime.memory.memory_specialist import MAX_ITEMS,MAX_SOURCE_CHARS
 from .models import RuntimeErrorBase
 from .transcript import read_messages
 

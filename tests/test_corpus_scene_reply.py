@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 
 from experiments.corpus_scene_reply import select_responses, source_response_contexts
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 
 
 def message(n, role, fragment='FRAGMENT-ID'):

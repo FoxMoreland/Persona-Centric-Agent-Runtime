@@ -9,7 +9,7 @@ import unittest
 from experiments.en3_holdout_packet import (BRANCHES, ReplayAssembly, opening_requests,
                                             report, target)
 from experiments.corpus_reply_study import read_private
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.turn_input import render_input
 
 

@@ -4,9 +4,9 @@ import re
 
 from .bubble_limits import MAX_BUBBLE_CHARS
 from .chat_display import protected_ranges
-from .expression_contract import ProtectedSpan
-from .expression_protocol import bubble_plan
-from .expression_sources import protected
+from persona_runtime.learning.expression_contract import ProtectedSpan
+from persona_runtime.learning.expression_protocol import bubble_plan
+from persona_runtime.learning.expression_sources import protected
 from .scene_style import PAUSES, STOPS
 
 PARAGRAPH=re.compile(r'(?:\r\n|\r(?!\n)|\n)[ \t]*(?:\r\n|\r(?!\n)|\n)+')

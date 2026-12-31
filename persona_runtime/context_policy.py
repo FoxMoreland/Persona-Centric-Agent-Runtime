@@ -53,7 +53,7 @@ def values(policy):
 
 def snapshot(policy,conn=None,store=None):
     result = {'schema_version':1,'policy_id':policy['id'],'revision':policy['revision'],**values(policy)}
-    from .style_study import KEY
+    from persona_runtime.learning.style_study import KEY
     study = json.loads(policy['data_json']).get(KEY)
     if study is not None:
         result[KEY] = study
@@ -72,7 +72,7 @@ def snapshot(policy,conn=None,store=None):
                                 and registration.get('instance')==ConfigStore(store.paths).load()['instance_id']):
                             result['conversation_bubbles']=1
             elif (result.get('companion') or {}).get('version')=='companion-runtime-v8' and not study:
-                from .import_style import KEY as IMPORT_KEY, snapshot as import_snapshot
+                from persona_runtime.imports.import_style import KEY as IMPORT_KEY, snapshot as import_snapshot
                 imported=import_snapshot(conn,policy['persona_id'])
                 if imported:result[IMPORT_KEY]=imported
         from .disposition import CONTEXT_ADAPTER

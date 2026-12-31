@@ -7,9 +7,9 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.chat import ChatEngine, ModelError
-from persona_runtime.knowledge_native_memory import previous, snapshot, validate_snapshot
+from persona_runtime.retrieval.web.knowledge_native_memory import previous, snapshot, validate_snapshot
 from persona_runtime.models import identifier, RuntimeErrorBase
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from tests import test_general_retrieval as general_fixture
 from tests import test_m9r_native_retrieval as native_fixture
 from tests.test_m9r0_native_contract import local_temp
@@ -169,7 +169,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('account_binding', text); self.assertNotIn('native_attempt', text)
         from persona_runtime.models import generic_persona
         owner = self.service.create_persona(generic_persona())['id']
-        from persona_runtime.knowledge_native_memory import merge_snapshot
+        from persona_runtime.retrieval.web.knowledge_native_memory import merge_snapshot
         with self.store.connection(write=True) as db:
             merge_snapshot(db, exported, owner)
             result = previous(db, {'id': 'new', 'persona_id': owner, 'channel': 'desktop', 'session_id': 'new-session'}, '游戏走位装备')
@@ -184,7 +184,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
         package = json.loads(Path(result['path']).read_text(encoding='utf-8'))
         self.assertTrue(package['knowledge']['native_readable']['records'])
         self.assertNotIn('server_tool_calls', json.dumps(package['knowledge']))
-        from persona_runtime.portable_memory import import_export
+        from persona_runtime.memory.portable_memory import import_export
         imported = import_export(self.store, package, self.persona['id'], identifier())
         with self.store.connection() as db:
             material = previous(db, {'id': 'new', 'persona_id': imported['id'], 'channel': 'desktop', 'session_id': 's'}, '游戏走位装备')
@@ -206,7 +206,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
         self.assertIn('先练走位', self.main.calls[-1][0]['content'])
 
     async def test_journal_draft_identity_includes_public_task(self):
-        from persona_runtime.submissions import SubmissionJournal
+        from persona_runtime.learning.evaluation.submissions import SubmissionJournal
         journal = SubmissionJournal(self.paths, 'desktop')
         base = {'channel': 'desktop', 'persona_id': self.persona['id'], 'text': '相同聊天草稿'}
         first = journal.remember(base | {'request_id': 'a', 'public_task': {'question': '公开甲'}}, match_draft=True)
@@ -217,7 +217,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
 
     async def test_source_exclusion_prevents_future_native_material_reuse(self):
         turn, _ = await self.seed()
-        from persona_runtime.memory_policy import exclude_sources
+        from persona_runtime.memory.memory_policy import exclude_sources
         with self.store.connection(write=True) as db:
             event = db.execute('SELECT user_event_id FROM turns WHERE id=?', (turn['id'],)).fetchone()[0]
             exclude_sources(db, self.persona['id'], [event], 'explicit_withdrawal')
@@ -240,7 +240,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
             import_instance(target, Path(exported['path']), apply=True)
             migrated = Store(target)
             with migrated.connection() as db:
-                from persona_runtime.knowledge_search_notice import read as read_search_notice
+                from persona_runtime.retrieval.web.knowledge_search_notice import read as read_search_notice
                 migrated_turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(turn['id'],)).fetchone())
                 self.assertEqual(read_search_notice(db,migrated_turn)['text'],turn['search_notice']['text'])
                 policy = json.loads(db.execute('SELECT value FROM knowledge_control WHERE key=?',
@@ -250,7 +250,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
                 material = previous(db, {'id': 'new', 'persona_id': self.persona['id'], 'channel': 'desktop', 'session_id': 'new'}, '走位装备')
                 self.assertIn('先练走位', material['organized']['notes'])
                 row = db.execute("SELECT t.*,a.id AS aid FROM organization_tasks t JOIN organization_attempts a ON a.task_id=t.id WHERE json_extract(t.payload_json,'$.knowledge_processing.stage')='conversation_native'").fetchone()
-                from persona_runtime.knowledge_native_store import load_receipt
+                from persona_runtime.retrieval.web.knowledge_native_store import load_receipt
                 with self.assertRaisesRegex(RuntimeErrorBase, 'scope_mismatch'):
                     load_receipt(db, dict(row), row['aid'])
 
@@ -329,7 +329,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
 
 class ReadableBudget(unittest.TestCase):
     def test_native_details_use_available_budget_without_overwriting_full_notes(self):
-        from persona_runtime.knowledge_translation import context
+        from persona_runtime.retrieval.web.knowledge_translation import context
         notes = '步骤细节。' * 2500
         result = {'organized': {'notes': notes, 'source_ids': []}, 'sources': [],
             'retrieval': {'executor': 'deepseek-native-web-v1'}}
@@ -339,7 +339,7 @@ class ReadableBudget(unittest.TestCase):
         self.assertEqual(result['organized']['notes'], notes)
 
     def test_followup_can_find_a_late_passage_in_retained_original_without_another_model(self):
-        from persona_runtime.knowledge_translation import context
+        from persona_runtime.retrieval.web.knowledge_translation import context
         original='与问题无关的前言。'*2000+'\n黄豆浸泡时间：需要按豆子状态调整，目标段落必须保留。\n'+'末尾内容。'*1000
         result={'organized':{},'sources':[{'id':'s','title':'公开食谱','url':'https://example.org/','kind':'page_content','content':original}],
             'source_query':'黄豆浸泡时间怎么安排','retrieval':{'executor':'deepseek-native-web-v1'}}

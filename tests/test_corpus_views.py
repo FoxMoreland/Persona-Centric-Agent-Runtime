@@ -10,11 +10,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_views import build_dataset, redact_text, verify_redactions, validate_dataset
-from persona_runtime.corpus_ingest import MoectCorpusStore
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_dataset_export import export_dataset
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_views import build_dataset, redact_text, verify_redactions, validate_dataset
+from persona_runtime.learning.corpus_ingest import MoectCorpusStore
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_dataset_export import export_dataset
 from tests.test_corpus_moect import document, pair, message
 
 
@@ -216,7 +216,7 @@ class DatasetStorage(unittest.TestCase):
         root=self.directory/'migration-case'
         old=MoectCorpusStore(root);old.initialize()
         old.create_dataset('DATASET-002','CREATE-002')
-        with patch('persona_runtime.corpus_dataset.EXTENSION','CREATE TABLE PARTIAL(id TEXT);\nINVALID;\n'):
+        with patch('persona_runtime.learning.corpus_dataset.EXTENSION','CREATE TABLE PARTIAL(id TEXT);\nINVALID;\n'):
             with self.assertRaises(sqlite3.Error):DatasetCorpusStore(root).initialize()
         self.assertEqual(old.inspect()['schema'],2)
         self.assertEqual(len(old.inspect()['datasets']),1)

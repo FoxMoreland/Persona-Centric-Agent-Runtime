@@ -10,10 +10,10 @@ from aiohttp.payload import JsonPayload
 from experiments.import_profile_request_review import export_review
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_admission_v2 import admit_extraction
-from persona_runtime.import_analysis_v2 import ImportAnalysisV2, VERSION
-from persona_runtime.import_library import ImportLibrary, encode
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_admission_v2 import admit_extraction
+from persona_runtime.imports.import_analysis_v2 import ImportAnalysisV2, VERSION
+from persona_runtime.imports.import_library import ImportLibrary, encode
 from persona_runtime.models import timestamp
 from persona_runtime.paths import RuntimePaths
 
@@ -60,7 +60,7 @@ class ReviewTests(unittest.TestCase):
         before = digest(db_path.read_bytes())
         for stage, roles in [("extract", ["A", "B"]), ("merge", ["A"])]:
             output = self.parent / stage
-            with patch("persona_runtime.corpus_learning_transport.CorpusLearningHTTPClient.complete",
+            with patch("persona_runtime.learning.corpus_learning_transport.CorpusLearningHTTPClient.complete",
                        side_effect=AssertionError("unexpected network")):
                 result = export_review(self.home, output, stage=stage)
             self.assertEqual([r["role"] for r in result["requests"]], roles)

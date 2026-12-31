@@ -2,7 +2,7 @@
 import json
 
 from .archive import encoded, scope
-from .memory_policy import exclude_sources
+from persona_runtime.memory.memory_policy import exclude_sources
 from .models import RuntimeErrorBase, timestamp
 from .qq_native_reply import assert_bound, configured
 

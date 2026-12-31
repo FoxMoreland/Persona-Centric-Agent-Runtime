@@ -180,7 +180,7 @@ def dispatch(args, paths: RuntimePaths):
             return service.revise_memory(args.id, args.text, args.source)
         return service.retract_memory(args.id)
     if group=='data' and action=='import':
-        from .portable_memory import import_export
+        from persona_runtime.memory.portable_memory import import_export
         from .models import identifier
         return import_export(store,json.loads(args.file.read_text(encoding='utf-8-sig')),service.show_persona()['id'],identifier())
     return service.export_persona(args.name) if action == "export" else service.backup(args.name)

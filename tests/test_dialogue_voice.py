@@ -74,7 +74,7 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
         from persona_runtime.storage import Store
         from persona_runtime.decision_capsule import AssistAdmission
         from persona_runtime.ingress import IngressService
-        from persona_runtime.evaluation_material import EvaluationSession
+        from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
         from persona_runtime.models import identifier
         self.publish();engines={};turns={}
         try:

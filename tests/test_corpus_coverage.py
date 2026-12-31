@@ -7,10 +7,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from persona_runtime.corpus_files import CorpusError,digest
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_learning import CorpusLearning
-from persona_runtime.expression_learning import learning_messages
+from persona_runtime.learning.corpus_files import CorpusError,digest
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_learning import CorpusLearning
+from persona_runtime.learning.expression_learning import learning_messages
 from persona_runtime.provider_compat import build_request
 from persona_runtime.vendor.maibot_expression_learning_prompt import PROMPT
 from experiments.corpus_learning_coverage import (select_six,freeze_coverage,prepare_coverage,
@@ -65,7 +65,7 @@ class CoverageFlow(unittest.TestCase):
         chosen=[f for f in payload['fragments'] if f['split']=='learn'][:2]
         root=Path(__file__).resolve().parents[1];self.preview=self.directory/'preview';self.preview.mkdir()
         manifest={'view_id':view['id'],'view_payload_hash':view['payload_hash'],'batches':[],
-            'legacy_assembler':{'path':'persona_runtime/expression_learning.py'},
+            'legacy_assembler':{'path':'persona_runtime/learning/expression_learning.py'},
             'vendor_template':{'path':'persona_runtime/vendor/maibot_expression_learning_prompt.py','prompt_utf8_sha256':digest(PROMPT.encode())},
             'wire_serializer':{'path':'persona_runtime/provider_compat.py'}}
         for name in ('legacy_assembler','vendor_template','wire_serializer'):

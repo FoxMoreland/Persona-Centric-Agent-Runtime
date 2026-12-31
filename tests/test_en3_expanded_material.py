@@ -5,9 +5,9 @@ import unittest
 
 from experiments.corpus_reply_study import read_private
 from experiments.en3_expanded_material import check_short_near_duplicates, exclude_reviewed_holdout, verify_materials
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import CorpusError
-from persona_runtime.corpus_store import fingerprint
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import CorpusError
+from persona_runtime.learning.corpus_store import fingerprint
 
 
 def scene(group, texts):

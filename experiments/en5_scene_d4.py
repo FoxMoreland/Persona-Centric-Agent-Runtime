@@ -9,14 +9,14 @@ import time
 from persona_runtime.archive import fingerprint
 from persona_runtime.chat import ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.deepseek_native_transport import DeepSeekNativeClient
 from persona_runtime.dialogue_receipt import parse_receipt
-from persona_runtime.knowledge_native import public_task
-from persona_runtime.knowledge_native_route import flash_model
-from persona_runtime.knowledge_routing import binding as provider_binding, configured_model
-from persona_runtime.knowledge_web_decision import request as web_request
-from persona_runtime.knowledge_web_transport import request as web_tool
+from persona_runtime.retrieval.web.knowledge_native import public_task
+from persona_runtime.retrieval.web.knowledge_native_route import flash_model
+from persona_runtime.retrieval.knowledge_routing import binding as provider_binding, configured_model
+from persona_runtime.retrieval.web.knowledge_web_decision import request as web_request
+from persona_runtime.retrieval.web.knowledge_web_transport import request as web_tool
 from persona_runtime.models import identifier
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
 from persona_runtime.provider_compat import build_request
@@ -186,7 +186,7 @@ class D4Managed:
         status,raw=await self.web.complete(wire,on_dispatch=lambda _:None,on_receipt=lambda _:None,diagnostics=diagnostic.update)
         self.end(task['aid'],raw.encode(),status,diagnostic)
         if status!=200:raise ModelError('jev_http_'+str(status))
-        from persona_runtime.knowledge_web_decision import usage
+        from persona_runtime.retrieval.web.knowledge_web_decision import usage
         value=json.loads(raw)
         require(value.get('model')=='jev-1.14.0','d4_web_decision_model')
         return ModelCompletion(raw,usage(value),{'network_route':'system_proxy','http_status':status,
@@ -236,7 +236,7 @@ class D4Managed:
         prefix='conversation_'+stage
         task,payload,root=self.current(prefix,model)
         args=payload['knowledge_processing']['input']
-        from persona_runtime.knowledge_general import public_url
+        from persona_runtime.retrieval.knowledge_general import public_url
         expected={'query':args['query'][:128],'count':8,'need_content':True} if stage=='search' else {'url':public_url(args['url'])}
         require(stage in ('search','fetch') and values==expected,'d4_supplement')
         self.begin(task,root,prefix,values)

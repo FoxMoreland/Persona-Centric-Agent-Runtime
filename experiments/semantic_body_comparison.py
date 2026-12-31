@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 from secrets import SystemRandom
 
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_learning import CorpusLearning
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_learning import CorpusLearning
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.provider_compat import build_request
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import TrialLedger, assemble_new, authority_guard, parse_receipt, public_model

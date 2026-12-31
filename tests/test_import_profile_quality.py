@@ -10,12 +10,12 @@ from experiments.import_profile_quality import (
 )
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import atomic_json
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_admission_v2 import admit_extraction
-from persona_runtime.import_analysis import make_wire
-from persona_runtime.import_analysis_v2 import VERSION, ImportAnalysisV2
-from persona_runtime.import_library import CONTRACT, ImportLibrary, encode
-from persona_runtime.import_profile_workspace import ProfileWorkspace
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_admission_v2 import admit_extraction
+from persona_runtime.imports.import_analysis import make_wire
+from persona_runtime.imports.import_analysis_v2 import VERSION, ImportAnalysisV2
+from persona_runtime.imports.import_library import CONTRACT, ImportLibrary, encode
+from persona_runtime.imports.import_profile_workspace import ProfileWorkspace
 from persona_runtime.paths import RuntimePaths
 
 

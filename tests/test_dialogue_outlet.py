@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.expression_publication import ExpressionPublication
-from persona_runtime.knowledge_handoff import VERSION as SEARCH_HANDOFF
+from persona_runtime.learning.expression_publication import ExpressionPublication
+from persona_runtime.retrieval.knowledge_handoff import VERSION as SEARCH_HANDOFF
 from tests import test_m9r_native_retrieval as native
 from tests.test_dialogue_generation_stages import BASE, BUNDLE, BoundAssembly, Client
 
@@ -143,7 +143,7 @@ class DirectOutlet(unittest.IsolatedAsyncioTestCase):
         self.need_web = False
         body = "R" * 76
         self.a.projection = lambda reply, material: {"display_body": body, "removed_spans": []}
-        with patch("persona_runtime.expression_utterance_publication.limit_ranges",
+        with patch("persona_runtime.learning.expression_utterance_publication.limit_ranges",
                    side_effect=lambda text, parts: parts):
             turn = await self.chat.submit("desktop", "ID-U-4", identifier())
             uid = await self.wait_for_plan(turn, "main")

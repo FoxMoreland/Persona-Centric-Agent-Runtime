@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 from persona_runtime.character import CharacterService
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import CorpusError
-from persona_runtime.corpus_store import encoded, fingerprint, outside_repository
+from persona_runtime.learning.corpus_files import CorpusError
+from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request

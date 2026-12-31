@@ -3,9 +3,9 @@ import asyncio,json,math,random,sqlite3,time,unittest
 from contextlib import closing
 from datetime import datetime,timezone
 from pathlib import Path
-from persona_runtime import recall_policy as p
-from persona_runtime.recall_support import RecallSupport
-from persona_runtime.recall_sources import epoch
+from persona_runtime.memory import recall_policy as p
+from persona_runtime.memory.recall_support import RecallSupport
+from persona_runtime.memory.recall_sources import epoch
 from persona_runtime.archive import scope,fingerprint
 from persona_runtime.models import identifier,LOCAL_USER_ID
 from tests import test_m4 as fixture
@@ -199,7 +199,7 @@ class Recall(unittest.IsolatedAsyncioTestCase):
         with self.store.connection(write=True) as db:db.execute('INSERT INTO knowledge_control VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(key,json.dumps({'revision':0,'data':record})))
         unit=self.recall.register('native',{'key':key,'id':'public-a'},self.scope)
         self.assertIn('九十',self.recall.inspect(unit,self.scope)['text'])
-        from persona_runtime.knowledge_native_memory import source_states
+        from persona_runtime.retrieval.web.knowledge_native_memory import source_states
         with self.store.connection(write=True) as db:
             states={'public-a':{'state':'corrected','replacement':'更正：八十度','revision':1}}
             db.execute('INSERT INTO knowledge_control VALUES(?,?)',('knowledge.native.source_state.'+self.persona['id'],json.dumps({'revision':1,'data':states})))
@@ -285,9 +285,9 @@ class Recall(unittest.IsolatedAsyncioTestCase):
 
     async def test_context_packet_adapter_actual_model_input_and_success_feedback(self):
         self.setup_recall();unit,_,_=await self.register_memory('云雾乌龙茶是保留给周末的话题')
-        from persona_runtime.recall_runtime import RecallRuntime
+        from persona_runtime.memory.recall_runtime import RecallRuntime
         runtime=RecallRuntime(self.store);runtime.update(self.persona['id'],True,0,identifier())
-        from persona_runtime.recall_context import prepare,record_completed
+        from persona_runtime.memory.recall_context import prepare,record_completed
         original=self.chat.cognitive.prepare
         captured=[]
         def candidate_prepare(turn_id,*args):
@@ -347,7 +347,7 @@ class Recall(unittest.IsolatedAsyncioTestCase):
     async def test_query_budget_interruption_is_not_reported_as_no_result(self):
         self.setup_recall();await self.register_memory()
         from unittest.mock import patch
-        with patch('persona_runtime.recall_support.time.monotonic',side_effect=[0]+[1000]*1000):
+        with patch('persona_runtime.memory.recall_support.time.monotonic',side_effect=[0]+[1000]*1000):
             # Force SQLite's first progress callback on a larger posting set.
             with self.store.connection(write=True) as db:
                 unit=db.execute('SELECT id FROM recall_support_units').fetchone()[0]

@@ -4,12 +4,15 @@ import json
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import persona_world, private_lookup, semantic_knowledge, session_privacy, temporary_search
+from persona_runtime import persona_world
+from persona_runtime.retrieval import private_lookup, semantic_knowledge
+from persona_runtime import session_privacy
+from persona_runtime.retrieval.web import temporary_search
 from persona_runtime.chat import ModelError
-from persona_runtime.knowledge_service import KnowledgeService
+from persona_runtime.retrieval.knowledge_service import KnowledgeService
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.search_v2_knowledge import CandidateRun, handoff, read_brief
-from persona_runtime.search_v2_receipts import ReceiptLedger
+from persona_runtime.retrieval.web.search_v2_knowledge import CandidateRun, handoff, read_brief
+from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
 from tests import test_private_reply_stage2 as qq_fixture
 from tests import test_single_retrieval as fixture
 from tests.test_search_v2_agent import decision
@@ -99,7 +102,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         return semantic_knowledge.materials(db,turn,{'instance':cfg['instance_id'],'consent':grant},'701')
 
     async def test_history_window_and_turn_boundaries(self):
-        from persona_runtime import single_retrieval as retrieval
+        from persona_runtime.retrieval import single_retrieval as retrieval
         from persona_runtime.models import LOCAL_USER_ID
         self.providers.route='none'
         texts=[]
@@ -151,7 +154,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         await self.chat.wait()
         tid=ingress.lookup('desktop',payload['request_id'])['turn_id']
         self.show(tid,'search_notice')
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             await self.continue_turn(tid)
         packet=self.requests[-1][1]
         self.assertEqual([m['text'] for m in packet['current']],['743','744'])
@@ -163,7 +166,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_translation_failure_continues_without_resending_translation(self):
         from persona_runtime.archive import encoded
-        from persona_runtime import single_retrieval as retrieval
+        from persona_runtime.retrieval import single_retrieval as retrieval
         from persona_runtime.ordinary_reply import unconfirmed_dispatch
         self.providers.external_search_candidate=None
         self.providers.search_v2_enabled=True
@@ -192,7 +195,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(content['task'],translation_calls[-1])
                 self.assertEqual(content['materials'][0]['result']['results'][0]['summary'],SUMMARY)
                 return envelope(completion())
-            with patch('persona_runtime.search_v2.official_json_post',side_effect=receive):
+            with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=receive):
                 tid=await self.submit('701')
                 self.assertEqual(sent,[])
                 self.show(tid,'search_notice')
@@ -211,7 +214,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.providers.bodies[-1][1]['research']['retrieval']['tool'],'acquired')
 
     async def test_restart_between_unknown_translation_and_plan_never_retranslates(self):
-        from persona_runtime import single_retrieval as retrieval
+        from persona_runtime.retrieval import single_retrieval as retrieval
         self.providers.external_search_candidate=None
         self.providers.search_v2_enabled=True
         translate=AsyncMock(side_effect=TimeoutError())
@@ -229,7 +232,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(retrieval.saved(db,tid,'plan'))
             self.assertIsNotNone(retrieval.saved(db,tid,'translation_attempt'))
         self.reopen()
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=[
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=[
                 envelope(completion(call(1,'web_search',{'query':'701'}))),envelope({'results':[]}),envelope(completion())]) as post:
             await self.continue_turn(tid)
         self.show(tid,'main')
@@ -240,7 +243,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         tid=await self.submit('701')
         self.show(tid,'search_notice')
         self.grant(False)
-        with patch('persona_runtime.search_v2.official_json_post',new_callable=AsyncMock) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',new_callable=AsyncMock) as post:
             await self.continue_turn(tid)
         post.assert_not_awaited()
 
@@ -255,13 +258,13 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                 return 'clarify',{}
             return await choose(node,aid,state,options)
         self.providers.choose=choices
-        with patch('persona_runtime.search_v2.official_json_post',new_callable=AsyncMock) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',new_callable=AsyncMock) as post:
             tid=await self.submit('721')
             self.show(tid,'main')
         post.assert_not_awaited()
 
     def test_partial_query_and_refs_are_recovered_independently(self):
-        from persona_runtime.single_retrieval import translation
+        from persona_runtime.retrieval.single_retrieval import translation
         result=translation({'queries':[{'text':'','refs':[1]},{'text':'1'*129,'refs':[]},
                                       {'text':'702','refs':[1,99,True]},{'text':'702','refs':None},
                                       {'text':'703','refs':[]}]},
@@ -288,7 +291,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                                  {'role':'system','content':synthesis})
             return await original_wire(stage, packet, *args, **kwargs)
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=check_wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=check_wire):
             tid = await self.before_search()
             self.providers.search_v2_enabled = False
             await self.continue_turn(tid)
@@ -309,7 +312,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
         self.queries = ['801']
         self.answers['801'] = '801 811'
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=self.wire):
             rolled_back = await self.submit('801')
             self.show(rolled_back, 'search_notice')
             await self.continue_turn(rolled_back)
@@ -322,11 +325,12 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
     async def test_direct_material_reaches_writer_without_review_models(self):
         self.providers.no_message_review = True
 
-        from persona_runtime import reply_provenance, retrieval_egress, single_retrieval
+        from persona_runtime import reply_provenance
+        from persona_runtime.retrieval import retrieval_egress, single_retrieval
         self.assertFalse(hasattr(reply_provenance,'check'))
         self.assertFalse(hasattr(retrieval_egress,'review'))
         self.assertFalse(hasattr(single_retrieval,'assess'))
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.completed()
 
         with self.store.connection() as db:
@@ -337,7 +341,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any(source['url']==URL for source in packet['research']['lookup_material']['sources']))
 
     async def test_scoped_storage_readback_cross_session_and_restart_without_cloud(self):
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             first=await self.completed()
             with self.store.connection() as db:
                 record=handoff(db,first)
@@ -359,7 +363,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(witnesses,[])
             original=list(self.sent)
             self.reopen()
-            from persona_runtime import local_knowledge
+            from persona_runtime.retrieval import local_knowledge
             with patch.object(local_knowledge,'local_only',return_value=True):
                 next_turn=await self.submit('701')
             self.show(next_turn,'main')
@@ -448,7 +452,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         from persona_runtime.archive import encoded
         from persona_runtime.models import identifier
 
-        with patch("persona_runtime.search_v2.official_json_post", side_effect=self.wire):
+        with patch("persona_runtime.retrieval.web.search_v2.official_json_post", side_effect=self.wire):
             source_turn = await self.completed()
         calls = self.sent.copy()
         sid = self.configure_native_qq()
@@ -481,7 +485,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_partial_material_is_not_a_complete_brief(self):
         self.behavior='partial'
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             first=await self.completed()
         with self.store.connection() as db:
             receipt=handoff(db,first)
@@ -493,7 +497,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         for behavior,state in (('empty','empty'),('failed','failed')):
             self.sent.clear()
             self.behavior=behavior
-            with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+            with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
                 tid=await self.completed()
             with self.store.connection() as db:
                 receipt=handoff(db,tid)
@@ -505,7 +509,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_unknown_preserves_raw_receipts_but_does_not_commit_or_repeat(self):
         self.behavior='unknown'
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.before_search()
             await self.continue_turn(tid)
             n=len(self.sent)
@@ -524,7 +528,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(self.sent),n)
 
     async def test_crash_before_business_commit_reuses_independent_tool_receipts(self):
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.before_search()
             with patch.object(temporary_search,'save_material',side_effect=RuntimeErrorBase('local_knowledge_storage_wait')):
                 await self.continue_turn(tid)
@@ -560,7 +564,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(handoff(db,tid)['state'],'complete')
 
     async def test_correction_and_withdrawal_replace_recall_not_history(self):
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.completed()
         with self.store.connection() as db:
             row=db.execute('SELECT sources_json FROM private_lookup_records WHERE turn_id=?',(tid,)).fetchone()
@@ -583,7 +587,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_consent_revocation_after_dispatch_blocks_storage(self):
         self.behavior='revoked'
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.before_search()
             await self.continue_turn(tid)
         with self.store.connection() as db:
@@ -595,7 +599,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         KnowledgeService(self.store)._update('private.lookup.sources.'+self.pid+'.'+self.sid,
             {'801':{'state':'corrected','url':URL,'policy_revision':1,'replacement':'701 715'}},
             0,'802')
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.completed()
         with self.store.connection() as db:
             self.assertIsNone(read_brief(db,self.config,self.pid,self.sid,tid))
@@ -604,7 +608,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_identical_page_and_summary_do_not_collide_in_source_verification(self):
         self.behavior='same_bytes'
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=self.wire):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             tid=await self.completed()
         with self.store.connection() as db:
             data=temporary_search.sources(self.store.paths.home,tid)

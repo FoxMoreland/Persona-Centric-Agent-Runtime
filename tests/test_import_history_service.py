@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 from persona_runtime.archive import read_exact,scope
 from persona_runtime.config import ConfigStore
-from persona_runtime.import_history import chronological,page,history_allowed,source_time
-from persona_runtime.import_personas import PersonaImports
+from persona_runtime.imports.import_history import chronological,page,history_allowed,source_time
+from persona_runtime.imports.import_personas import PersonaImports
 from persona_runtime.models import generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
@@ -65,7 +65,7 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT state FROM session_lifecycle WHERE session_id=?",(self.first,)).fetchone()[0],"sealed")
 
     def test_loading_gate_waits_for_all_groups_and_keeps_completion(self):
-        from persona_runtime.import_history_service import must_prepare
+        from persona_runtime.imports.import_history_service import must_prepare
         from persona_runtime.models import LOCAL_USER_ID
         sid=self.history.commit(self.preview(organize=True),"20",True)["session_id"]
         status=self.history.status(self.pid,sid)
@@ -138,7 +138,7 @@ class HistoryTests(unittest.TestCase):
     def test_partial_scope_and_rollback(self):
         p=self.preview(first=1,last=4,excluded=[2])
         self.assertEqual(p["total"],3)
-        with patch("persona_runtime.import_history_service.restore",side_effect=RuntimeError("stop")):
+        with patch("persona_runtime.imports.import_history_service.restore",side_effect=RuntimeError("stop")):
             with self.assertRaises(RuntimeError):
                 self.history.commit(p,"31",True)
         with self.store.connection() as db:

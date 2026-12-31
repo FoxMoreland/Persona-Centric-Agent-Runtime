@@ -5,9 +5,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_analysis_v2 import VERSION
-from persona_runtime.import_personas import PersonaImports
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_analysis_v2 import VERSION
+from persona_runtime.imports.import_personas import PersonaImports
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.storage import Store
 

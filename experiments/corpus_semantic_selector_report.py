@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from statistics import median
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once
 from .corpus_semantic_selector import finalize_selection

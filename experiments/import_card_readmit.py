@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_store import outside_repository
-from persona_runtime.import_card_job import CardJobs
-from persona_runtime.import_library import ImportLibrary
+from persona_runtime.learning.corpus_store import outside_repository
+from persona_runtime.imports.import_card_job import CardJobs
+from persona_runtime.imports.import_library import ImportLibrary
 from persona_runtime.paths import RuntimePaths
 
 

@@ -11,8 +11,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.corpus_files import CorpusError, digest, inspect_bytes
-from persona_runtime.corpus_store import CorpusStore
+from persona_runtime.learning.corpus_files import CorpusError, digest, inspect_bytes
+from persona_runtime.learning.corpus_store import CorpusStore
 from scripts.pcar_corpus import main
 
 
@@ -53,7 +53,7 @@ class FileEnvelope(unittest.TestCase):
         ]:
             with self.subTest(error=error), self.assertRaisesRegex(CorpusError, error):
                 inspect_bytes(raw, suffix, encoding)
-        with patch('persona_runtime.corpus_files.MAX_FILE_BYTES', 2):
+        with patch('persona_runtime.learning.corpus_files.MAX_FILE_BYTES', 2):
             with self.assertRaisesRegex(CorpusError, 'file_capacity'):
                 inspect_bytes(b'ID-001', '.txt')
 
@@ -127,7 +127,7 @@ class CorpusStorage(unittest.TestCase):
 
     def test_failed_new_initialization_closes_database_and_can_retry(self):
         target = self.directory / 'new-corpus'
-        with patch('persona_runtime.corpus_store.SCHEMA', 'CREATE TABLE PARTIAL(id TEXT); INVALID;'):
+        with patch('persona_runtime.learning.corpus_store.SCHEMA', 'CREATE TABLE PARTIAL(id TEXT); INVALID;'):
             with self.assertRaises(sqlite3.Error):
                 CorpusStore(target).initialize()
         self.assertFalse((target / 'corpus.sqlite3').exists())
@@ -148,7 +148,7 @@ class CorpusStorage(unittest.TestCase):
                               (self.directory / 'missing.txt', 'source_unavailable')]:
             with self.assertRaisesRegex(CorpusError, error):
                 self.preview(source)
-        with patch('persona_runtime.corpus_files.MAX_FILE_BYTES', 2):
+        with patch('persona_runtime.learning.corpus_files.MAX_FILE_BYTES', 2):
             with self.assertRaisesRegex(CorpusError, 'file_capacity'):
                 self.preview()
         with self.store.connection() as db:

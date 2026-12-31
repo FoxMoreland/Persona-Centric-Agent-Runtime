@@ -165,7 +165,7 @@ async def wait_for_budget(store,wait):
     with store.connection(write=True) as db:
         park(db,wait.scope,wait.reason,wait.until)
         if wait.scope.startswith('turn/'):
-            from . import research_contract
+            from persona_runtime.retrieval import research_contract
             tid=wait.scope.split('/')[1]
             if research_contract.active(db,tid) and not granted(db,wait.scope):
                 from .progress import record

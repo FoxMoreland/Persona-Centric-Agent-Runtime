@@ -6,8 +6,8 @@ import tempfile
 import unittest
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.evaluation import EvaluationStore
-from persona_runtime.evaluation_assistant import (
+from persona_runtime.learning.evaluation.evaluation import EvaluationStore
+from persona_runtime.learning.evaluation.evaluation_assistant import (
     EvaluationAssistantStore, messages, official_main_model, parse_suggestion)
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths

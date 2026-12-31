@@ -4,10 +4,10 @@ import json
 import time
 
 from . import desktop_turn_retry as turn_retry
-from . import three_way_route
+from persona_runtime.retrieval import three_way_route
 from .archive import encoded, fingerprint
 from .call_limits import gate, turn_scope
-from .expression_contract import text_hash
+from persona_runtime.learning.expression_contract import text_hash
 from .models import RuntimeErrorBase, identifier, timestamp
 from .ordinary_materials import collect, selected_proof
 from .private_reply_entry import ACTIONS, RESEARCH, stop
@@ -50,9 +50,9 @@ def recover_turn(db, turn):
         release_for_continuation(db, turn, ownership.get('owner'))
     if publication(db,tid):
         return True
-    from .private_lookup import notice
+    from persona_runtime.retrieval.private_lookup import notice
     pending=notice(db,tid)
-    from .private_lookup import background_lookup
+    from persona_runtime.retrieval.private_lookup import background_lookup
     if pending and pending['state'] in ('pending','partial','unknown') and not background_lookup(db,tid):
         return True
     db.execute("UPDATE private_lookup_calls SET state='unknown' WHERE turn_id=? AND state='sending'",(tid,))
@@ -131,7 +131,7 @@ class OrdinaryReply:
             if dialogue_continuity.proof_for(self,db,turn,base,material)!=proof['context_lineage']:
                 raise RuntimeErrorBase('dialogue_context_source_changed')
         if proof.get('research'):
-            from .private_lookup import validate_context
+            from persona_runtime.retrieval.private_lookup import validate_context
             validate_context(db,turn,base,proof['research'],config=self.entry.config,material=material)
         if self._uses_notice_context(base):
             _,binding=self._prepare_notice_context(db,turn,base,material,proof)
@@ -142,7 +142,7 @@ class OrdinaryReply:
             if binding!=proof['recent_notice']:
                 raise RuntimeErrorBase('private_reply_source_changed')
         if 'search_notice_event' in proof:
-            from .private_lookup import presented_notice
+            from persona_runtime.retrieval.private_lookup import presented_notice
             if base['phase']!='main' or presented_notice(db,turn['id'])!=proof['search_notice_event']:
                 raise RuntimeErrorBase('private_lookup_scope_changed')
         if (proof['base']!=fingerprint(base) or proof['references']!=material['references']
@@ -156,11 +156,11 @@ class OrdinaryReply:
         return base['phase']=='search_notice' and bool(getattr(self.providers,'notice_context_profiles',None))
 
     def _prepare_notice_context(self,db,turn,base,material,proof):
-        from .search_notice_context import prepare
+        from persona_runtime.retrieval.search_notice_context import prepare
         return prepare(db,self.entry.config,turn,base,material,proof,self.providers.notice_context_profiles)
 
     def _recent_notice(self,db,turn,base,proof):
-        from .recent_search_notice import SYSTEM_SHA256,packet
+        from persona_runtime.retrieval.web.recent_search_notice import SYSTEM_SHA256,packet
         if base['phase']!='search_notice' or not getattr(self.providers,'recent_notice_model',lambda:None)():
             raise RuntimeErrorBase('search_notice_input_unreviewed')
         fields,binding=packet(db,turn,base,proof['output_constraints'])
@@ -195,7 +195,7 @@ class OrdinaryReply:
                     raise RuntimeErrorBase('private_reply_decision_stale')
                 if old['state']!='received':
                     if structured=='translate' and old['state']=='unknown':
-                        from .single_retrieval import saved
+                        from persona_runtime.retrieval.single_retrieval import saved
                         if saved(db,tid,'translation_attempt')=={'attempt':old['attempt_id'],'request':signature}:
                             return None
                     if structured=='egress':
@@ -205,7 +205,7 @@ class OrdinaryReply:
             else:
                 fixed_research=(node in ('J6.mode','J6.coverage','J6.ending')
                                 and getattr(self.providers,'research_contract_version',None))
-                from . import source_plan
+                from persona_runtime.retrieval import source_plan
                 if not structured and len(choices)==1 and (fixed_research or key!='J1' and source_plan.enrolled(db,tid)):
                     # A fixed value needs a durable decision receipt, not an upstream request.
                     answer=choices[0]
@@ -218,7 +218,7 @@ class OrdinaryReply:
                 request_audit = None
                 if structured:
                     if structured=='route3':
-                        from .three_way_route import bind
+                        from persona_runtime.retrieval.three_way_route import bind
                         choose,request_audit=bind(self,base,state)
                     elif structured=='source_plan':
                         choose,request_audit=source_plan.bind(self,base,state,node)
@@ -276,12 +276,12 @@ class OrdinaryReply:
                             selection['private_search_backend']='external'
                         if getattr(self.providers,'background_lookup',False):
                             selection['background_lookup']=True
-                        from .single_retrieval import HISTORY_TURNS, CONTEXT_VERSION
+                        from persona_runtime.retrieval.single_retrieval import HISTORY_TURNS, CONTEXT_VERSION
                         selection['retrieval_history_turns']=HISTORY_TURNS
                         selection['retrieval_context_version']=CONTEXT_VERSION
                         selection['retrieval_complete_history']=True
                     if getattr(self.providers,'target_resolution',False):
-                        from .lookup_target import QUOTED_TARGET_VERSION, VERSION as TARGET_VERSION
+                        from persona_runtime.retrieval.lookup_target import QUOTED_TARGET_VERSION, VERSION as TARGET_VERSION
                         selection['lookup_target_version']=getattr(self.providers,'lookup_target_version',TARGET_VERSION)
                         selection['lookup_target_bundle']=self.providers.version
                         if getattr(self.providers,'public_lookup_version',None):
@@ -301,7 +301,7 @@ class OrdinaryReply:
                 db.execute("""INSERT INTO private_reply_nodes(turn_id,draft,node,attempt_id,request_hash,state,usage_json)
                     VALUES(?,?,?,?,?,'sending',?)""",(tid,draft,key,aid,signature,encoded(request_audit) if request_audit else None))
                 if structured=='translate':
-                    from .single_retrieval import freeze
+                    from persona_runtime.retrieval.single_retrieval import freeze
                     freeze(db,tid,'translation_attempt',{'attempt':aid,'request':signature})
                 if structured=='lookup_coverage':
                     from .progress import record
@@ -395,7 +395,7 @@ class OrdinaryReply:
         if recent:
             return await self.providers.contextual_notice(*recent)
         if phase=='search_recall':
-            from .answer_knowledge import writer_context
+            from persona_runtime.retrieval.answer_knowledge import writer_context
             with self.store.connection() as db:
                 remembered=writer_context(db,self.entry.config,proof['research'])
             if not remembered:
@@ -414,16 +414,16 @@ class OrdinaryReply:
             earlier=dialogue_continuity.readback(self,db,turn,base,material,proof['context_lineage'])
         packet=self.writer_packet(material,decision,proof,base['phase'],earlier=earlier)
         if (packet.get('research') or {}).pop('lookup_material_ref',None):
-            from .single_retrieval import direct_public_material
+            from persona_runtime.retrieval.single_retrieval import direct_public_material
             packet['research']['lookup_material']=direct_public_material(db,self.entry.config,turn)
         research=packet.get('research') or {}
-        from .answer_knowledge import saved_material,writer_context
+        from persona_runtime.retrieval.answer_knowledge import saved_material,writer_context
         from . import reply_presentation
         role=authority.get('_reviewed_role')
         native=role is not None and role.layout in reply_presentation.CURRENT_USER_LAYOUTS
         authorized_recall=set()
         if refs:=research.pop('transcript_receipts',None):
-            from .three_way_route import memory_material
+            from persona_runtime.retrieval.three_way_route import memory_material
             excerpts=memory_material(db,self.entry.config,turn,base,refs)
             if excerpts:
                 research['transcript_memory']=excerpts
@@ -450,7 +450,8 @@ class OrdinaryReply:
         return packet|authority
 
     def writer_authority(self,db,turn,base,decision,proof):
-        from . import source_plan,role_authority
+        from persona_runtime.retrieval import source_plan
+        from persona_runtime import role_authority
         if not role_authority.required(base,self.providers):
             return {}
         registered=source_plan.enrolled(db,turn['id'])
@@ -536,7 +537,7 @@ class OrdinaryReply:
         omitted_notices=set()
         search_notice_event=None
         if scoped_search and base['phase']=='main':
-            from .private_lookup import presented_notice
+            from persona_runtime.retrieval.private_lookup import presented_notice
             with self.store.connection() as db:
                 search_notice_event=presented_notice(db,tid) if research else None
                 omitted_notices={row[0] for row in db.execute("""SELECT p.canonical_event_id
@@ -569,7 +570,9 @@ class OrdinaryReply:
         if research and getattr(self.providers,'grounded_search',False):
             state['lookup']={'phase':base['phase'],'outcome':research.get('lookup_outcome',research['status']),
                              'selected_facts':len(research['facts'])}
-        from . import source_plan,conversation_actions,dialogue_stance,single_retrieval
+        from persona_runtime.retrieval import source_plan
+        from persona_runtime import conversation_actions, dialogue_stance
+        from persona_runtime.retrieval import single_retrieval
         action_options=sorted(ACTIONS)
         use_stance=False
         stance_skip=None
@@ -645,7 +648,7 @@ class OrdinaryReply:
         boundary=state|{'action':action,'task':task,'facts':[rows[i] for i in facts],'stance':boundary_stance}
         modes=['chat','short_answer']
         if material.get('quote_window') and getattr(self.providers, 'conversation_systems', None):
-            from .private_lookup import explicit_long
+            from persona_runtime.retrieval.private_lookup import explicit_long
             with self.store.connection() as db:
                 if explicit_long(db, initial['current'], conversation=True):
                     modes.append('long_detail')
@@ -757,13 +760,13 @@ class OrdinaryReply:
         voice=getattr(self.providers,"live_voice",False)
         unit=outlet._register(db,turn,attempt['phase'],SOURCE,attempt['id'],attempt['body_sha256'],attempt['body'],
                               {},{},{'logical_attempt_id':attempt['id'],'details':{},'owner_voice':voice})
-        from .expression_utterance_publication import SpeechPublication
+        from persona_runtime.learning.expression_utterance_publication import SpeechPublication
         presented=SpeechPublication(outlet).publish(db,unit,SOURCE,attempt['body'],None,'owner_original' if voice else 'private_review_accepted',
             enforce_bubble_limit=enforce_bubble_limit,conversation=conversation,split_chat=decision['mode']=='chat')
         if presented['state']=='complete':
             return attempt['phase']!='main'
         db.execute("UPDATE turns SET status='running',error_code=NULL WHERE id=?",(turn['id'],))
-        from .private_lookup import background_lookup
+        from persona_runtime.retrieval.private_lookup import background_lookup
         return attempt['phase']=='search_notice' and background_lookup(db,turn['id'])
 
     async def run(self,tid,phase):
@@ -789,14 +792,14 @@ class OrdinaryReply:
                 if isinstance(exc,(CallLimitPending,RepairInProgress)):
                     raise
                 if str(exc) in ('local_knowledge_storage_wait','local_knowledge_index_corrupt'):
-                    from .local_lookup_route import recover_storage
+                    from persona_runtime.retrieval.local_lookup_route import recover_storage
                     recover_storage(self.store,turn,str(exc))
                     return
                 with self.store.connection(write=True) as db:
                     unknown=unconfirmed_dispatch(db,tid)
                     error=str(exc) if isinstance(exc,RuntimeErrorBase) and not unknown else 'reply_dispatch_unknown'
                     changed=stop(db,tid,error)
-                    from . import research_contract
+                    from persona_runtime.retrieval import research_contract
                     if changed and (research_contract.active(db,tid) or
                             db.execute('SELECT 1 FROM desktop_stage_attempts WHERE turn_id=?',(tid,)).fetchone()):
                         from .progress import record
@@ -829,7 +832,7 @@ class OrdinaryReply:
                 three_way_route.requested(self.providers,base) and (base.get('qq_origin') or base.get('owner_dialogue'))):
             if not getattr(self.providers,'retrieval_spec',None):
                 raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
-            from .private_lookup import prepare
+            from persona_runtime.retrieval.private_lookup import prepare
             research=await prepare(self,turn,base,material)
             if research is None:
                 return
@@ -841,7 +844,7 @@ class OrdinaryReply:
             try:
                 return await self._produce(tid,turn,base,material,research)
             except (RuntimeErrorBase,OSError,ValueError) as exc:
-                from .single_retrieval import freeze
+                from persona_runtime.retrieval.single_retrieval import freeze
                 with self.store.connection(write=True) as db:
                     freeze(db,tid,'recall_skip',type(exc).__name__)
                     db.execute("UPDATE turns SET status='queued',error_code=NULL WHERE id=? AND cancelled_at IS NULL",
@@ -920,11 +923,11 @@ class OrdinaryReply:
             if now!=base or live!=material:
                 raise RuntimeErrorBase('private_reply_source_changed')
             if phase=='main' and proof.get('research'):
-                from .knowledge_filing import remember_consumption
+                from persona_runtime.retrieval.knowledge_filing import remember_consumption
                 remember_consumption(db,root,proof['research'])
             return self.publish(db,root,attempt,decision,enforce_bubble_limit=False,conversation=conversation)
 
     def _vector_turn(self,tid):
-        from .semantic_knowledge import active
+        from persona_runtime.retrieval.semantic_knowledge import active
         with self.store.connection() as db:
             return active(db,tid)

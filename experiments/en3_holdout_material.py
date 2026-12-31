@@ -4,9 +4,9 @@ from datetime import datetime
 import json
 from pathlib import Path
 
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.ingress import ROLLING_PARAMS
 from .corpus_reply_study import read_private, save_once
 from .fresh_scene_material import LOCAL_TIME, clean_text, previous_inputs, text_key

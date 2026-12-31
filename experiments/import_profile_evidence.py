@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.corpus_files import digest
-from persona_runtime.import_analysis import checked_result
-from persona_runtime.import_library import FIELDS, require
-from persona_runtime.import_markdown import assign, learning_view, parse, partition_rows
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.imports.import_analysis import checked_result
+from persona_runtime.imports.import_library import FIELDS, require
+from persona_runtime.imports.import_markdown import assign, learning_view, parse, partition_rows
 
 
 def audit_snapshot(row):

@@ -8,7 +8,7 @@ from plugins.m8d_acceptance.runner import read,write_new,require,fingerprint
 from persona_runtime.models import timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.storage import Store
-from persona_runtime.automatic_memory import validate_sources,usable_fact
+from persona_runtime.memory.automatic_memory import validate_sources,usable_fact
 
 
 def observe(out,position):

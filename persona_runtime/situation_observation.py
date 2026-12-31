@@ -85,7 +85,7 @@ def parse_output(body,sources):
 
 
 def sources_for(conn,turn):
-    from .references import prepare
+    from persona_runtime.retrieval.references import prepare
     from .turn_input import speaking_members
     block,_=prepare(conn,turn)  # Invalid explicit references always fail before any call.
     sources=[{'id':m['id'],'text':m['text'],'role':m['role'],'message_origin':m['message_origin']}
@@ -210,7 +210,7 @@ class SituationObservationService:
             if not references_allowed(conn,turn,model):
                 return {"status":"projection_unavailable"}
             guard_cloud_dispatch(self.store,turn['persona_id'],'selector',model)
-            from .memory_policy import project_capacity_used
+            from persona_runtime.memory.memory_policy import project_capacity_used
             cfg=self.config.load();limit=cfg['model']['hourly_limit']
             # Only the automatic observation is metered; the main reply is manual.
             from .call_limits import gate,granted,turn_scope as quota_turn,CallLimitPending

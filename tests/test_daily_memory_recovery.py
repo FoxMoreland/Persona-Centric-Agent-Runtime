@@ -6,10 +6,10 @@ import time
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.automatic_memory import AutomaticMemory
+from persona_runtime.memory.automatic_memory import AutomaticMemory
 from persona_runtime.character_runtime import PreparationCoordinator
 from persona_runtime.chat import ModelError
-from persona_runtime.import_history_service import HistoryService
+from persona_runtime.imports.import_history_service import HistoryService
 from persona_runtime.models import identifier
 from tests import test_m8d as memory,test_import_history_memory as history,test_desktop_recovery as desktop
 
@@ -60,7 +60,7 @@ class DailyMemory(unittest.IsolatedAsyncioTestCase):
     model_for_memory=memory.MemoryTests.install_model
 
     async def test_next_day_scanner_resumes_at_prior_page(self):
-        from persona_runtime.automatic_memory_schedule import scan_sessions,advance
+        from persona_runtime.memory.automatic_memory_schedule import scan_sessions,advance
         from persona_runtime.models import LOCAL_USER_ID
         self.enable()
         sid=self.chat.session(persona_id=self.persona['id'])['session_id']

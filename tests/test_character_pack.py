@@ -8,15 +8,16 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from persona_runtime import import_history, scene_policy
+from persona_runtime.imports import import_history
+from persona_runtime import scene_policy
 from persona_runtime.archive import binding, encoded, scope
-from persona_runtime.automatic_memory_schedule import scan_sessions
+from persona_runtime.memory.automatic_memory_schedule import scan_sessions
 from persona_runtime.character_pack import CharacterPacks, stage_input, stage_path
 from persona_runtime.config import ConfigStore
 from persona_runtime.context_builders import memory_usable, summary_usable
-from persona_runtime.import_history_service import must_prepare
+from persona_runtime.imports.import_history_service import must_prepare
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.organization import latest_summary
+from persona_runtime.memory.organization import latest_summary
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.storage import Store
@@ -46,8 +47,8 @@ class CharacterPackTests(unittest.TestCase):
         return store
 
     def transcript(self, db, first, count=2):
-        from persona_runtime.import_markdown import assign
-        from persona_runtime.import_plan import parse_source
+        from persona_runtime.imports.import_markdown import assign
+        from persona_runtime.imports.import_plan import parse_source
         raw = '\n'.join(f'## {"A" if i % 2 == 0 else "B"} [2020-01-02 03:04+03:00]\n{first + i}'
                         for i in range(count))
         rows = assign(parse_source(raw.encode()), {'A': 'A', 'B': 'B'}, {})
@@ -211,7 +212,7 @@ class CharacterPackTests(unittest.TestCase):
             self.use(db, self.receiver, other)
             self.assertTrue(memory_usable(db, turn, memory))
             self.assertFalse(memory_usable(db, turn | {'session_id': identifier()}, memory))
-            from persona_runtime.memory_policy import exclude_sources
+            from persona_runtime.memory.memory_policy import exclude_sources
             exclude_sources(db, pid, [memory['source_event_id']], 'history_withdrawn')
             self.assertFalse(memory_usable(db, turn, memory))
 

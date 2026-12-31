@@ -122,7 +122,7 @@ class ReviewUI(unittest.TestCase):
         buttons['保存'].invoke();self.assertEqual(len(saved),1);d.destroy()
 
     def test_score_is_persisted_in_isolated_ledger_before_next_group(self):
-        from persona_runtime.evaluation import EvaluationStore
+        from persona_runtime.learning.evaluation.evaluation import EvaluationStore
         w,d,combos,reason,buttons,status,saved,warning,error=self.review()
         store=EvaluationStore(self.paths)
         cases=[{'id':str(i),'scenario':'人工工具夹具'+str(i),'author_summary':'人工资料'} for i in range(100)]

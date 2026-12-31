@@ -10,8 +10,8 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.provider_compat import build_request
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import authority_guard, parse_receipt, public_model
@@ -36,8 +36,8 @@ def parse_selected_ids(body, candidates, maximum=5):
 
 
 def prepare(study_root, root):
-    from persona_runtime.corpus_dataset import DatasetCorpusStore
-    from persona_runtime.corpus_learning import CorpusLearning
+    from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+    from persona_runtime.learning.corpus_learning import CorpusLearning
     study_root, root = outside_repository(study_root), outside_repository(root)
     old = read_private(study_root / 'plan.private.json')
     corpus = DatasetCorpusStore(Path(old['corpus_root']))
@@ -122,9 +122,9 @@ def approved_manifest(root, approval_path):
 
 
 async def run_approved(root, approval_path, credentials, client=None):
-    from persona_runtime.corpus_learning_transport import CorpusLearningHTTPClient
-    from persona_runtime.corpus_dataset import DatasetCorpusStore
-    from persona_runtime.corpus_learning import CorpusLearning
+    from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
+    from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+    from persona_runtime.learning.corpus_learning import CorpusLearning
     root = outside_repository(root)
     manifest = approved_manifest(root, approval_path)
     plan = read_private(Path(manifest['study_root']) / 'plan.private.json')

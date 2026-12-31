@@ -137,7 +137,7 @@ class Projection:
 
     def history(self, destination):
         from .desktop_messages import POSITION_STRIDE, segments
-        from .import_history import META
+        from persona_runtime.imports.import_history import META
         from .scene_policy import read
         from .sessions import blockers
         prior = None
@@ -190,7 +190,7 @@ class Projection:
 
     def project_event(self, event, turn, meta, end, own):
         from .desktop_messages import POSITION_STRIDE, _whole_event
-        from .import_history import PREFIX
+        from persona_runtime.imports.import_history import PREFIX
         ident = event['id']
         blocked = event['exclusion'] or ('history_withdrawn' if ident.startswith(PREFIX) and meta.get('withdrawn') else None)
         if blocked:
@@ -357,7 +357,7 @@ class Projection:
                 accepted[memory['id']] = key
 
     def summaries(self):
-        from .organization import latest_summary
+        from persona_runtime.memory.organization import latest_summary
         for sid in self.selected:
             summary = latest_summary(self.db, sid)
             if summary:

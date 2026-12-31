@@ -88,9 +88,9 @@ class Contract(unittest.TestCase):
                                         allow_reply_decision_tool=True)
         with self.assertRaises(ValueError):
             require_generation_provider(model | {'name': 'deepseek-v4-pro'}, allow_reply_decision_tool=True)
-        with patch('persona_runtime.corpus_learning_transport.unprotect', return_value='LOCAL_SECRET'), \
-             patch('persona_runtime.corpus_learning_transport.outbound_proxy', return_value=None), \
-             patch('persona_runtime.corpus_learning_transport.model_tls_context', return_value=None):
+        with patch('persona_runtime.learning.corpus_learning_transport.unprotect', return_value='LOCAL_SECRET'), \
+             patch('persona_runtime.learning.corpus_learning_transport.outbound_proxy', return_value=None), \
+             patch('persona_runtime.learning.corpus_learning_transport.model_tls_context', return_value=None):
             live = model | {'encrypted_key': 'LOCAL_MARKER'}
             self.assertEqual(DecisionToolHTTPClient.preflight(live, wire)[0], BASE+'/chat/completions')
             with self.assertRaises(ValueError):

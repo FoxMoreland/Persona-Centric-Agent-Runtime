@@ -39,7 +39,7 @@ def validate_fixtures(fixtures):
             if not isinstance(turn.get('user'),str) or not turn['user'].strip():raise RuntimeErrorBase('review_user_text_missing')
             if 'public_task' in turn:
                 if not group['network']:raise RuntimeErrorBase('review_public_task_requires_network_group')
-                from persona_runtime.knowledge_native import public_task
+                from persona_runtime.retrieval.web.knowledge_native import public_task
                 public_task(turn['public_task'])
 
 

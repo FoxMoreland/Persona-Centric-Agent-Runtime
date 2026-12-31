@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock,patch
 from persona_runtime import generation_retry as retry
 from persona_runtime.chat import ModelError
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.memory_policy import project_calls
+from persona_runtime.memory.memory_policy import project_calls
 from tests import test_m754r2 as fixture
 
 

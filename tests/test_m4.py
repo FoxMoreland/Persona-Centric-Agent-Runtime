@@ -14,7 +14,7 @@ from aiohttp.test_utils import TestServer
 from persona_runtime.chat import ChatEngine, ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona, RuntimeErrorBase
-from persona_runtime.organization import OrganizationEngine, encoded
+from persona_runtime.memory.organization import OrganizationEngine, encoded
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
@@ -75,7 +75,7 @@ class M4Tests(unittest.IsolatedAsyncioTestCase):
         self.org = OrganizationEngine(self.store, self.cfg, self.model, self.chat)
         if type(self) is M4Tests:
             # This suite exercises the earlier daily/incremental organizer.
-            self.enterContext(patch.dict("persona_runtime.managed_organization.MEMORY_DEFAULTS",
+            self.enterContext(patch.dict("persona_runtime.memory.managed_organization.MEMORY_DEFAULTS",
                                          memory_automation=False))
 
     async def asyncTearDown(self):

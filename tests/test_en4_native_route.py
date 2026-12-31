@@ -4,8 +4,8 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.deepseek_native_contract import build_request
-from persona_runtime.knowledge_native import RETRIEVAL_PROFILE, request_model
-from persona_runtime.knowledge_native_route import flash_model, for_new_work, PERMISSION, ROUTE
+from persona_runtime.retrieval.web.knowledge_native import RETRIEVAL_PROFILE, request_model
+from persona_runtime.retrieval.web.knowledge_native_route import flash_model, for_new_work, PERMISSION, ROUTE
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.private_personas import PrivatePersonas, provider_identity
 from tests import test_m9r_native_retrieval as native
@@ -60,7 +60,7 @@ class NativePro(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(for_new_work(db,accepted|{'reply_mode_snapshot':'legacy_full'},'conversation_native'))
             with patch('persona_runtime.dialogue_generation.enabled',return_value=True):
                 self.assertIsNone(for_new_work(db,accepted,'conversation_native'))
-            with patch('persona_runtime.expression_runtime.enabled',return_value=True):
+            with patch('persona_runtime.learning.expression_runtime.enabled',return_value=True):
                 self.assertIsNone(for_new_work(db,accepted,'conversation_native'))
 
     async def test_private_native_consent_is_independent_and_reusable_for_matching_flash_only(self):

@@ -318,7 +318,7 @@ class Loopback:
     async def start(self, port=0):
         app = web.Application(client_max_size=128 * 1024)
         if getattr(self,"pairing",None):
-            from .companion_intake import Intake
+            from persona_runtime.imports.companion_intake import Intake
             self.intake=Intake(self.work)
             app.router.add_post("/intake/{method}",self.import_handler)
         app.router.add_get("/", self.handle)

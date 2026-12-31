@@ -162,7 +162,7 @@ class Repair(unittest.IsolatedAsyncioTestCase):
         self.observe_setup();self.config.update({'model':{'hourly_limit':1}});tid=await self.queued('给我建议')
         observed=await self.engine.observer.prepare(tid)
         with self.store.connection() as db:
-            from persona_runtime.memory_policy import project_capacity_used
+            from persona_runtime.memory.memory_policy import project_capacity_used
             self.assertEqual(project_capacity_used(db,0),1)
             raw=db.execute("SELECT manifest_json FROM context_manifests WHERE task_type='situation_observation'").fetchone()[0]
             self.assertNotIn('给我建议',raw)

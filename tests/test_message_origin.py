@@ -1,7 +1,8 @@
 import unittest
 from datetime import datetime
 
-from persona_runtime import message_origin,three_way_route
+from persona_runtime import message_origin
+from persona_runtime.retrieval import three_way_route
 from persona_runtime.history_context import origin_block
 from persona_runtime.models import RuntimeErrorBase,timestamp
 from persona_runtime.sessions import select
@@ -63,7 +64,7 @@ class MessageOriginTests(unittest.TestCase):
 
     def test_recall_keeps_the_archived_clock_when_operational_metadata_changes(self):
         from persona_runtime.archive import scope
-        from persona_runtime.memory_recall import MemoryRecall
+        from persona_runtime.memory.memory_recall import MemoryRecall
         api=MemoryRecall(self.store)
         with self.store.connection(write=True) as db:
             args={'persona_id':self.pid,'session_id':self.sid,'channel':'desktop'}

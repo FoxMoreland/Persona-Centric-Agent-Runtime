@@ -3,7 +3,7 @@ from difflib import SequenceMatcher
 import re
 import unicodedata
 
-from .expression_corpus_sources import require
+from persona_runtime.learning.expression_corpus_sources import require
 
 
 def content_key(value):

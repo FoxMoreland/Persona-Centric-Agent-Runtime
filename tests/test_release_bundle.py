@@ -14,7 +14,7 @@ class ReleaseBundleTests(unittest.TestCase):
     def test_desktop_kit_includes_the_same_frozen_prompt_for_runtime_and_picker(self):
         import json
         from zipfile import ZipFile
-        from persona_runtime.import_prompts import BUNDLE_PATH, BUNDLE_SHA256
+        from persona_runtime.imports.import_prompts import BUNDLE_PATH, BUNDLE_SHA256
         target = self.root / "desktop.zip"
         build(target, profile="scene-desktop")
         with ZipFile(target) as kit:
@@ -151,7 +151,7 @@ class ReleaseBundleTests(unittest.TestCase):
         prompt = self.root / "edited.json"
         prompt.write_bytes(b"{}")
         output = self.root / "rejected.zip"
-        with patch("persona_runtime.import_prompts.BUNDLE_PATH", prompt), self.assertRaisesRegex(ValueError, "提示词"):
+        with patch("persona_runtime.imports.import_prompts.BUNDLE_PATH", prompt), self.assertRaisesRegex(ValueError, "提示词"):
             build(output, profile="scene-desktop")
         self.assertFalse(output.exists())
 

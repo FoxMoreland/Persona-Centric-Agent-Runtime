@@ -3,7 +3,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import session_privacy, single_retrieval, three_way_route as route
+from persona_runtime import session_privacy
+from persona_runtime.retrieval import single_retrieval, three_way_route as route
 from persona_runtime.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, identifier
@@ -67,7 +68,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         async def receive(stage,packet,*args,**kwargs):
             packets.append(packet)
             return await fixture.KnowledgeFlow.wire(self,stage,packet,*args,**kwargs)
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=receive):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=receive):
             tid=await self.submit('789-789-789，701，787-787-787')
             self.assertEqual(packets,[])
             self.show(tid,'search_notice')
@@ -83,7 +84,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         for value in ['789-789-789','787-787-787','708-708-708']:
             self.assertNotIn(value,json.dumps(packets))
         ref=self.saved(tid,'memory')[0]
-        from persona_runtime.memory_recall import MemoryRecall
+        from persona_runtime.memory.memory_recall import MemoryRecall
         with self.store.connection() as db:
             from persona_runtime.archive import scope
             binding=MemoryRecall._binding(db,ref['receipt'],scope(self.pid,'desktop'),self.sid)
@@ -93,7 +94,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_multiple_focus_spans_preserve_one_question_and_receipt(self):
         from persona_runtime.archive import scope
-        from persona_runtime.memory_recall import MemoryRecall
+        from persona_runtime.memory.memory_recall import MemoryRecall
         self.routes=['none','memory','none','memory']
         text='900，901，902，903'
         tid=await self.submit(text)
@@ -115,7 +116,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_registered_decision_binds_exact_wire_and_account(self):
         from unittest.mock import AsyncMock,Mock
-        from persona_runtime.knowledge_routing import configured_model
+        from persona_runtime.retrieval.knowledge_routing import configured_model
         path=self.paths.home/'private/knowledge-router/config.json'
         model=json.loads(path.read_bytes())|{'name':'jev-1.14.0','base_url':'https://api.typesafe.ai/v1'}
         atomic_json(path,model)
@@ -152,9 +153,9 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         transport.complete.assert_awaited_once()
 
     async def test_memory_timeout_yields_no_claim_or_public_search(self):
-        from persona_runtime.memory_recall import MemoryRecall
+        from persona_runtime.memory.memory_recall import MemoryRecall
         self.routes=['memory']
-        with patch('persona_runtime.memory_specialist.registered',return_value={'reviewed_digest':'701'}),patch.object(
+        with patch('persona_runtime.memory.memory_specialist.registered',return_value={'reviewed_digest':'701'}),patch.object(
                 MemoryRecall,'select',side_effect=TimeoutError()):
             tid=await self.submit('710')
             self.show(tid,'main')
@@ -229,7 +230,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
             if stage=='search':
                 requests.append(packet['query'])
             return await fixture.KnowledgeFlow.wire(self,stage,packet,*args,**kwargs)
-        with patch('persona_runtime.search_v2.official_json_post',side_effect=receive):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=receive):
             tid=await self.submit_native_qq(sid)
             self.assertEqual(self.sent,[])
             offer=queue.next('301')
@@ -252,7 +253,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_resolved_excerpt_reaches_writer_with_speaker(self):
         from persona_runtime.archive import scope
-        from persona_runtime.memory_recall import MemoryRecall
+        from persona_runtime.memory.memory_recall import MemoryRecall
         self.show(await self.submit('770-771'),'main')
         self.routes=['memory']
         record={'reviewed_digest':'701'}
@@ -264,7 +265,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
             source=next(r for r in rows if r['role']=='persona')
             answer={'version':1,'state':'found','items':[{'message_id':source['id'],'quote':source['text']}]}
             return api._resolve(receipt,answer,key,session_id,'flash.701')
-        with patch('persona_runtime.memory_specialist.registered',return_value=record),patch.object(MemoryRecall,'select',new=select):
+        with patch('persona_runtime.memory.memory_specialist.registered',return_value=record),patch.object(MemoryRecall,'select',new=select):
             tid=await self.submit('772')
             self.show(tid,'main')
         memory,=self.providers.bodies[-1][1]['research']['transcript_memory']

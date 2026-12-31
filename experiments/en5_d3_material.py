@@ -5,8 +5,8 @@ from html import escape
 from pathlib import Path
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_store import outside_repository
 from .corpus_reply_study import read_private,save_once
 from .corpus_reply_trial_report import save_text_once
 from .en3_holdout_material import excluded_inputs,load_fragment

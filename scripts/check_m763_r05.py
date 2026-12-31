@@ -13,7 +13,7 @@ sys.path.insert(0,str(REPO))
 
 
 def hashes():
-    return {str(p.relative_to(REPO)):sha256(p.read_bytes()).hexdigest() for p in (REPO/'persona_runtime').glob('*.py')}
+    return {str(p.relative_to(REPO)):sha256(p.read_bytes()).hexdigest() for p in (REPO/'persona_runtime').rglob('*.py')}
 
 
 def run(out):

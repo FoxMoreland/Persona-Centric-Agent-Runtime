@@ -4,7 +4,7 @@ import json
 
 from . import character_pack_format as fmt
 from .archive import binding, encoded, fingerprint, scope
-from .import_history import META, PREFIX, group
+from persona_runtime.imports.import_history import META, PREFIX, group
 from .models import LOCAL_USER_ID, PRIVATE_CHAT, PersonaSpec, identifier, timestamp
 from .scene_policy import save
 from .service import RuntimeService
@@ -12,7 +12,7 @@ from .service import RuntimeService
 
 def restore(db, rows, main):
     from . import character, profile, sessions
-    from .recall_runtime import enqueue_imported_session
+    from persona_runtime.memory.recall_runtime import enqueue_imported_session
     from .workbench_timeline import save_session_title
 
     spec = PersonaSpec.from_dict(rows.character['persona_spec'])

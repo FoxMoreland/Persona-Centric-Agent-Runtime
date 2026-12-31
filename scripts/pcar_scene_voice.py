@@ -37,7 +37,7 @@ def main():
             result = install(store,args.persona,args.approved_material,args.catalog_sha256,args.approval_sha256)
             print(json.dumps({'enabled':True,'catalog_sha256':result['catalog_sha256']}))
         else:
-            from persona_runtime.expression_compat import pause_speech
+            from persona_runtime.learning.expression_compat import pause_speech
             with store.connection(write=True) as db:
                 pause(db,args.persona)
                 pause_speech(db,scene_persona=args.persona)

@@ -2,7 +2,7 @@
 from dataclasses import replace
 import unittest
 
-from persona_runtime.expression_contract import (
+from persona_runtime.learning.expression_contract import (
     BubbleRange, CallReceipt, DialogueLine, ExpressionArtifact, ExpressionContext,
     ExpressionContractError, InteractionRef, MainDraftReceipt, PresentationPlan,
     PresentationReceipt, ProtectedSpan, ScopedText, context_hash, text_hash,

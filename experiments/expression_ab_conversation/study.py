@@ -12,13 +12,13 @@ import time
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.deepseek_native_response import NativeResponse
-from persona_runtime.expression_persona_draft import PROFILE
-from persona_runtime.expression_runtime import ExpressionRuntime
-from persona_runtime.expression_transport import ExpressionHTTPClient
-from persona_runtime.expression_utterance_publication import SpeechPublication
+from persona_runtime.learning.expression_persona_draft import PROFILE
+from persona_runtime.learning.expression_runtime import ExpressionRuntime
+from persona_runtime.learning.expression_transport import ExpressionHTTPClient
+from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import PersonaSpec,generic_persona,identifier,timestamp
-from persona_runtime.organization import OrganizationEngine
+from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.security import protect,unprotect
 from persona_runtime.service import RuntimeService
@@ -112,7 +112,7 @@ class Calls:
                 callback=received
             if purpose in self.overrides:value=await self.overrides[purpose](live,inputs,save_raw=callback)
             elif purpose=='jev':
-                from persona_runtime.knowledge_web_decision import execute
+                from persona_runtime.retrieval.web.knowledge_web_decision import execute
                 value=await execute(live,inputs)
             elif purpose in ('expression','expression_notice'):
                 value=await self.expression.complete(live,inputs,save_raw=callback)

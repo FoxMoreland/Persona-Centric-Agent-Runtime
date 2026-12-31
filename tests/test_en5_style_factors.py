@@ -6,12 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import style_study as study
+from persona_runtime.learning import style_study as study
 from persona_runtime.archive import fingerprint
 from persona_runtime.character import CharacterService
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import digest
+from persona_runtime.learning.corpus_files import digest
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import generic_persona, identifier, timestamp, RuntimeErrorBase, LOCAL_USER_ID
 from persona_runtime.paths import RuntimePaths

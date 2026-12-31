@@ -8,10 +8,10 @@ from pathlib import Path
 import sqlite3
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.corpus_files import digest
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_files import digest
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.en5_display import read_receipts
-from persona_runtime.references import prepare as prepare_references
+from persona_runtime.retrieval.references import prepare as prepare_references
 from persona_runtime.turn_input import load_turn_input, render_input
 
 from .corpus_reply_study import read_private, save_once

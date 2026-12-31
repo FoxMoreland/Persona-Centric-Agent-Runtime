@@ -260,7 +260,7 @@ class SearchTests(unittest.TestCase):
     def test_qq_actual_parts_time_and_old_reference_snapshot(self):
         from persona_runtime.delivery import DeliveryService
         from persona_runtime.archive import scope
-        from persona_runtime.references import capture as bind_reference,prepare
+        from persona_runtime.retrieval.references import capture as bind_reference,prepare
         day='2026-10-20T04:00:00+00:00'
         with self.store.connection(write=True) as db:
             seed_turn(db,self.pid,self.sid,'qq-sent',['QQ三条之一','预算蓝色'],channel='qq',bot='456',peer='123',reply='原语义回复')

@@ -4,7 +4,7 @@ from .config import ConfigStore,atomic_json
 from .instance import InstanceLock
 from .lifecycle import require_console
 from .models import RuntimeErrorBase,identifier
-from .organization import digest
+from persona_runtime.memory.organization import digest
 
 
 def current(paths):

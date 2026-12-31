@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 from experiments.body_repair_material import projection_reason, repair_messages
 
 

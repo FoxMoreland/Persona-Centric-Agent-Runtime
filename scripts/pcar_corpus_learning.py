@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.corpus_files import CorpusError
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_learning import CorpusLearning
-from persona_runtime.corpus_learning_review import export_learning_review
+from persona_runtime.learning.corpus_files import CorpusError
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_learning import CorpusLearning
+from persona_runtime.learning.corpus_learning_review import export_learning_review
 
 
 def main(argv=None):

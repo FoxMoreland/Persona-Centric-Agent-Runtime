@@ -9,7 +9,7 @@ from pathlib import Path
 from experiments.corpus_reply_study import read_private, save_once
 from experiments.corpus_reply_trial_report import save_text_once
 from experiments.en3_repair_blind import BRANCHES, KEY, LABELS, NAMES, bound_review
-from persona_runtime.corpus_files import digest
+from persona_runtime.learning.corpus_files import digest
 
 BINDINGS=('study_id','input_contract_sha256','blind_key_sha256','results_sha256')
 

@@ -3,7 +3,7 @@ import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.recall_rollback import prepare_snapshot
+from persona_runtime.memory.recall_rollback import prepare_snapshot
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--home',required=True)

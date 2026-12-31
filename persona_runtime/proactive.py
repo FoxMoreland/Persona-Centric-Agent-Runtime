@@ -4,7 +4,7 @@ import json
 import time
 
 from .models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
-from .organization import encoded,digest
+from persona_runtime.memory.organization import encoded,digest
 from .private_personas import provider_identity,guard_cloud_dispatch
 
 LOCAL=timezone(timedelta(hours=8))
@@ -128,7 +128,7 @@ class ProactiveService:
             'guidance':'companion-im-instruction-v1','examples':False,'guard':guard}
 
     def check(self,db,task,payload):
-        from .expression_utterance import require_supported_channel
+        from persona_runtime.learning.expression_utterance import require_supported_channel
         require_supported_channel(db,task['persona_id'],'qq')
         from .persona_management import active
         active(db,task['persona_id']);p=payload['proactive']

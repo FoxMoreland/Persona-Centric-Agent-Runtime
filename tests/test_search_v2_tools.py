@@ -9,13 +9,13 @@ from unittest.mock import AsyncMock, patch
 
 from persona_runtime.archive import fingerprint
 from persona_runtime.chat import ModelError
-from persona_runtime.knowledge_web_transport import official_json_post
-from persona_runtime.search_v2 import ExternalSearchSession
-from persona_runtime.search_v2_protocol import (
+from persona_runtime.retrieval.web.knowledge_web_transport import official_json_post
+from persona_runtime.retrieval.web.search_v2 import ExternalSearchSession
+from persona_runtime.retrieval.web.search_v2_protocol import (
     FUNCTIONS_SHA256, MAX_TOOL_INPUT_CHARS, RETRIEVAL_SYSTEM_PROMPT, SearchV2Error, flash_request, function_tools, model_reply,
     tool_transcript, wire_json, with_retrieval_system_prompt,
 )
-from persona_runtime.search_v2_receipts import ReceiptLedger
+from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
 from tests.test_m9r0_native_contract import local_temp
 
 
@@ -179,7 +179,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
             fetch_started.set()
             return envelope({'title': '702', 'content': '# 702\n\n703'})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as transport:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as transport:
             self.assertEqual((await run.complete()).finish, 'tool_calls')
             rows = await run.dispatch()
             self.assertEqual([r['tool_call_id'] for r in rows], ['call_0', 'call_1'])
@@ -210,7 +210,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
             call(6, 'other_tool', {}),
         )
         sent = AsyncMock(return_value=envelope(completion(*calls)))
-        with patch('persona_runtime.search_v2.official_json_post', sent):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', sent):
             await run.complete()
             self.assertEqual([r['state'] for r in await run.dispatch()], ['not_sent'] * len(calls))
             await run.advance()
@@ -230,7 +230,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
             status = int(args['query'])
             return envelope({'results': []} if status == 200 else {'error': {'code': str(status)}}, status)
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as mock:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as mock:
             await run.complete()
             replies = await run.dispatch()
             self.assertEqual([r['state'] for r in replies], ['failed'] * (len(statuses) - 1) + ['empty'])
@@ -251,7 +251,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
                 raise ModelError('web_transport_unconfirmed', diagnostics={'request_headers_sent': True})
             return envelope({'title': '702', 'content': '703'})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as physical:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as physical:
             await run.complete()
             for step in (run.dispatch, run.dispatch, run.advance):
                 with self.assertRaisesRegex(SearchV2Error, 'tool_outcome_unknown'):
@@ -276,7 +276,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
             pending_fetch.set()
             await asyncio.Event().wait()
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send) as physical:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send) as physical:
             await run.complete()
             task = asyncio.create_task(run.dispatch())
             await asyncio.wait_for(pending_fetch.wait(), timeout=1)
@@ -309,7 +309,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
             active[stage] -= 1
             return envelope({'results': []} if stage == 'search' else {'title': '702', 'content': '703'})
 
-        with patch('persona_runtime.search_v2.official_json_post', side_effect=send):
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', side_effect=send):
             await run.complete()
             self.assertEqual(len(await run.dispatch()), len(calls))
         self.assertEqual(peak, {'search': 2, 'fetch': 3})
@@ -318,7 +318,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
         two = completion(call(0, 'web_search', {'query': '701'}),
                          call(1, 'web_fetch', {'url': 'https://example.org/702'}))
         run, _ = self.session(limit=1)
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock(return_value=envelope(two))) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock(return_value=envelope(two))) as post:
             await run.complete()
             with self.assertRaisesRegex(SearchV2Error, 'tool_budget_exhausted'):
                 await run.dispatch()
@@ -326,7 +326,7 @@ class ReceiptFlow(unittest.IsolatedAsyncioTestCase):
         crashed, ledger = self.session(folder='crashed')
         payload = flash_request(MODEL, [{'role': 'user', 'content': '701'}])
         ledger.reserve('model:0', 'model', fingerprint(payload), total_tool_limit=20)
-        with patch('persona_runtime.search_v2.official_json_post', new=AsyncMock()) as post:
+        with patch('persona_runtime.retrieval.web.search_v2.official_json_post', new=AsyncMock()) as post:
             with self.assertRaisesRegex(SearchV2Error, 'model_outcome_unknown'):
                 await crashed.complete()
             post.assert_not_awaited()
@@ -364,9 +364,9 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                 sent.append((url, kwargs, self.options))
                 return Response()
 
-        with patch('persona_runtime.knowledge_web_transport.unprotect', return_value=BEARER), \
+        with patch('persona_runtime.retrieval.web.knowledge_web_transport.unprotect', return_value=BEARER), \
              patch('persona_runtime.network_proxy.configured_proxy', return_value='http://127.0.0.1:7890'), \
-             patch('persona_runtime.knowledge_web_transport.aiohttp.ClientSession', Session):
+             patch('persona_runtime.retrieval.web.knowledge_web_transport.aiohttp.ClientSession', Session):
             data = flash_request(MODEL, [{'role': 'user', 'content': '701'}])
             await official_json_post('flash', data, MODEL, external=True)
             await official_json_post('search', {'query': '701', 'count': 8, 'need_content': False}, MODEL, external=True)

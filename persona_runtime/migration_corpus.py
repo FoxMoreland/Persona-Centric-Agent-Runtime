@@ -7,7 +7,7 @@ import shutil
 import sqlite3
 from uuid import UUID
 
-from .corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from .models import RuntimeErrorBase
 from .private_personas import safe
 

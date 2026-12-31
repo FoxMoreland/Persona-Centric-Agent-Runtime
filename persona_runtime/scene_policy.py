@@ -34,7 +34,7 @@ def active(db, persona_id, store=None):
     if store is not None:
         imported = read(db, IMPORTED_PREFIX + persona_id)
         if imported and not imported.get("paused"):
-            from .import_card_publish import imported_scene_available
+            from persona_runtime.imports.import_card_publish import imported_scene_available
             if imported_scene_available(store, db, persona_id, imported):
                 return imported
     return None
@@ -100,7 +100,7 @@ def card(paths, policy, scene):
 
 
 def configured_jev(paths):
-    from .knowledge_routing import configured_model
+    from persona_runtime.retrieval.knowledge_routing import configured_model
     from .provider_policy import is_official_typesafe_jev
     model = configured_model(paths)
     require(model['name']==JEV or is_official_typesafe_jev(model),'jev_model_changed')
@@ -145,7 +145,7 @@ def install(store, persona_id, source, catalog_sha256, approval_sha256):
     require(policy['main']==approval.get('main') and policy['jev']==approval.get('jev'),'provider_changed')
     with store.connection(write=True) as db:
         from .context_policy import current
-        from .style_study import KEY as STUDY_KEY
+        from persona_runtime.learning.style_study import KEY as STUDY_KEY
         from .dialogue_generation import DialogueGeneration
         context = current(db,persona_id,'desktop')
         require(context.get('companion',{}).get('version')==BASELINE and STUDY_KEY not in context,

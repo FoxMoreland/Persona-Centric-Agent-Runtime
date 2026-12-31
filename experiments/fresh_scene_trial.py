@@ -10,9 +10,9 @@ from pathlib import Path
 from statistics import median
 
 from persona_runtime.config import atomic_json
-from persona_runtime.corpus_dataset import DatasetCorpusStore
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint, outside_repository
+from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from persona_runtime.instance import InstanceLock
 from .body_repair_display import project_display
 from .corpus_reply_study import read_private, save_once

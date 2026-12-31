@@ -37,11 +37,11 @@ class CognitiveService:
         summary=conn.execute('SELECT * FROM temp.chat_memory_summaries WHERE id=?',(details.get('summary_id'),)).fetchone()
         from .context_builders import summary_usable
         summary_valid=summary_usable(conn,current,summary) if summary else False
-        from .organization_output import pending_conflicts
+        from persona_runtime.memory.organization_output import pending_conflicts
         pending = pending_conflicts(conn,current,{m['id'] for m in details.get('memories',[])})
         state=head(conn,current['persona_id'],'state')
         frozen=json.loads(current['profile_snapshot']) if current.get('profile_snapshot') else snapshot(conn,current['persona_id'])
-        from .references import prepare
+        from persona_runtime.retrieval.references import prepare
         block,references=prepare(conn,current)
         window = []
         try:
@@ -54,7 +54,7 @@ class CognitiveService:
         # Hashes are internal transient guards. Full rows never enter the
         # persisted manifest or ordinary logs.
         settings=turn if expected else current
-        from .knowledge_search_notice import read as read_search_notice
+        from persona_runtime.retrieval.web.knowledge_search_notice import read as read_search_notice
         spoken=read_search_notice(conn,current)
         return fingerprint({'turn_settings':{k:settings.get(k) for k in ('profile_snapshot','character_snapshot','context_policy_snapshot','observation_model_snapshot','model_snapshot','reply_mode_snapshot','expression_snapshot','origin_json')},
             'search_notice':fingerprint(spoken) if spoken else None,
@@ -93,7 +93,7 @@ class CognitiveService:
         if retrieval.get('degraded_reason'):missing.append(retrieval['degraded_reason'])
         if retrieval.get('mode')=='working_set' and not retrieval.get('matched_targets'):missing.append('retrieval_no_matches')
         if not details.get('state_version'):missing.append('manual_state_unset_or_expired')
-        from .evaluation_material import descriptor as evaluation_descriptor
+        from persona_runtime.learning.evaluation.evaluation_material import descriptor as evaluation_descriptor
         evaluation=evaluation_descriptor(self.engine,conn,turn)
         from .provider_compat import describe_request
         wire=describe_request(json.loads(turn['model_snapshot'])|{'_reply_mode':turn.get('reply_mode_snapshot'),
@@ -137,7 +137,7 @@ class CognitiveService:
         with self.store.connection() as conn:
             turn=dict(conn.execute('SELECT * FROM turns WHERE id=?',(turn_id,)).fetchone())
             quoted = in_batch(conn, turn.get('input_batch_id'))
-        from .recall_runtime import RecallRuntime
+        from persona_runtime.memory.recall_runtime import RecallRuntime
         recall=None if quoted else RecallRuntime(self.store).prepare(turn)
         from .companion import minimal
         is_minimal=minimal(turn)
@@ -166,7 +166,7 @@ class CognitiveService:
                     evidence=self.dialogue.basic_evidence(conn,turn)
             messages,details=self.dialogue.render(conn,turn,evidence,character,capsule=capsule(decision))
             knowledge=self.engine.knowledge.recheck(conn,turn,knowledge)
-            from .knowledge_context import attach as attach_knowledge
+            from persona_runtime.retrieval.knowledge_context import attach as attach_knowledge
             messages,details=attach_knowledge(messages,details,knowledge,turn)
             decision=self.bind_decision(decision,details)
             guard=self._guard(conn,turn,details,expected=True)
@@ -186,7 +186,7 @@ class CognitiveService:
         return decision|{'applied_to_prompt':bool(text),'capsule':meta}
 
     def finalize(self,conn,turn,prepared):
-        from .recall_runtime import validate as validate_recall
+        from persona_runtime.memory.recall_runtime import validate as validate_recall
         validate_recall(conn,turn,prepared.get('details',{}).get('recall_support'))
         from .history_context import capture as capture_history, validate as validate_history
         if prepared.get('_conversation_frozen'):
@@ -204,7 +204,7 @@ class CognitiveService:
             if self.engine.dialogue_pipeline is None:raise ModelError('dialogue_pipeline_missing')
             return self.engine.dialogue_pipeline.finalize(self.engine,conn,turn,prepared)
         started=time.perf_counter()
-        from .references import prepare
+        from persona_runtime.retrieval.references import prepare
         if (prepared['manifest'].get('_shadow_prepared') or {}).get('mode') in ('assist','live') and prepared.get('accepted_policy_hash')!=fingerprint(turn.get('context_policy_snapshot')):
             from .chat import ModelError
             raise ModelError('assist_snapshot_invalid')
@@ -225,7 +225,7 @@ class CognitiveService:
             original=(prepared['details'].get('retrieval') or {}).get('degraded_reason')
             if original and evidence is not None:evidence['retrieval']['degraded_reason']=original
             messages,details=self.dialogue.render(conn,turn,evidence,character,capsule=capsule(decision))
-            from .knowledge_context import attach as attach_knowledge
+            from persona_runtime.retrieval.knowledge_context import attach as attach_knowledge
             messages,details=attach_knowledge(messages,details,knowledge,turn)
             decision=self.bind_decision(decision,details)
             manifest=self._manifest(conn,turn,messages,details)
@@ -288,7 +288,7 @@ class CognitiveService:
             manifest['hard_constraints']+=['explicit_public_projection','native_protocol_scoped','no_unknown_replay']
             return CognitiveService.persist(conn,manifest,task=task,attempt_id=attempt_id)
         if stage=='conversation_web_decision':
-            from .knowledge_web_decision import dialogue_input,request,VERSION
+            from persona_runtime.retrieval.web.knowledge_web_decision import dialogue_input,request,VERSION
             body=request(json.loads(task['model_snapshot']),dialogue_input(conn,payload['knowledge_processing']))
             manifest['provider_request_contract']={'version':VERSION,'kind':'need_web','configuration_source':'explicit_jev'}
             if payload['knowledge_processing']['input'].get('decision_profile'):
@@ -339,10 +339,10 @@ class CognitiveService:
             return {'status':'ok','manifest':prepared['manifest'],'creates_request':False}
         if task_type=='reflection':
             if not task_id:raise RuntimeErrorBase('invalid_context_target')
-            from .organization import OrganizationEngine
+            from persona_runtime.memory.organization import OrganizationEngine
             payload=json.loads(owner['payload_json']);messages=OrganizationEngine.messages(payload)
             with self.store.connection() as conn:
-                from .session_organization import valid as source_valid
+                from persona_runtime.memory.session_organization import valid as source_valid
                 if payload.get('knowledge_processing'):
                     try:
                         if payload['knowledge_processing'].get('stage')=='conversation_native':
@@ -351,7 +351,7 @@ class CognitiveService:
                         self.engine.knowledge.processing.check(conn,owner,c,payload);valid=True
                     except RuntimeErrorBase:valid=False
                 elif payload.get('external_knowledge'):
-                    from .knowledge_store import check_document
+                    from persona_runtime.retrieval.knowledge_store import check_document
                     try:check_document(conn,payload);valid=True
                     except RuntimeErrorBase:valid=False
                 else:

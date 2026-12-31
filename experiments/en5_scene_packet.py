@@ -9,8 +9,8 @@ import sqlite3
 from persona_runtime.archive import fingerprint
 from persona_runtime.character_context import select_context
 from persona_runtime.context_m4 import build_context
-from persona_runtime.corpus_store import outside_repository
-from persona_runtime.knowledge_search_notice import request_model
+from persona_runtime.learning.corpus_store import outside_repository
+from persona_runtime.retrieval.web.knowledge_search_notice import request_model
 from persona_runtime.provider_compat import build_request
 from persona_runtime.turn_input import load_turn_input
 from .corpus_reply_study import read_private, save_once

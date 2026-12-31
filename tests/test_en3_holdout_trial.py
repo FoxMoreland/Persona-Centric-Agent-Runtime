@@ -12,7 +12,7 @@ from experiments.corpus_reply_study import read_private, save_once
 from experiments.en3_holdout_packet import ReplayAssembly, first_request
 from experiments.en3_holdout_trial import (BRANCHES, FirstReceipts, checksum, perform, run,
                                           use_scope, validate_use)
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.provider_compat import build_request
 
 

@@ -379,9 +379,9 @@ class Window:
 
     def memory_allowed(self, memory):
         from .archive import find_turn
-        from .automatic_memory import usable_fact
+        from persona_runtime.memory.automatic_memory import usable_fact
         from .context_builders import memory_usable, portable_memory_sessions
-        from .import_memory_scope import memory_source_ids
+        from persona_runtime.imports.import_memory_scope import memory_source_ids
 
         allowed = portable_memory_sessions(self.db, memory["id"])
         if allowed and self.group["session_id"] not in allowed:

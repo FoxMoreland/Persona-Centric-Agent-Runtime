@@ -8,9 +8,9 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.archive import scope
-from persona_runtime.expression_assets import ExpressionAssets, ExpressionAssetError
-from persona_runtime.expression_candidates import ExpressionCandidates
-from persona_runtime.expression_learning import ExpressionLearning, filter_candidates
+from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
+from persona_runtime.learning.expression_candidates import ExpressionCandidates
+from persona_runtime.learning.expression_learning import ExpressionLearning, filter_candidates
 from persona_runtime.models import generic_persona, identifier, LOCAL_USER_ID, timestamp, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
@@ -193,7 +193,7 @@ class LearningClient:
         self.calls += 1;self.started.set()
         if self.release:await self.release.wait()
         if self.unknown:
-            from persona_runtime.expression_transport import ExpressionCallFailure
+            from persona_runtime.learning.expression_transport import ExpressionCallFailure
             raise ExpressionCallFailure('provider_transport_interrupted', {'request_headers_sent': True, 'response_headers_received': False})
         content = json.dumps({'candidates': [{'title':'对方累了想休息','description':'使用轻轻接住当下疲惫的说法','source_id':1}]}, ensure_ascii=False)
         raw = json.dumps({'choices':[{'message':{'content':content},'finish_reason':'stop'}],
@@ -317,7 +317,7 @@ class Learning(AssetFixture, unittest.IsolatedAsyncioTestCase):
         self.setup_learning()
         class Unsent:
             async def complete(self,model,messages,*,save_raw):
-                from persona_runtime.expression_transport import ExpressionCallFailure
+                from persona_runtime.learning.expression_transport import ExpressionCallFailure
                 raise ExpressionCallFailure('provider_transport_interrupted',{'request_headers_sent':False,'response_headers_received':False})
         self.learning.client=Unsent();result=await self.learning.run(self.job['id'],MODEL)
         self.assertEqual(result['state'],'failed');self.assertEqual(result['result']['usage_class'],'not_applicable')
@@ -372,16 +372,16 @@ class UpstreamFilter(unittest.TestCase):
 
 class RuntimeTransport(e1_transport_fixture.ExpressionE1TransportTests):
     async def test_one_http_call_keeps_invalid_first_content_and_usage(self):
-        from persona_runtime.expression_transport import ExpressionHTTPClient
+        from persona_runtime.learning.expression_transport import ExpressionHTTPClient
         model=MODEL|{'base_url':f'http://127.0.0.1:{self.port}','timeout':20,'max_tokens':1024,'_json_output':True}
         result=await ExpressionHTTPClient(allow_loopback_fixture=True).complete(model,[{'role':'user','content':'return json'}],save_raw=self.responses.append)
         self.assertEqual(self.count,1);self.assertEqual(result['content'],'  bad JSON  ')
         self.assertEqual(json.loads(self.responses[0])['choices'][0]['message']['content'],result['content'])
 
     async def test_proxy_preflight_failure_is_proven_not_dispatched(self):
-        from persona_runtime.expression_transport import ExpressionHTTPClient,ExpressionCallFailure
+        from persona_runtime.learning.expression_transport import ExpressionHTTPClient,ExpressionCallFailure
         model=MODEL|{'timeout':20,'max_tokens':1024,'_json_output':True}
-        with patch('persona_runtime.expression_transport.outbound_proxy',side_effect=RuntimeErrorBase('system_proxy_required')):
+        with patch('persona_runtime.learning.expression_transport.outbound_proxy',side_effect=RuntimeErrorBase('system_proxy_required')):
             with self.assertRaises(ExpressionCallFailure) as caught:
                 await ExpressionHTTPClient().complete(model,[{'role':'user','content':'return json'}],save_raw=self.responses.append)
         self.assertIs(caught.exception.diagnostics['request_headers_sent'],False)

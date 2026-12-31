@@ -2,8 +2,8 @@
 import json
 from datetime import datetime, timezone
 from .models import LOCAL_USER_ID, RuntimeErrorBase
-from .recall_sources import epoch, source_epoch
-from .recall_policy import priority, INITIAL_PRIORITY
+from persona_runtime.memory.recall_sources import epoch, source_epoch
+from persona_runtime.memory.recall_policy import priority, INITIAL_PRIORITY
 
 QUOTE_MEMORY_WINDOW_SECONDS = 60 * 60
 
@@ -13,7 +13,7 @@ def automatic_origin(conn, memory):
     row=conn.execute("SELECT batch_id FROM memory_facts WHERE memory_id=?",(memory["id"],)).fetchone()
     if not row or row[0] is None:
         return None
-    from .import_memory_scope import memory_source_ids
+    from persona_runtime.imports.import_memory_scope import memory_source_ids
     return max((time for ident in memory_source_ids(conn,memory["id"])
                 if (time:=source_epoch(conn,ident)) is not None),default=None)
 
@@ -29,7 +29,7 @@ def quote_priorities(conn,turn,window):
     if not window:
         return {}
     from .desktop_messages import POSITION_STRIDE, _whole_event, segments
-    from .import_memory_scope import memory_source_ids
+    from persona_runtime.imports.import_memory_scope import memory_source_ids
     anchor=window["anchor"]
     parts={p["session_id"]:p["end"] for p in segments(conn,turn["persona_id"],turn["session_id"])}
     end=parts.get(anchor["session_id"])
@@ -65,7 +65,7 @@ def quote_priorities(conn,turn,window):
                 return False
             cutoff=parts.get(event["session_id"])
             if cutoff is None and turn["session_id"] in portable and event["session_id"] in portable:
-                from .import_history import history_allowed
+                from persona_runtime.imports.import_history import history_allowed
                 if history_allowed(conn,event["session_id"],"dialogue"):
                     continue
             if cutoff is None or event["seq"]>cutoff//POSITION_STRIDE:
@@ -106,7 +106,7 @@ def rank_memories(conn,turn,text,recent_queries,*,enforce_scope=False,pinned=Non
         args.append(json.dumps(list(pinned)))
     for memory in conn.execute(sql,args):
         memory = dict(memory)
-        from .automatic_memory import usable_fact
+        from persona_runtime.memory.automatic_memory import usable_fact
         if not usable_fact(conn,memory):continue
         if enforce_scope or portable_memory_sessions(conn,memory['id']):
             if not memory_usable(conn,turn,memory):continue

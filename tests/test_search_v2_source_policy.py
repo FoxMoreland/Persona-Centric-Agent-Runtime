@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.knowledge_general import IndependentWebTools
+from persona_runtime.retrieval.knowledge_general import IndependentWebTools
 from persona_runtime.models import RuntimeErrorBase
 
 
@@ -33,7 +33,7 @@ class SearchV2SourcePolicy(unittest.IsolatedAsyncioTestCase):
         url = 'https://forum.example.org/701'
         model = {'base_url': 'https://api.deepseek.com/v1'}
         work = payload('fetch', url=url)
-        with patch('persona_runtime.knowledge_web_transport.request',
+        with patch('persona_runtime.retrieval.web.knowledge_web_transport.request',
                    new=AsyncMock(return_value=json.dumps({'title': '701', 'content': '711'}))) as send:
             raw = await tools.execute(model, work)
             send.assert_awaited_once_with('fetch', {'url': url}, model)
@@ -45,7 +45,7 @@ class SearchV2SourcePolicy(unittest.IsolatedAsyncioTestCase):
     async def test_nonpublic_fetch_is_still_blocked_before_transport(self):
         tools = IndependentWebTools(SimpleNamespace(store=None, service=None))
         model = {'base_url': 'https://api.deepseek.com/v1'}
-        with patch('persona_runtime.knowledge_web_transport.request', new=AsyncMock()) as send:
+        with patch('persona_runtime.retrieval.web.knowledge_web_transport.request', new=AsyncMock()) as send:
             for url in ('http://localhost/701', 'http://127.0.0.1/702', 'http://10.0.0.1/703'):
                 with self.subTest(url=url), self.assertRaisesRegex(RuntimeErrorBase, 'public_web_address_required'):
                     await tools.execute(model, payload('fetch', url=url))

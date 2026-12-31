@@ -2,7 +2,7 @@
 import unittest
 
 from experiments.corpus_scene_cues import select_responses
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 
 
 class IncomingCueTests(unittest.TestCase):

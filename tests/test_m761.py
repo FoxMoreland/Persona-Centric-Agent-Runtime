@@ -142,7 +142,7 @@ class M761(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.dispositions.current(self.pid)['active_id'])
         with self.store.connection() as db:
             self.assertEqual(db.execute("SELECT count(*) FROM context_manifests WHERE task_type='disposition_compilation'").fetchone()[0],1)
-            from persona_runtime.memory_policy import project_calls
+            from persona_runtime.memory.memory_policy import project_calls
             self.assertEqual(project_calls(db,0),1)
 
     async def test_compile_invalid_output_and_source_race_never_publish(self):

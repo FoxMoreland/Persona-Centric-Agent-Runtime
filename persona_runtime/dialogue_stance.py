@@ -2,7 +2,8 @@
 import json
 import re
 
-from . import conversation_actions,decision_sources,role_authority,three_way_route
+from persona_runtime import conversation_actions, decision_sources, role_authority
+from persona_runtime.retrieval import three_way_route
 from .archive import fingerprint
 from .character_embedding import safe_path
 from .models import RuntimeErrorBase
@@ -100,7 +101,7 @@ def build(flow,db,turn,base,material,frozen):
             key='c'+str(len(cards)+1)
             cards[key]=content[start:end]
             refs[key]={'asset':asset,'start':start,'end':end,'digest':role_authority.digest(cards[key])}
-    from . import source_plan
+    from persona_runtime.retrieval import source_plan
     members=three_way_route.current_messages(db,turn,source_plan.checked_target(db,turn,base))
     state={'current':[spoken(m,role='user') for m in members],'recent':recent,'card':cards}
     questions={}
@@ -139,7 +140,7 @@ def wire(flow,db,turn,base,model):
 
 
 def unavailable_reason(flow,db,turn,base):
-    from . import source_plan
+    from persona_runtime.retrieval import source_plan
     reg=source_plan.registration(flow.entry.config,base)
     if not reg:
         raise RuntimeErrorBase('source_plan_registration_changed')
@@ -153,7 +154,7 @@ def unavailable_reason(flow,db,turn,base):
 
 
 def selected(flow,db,turn,base,material):
-    from . import source_plan
+    from persona_runtime.retrieval import source_plan
     frozen=frozen_set(db,turn['id'])
     state,questions,anchors,refs,role=build(flow,db,turn,base,material,frozen)
     source=source_plan.registration(flow.entry.config,base)
@@ -172,7 +173,7 @@ def selected(flow,db,turn,base,material):
 
 
 async def choose(flow,turn,base,material):
-    from . import source_plan
+    from persona_runtime.retrieval import source_plan
     with flow.store.connection() as db:
         _,body,_=source_plan.wire_for(flow,db,turn,base,NODE)
     await flow._decision(turn['id'],0,NODE,body,(),base,material,structured='source_plan')

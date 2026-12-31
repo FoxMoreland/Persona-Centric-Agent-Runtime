@@ -38,7 +38,7 @@ class DiagnosticExportTests(unittest.TestCase):
                                (stamp, "failed", "provider_http_429", sensitive))
                 db.commit()
             workbench = WorkbenchData(paths, lambda: None)
-            with patch("persona_runtime.deepseek_download.windows_downloads", return_value=download):
+            with patch("persona_runtime.imports.deepseek_download.windows_downloads", return_value=download):
                 result = workbench.export_support_logs()
             saved = Path(result["path"])
             self.assertEqual(saved.parent, download)
@@ -56,7 +56,7 @@ class DiagnosticExportTests(unittest.TestCase):
         with TemporaryDirectory() as home:
             paths = RuntimePaths(Path(home))
             workbench = WorkbenchData(paths, lambda: None)
-            with patch("persona_runtime.deepseek_download.windows_downloads",
+            with patch("persona_runtime.imports.deepseek_download.windows_downloads",
                        side_effect=PermissionError("fixture")), ThreadPoolExecutor(2) as workers:
                 pending = [workers.submit(workbench.export_support_logs) for _ in range(2)]
                 files = [Path(task.result()["path"]) for task in pending]

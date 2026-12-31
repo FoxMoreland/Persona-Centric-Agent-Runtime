@@ -11,7 +11,7 @@ from persona_runtime.character import CharacterService
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.ingress import IngressService
-from persona_runtime.knowledge_routing import configured_model
+from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import RuntimeErrorBase, generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch

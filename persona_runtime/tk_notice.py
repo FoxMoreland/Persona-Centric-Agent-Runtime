@@ -18,7 +18,7 @@ def required(db, turn):
 
 
 def freeze_sources(db,turn,task_id,details):
-    from .expression_sources import capture
+    from persona_runtime.learning.expression_sources import capture
     if details.get('history_rows') and not details.get('history_groups'):
         groups=[]
         for ordinal in details['history_rows']:
@@ -36,7 +36,7 @@ def freeze_sources(db,turn,task_id,details):
 
 
 def validate_sources(db,store,turn,task_id):
-    from .expression_sources import validate
+    from persona_runtime.learning.expression_sources import validate
     row=db.execute('SELECT value FROM knowledge_control WHERE key=?',('knowledge.desktop_notice_sources.'+task_id,)).fetchone()
     if not row:raise RuntimeErrorBase('search_notice_sources_missing')
     context=json.loads(row[0])
@@ -167,7 +167,7 @@ def isolate(store,persona_id,session_id,turn_id,notice_id,*,presentation_id=None
 
 
 def wait(service,turn):
-    from .knowledge_wait import check
+    from persona_runtime.retrieval.web.knowledge_wait import check
     from .desktop_presentation import PresentationPending
     check(service,turn)
     with service.store.connection() as db:

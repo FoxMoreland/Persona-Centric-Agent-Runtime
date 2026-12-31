@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 from experiments.corpus_reply_study import (adopted_assets, choose_positions,
     development_candidates, export_review, freeze_positions, save_once, select_assets, source_materials)
-from persona_runtime.corpus_files import CorpusError, digest
-from persona_runtime.corpus_store import fingerprint
+from persona_runtime.learning.corpus_files import CorpusError, digest
+from persona_runtime.learning.corpus_store import fingerprint
 from tests import test_corpus_coverage as coverage_fixture
 
 

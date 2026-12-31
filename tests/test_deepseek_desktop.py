@@ -11,13 +11,13 @@ from zipfile import ZipFile
 from aiohttp.test_utils import TestClient, TestServer
 
 from persona_runtime.config import ConfigStore
-from persona_runtime.corpus_files import CorpusError
+from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.deepseek_browser_bridge import ORIGIN, deliver, serve
-from persona_runtime.deepseek_export import inspect
-from persona_runtime.deepseek_intake import DeepSeekInbox
+from persona_runtime.imports.deepseek_export import inspect
+from persona_runtime.imports.deepseek_intake import DeepSeekInbox
 from persona_runtime.desktop_activation import DesktopActivation
-from persona_runtime.import_library import ImportLibrary
-from persona_runtime.import_markdown import parse
+from persona_runtime.imports.import_library import ImportLibrary
+from persona_runtime.imports.import_markdown import parse
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 
@@ -120,7 +120,7 @@ class DeepSeekArchiveTest(unittest.TestCase):
         )
 
     def test_browser_download_watcher_queues_only_new_completed_exports(self):
-        from persona_runtime.deepseek_download import DeepSeekDownloadWatch
+        from persona_runtime.imports.deepseek_download import DeepSeekDownloadWatch
 
         folder = self.paths.home / "Downloads"
         folder.mkdir()
@@ -144,7 +144,7 @@ class DeepSeekArchiveTest(unittest.TestCase):
         self.assertTrue(export.is_file())
 
     def test_markdown_review_edits_only_the_selected_text(self):
-        from persona_runtime.deepseek_export import revise_markdown
+        from persona_runtime.imports.deepseek_export import revise_markdown
 
         original_body = write_export(self.file)
         result = inspect(self.file, "scope-1")

@@ -11,7 +11,7 @@ import sqlite3
 from statistics import median
 
 from persona_runtime.archive import fingerprint
-from persona_runtime.corpus_store import outside_repository
+from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.dialogue_receipt import parse_receipt
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.presentation import batch_view
