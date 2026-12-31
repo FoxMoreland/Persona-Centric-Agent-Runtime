@@ -59,7 +59,7 @@ def assessment_wire(need,turn,material,passages):
 
 def _clock_literal(value):
     """Check the form of an extracted literal, with event relevance supplied by the assessment."""
-    from .knowledge_catalog import _number
+    from .retrieval.catalog import _number
     text=unicodedata.normalize('NFKC',value).strip().lower()
     if text in ('正午','午夜','noon','midnight'):
         return True

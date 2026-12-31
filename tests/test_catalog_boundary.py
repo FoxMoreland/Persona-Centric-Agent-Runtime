@@ -2,7 +2,7 @@
 
 import unittest
 
-from persona_runtime.knowledge_catalog import catalog_order, outline_groups
+from persona_runtime.retrieval.catalog import catalog_order, outline_groups
 from persona_runtime.research_contract import _clock_literal
 
 

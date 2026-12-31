@@ -129,7 +129,7 @@ class RevisionTests(InstanceTest):
             self.assertEqual(len({r['revision_id'] for r in snapshots}),3)
 
     def test_corroborated_chapter_still_belongs_to_the_complete_source_outline(self):
-        from persona_runtime.knowledge_catalog import outline_groups
+        from persona_runtime.retrieval.catalog import outline_groups
         entries=['第1章 801','第2章 802','第3章 803']
         with self.store.connection(write=True) as db:
             for url,items in [('https://example.org/a',entries),('https://example.net/b',[entries[1]])]:

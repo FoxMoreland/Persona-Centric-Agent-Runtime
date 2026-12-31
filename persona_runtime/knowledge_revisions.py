@@ -4,7 +4,7 @@ import re
 from urllib.parse import urlsplit, urlunsplit
 
 from .archive import fingerprint
-from . import knowledge_catalog
+from .retrieval import catalog as knowledge_catalog
 
 
 VERSION = 'local-first-v3'
