@@ -37,6 +37,7 @@ class Texts:
     maid: dict | None = None
     previous: str | None = None
     first_220: str | None = None
+    prior_220: str | None = None
 
     @classmethod
     def read(cls, folder, pins):

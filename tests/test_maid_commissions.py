@@ -415,3 +415,17 @@ class OrderTests(unittest.IsolatedAsyncioTestCase):
         field = {"items": [dict(key="i2", kind="blade", name="701", art="102")]}
         chosen = mc.choice_spec(dict(action="danmaku_attack", gear="i2", result="sa_i2"), field)
         self.assertEqual((chosen["mode"], chosen["gear"], chosen["art"]), ("attack", "i2", "102"))
+
+    async def test_animals_named_alongside_a_product_use_the_care_job(self):
+        for action, target, result, mode in [
+            ("either", "cow", "baby", "feed_animal"),
+            ("cow", "auto", "milk", "milk"),
+            ("sheep", "auto", "wool", "shears"),
+            ("attack", "cow", "fed", "feed_animal"),
+            ("sheep", "sheep", "kill", "sheep"),
+        ]:
+            with self.subTest(action=action, result=result):
+                spec = mc.choice_spec(dict(action=action, target=target, result=result, count="1"), {})
+                self.assertEqual(spec["mode"], mode)
+                self.assertEqual(spec["target"], target if target != "auto" else action)
+                self.assertEqual(spec["count"], 1)

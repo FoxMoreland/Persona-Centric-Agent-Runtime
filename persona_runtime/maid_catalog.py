@@ -159,6 +159,9 @@ def options(assets, frame):
                     units.add(suffix)
     if len(choices) == 1:
         del q["count"]
+    elif any(units):
+        # A measured input and a single outcome can appear together, with the latter implicit.
+        choices["1"] = "1"
     # "只/头" measures animals, "块/份" measures the drops. Both may come from one shear.
     if units & {"只", "头"} and not units & {"块", "份", "个"}:
         q["result"]["criteria"].pop("wool", None)
@@ -215,6 +218,14 @@ def choice_spec(picks, scene):
         focused = next((s for s in scene.get("targets", []) if s.get("aim")), None)
         if focused:
             spec.update(target=focused["key"], target_name=focused["name"], target_type=focused["type"])
+    # A requested livestock product distinguishes care from a hunt, even when the
+    # provider names the animals in the action field as well as the target field.
+    if task in HUNT or task in COMBAT:
+        care = {"baby": "feed_animal", "fed": "feed_animal", "milk": "milk", "wool": "shears"}
+        if spec["result"] in care:
+            if task in ("cow", "sheep") and spec["target"] == "auto":
+                spec["target"] = task
+            task = spec["mode"] = care[spec["result"]]
     # Guard is an intention. A requested weapon determines which native controller can perform it.
     if task in COMBAT:
         chosen = next((v for v in scene.get("items", []) if v["key"] == spec["gear"]), {})

@@ -60,7 +60,7 @@ def prepare(store, config, auth, held=False):
             companion_schema.validate(db)
             if auth["edition"] == texts.digest:
                 return auth, texts
-            require(auth["edition"] in (texts.previous, texts.first_220), "community_edition_changed")
+            require(auth["edition"] in (texts.previous, texts.first_220, texts.prior_220), "community_edition_changed")
         else:
             require("community_revision" not in auth and auth.get("unified"), "community_schema_incompatible")
 

@@ -60,8 +60,14 @@ def own_texts(name, character):
     maid["supplement"] = supplement
     from .maid_catalog import bind_wording
     bind_wording(maid)
+    prior = fingerprint([old, maid])
+    intent = read(SOURCE / "persona_runtime/community_maid_intent.json")
+    for key, value in intent["questions"].items():
+        maid["actions"][key]["instructions"] = value
+    for part in ("action", "result"):
+        maid["actions"][part]["criteria"].update(intent[part])
     return Texts("community", {"writer": name, **rules}, character,
-                 fingerprint([old, maid]), scene, maid, old, first)
+                 fingerprint([old, maid]), scene, maid, old, first, prior)
 
 
 def initialize(
