@@ -38,6 +38,11 @@ class ReleaseBundleTests(unittest.TestCase):
             self.assertEqual(manifest["source_revision"], revision)
             for verifier in ("scripts/verify_m8d_migration.py", "scripts/verify_m761_migration.py"):
                 self.assertIn(verifier, manifest["files"])
+            workbench = kit.read("persona_runtime/workbench_web/conversation.html").decode("utf-8")
+            self.assertIn('<div class="brand">PCAR</div>', workbench)
+            self.assertIn('id="person"', workbench)
+            self.assertNotIn('id="fox"', workbench)
+            self.assertNotIn('href="#fox"', workbench)
             readme = kit.read("README.md").decode("utf-8")
             links = re.findall(r'\]\(([^)]+)\)|(?:src|href)="([^"]+)"', readme)
             for link, asset in links:

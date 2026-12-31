@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -20,7 +21,16 @@ class PublishedImages(unittest.TestCase):
         photos = [r for r in provenance['files'] if r['file'].startswith('2.1/')]
         self.assertEqual(len(public), 8 + 15)
         self.assertEqual(len(photos), 15)
-        self.assertEqual(sum(r['active_homepage'] for r in photos), 3)
+        home = (root / 'README.md').read_text(encoding='utf8')
+        guide = (root / 'docs/user/minecraft.md').read_text(encoding='utf8')
+        pages = {'README.md': home, 'docs/user/minecraft.md': guide}
+        used = {}
+        for page, text in pages.items():
+            used[page] = set(re.findall(
+                r'(?:!\[[^\]]*\]\(|src=")(?:\.\./)*assets/readme/(2\.1/[\w.-]+)', text
+            ))
+            self.assertEqual(len(used[page]), 12, page)
+        self.assertEqual(set.union(*used.values()), {r['file'] for r in photos})
         self.assertEqual({p.name for p in (assets / '2.1').iterdir()},
                          {Path(r['file']).name for r in photos})
         for path, digest in public.items():
@@ -29,9 +39,10 @@ class PublishedImages(unittest.TestCase):
             name = 'assets/readme/' + photo['file']
             self.assertEqual(public[name], photo['sha256'])
             self.assertEqual((root / name).stat().st_size, photo['bytes'])
-            page = 'README.md' if photo['active_homepage'] else 'docs/user/minecraft.md'
-            self.assertEqual(photo['page'], page)
-            self.assertIn(name, (root / page).read_text(encoding='utf8'))
+            refs = [page for page, images in used.items() if photo['file'] in images]
+            self.assertIn(photo['page'], refs, name)
+            self.assertEqual(photo['pages'], refs, name)
+            self.assertEqual(photo['active_homepage'], 'README.md' in refs, name)
 
 
 class ReadmeAssetPublicationTests(unittest.TestCase):

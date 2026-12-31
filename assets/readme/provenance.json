@@ -72,7 +72,10 @@
       "caption": "大肥鱼坐在西窗边，窗外有湖、樱花和向日葵",
       "capture": "MC 1.21.1 · RC6 · 12/30",
       "role": "大肥鱼",
-      "page": "README.md"
+      "page": "README.md",
+      "pages": [
+        "README.md"
+      ]
     },
     {
       "file": "2.1/house.png",
@@ -84,7 +87,10 @@
       "caption": "东岸的主屋和临水工作室由六格廊桥相连",
       "capture": "MC 1.21.1 · RC6 · 12/30",
       "role": "大肥鱼",
-      "page": "README.md"
+      "page": "README.md",
+      "pages": [
+        "README.md"
+      ]
     },
     {
       "file": "2.1/lamp.png",
@@ -96,7 +102,10 @@
       "caption": "游戏私聊中提到灯笼和向日葵的完整问答",
       "capture": "MC 1.21.1 · RC6 · 12/30",
       "role": "大肥鱼",
-      "page": "README.md"
+      "page": "README.md",
+      "pages": [
+        "README.md"
+      ]
     },
     {
       "file": "2.1/night.png",
@@ -104,11 +113,15 @@
       "sha256": "da57c9dd3ff2191891407f04f0d64d55f5a06f14f19a2dc4c08f18f60f8abe0f",
       "width": 854,
       "height": 480,
-      "active_homepage": false,
+      "active_homepage": true,
       "caption": "重进存档后大肥鱼仍坐在同一处，手里拿着面包",
       "capture": "MC 1.21.1 · RC7 · 12/30",
       "role": "大肥鱼",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/bridge.png",
@@ -116,11 +129,15 @@
       "sha256": "3a20b9d150ca8bd81d822ffa02799c56e0fbe2565ffdcf2bffeca19049391048",
       "width": 854,
       "height": 480,
-      "active_homepage": false,
+      "active_homepage": true,
       "caption": "第二次进档后她走上了廊桥",
       "capture": "MC 1.21.1 · RC7 · 12/31",
       "role": "大肥鱼",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/exchange.jpg",
@@ -132,7 +149,10 @@
       "caption": "官方网页上的西窗约定和页面生成标识",
       "capture": "DeepSeek 官网 · 12/30",
       "role": "大肥鱼",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/export.jpg",
@@ -144,7 +164,10 @@
       "caption": "官方网页数据管理中的导出区域，图片没有下载地址",
       "capture": "DeepSeek 官网 · 12/30",
       "role": "操作界面",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/pick.png",
@@ -152,11 +175,15 @@
       "sha256": "481fbeedbc192b674099bee9a55743fa00d52ce8092dc95c9454dfaf95681419",
       "width": 1280,
       "height": 815,
-      "active_homepage": false,
+      "active_homepage": true,
       "caption": "独立测试小汐的两个官方窗口及分支范围",
       "capture": "PCAR 2.1.0 · RC1 · 12/30",
       "role": "小汐",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/draft.png",
@@ -164,11 +191,15 @@
       "sha256": "55fd98041f464ef53bf3dd63fddece0c00eae694d5e6dc41dde63344b24b63cc",
       "width": 1280,
       "height": 815,
-      "active_homepage": false,
+      "active_homepage": true,
       "caption": "小汐的建卡结果、原话依据与编辑入口",
       "capture": "PCAR 2.1.0 · RC1 · 12/30",
       "role": "小汐",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/inventory.png",
@@ -180,7 +211,10 @@
       "caption": "这只女仆换装前的背包，头像上方有领带衬衫图标",
       "capture": "MC 1.21.1 · RC6 · 12/30",
       "role": "操作界面",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/ysm.png",
@@ -188,11 +222,15 @@
       "sha256": "5dcb77f068f1cb7c0005ed8b150d9ce3664595970964453da39b005931fd4d0b",
       "width": 854,
       "height": 480,
-      "active_homepage": false,
+      "active_homepage": true,
       "caption": "大肥鱼原作模型的选择界面及作者署名",
       "capture": "MC 1.21.1 · RC6 · 12/30",
       "role": "大肥鱼",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/pairing.png",
@@ -218,11 +256,15 @@
       "sha256": "fa80bcf92fadfc7899607084988864bfd736320649d56a27eeba69c0a0b11620",
       "width": 2560,
       "height": 1440,
-      "active_homepage": false,
+      "active_homepage": true,
       "caption": "游戏全部记录中的官网原文，未知时间标明网页补录",
       "capture": "MC 1.21.1 · RC7 · 12/31",
       "role": "大肥鱼",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/progress.png",
@@ -230,11 +272,15 @@
       "sha256": "76598c97aa437c87900757911fa05ba0cd3d2917eb53c32f6f50bea59c54cc3f",
       "width": 854,
       "height": 480,
-      "active_homepage": false,
+      "active_homepage": true,
       "caption": "白桦林里大肥鱼回复进度，任务栏显示牛 2/2 已完成",
       "capture": "MC 1.21.1 · RC7 · 12/31",
       "role": "大肥鱼",
-      "page": "docs/user/minecraft.md"
+      "page": "docs/user/minecraft.md",
+      "pages": [
+        "README.md",
+        "docs/user/minecraft.md"
+      ]
     },
     {
       "file": "2.1/return.png",
@@ -349,6 +395,15 @@
     "width": 1280,
     "height": 640,
     "sha256": "4eb3214d77cd437304e9aac2e355ebe5517477e903f2a61fdccac916d776b372"
+  },
+  "workbench_refresh": {
+    "date": "2026-12-31",
+    "source": "persona_runtime/workbench_web/conversation.html",
+    "files": [
+      "2.1/return.png",
+      "2.1/pairing.png"
+    ],
+    "scope": "Rendered from the updated workbench using isolated copies of the existing demonstration session. No game or provider connected. PCAR 2.1.0 remains unchanged."
   },
   "public_revision": "Replaced historical pairing and conversation pictures with the exact reviewed 2.1.1 assets. No new acceptance claim."
 }

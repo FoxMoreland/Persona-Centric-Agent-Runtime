@@ -4,8 +4,9 @@
 
 2026 年 12 月 30 日至 31 日，PCAR 项目在 Windows 11、Minecraft Java 1.21.1、NeoForge 21.1.268 和[车万女仆 1.5.4](https://tlmwiki.cfpa.team/wiki/intro/)的单人世界实拍。大肥鱼的外观来自 [ccci202 的大肥鱼 1.1](https://ysmhub.top/models/model-1793433361353)，通过 [Yes Steve Model 2.6.5](https://ysm.cfpa.team/wiki/animation/tlm/)加载。原模型声明不可修改。请按原作页面的条件获取和使用，PCAR 保留署名，不分发该模型或第三方模组。
 
-- 首页的 `west-window.png`、`house.png`、`lamp.png` 是西窗、主屋与工作室、游戏私聊的现场画面。三张图片用于首页的 Minecraft 应用示例。
-- [游戏指南](../../docs/user/minecraft.md)展示了网页、工作台和游戏画面。`pick.png` 与 `draft.png` 用独立测试人物小汐演示官方 ZIP v3 的窗口选择和建卡。游戏截图使用大肥鱼作为演示角色。`return.png` 从隔离还原的工作台展示当时的原话。
+- [首页](../../README.md)与[图文指南](../../docs/user/minecraft.md)共用工作台截图。`pick.png`、`draft.png` 展示小汐的官方 ZIP 选窗与人设草稿。`return.png` 展示大肥鱼的交谈记录，`pairing.png` 展示配对与游戏操作权限。
+- 2026 年 12 月 31 日，项目用原演示记录的隔离副本在新版工作台重新渲染了交谈和配对两张截图。新版使用 PCAR 字标，人物名旁不再显示固定头像。截图呈现的是主分支源码界面，[Windows 2.1.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.0) 安装包保留原有外观。重拍时游戏处于关闭状态，未生成新对话。
+- 首页用 `west-window.png` 和 `bridge.png` 对照坐姿与跟随，用 `lamp.png`、`history.png` 和 `progress.png` 展示私聊、历史与委托完成情况。`house.png`、`night.png`、`ysm.png` 用于存档环境和外观展示。
 - `exchange.jpg` 与 `export.jpg` 取自 DeepSeek 官方网页的相应区域。新增宣传记录遇到导出限频，在作者同意后按网页原文补录，游戏历史保留来源标记。PCAR 公开入口读取官方导出包。
 - 玩家发言由 Codex 按项目作者选定的文字代发。**人物回复与建卡草稿由 DeepSeek 生成。** 对话原文见游戏和工作台截图。操作、姿势和任务进度以实际游戏画面为准。[DeepSeek 用户协议](https://cdn.deepseek.com/policies/zh-CN/deepseek-terms-of-use.html)
 - 小院由玩家在创造模式下借助命令建造。为拍照调整过时间和机位，结束后已恢复日夜。游戏截屏来自原生画面。每张图的用途、采集版本、尺寸、字节数和 SHA-256 见[素材清单](provenance.json)。

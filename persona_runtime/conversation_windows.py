@@ -80,20 +80,27 @@ def open_local(url):
     require((launch(None, "open", url, None, None, 1) or 0) > 32, "browser_not_available")
 
 
+def _tray_icon():
+    from PIL import Image, ImageDraw
+
+    icon = Image.new("RGBA", (64, 64))
+    pen = ImageDraw.Draw(icon)
+    accent, paper = "#a2452b", "#fffaf0"
+    pen.rounded_rectangle((2, 2, 61, 61), 14, fill=accent)
+    pen.rounded_rectangle((12, 13, 51, 43), 6, fill=paper)
+    pen.polygon([(17, 40), (17, 52), (32, 40)], fill=paper)
+    pen.rounded_rectangle((19, 21, 44, 25), 2, fill=accent)
+    pen.rounded_rectangle((19, 31, 35, 35), 2, fill=accent)
+    return icon
+
+
 class Tray:
     def __init__(self, desktop, url, stop):
         import pystray
-        from PIL import Image, ImageDraw
 
         self.desktop = desktop
         self.ready = threading.Event()
-        icon = Image.new("RGBA", (64, 64))
-        pen = ImageDraw.Draw(icon)
-        pen.rounded_rectangle((3, 3, 61, 61), 15, fill="#934429")
-        pen.polygon([(12, 14), (28, 23), (36, 23), (52, 14), (48, 42), (32, 53), (16, 42)], fill="#fff1d9")
-        for x in (23, 41):
-            pen.ellipse((x - 2, 32, x + 2, 37), fill="#582d21")
-        pen.ellipse((29, 41, 35, 45), fill="#582d21")
+        icon = _tray_icon()
 
         def status():
             view = desktop.status()

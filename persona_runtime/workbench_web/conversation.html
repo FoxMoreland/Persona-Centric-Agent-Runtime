@@ -12,8 +12,7 @@ button:hover{background:#ece4da}button:disabled{opacity:.5;cursor:default}button
 [hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:22px;font-weight:650;letter-spacing:.08em}h2{font-size:17px}h3{font-size:14px;font-weight:650}small,.muted{color:var(--muted);font-size:13px}
 main{width:min(1220px,100%);height:100dvh;margin:auto;display:grid;grid-template-columns:245px 1fr;background:var(--paper);border-inline:1px solid var(--line)}
 aside{display:flex;flex-direction:column;gap:21px;background:#f8f3ec;padding:26px 19px 19px;border-right:1px solid var(--line);overflow:auto}
-.brand{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;letter-spacing:.14em;font-weight:bold;font-size:22px;padding:0 8px}
-.fox{width:43px;height:43px;flex:none}.brand .fox{width:31px;height:31px}
+.brand{font:700 24px/1.4 Georgia,serif;letter-spacing:.12em;padding:0 12px;color:#322d27}
 nav{display:grid;gap:4px}nav button{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 13px}
 nav button[aria-pressed=true]{background:#ecdfd1;color:#873a24;font-weight:600}
 nav svg,.glyph{height:19px;width:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -33,7 +32,7 @@ input,select{background:#f3efe8;border:0;border-radius:10px;padding:8px 10px;fon
 .mine .bubble{background:var(--tint);border-radius:17px 4px 17px 17px}
 .ref{font-size:12px;color:var(--muted);border-left:3px solid #cfaa8a;line-height:1.5;padding-left:10px;margin:0 0 7px;max-height:4.5em;overflow:hidden;white-space:pre-wrap}
 .meta button{font-size:12px;color:#834b36;padding:0 4px;opacity:0}.row:hover .meta button,.meta button:focus-visible{opacity:1}
-#blank{display:grid;place-items:center;align-content:center;height:100%;gap:11px;text-align:center}#blank .fox{width:70px;height:70px;margin-bottom:7px}
+#blank{display:grid;place-items:center;align-content:center;height:100%;gap:11px;text-align:center}#blank .glyph{width:48px;height:48px;color:var(--accent);margin-bottom:7px}
 #blank h2{font:500 24px/1.5 Georgia,"Microsoft YaHei UI",sans-serif}
 #older,#newer{display:block;margin:0 auto 14px;color:var(--accent);font-size:13px}#newer{margin:14px auto 0}
 #compose{padding:10px 30px 17px}#composer{padding:12px 12px 9px 17px;border:1px solid #d9cbba;border-radius:16px;background:#fff;box-shadow:0 4px 16px #5e3a1510}
@@ -57,7 +56,6 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="fox" viewBox="0 0 64 64"><path d="M7 7Q18 8 27 18L38 18Q46 9 57 7L55 31Q60 47 32 58Q5 48 9 31Z" fill="#b85432"/><path d="m12 13 10 8-8 6zm40 0-10 8 8 6z" fill="#672e25"/><path d="M10 37Q23 33 32 46Q42 32 54 37Q51 49 32 56Q12 48 10 37" fill="#ffe8ca"/><path d="M17 33q4 5 9 1m12 0q5 4 9-1" fill="none" stroke="#43271e" stroke-width="2.5" stroke-linecap="round"/><path d="M28 45Q32 43 36 45L32 49Z" fill="#43271e"/></symbol>
 <symbol id="chat" viewBox="0 0 24 24"><path d="M4 18v4l6-4h9q2 0 2-2V5q0-2-2-2H5Q3 3 3 5v11zM7 8h10M7 13h6"/></symbol>
 <symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
 <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
@@ -67,14 +65,14 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 </svg>
 <main>
 <aside>
-<div class="brand"><svg class="fox"><use href="#fox"/></svg>PCAR</div>
+<div class="brand">PCAR</div>
 <nav id="ports" aria-label="按来源查看"></nav>
 <section><h3 class="mini"><svg class="glyph"><use href="#cube"/></svg>Minecraft</h3>
 <span id="game" class="muted">正在读取世界状态</span><span id="job" class="muted"></span><button id="gameStart" hidden><span>连接与配对</span><span>→</span></button></section>
 <footer><small id="service"></small><br><small>PCAR 2.1.0 · 本机工作台</small></footer>
 </aside>
 <div id="panel">
-<header><svg class="fox"><use href="#fox"/></svg><div><h1 id="person">工作台</h1><small id="presence">正在连接主机</small></div>
+<header><div><h1 id="person">工作台</h1><small id="presence">正在连接主机</small></div>
 <button id="bulletin" hidden style="margin-left:auto">公告</button><button id="manage" class="mini"><svg class="glyph" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2" fill="#fffcf7"/><circle cx="15" cy="12" r="2" fill="#fffcf7"/><circle cx="8" cy="19" r="2" fill="#fffcf7"/></svg>管理</button></header>
 <div id="filters">
 <select id="source" aria-label="消息来源"></select>
@@ -84,7 +82,7 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 <div id="scroll" tabindex="0" aria-label="聊天记录">
 <button id="older" hidden>查看更早的消息</button>
 <div id="rows"></div>
-<div id="blank" hidden><svg class="fox"><use href="#fox"/></svg><h2 id="welcome">从第一句话开始</h2><p id="hint" class="muted">在这里写下第一句话。</p></div>
+<div id="blank" hidden><svg class="glyph" aria-hidden="true"><use href="#chat"/></svg><h2 id="welcome">从第一句话开始</h2><p id="hint" class="muted">在这里写下第一句话。</p></div>
 <button id="newer" hidden>查看后面的消息</button>
 </div>
 <div id="compose">
