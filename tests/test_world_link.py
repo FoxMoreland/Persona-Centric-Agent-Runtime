@@ -16,7 +16,7 @@ class TestWorld(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         box = tempfile.TemporaryDirectory()
         self.addCleanup(box.cleanup)
-        self.base = Path(box.name)
+        self.base = Path(box.name).resolve()
         self.root = self.base / "1"
         self.root.mkdir()
         (self.root / "winefox-instance.id").write_text("11")

@@ -215,6 +215,10 @@
           "type": "原计划公开修订档",
           "date": "2026-10-31"
         }
+      ],
+      "current": [
+        "AGENTS.md",
+        "docs/development-baseline.md"
       ]
     },
     {
@@ -311,6 +315,10 @@
           "type": "实施记录",
           "date": "2026-11-19"
         }
+      ],
+      "current": [
+        "persona_runtime/operations/lifecycle.py",
+        "persona_runtime/operations/shutdown_evidence.py"
       ]
     },
     {
@@ -337,6 +345,9 @@
           "alias": "M8.A",
           "date": "2026-11-08"
         }
+      ],
+      "current": [
+        "persona_runtime/memory/managed_organization.py"
       ]
     },
     {
@@ -355,6 +366,10 @@
           "type": "实施记录",
           "date": "2026-11-11"
         }
+      ],
+      "current": [
+        "persona_runtime/foundation/call_limits.py",
+        "persona_runtime/foundation/quotas.py"
       ]
     },
     {
@@ -463,6 +478,10 @@
           "path": "docs/archive/database/DATA-001-消息原件与引用/chat-record-store-41.md",
           "type": "实施记录"
         }
+      ],
+      "current": [
+        "persona_runtime/persistence/chat_record_store.py",
+        "persona_runtime/persistence/transcript.py"
       ]
     },
     {
@@ -487,6 +506,10 @@
           "type": "实施记录",
           "alias": "修补包6"
         }
+      ],
+      "current": [
+        "persona_runtime/operations/automatic_backup.py",
+        "docs/development/database.md"
       ]
     },
     {
@@ -505,6 +528,10 @@
           "type": "实施记录",
           "date": "2026-11-08"
         }
+      ],
+      "current": [
+        "persona_runtime/foundation/paths.py",
+        "persona_runtime/operations/installation.py"
       ]
     },
     {
@@ -588,6 +615,10 @@
           "type": "实施记录",
           "date": "2026-10-29"
         }
+      ],
+      "current": [
+        "persona_runtime/channels/desktop/local_workbench.py",
+        "persona_runtime/channels/desktop/desktop.py"
       ]
     },
     {
@@ -644,6 +675,10 @@
           "type": "方案与决策",
           "date": "2026-11-19"
         }
+      ],
+      "current": [
+        "persona_runtime/channels/desktop/desktop_recovery.py",
+        "persona_runtime/dialogue/replies/generation_retry.py"
       ]
     },
     {
@@ -720,6 +755,9 @@
           "type": "实施记录",
           "date": "2026-11-20"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/sessions/sessions.py"
       ]
     },
     {
@@ -763,6 +801,10 @@
           "type": "验证记录",
           "date": "2026-10-30"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/ingress.py",
+        "tests/test_message_origin.py"
       ]
     },
     {
@@ -857,6 +899,10 @@
           "path": "docs/archive/dialog/DIALOG-003-回复结构与展示节奏/语义气泡与自然标点更新实施计划.md",
           "type": "方案与决策"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/replies/reply_batch.py",
+        "persona_runtime/dialogue/chat_display.py"
       ]
     },
     {
@@ -905,6 +951,10 @@
           "alias": "M6.3",
           "date": "2026-10-28"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/replies/persistence.py",
+        "persona_runtime/dialogue/replies/delivery.py"
       ]
     },
     {
@@ -1011,6 +1061,9 @@
           "type": "实施记录",
           "date": "2026-11-21"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/dialogue_context.py"
       ]
     },
     {
@@ -1043,6 +1096,9 @@
           "type": "操作与准备",
           "alias": "CR3-A.1"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/dialogue_assembly.py"
       ]
     },
     {
@@ -1050,7 +1106,8 @@
       "name": "跨入口交谈",
       "records": [],
       "current": [
-        "docs/unified-conversation.md"
+        "persona_runtime/conversation.py",
+        "tests/test_unified_conversation.py"
       ]
     },
     {
@@ -1335,6 +1392,9 @@
           "alias": "M7.6.3",
           "date": "2026-10-31"
         }
+      ],
+      "current": [
+        "persona_runtime/learning/evaluation/evaluation.py"
       ]
     },
     {
@@ -1603,6 +1663,9 @@
           "alias": "阶段7",
           "date": "2026-11-08"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/companion/companion.py"
       ]
     },
     {
@@ -1717,7 +1780,87 @@
           "type": "实施记录",
           "alias": "E3R",
           "date": "2026-11-16"
+        },
+        {
+          "old": "docs/expression/E0-core-baseline.json",
+          "path": "docs/expression/E0-core-baseline.json",
+          "type": "历史机器清单",
+          "alias": "E0"
+        },
+        {
+          "old": "docs/expression/E0-upstream-reuse.json",
+          "path": "docs/expression/E0-upstream-reuse.json",
+          "type": "历史机器清单",
+          "alias": "E0"
+        },
+        {
+          "old": "docs/expression/E1-上游抽取与差异.json",
+          "path": "docs/expression/E1-上游抽取与差异.json",
+          "type": "历史机器清单",
+          "alias": "E1"
+        },
+        {
+          "old": "docs/expression/E2-上游复用台账.json",
+          "path": "docs/expression/E2-上游复用台账.json",
+          "type": "历史机器清单",
+          "alias": "E2"
+        },
+        {
+          "old": "docs/expression/E2-核心扩展清单.json",
+          "path": "docs/expression/E2-核心扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E2"
+        },
+        {
+          "old": "docs/expression/E3-上游运行接入台账.json",
+          "path": "docs/expression/E3-上游运行接入台账.json",
+          "type": "历史机器清单",
+          "alias": "E3"
+        },
+        {
+          "old": "docs/expression/E3-核心扩展清单.json",
+          "path": "docs/expression/E3-核心扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E3"
+        },
+        {
+          "old": "docs/expression/E3.R0-最小输入冻结清单.json",
+          "path": "docs/expression/E3.R0-最小输入冻结清单.json",
+          "type": "历史机器清单",
+          "alias": "E3.R0"
+        },
+        {
+          "old": "docs/expression/E3.R1-标点职责迁移清单.json",
+          "path": "docs/expression/E3.R1-标点职责迁移清单.json",
+          "type": "历史机器清单",
+          "alias": "E3.R1"
+        },
+        {
+          "old": "docs/expression/E3.R1续-核心容错扩展清单.json",
+          "path": "docs/expression/E3.R1续-核心容错扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E3.R1"
+        },
+        {
+          "old": "docs/expression/E3.R2-统一出口扩展清单.json",
+          "path": "docs/expression/E3.R2-统一出口扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E3.R2"
+        },
+        {
+          "old": "docs/expression/E3.R3-分段兼容扩展清单.json",
+          "path": "docs/expression/E3.R3-分段兼容扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E3.R3"
+        },
+        {
+          "old": "docs/expression/E阶段归档-README发布保护整合清单.json",
+          "path": "docs/expression/E阶段归档-README发布保护整合清单.json",
+          "type": "历史机器清单"
         }
+      ],
+      "current": [
+        "persona_runtime/learning/expression_runtime.py"
       ]
     },
     {
@@ -1870,7 +2013,88 @@
           "path": "docs/archive/expr/EXPR-004-语料与表达学习/微信与QQ群聊文件导出候补方案-20261117.md",
           "type": "方案与决策",
           "date": "2026-11-17"
+        },
+        {
+          "old": "docs/expression/E.L0-L1-语料基础扩展清单.json",
+          "path": "docs/expression/E.L0-L1-语料基础扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L0-L1"
+        },
+        {
+          "old": "docs/expression/E.L1-微信私聊适配扩展清单.json",
+          "path": "docs/expression/E.L1-微信私聊适配扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L1"
+        },
+        {
+          "old": "docs/expression/E.L2-数据视图扩展清单.json",
+          "path": "docs/expression/E.L2-数据视图扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L2"
+        },
+        {
+          "old": "docs/expression/E.L3-覆盖研究工具清单.json",
+          "path": "docs/expression/E.L3-覆盖研究工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L3"
+        },
+        {
+          "old": "docs/expression/E.L3-首批学习扩展清单.json",
+          "path": "docs/expression/E.L3-首批学习扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L3"
+        },
+        {
+          "old": "docs/expression/E.L4-执行研究工具清单.json",
+          "path": "docs/expression/E.L4-执行研究工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L4"
+        },
+        {
+          "old": "docs/expression/E.L4-新场景扩测工具清单.json",
+          "path": "docs/expression/E.L4-新场景扩测工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L4"
+        },
+        {
+          "old": "docs/expression/E.L4-正文修复回归工具清单.json",
+          "path": "docs/expression/E.L4-正文修复回归工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L4"
+        },
+        {
+          "old": "docs/expression/E.L4-研究准备工具清单.json",
+          "path": "docs/expression/E.L4-研究准备工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L4"
+        },
+        {
+          "old": "docs/expression/E.L4-语义选材正文对照工具清单.json",
+          "path": "docs/expression/E.L4-语义选材正文对照工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L4"
+        },
+        {
+          "old": "docs/expression/E.L4-语义选材结果工具清单.json",
+          "path": "docs/expression/E.L4-语义选材结果工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L4"
+        },
+        {
+          "old": "docs/expression/E.L4-选材研究工具清单.json",
+          "path": "docs/expression/E.L4-选材研究工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L4"
+        },
+        {
+          "old": "docs/expression/E.L5-结构33候选扩展清单.json",
+          "path": "docs/expression/E.L5-结构33候选扩展清单.json",
+          "type": "历史机器清单",
+          "alias": "E.L5"
         }
+      ],
+      "current": [
+        "persona_runtime/learning/corpus_learning.py"
       ]
     },
     {
@@ -1916,7 +2140,35 @@
           "path": "docs/archive/expr/EXPR-005-回复链路与资料归属/E阶段重构-人物回复链路开发指导.md",
           "type": "方案与决策",
           "date": "2026-11-18"
+        },
+        {
+          "old": "docs/expression/E.N3-修复扩测工具清单.json",
+          "path": "docs/expression/E.N3-修复扩测工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N3"
+        },
+        {
+          "old": "docs/expression/E.N3-单角色研究工具清单.json",
+          "path": "docs/expression/E.N3-单角色研究工具清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N3"
+        },
+        {
+          "old": "docs/expression/E.N3-发言风格基线决议.json",
+          "path": "docs/expression/E.N3-发言风格基线决议.json",
+          "type": "历史机器清单",
+          "alias": "E.N3"
+        },
+        {
+          "old": "docs/expression/E.N4-桌面候选清单.json",
+          "path": "docs/expression/E.N4-桌面候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N4"
         }
+      ],
+      "current": [
+        "docs/模型输入与提示词写作总则.md",
+        "persona_runtime/dialogue/replies/ordinary_reply.py"
       ]
     },
     {
@@ -1969,7 +2221,88 @@
           "path": "docs/archive/expr/EXPR-006-场景发言与接话决策/场景发言接入与回退.md",
           "type": "实施记录",
           "alias": "E.N6"
+        },
+        {
+          "old": "docs/expression/E.N5-D2决策协议修复候选清单.json",
+          "path": "docs/expression/E.N5-D2决策协议修复候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5-D2"
+        },
+        {
+          "old": "docs/expression/E.N5-D3连续对照候选清单.json",
+          "path": "docs/expression/E.N5-D3连续对照候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5-D3"
+        },
+        {
+          "old": "docs/expression/E.N5-D4定向补验候选清单.json",
+          "path": "docs/expression/E.N5-D4定向补验候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5-D4"
+        },
+        {
+          "old": "docs/expression/E.N5-D4明确查询补验候选清单.json",
+          "path": "docs/expression/E.N5-D4明确查询补验候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5-D4"
+        },
+        {
+          "old": "docs/expression/E.N5-D4联网补验候选清单.json",
+          "path": "docs/expression/E.N5-D4联网补验候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5-D4"
+        },
+        {
+          "old": "docs/expression/E.N5-D4资料复用修复候选清单.json",
+          "path": "docs/expression/E.N5-D4资料复用修复候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5-D4"
+        },
+        {
+          "old": "docs/expression/E.N5-Jev场景拆分候选清单.json",
+          "path": "docs/expression/E.N5-Jev场景拆分候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5"
+        },
+        {
+          "old": "docs/expression/E.N5-Jev表达修复候选清单.json",
+          "path": "docs/expression/E.N5-Jev表达修复候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5"
+        },
+        {
+          "old": "docs/expression/E.N5-Jev请求计时候选清单.json",
+          "path": "docs/expression/E.N5-Jev请求计时候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5"
+        },
+        {
+          "old": "docs/expression/E.N5-Jev连续体验候选清单.json",
+          "path": "docs/expression/E.N5-Jev连续体验候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5"
+        },
+        {
+          "old": "docs/expression/E.N5-接话修复候选清单.json",
+          "path": "docs/expression/E.N5-接话修复候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5"
+        },
+        {
+          "old": "docs/expression/E.N5-接话决策与隔离桌面候选清单.json",
+          "path": "docs/expression/E.N5-接话决策与隔离桌面候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5"
+        },
+        {
+          "old": "docs/expression/E.N5-连续体验候选清单.json",
+          "path": "docs/expression/E.N5-连续体验候选清单.json",
+          "type": "历史机器清单",
+          "alias": "E.N5"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/replies/scene_runtime.py"
       ]
     },
     {
@@ -2000,6 +2333,9 @@
           "group": "LT-13",
           "date": "2026-11-19"
         }
+      ],
+      "current": [
+        "persona_runtime/imports/import_card_job.py"
       ]
     },
     {
@@ -2013,6 +2349,9 @@
           "alias": "LT-13-v2",
           "group": "LT-13"
         }
+      ],
+      "current": [
+        "persona_runtime/imports/import_card_fields.py"
       ]
     },
     {
@@ -2031,6 +2370,10 @@
           "path": "docs/archive/import/IMPORT-003-外部历史接续/工作台双人私聊导入与历史接续.md",
           "type": "实施记录"
         }
+      ],
+      "current": [
+        "persona_runtime/imports/companion_history.py",
+        "tests/test_companion_history.py"
       ]
     },
     {
@@ -2083,6 +2426,9 @@
           "type": "方案与决策",
           "date": "2026-11-20"
         }
+      ],
+      "current": [
+        "persona_runtime/retrieval/local_knowledge.py"
       ]
     },
     {
@@ -2302,6 +2648,9 @@
           "alias": "M9.A.6",
           "date": "2026-11-12"
         }
+      ],
+      "current": [
+        "persona_runtime/retrieval/web/knowledge_web.py"
       ]
     },
     {
@@ -2378,6 +2727,9 @@
           "alias": "M9R.5",
           "date": "2026-11-15"
         }
+      ],
+      "current": [
+        "persona_runtime/retrieval/web/knowledge_native.py"
       ]
     },
     {
@@ -2456,6 +2808,9 @@
           "alias": "阶段6",
           "date": "2026-11-08"
         }
+      ],
+      "current": [
+        "persona_runtime/memory/memory_recall.py"
       ]
     },
     {
@@ -2490,6 +2845,9 @@
           "alias": "M7.2",
           "date": "2026-10-28"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/context_builders.py"
       ]
     },
     {
@@ -2555,6 +2913,10 @@
           "alias": "召回配套.3",
           "date": "2026-11-15"
         }
+      ],
+      "current": [
+        "persona_runtime/memory/automatic_memory.py",
+        "persona_runtime/memory/recall_runtime.py"
       ]
     },
     {
@@ -2621,6 +2983,10 @@
           "type": "操作与准备",
           "date": "2026-10-29"
         }
+      ],
+      "current": [
+        "persona_runtime/characters/character.py",
+        "persona_runtime/dialogue/companion/companion_identity.py"
       ]
     },
     {
@@ -2758,6 +3124,9 @@
           "alias": "M7.5",
           "date": "2026-10-29"
         }
+      ],
+      "current": [
+        "persona_runtime/characters/character_retrieval.py"
       ]
     },
     {
@@ -2845,6 +3214,9 @@
           "type": "验证记录",
           "alias": "M7.6.2"
         }
+      ],
+      "current": [
+        "persona_runtime/characters/disposition/decision_capsule.py"
       ]
     },
     {
@@ -2939,6 +3311,11 @@
           "type": "实施记录",
           "date": "2026-10-30"
         }
+      ],
+      "current": [
+        "persona_runtime/providers/client.py",
+        "persona_runtime/providers/contracts.py",
+        "tests/test_chat_stream.py"
       ]
     },
     {
@@ -2993,6 +3370,9 @@
           "alias": "M7.6.3-R3.1",
           "date": "2026-11-01"
         }
+      ],
+      "current": [
+        "persona_runtime/dialogue/replies/generation_retry.py"
       ]
     },
     {
@@ -3024,6 +3404,10 @@
           "alias": "M3",
           "date": "2026-10-26"
         }
+      ],
+      "current": [
+        "docs/development/qq-policy.md",
+        "persona_runtime/channels/qq/qq_bridge.py"
       ]
     },
     {
@@ -3070,6 +3454,10 @@
           "path": "docs/archive/release/RELEASE-001-跨机与平台验收/build-2.1.md",
           "type": "实施记录"
         }
+      ],
+      "current": [
+        "docs/product/release-version-index.md",
+        "docs/product/build-2.2.md"
       ]
     },
     {
@@ -3093,6 +3481,10 @@
           "path": "docs/archive/release/RELEASE-002-验收方法与旧版记录/阶段真人验收手册模板.md",
           "type": "操作与准备"
         }
+      ],
+      "current": [
+        "docs/development/checks.md",
+        "docs/development/validation-policy.md"
       ]
     },
     {
@@ -3162,6 +3554,11 @@
           "alias": "M7.1",
           "date": "2026-10-28"
         }
+      ],
+      "current": [
+        "persona_runtime/persistence/archive_search.py",
+        "persona_runtime/retrieval/conversation_search.py",
+        "tests/test_catalog_boundary.py"
       ]
     },
     {
@@ -3202,6 +3599,9 @@
           "path": "docs/archive/search/SEARCH-002-通用检索与证据交接/检索交接根因与换题验收.md",
           "type": "验证记录"
         }
+      ],
+      "current": [
+        "persona_runtime/retrieval/single_retrieval.py"
       ]
     }
   ]

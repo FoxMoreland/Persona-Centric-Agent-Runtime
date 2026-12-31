@@ -14,6 +14,8 @@
 
 **私聊与持续会话**
 
+主线定位 · [persona_runtime/dialogue/sessions/sessions.py](../../../persona_runtime/dialogue/sessions/sessions.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [开发准备](DIALOG-001-私聊与持续会话/开发准备.md) | 操作与准备 | M3 | 2026-10-26 |
@@ -32,6 +34,10 @@
 
 **输入持久化与合并**
 
+主线定位 · [persona_runtime/dialogue/ingress.py](../../../persona_runtime/dialogue/ingress.py)
+
+主线定位 · [tests/test_message_origin.py](../../../tests/test_message_origin.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [输入持久化与缓冲验收手册](DIALOG-002-输入持久化与合并/输入持久化与缓冲验收手册.md) | 操作与准备 | M6.1 | 2026-10-28 |
@@ -44,6 +50,10 @@
 ## DIALOG-003
 
 **回复结构与展示节奏**
+
+主线定位 · [persona_runtime/dialogue/replies/reply_batch.py](../../../persona_runtime/dialogue/replies/reply_batch.py)
+
+主线定位 · [persona_runtime/dialogue/chat_display.py](../../../persona_runtime/dialogue/chat_display.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
@@ -66,6 +76,10 @@
 
 **投递确认与恢复**
 
+主线定位 · [persona_runtime/dialogue/replies/persistence.py](../../../persona_runtime/dialogue/replies/persistence.py)
+
+主线定位 · [persona_runtime/dialogue/replies/delivery.py](../../../persona_runtime/dialogue/replies/delivery.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [暂停验收交接-20261028](DIALOG-004-投递确认与恢复/暂停验收交接-20261028.md) | 暂停或决策记录 | M6.3 | 2026-10-28 |
@@ -78,6 +92,8 @@
 ## DIALOG-005
 
 **交流理解与共享情境**
+
+主线定位 · [persona_runtime/dialogue/dialogue_context.py](../../../persona_runtime/dialogue/dialogue_context.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
@@ -101,6 +117,8 @@
 
 **交流信息的使用与取舍**
 
+主线定位 · [persona_runtime/dialogue/dialogue_assembly.py](../../../persona_runtime/dialogue/dialogue_assembly.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [交流消费分工与轻量人物取舍](DIALOG-006-交流信息的使用与取舍/交流消费分工与轻量人物取舍.md) | 实施记录 | CR3-A | 2026-11-03 |
@@ -112,4 +130,6 @@
 
 **跨入口交谈**
 
-现行入口 · [docs/unified-conversation.md](../../unified-conversation.md)
+主线定位 · [persona_runtime/conversation.py](../../../persona_runtime/conversation.py)
+
+主线定位 · [tests/test_unified_conversation.py](../../../tests/test_unified_conversation.py)

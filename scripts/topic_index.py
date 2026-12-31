@@ -64,7 +64,7 @@ def views(data):
         "[现行开发手册](../development/README.md) · [按旧编号反查](aliases.md) · [使用指南](../user/getting-started.md)",
         "",
         "先按功能找到专题，再看原始方案、修订与验证记录。旧材料里的命令、权限和完成状态只适用于当时的版本。"
-        "查找旧文件名可在仓库根目录运行 `python scripts/topic_index.py 关键词`。",
+        "主线定位指向当前代码或说明，对应代码的存在不代表其在正式版默认启用。查找旧文件名可在仓库根目录运行 `python scripts/topic_index.py 关键词`。",
         "",
         "| 领域 | 专题数 | 历史资料 |",
         "| --- | ---: | ---: |",
@@ -92,7 +92,7 @@ def views(data):
             )
             lines += ["", f"## {key}", "", "**" + t["name"] + "**", ""]
             for f in t.get("current", []):
-                lines.append("现行入口 · " + link(f, f, folder))
+                lines.append("主线定位 · " + link(f, f, folder))
                 lines.append("")
             if not t["records"]:
                 continue

@@ -13,6 +13,8 @@
 
 **表达样例与独立评测**
 
+主线定位 · [persona_runtime/learning/evaluation/evaluation.py](../../../persona_runtime/learning/evaluation/evaluation.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [可信情境适配与阻断修复实施计划](EXPR-001-表达样例与独立评测/可信情境适配与阻断修复实施计划.md) | 方案与决策 | M7.6.3 | 2026-10-31 |
@@ -61,6 +63,8 @@
 
 **自然私聊与角色回复**
 
+主线定位 · [persona_runtime/dialogue/companion/companion.py](../../../persona_runtime/dialogue/companion/companion.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [质量对照结果](EXPR-002-自然私聊与角色回复/质量对照结果.md) | 验证记录 | M6.4 | 2026-10-28 |
@@ -107,6 +111,8 @@
 
 **表达引擎与冻结材料**
 
+主线定位 · [persona_runtime/learning/expression_runtime.py](../../../persona_runtime/learning/expression_runtime.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [E阶段规划落档与README整合收口](EXPR-003-表达引擎与冻结材料/E阶段规划落档与README整合收口.md) | 方案与决策 | — | 2026-11-16 |
@@ -125,10 +131,25 @@
 | [表达资产与候选开发验收](EXPR-003-表达引擎与冻结材料/表达资产与候选开发验收.md) | 验证记录 | E2 | 2026-11-16 |
 | [隔离复用与选型](EXPR-003-表达引擎与冻结材料/隔离复用与选型.md) | 实施记录 | E1 | 2026-11-16 |
 | [统一人物出口](EXPR-003-表达引擎与冻结材料/统一人物出口.md) | 实施记录 | E3.R2 | — |
+| [E0-core-baseline](../../expression/E0-core-baseline.json) | 历史机器清单 | E0 | — |
+| [E0-upstream-reuse](../../expression/E0-upstream-reuse.json) | 历史机器清单 | E0 | — |
+| [E1-上游抽取与差异](../../expression/E1-上游抽取与差异.json) | 历史机器清单 | E1 | — |
+| [E2-上游复用台账](../../expression/E2-上游复用台账.json) | 历史机器清单 | E2 | — |
+| [E2-核心扩展清单](../../expression/E2-核心扩展清单.json) | 历史机器清单 | E2 | — |
+| [E3-上游运行接入台账](../../expression/E3-上游运行接入台账.json) | 历史机器清单 | E3 | — |
+| [E3-核心扩展清单](../../expression/E3-核心扩展清单.json) | 历史机器清单 | E3 | — |
+| [E3.R0-最小输入冻结清单](../../expression/E3.R0-最小输入冻结清单.json) | 历史机器清单 | E3.R0 | — |
+| [E3.R1-标点职责迁移清单](../../expression/E3.R1-标点职责迁移清单.json) | 历史机器清单 | E3.R1 | — |
+| [E3.R1续-核心容错扩展清单](../../expression/E3.R1续-核心容错扩展清单.json) | 历史机器清单 | E3.R1 | — |
+| [E3.R2-统一出口扩展清单](../../expression/E3.R2-统一出口扩展清单.json) | 历史机器清单 | E3.R2 | — |
+| [E3.R3-分段兼容扩展清单](../../expression/E3.R3-分段兼容扩展清单.json) | 历史机器清单 | E3.R3 | — |
+| [E阶段归档-README发布保护整合清单](../../expression/E阶段归档-README发布保护整合清单.json) | 历史机器清单 | — | — |
 
 ## EXPR-004
 
 **语料与表达学习**
+
+主线定位 · [persona_runtime/learning/corpus_learning.py](../../../persona_runtime/learning/corpus_learning.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
@@ -154,10 +175,27 @@
 | [语义选材后的正文对照](EXPR-004-语料与表达学习/语义选材后的正文对照.md) | 验证记录 | E.L4 | 2026-11-18 |
 | [选材修订回归与语义终选待审](EXPR-004-语料与表达学习/选材修订回归与语义终选待审.md) | 实施记录 | E.L4 | 2026-11-18 |
 | [MaiBot固定版本私聊调用链与PCAR交接](EXPR-004-语料与表达学习/MaiBot固定版本私聊调用链与PCAR交接.md) | 研究笔记 | — | 2026-11-20 |
+| [E.L0-L1-语料基础扩展清单](../../expression/E.L0-L1-语料基础扩展清单.json) | 历史机器清单 | E.L0-L1 | — |
+| [E.L1-微信私聊适配扩展清单](../../expression/E.L1-微信私聊适配扩展清单.json) | 历史机器清单 | E.L1 | — |
+| [E.L2-数据视图扩展清单](../../expression/E.L2-数据视图扩展清单.json) | 历史机器清单 | E.L2 | — |
+| [E.L3-覆盖研究工具清单](../../expression/E.L3-覆盖研究工具清单.json) | 历史机器清单 | E.L3 | — |
+| [E.L3-首批学习扩展清单](../../expression/E.L3-首批学习扩展清单.json) | 历史机器清单 | E.L3 | — |
+| [E.L4-执行研究工具清单](../../expression/E.L4-执行研究工具清单.json) | 历史机器清单 | E.L4 | — |
+| [E.L4-新场景扩测工具清单](../../expression/E.L4-新场景扩测工具清单.json) | 历史机器清单 | E.L4 | — |
+| [E.L4-正文修复回归工具清单](../../expression/E.L4-正文修复回归工具清单.json) | 历史机器清单 | E.L4 | — |
+| [E.L4-研究准备工具清单](../../expression/E.L4-研究准备工具清单.json) | 历史机器清单 | E.L4 | — |
+| [E.L4-语义选材正文对照工具清单](../../expression/E.L4-语义选材正文对照工具清单.json) | 历史机器清单 | E.L4 | — |
+| [E.L4-语义选材结果工具清单](../../expression/E.L4-语义选材结果工具清单.json) | 历史机器清单 | E.L4 | — |
+| [E.L4-选材研究工具清单](../../expression/E.L4-选材研究工具清单.json) | 历史机器清单 | E.L4 | — |
+| [E.L5-结构33候选扩展清单](../../expression/E.L5-结构33候选扩展清单.json) | 历史机器清单 | E.L5 | — |
 
 ## EXPR-005
 
 **回复链路与资料归属**
+
+主线定位 · [docs/模型输入与提示词写作总则.md](../../模型输入与提示词写作总则.md)
+
+主线定位 · [persona_runtime/dialogue/replies/ordinary_reply.py](../../../persona_runtime/dialogue/replies/ordinary_reply.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
@@ -167,10 +205,16 @@
 | [单角色留出对照](EXPR-005-回复链路与资料归属/单角色留出对照.md) | 验证记录 | E.N3 | 2026-11-18 |
 | [原v8Pro基线与桌面呈现](EXPR-005-回复链路与资料归属/原v8Pro基线与桌面呈现.md) | 实施记录 | E.N4 | 2026-11-18 |
 | [单角色来源归属修复与扩测](EXPR-005-回复链路与资料归属/单角色来源归属修复与扩测.md) | 实施记录 | E.N3 | — |
+| [E.N3-修复扩测工具清单](../../expression/E.N3-修复扩测工具清单.json) | 历史机器清单 | E.N3 | — |
+| [E.N3-单角色研究工具清单](../../expression/E.N3-单角色研究工具清单.json) | 历史机器清单 | E.N3 | — |
+| [E.N3-发言风格基线决议](../../expression/E.N3-发言风格基线决议.json) | 历史机器清单 | E.N3 | — |
+| [E.N4-桌面候选清单](../../expression/E.N4-桌面候选清单.json) | 历史机器清单 | E.N4 | — |
 
 ## EXPR-006
 
 **场景发言与接话决策**
+
+主线定位 · [persona_runtime/dialogue/replies/scene_runtime.py](../../../persona_runtime/dialogue/replies/scene_runtime.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
@@ -181,3 +225,16 @@
 | [通用发言指导删除对照](EXPR-006-场景发言与接话决策/通用发言指导删除对照.md) | 验证记录 | E.N5 | 2026-11-18 |
 | [场景发言接入与回退](EXPR-006-场景发言与接话决策/场景发言接入与回退.md) | 实施记录 | E.N6 | — |
 | [连续发言客服感根因复核](EXPR-006-场景发言与接话决策/连续发言客服感根因复核.md) | 实施记录 | E.N5 | — |
+| [E.N5-D2决策协议修复候选清单](../../expression/E.N5-D2决策协议修复候选清单.json) | 历史机器清单 | E.N5-D2 | — |
+| [E.N5-D3连续对照候选清单](../../expression/E.N5-D3连续对照候选清单.json) | 历史机器清单 | E.N5-D3 | — |
+| [E.N5-D4定向补验候选清单](../../expression/E.N5-D4定向补验候选清单.json) | 历史机器清单 | E.N5-D4 | — |
+| [E.N5-D4明确查询补验候选清单](../../expression/E.N5-D4明确查询补验候选清单.json) | 历史机器清单 | E.N5-D4 | — |
+| [E.N5-D4联网补验候选清单](../../expression/E.N5-D4联网补验候选清单.json) | 历史机器清单 | E.N5-D4 | — |
+| [E.N5-D4资料复用修复候选清单](../../expression/E.N5-D4资料复用修复候选清单.json) | 历史机器清单 | E.N5-D4 | — |
+| [E.N5-Jev场景拆分候选清单](../../expression/E.N5-Jev场景拆分候选清单.json) | 历史机器清单 | E.N5 | — |
+| [E.N5-Jev表达修复候选清单](../../expression/E.N5-Jev表达修复候选清单.json) | 历史机器清单 | E.N5 | — |
+| [E.N5-Jev请求计时候选清单](../../expression/E.N5-Jev请求计时候选清单.json) | 历史机器清单 | E.N5 | — |
+| [E.N5-Jev连续体验候选清单](../../expression/E.N5-Jev连续体验候选清单.json) | 历史机器清单 | E.N5 | — |
+| [E.N5-接话修复候选清单](../../expression/E.N5-接话修复候选清单.json) | 历史机器清单 | E.N5 | — |
+| [E.N5-接话决策与隔离桌面候选清单](../../expression/E.N5-接话决策与隔离桌面候选清单.json) | 历史机器清单 | E.N5 | — |
+| [E.N5-连续体验候选清单](../../expression/E.N5-连续体验候选清单.json) | 历史机器清单 | E.N5 | — |

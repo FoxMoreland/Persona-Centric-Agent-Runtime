@@ -10,6 +10,8 @@
 
 **长期记忆与长对话**
 
+主线定位 · [persona_runtime/memory/memory_recall.py](../../../persona_runtime/memory/memory_recall.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [开发准备](MEM-001-长期记忆与长对话/开发准备.md) | 操作与准备 | M4 | 2026-10-26 |
@@ -26,6 +28,8 @@
 
 **上下文与工作集**
 
+主线定位 · [persona_runtime/dialogue/context_builders.py](../../../persona_runtime/dialogue/context_builders.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [CognitiveContext与工作集实施计划](MEM-002-上下文与工作集/CognitiveContext与工作集实施计划.md) | 方案与决策 | M7.2 | 2026-10-28 |
@@ -36,6 +40,10 @@
 ## MEM-003
 
 **自动记忆与召回**
+
+主线定位 · [persona_runtime/memory/automatic_memory.py](../../../persona_runtime/memory/automatic_memory.py)
+
+主线定位 · [persona_runtime/memory/recall_runtime.py](../../../persona_runtime/memory/recall_runtime.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |

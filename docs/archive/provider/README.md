@@ -9,6 +9,12 @@
 
 **传输协议与服务恢复**
 
+主线定位 · [persona_runtime/providers/client.py](../../../persona_runtime/providers/client.py)
+
+主线定位 · [persona_runtime/providers/contracts.py](../../../persona_runtime/providers/contracts.py)
+
+主线定位 · [tests/test_chat_stream.py](../../../tests/test_chat_stream.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [模型连接超时排查与修复](PROVIDER-001-传输协议与服务恢复/模型连接超时排查与修复.md) | 实施记录 | — | 2026-10-30 |
@@ -28,6 +34,8 @@
 ## PROVIDER-002
 
 **空响应与自动重试**
+
+主线定位 · [persona_runtime/dialogue/replies/generation_retry.py](../../../persona_runtime/dialogue/replies/generation_retry.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |

@@ -8,6 +8,10 @@
 
 **私聊接入与历史桥接**
 
+主线定位 · [docs/development/qq-policy.md](../../development/qq-policy.md)
+
+主线定位 · [persona_runtime/channels/qq/qq_bridge.py](../../../persona_runtime/channels/qq/qq_bridge.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [M3-群聊开发准备-已撤出主线](../M3-群聊开发准备-已撤出主线.md) | 操作与准备 | M3 | 2026-10-26 |

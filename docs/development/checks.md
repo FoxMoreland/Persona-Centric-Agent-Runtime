@@ -6,7 +6,7 @@
 
 ```powershell
 $env:PERSONA_RUNTIME_HOME = Join-Path ([IO.Path]::GetTempPath()) ("pcar-check-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $env:PERSONA_RUNTIME_HOME | Out-Null
+$env:PERSONA_RUNTIME_HOME = (New-Item -ItemType Directory -Path $env:PERSONA_RUNTIME_HOME).FullName
 uv sync --frozen --python 3.12
 $py = Join-Path $PWD ".venv\Scripts\python.exe"
 & $py -B -X utf8 scripts/topic_index.py

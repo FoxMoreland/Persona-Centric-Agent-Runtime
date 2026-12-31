@@ -12,6 +12,10 @@
 
 **工程规划与协作**
 
+主线定位 · [AGENTS.md](../../../AGENTS.md)
+
+主线定位 · [docs/development-baseline.md](../../development-baseline.md)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [pcar-project-plan-v1.0-20261029 / pcar_project_plan_zh](../pcar-project-plan-v1.0-20261029/pcar_project_plan_zh.md) | 原计划公开修订档 | — | 2026-10-28 |
@@ -50,6 +54,10 @@
 
 **自动运行与后台任务**
 
+主线定位 · [persona_runtime/operations/lifecycle.py](../../../persona_runtime/operations/lifecycle.py)
+
+主线定位 · [persona_runtime/operations/shutdown_evidence.py](../../../persona_runtime/operations/shutdown_evidence.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [无人值守陪伴-阶段门与验收矩阵](CORE-002-自动运行与后台任务/无人值守陪伴-阶段门与验收矩阵.md) | 验证记录 | — | 2026-11-15 |
@@ -71,6 +79,8 @@
 
 **会话整理与调度**
 
+主线定位 · [persona_runtime/memory/managed_organization.py](../../../persona_runtime/memory/managed_organization.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [受管整理实施记录](CORE-003-会话整理与调度/受管整理实施记录.md) | 实施记录 | M8.A | 2026-11-08 |
@@ -81,6 +91,10 @@
 
 **调用额度与任务限制**
 
+主线定位 · [persona_runtime/foundation/call_limits.py](../../../persona_runtime/foundation/call_limits.py)
+
+主线定位 · [persona_runtime/foundation/quotas.py](../../../persona_runtime/foundation/quotas.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [自动调用额度与人工免限额](CORE-004-调用额度与任务限制/自动调用额度与人工免限额.md) | 实施记录 | — | 2026-11-11 |
@@ -90,6 +104,6 @@
 
 **主线整理与贡献者手册**
 
-现行入口 · [docs/development/README.md](../../development/README.md)
+主线定位 · [docs/development/README.md](../../development/README.md)
 
-现行入口 · [docs/architecture/README.md](../../architecture/README.md)
+主线定位 · [docs/architecture/README.md](../../architecture/README.md)

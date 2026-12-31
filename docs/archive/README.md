@@ -2,7 +2,7 @@
 
 [现行开发手册](../development/README.md) · [按旧编号反查](aliases.md) · [使用指南](../user/getting-started.md)
 
-先按功能找到专题，再看原始方案、修订与验证记录。旧材料里的命令、权限和完成状态只适用于当时的版本。查找旧文件名可在仓库根目录运行 `python scripts/topic_index.py 关键词`。
+先按功能找到专题，再看原始方案、修订与验证记录。旧材料里的命令、权限和完成状态只适用于当时的版本。主线定位指向当前代码或说明，对应代码的存在不代表其在正式版默认启用。查找旧文件名可在仓库根目录运行 `python scripts/topic_index.py 关键词`。
 
 | 领域 | 专题数 | 历史资料 |
 | --- | ---: | ---: |
@@ -10,7 +10,7 @@
 | [DATA · 数据存储与迁移](database/README.md) | 4 | 19 |
 | [DESKTOP · 工作台与交互](desktop/README.md) | 2 | 19 |
 | [DIALOG · 对话与投递](dialog/README.md) | 7 | 56 |
-| [EXPR · 表达与交流决策](expr/README.md) | 6 | 131 |
+| [EXPR · 表达与交流决策](expr/README.md) | 6 | 174 |
 | [IMPORT · 资料导入与接续](import/README.md) | 3 | 6 |
 | [KNOW · 知识来源与维护](know/README.md) | 3 | 49 |
 | [MC · 游戏联动](mc/README.md) | 1 | 0 |

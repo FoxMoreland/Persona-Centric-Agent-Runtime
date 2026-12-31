@@ -10,6 +10,8 @@
 
 **本地知识与查证**
 
+主线定位 · [persona_runtime/retrieval/local_knowledge.py](../../../persona_runtime/retrieval/local_knowledge.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [PCAR本地知识优先检索与短答包0-冻结合同](KNOW-001-本地知识与查证/PCAR本地知识优先检索与短答包0-冻结合同.md) | 实施记录 | — | 2026-11-20 |
@@ -24,6 +26,8 @@
 ## KNOW-002
 
 **世界知识与联网维护**
+
+主线定位 · [persona_runtime/retrieval/web/knowledge_web.py](../../../persona_runtime/retrieval/web/knowledge_web.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
@@ -62,6 +66,8 @@
 ## KNOW-003
 
 **原生联网与深度检索**
+
+主线定位 · [persona_runtime/retrieval/web/knowledge_native.py](../../../persona_runtime/retrieval/web/knowledge_native.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |

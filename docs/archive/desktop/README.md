@@ -9,6 +9,10 @@
 
 **人格工作台**
 
+主线定位 · [persona_runtime/channels/desktop/local_workbench.py](../../../persona_runtime/channels/desktop/local_workbench.py)
+
+主线定位 · [persona_runtime/channels/desktop/desktop.py](../../../persona_runtime/channels/desktop/desktop.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [收尾总结](DESKTOP-001-人格工作台/收尾总结.md) | 验证记录 | M2 | 2026-10-26 |
@@ -26,6 +30,10 @@
 ## DESKTOP-002
 
 **重试与显示恢复**
+
+主线定位 · [persona_runtime/channels/desktop/desktop_recovery.py](../../../persona_runtime/channels/desktop/desktop_recovery.py)
+
+主线定位 · [persona_runtime/dialogue/replies/generation_retry.py](../../../persona_runtime/dialogue/replies/generation_retry.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |

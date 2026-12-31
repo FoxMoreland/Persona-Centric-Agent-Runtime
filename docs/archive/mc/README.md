@@ -8,6 +8,6 @@
 
 **配对与女仆工作委托**
 
-现行入口 · [docs/user/maid-work.md](../../user/maid-work.md)
+主线定位 · [docs/user/maid-work.md](../../user/maid-work.md)
 
-现行入口 · [integrations/minecraft/README.md](../../../integrations/minecraft/README.md)
+主线定位 · [integrations/minecraft/README.md](../../../integrations/minecraft/README.md)

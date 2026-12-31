@@ -39,6 +39,9 @@
 | E.N3 | [EXPR-005 · 回复链路与资料归属](expr/README.md#expr-005) |
 | E.N4 | [EXPR-005 · 回复链路与资料归属](expr/README.md#expr-005) |
 | E.N5 | [EXPR-006 · 场景发言与接话决策](expr/README.md#expr-006) |
+| E.N5-D2 | [EXPR-006 · 场景发言与接话决策](expr/README.md#expr-006) |
+| E.N5-D3 | [EXPR-006 · 场景发言与接话决策](expr/README.md#expr-006) |
+| E.N5-D4 | [EXPR-006 · 场景发言与接话决策](expr/README.md#expr-006) |
 | E.N6 | [EXPR-006 · 场景发言与接话决策](expr/README.md#expr-006) |
 | E0 | [EXPR-003 · 表达引擎与冻结材料](expr/README.md#expr-003) |
 | E1 | [EXPR-003 · 表达引擎与冻结材料](expr/README.md#expr-003) |

@@ -11,6 +11,10 @@
 
 **消息原件与引用**
 
+主线定位 · [persona_runtime/persistence/chat_record_store.py](../../../persona_runtime/persistence/chat_record_store.py)
+
+主线定位 · [persona_runtime/persistence/transcript.py](../../../persona_runtime/persistence/transcript.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [原始档案与检索验收准备](DATA-001-消息原件与引用/原始档案与检索验收准备.md) | 操作与准备 | M7 | 2026-10-28 |
@@ -32,6 +36,10 @@
 
 **备份与跨机恢复**
 
+主线定位 · [persona_runtime/operations/automatic_backup.py](../../../persona_runtime/operations/automatic_backup.py)
+
+主线定位 · [docs/development/database.md](../../development/database.md)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [PCAR-环境解耦与跨机迁移](DATA-002-备份与跨机恢复/PCAR-环境解耦与跨机迁移.md) | 实施记录 | — | 2026-11-14 |
@@ -42,6 +50,10 @@
 
 **实例创建与初始配置**
 
+主线定位 · [persona_runtime/foundation/paths.py](../../../persona_runtime/foundation/paths.py)
+
+主线定位 · [persona_runtime/operations/installation.py](../../../persona_runtime/operations/installation.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [人格复制与回收站](DATA-003-实例创建与初始配置/人格复制与回收站.md) | 实施记录 | — | 2026-10-29 |
@@ -51,4 +63,4 @@
 
 **数据库版本与迁移支持**
 
-现行入口 · [docs/development/database.md](../../development/database.md)
+主线定位 · [docs/development/database.md](../../development/database.md)

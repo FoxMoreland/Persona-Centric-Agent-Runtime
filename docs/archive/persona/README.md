@@ -10,6 +10,10 @@
 
 **角色版本与关系连续性**
 
+主线定位 · [persona_runtime/characters/character.py](../../../persona_runtime/characters/character.py)
+
+主线定位 · [persona_runtime/dialogue/companion/companion_identity.py](../../../persona_runtime/dialogue/companion/companion_identity.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [人格与关系真人验收手册](PERSONA-001-角色版本与关系连续性/人格与关系真人验收手册.md) | 操作与准备 | M5 | 2026-10-27 |
@@ -25,6 +29,8 @@
 ## PERSONA-002
 
 **角色语义激活与选择**
+
+主线定位 · [persona_runtime/characters/character_retrieval.py](../../../persona_runtime/characters/character_retrieval.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
@@ -51,6 +57,8 @@
 ## PERSONA-003
 
 **人格倾向与决策**
+
+主线定位 · [persona_runtime/characters/disposition/decision_capsule.py](../../../persona_runtime/characters/disposition/decision_capsule.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |

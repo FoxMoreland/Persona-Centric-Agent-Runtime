@@ -9,6 +9,10 @@
 
 **跨机与平台验收**
 
+主线定位 · [docs/product/release-version-index.md](../../product/release-version-index.md)
+
+主线定位 · [docs/product/build-2.2.md](../../product/build-2.2.md)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [PCAR-dev38-第二台电脑定向复验](RELEASE-001-跨机与平台验收/PCAR-dev38-第二台电脑定向复验.md) | 验证记录 | — | 2026-11-15 |
@@ -22,6 +26,10 @@
 ## RELEASE-002
 
 **验收方法与旧版记录**
+
+主线定位 · [docs/development/checks.md](../../development/checks.md)
+
+主线定位 · [docs/development/validation-policy.md](../../development/validation-policy.md)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |

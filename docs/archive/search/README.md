@@ -9,6 +9,12 @@
 
 **中文全文与时间检索**
 
+主线定位 · [persona_runtime/persistence/archive_search.py](../../../persona_runtime/persistence/archive_search.py)
+
+主线定位 · [persona_runtime/retrieval/conversation_search.py](../../../persona_runtime/retrieval/conversation_search.py)
+
+主线定位 · [tests/test_catalog_boundary.py](../../../tests/test_catalog_boundary.py)
+
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
 | [M7.1-中文全文与时间检索开工规划](../M7.1-sealed-20261028/M7.1-中文全文与时间检索开工规划.md) | 未实施的封存原案 | M7.1 | 2026-10-28 |
@@ -24,6 +30,8 @@
 ## SEARCH-002
 
 **通用检索与证据交接**
+
+主线定位 · [persona_runtime/retrieval/single_retrieval.py](../../../persona_runtime/retrieval/single_retrieval.py)
 
 | 文档 | 记录类型 | 旧号 | 文中日期 |
 | --- | --- | --- | --- |
