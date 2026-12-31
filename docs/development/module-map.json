@@ -1,0 +1,1698 @@
+{
+  "__init__": {
+    "module": "persona_runtime.__init__",
+    "compatibility": "entry"
+  },
+  "__main__": {
+    "module": "persona_runtime.__main__",
+    "compatibility": "entry"
+  },
+  "answer_knowledge": {
+    "module": "persona_runtime.retrieval.answer_knowledge",
+    "compatibility": "moved"
+  },
+  "answer_knowledge_admin": {
+    "module": "persona_runtime.retrieval.answer_knowledge_admin",
+    "compatibility": "cli"
+  },
+  "app_processes": {
+    "module": "persona_runtime.operations.app_processes",
+    "compatibility": "moved"
+  },
+  "app_runtime": {
+    "module": "persona_runtime.operations.app_runtime",
+    "compatibility": "moved"
+  },
+  "archive": {
+    "module": "persona_runtime.persistence.archive",
+    "compatibility": "transition"
+  },
+  "archive_corpus": {
+    "module": "persona_runtime.persistence.archive_corpus",
+    "compatibility": "moved"
+  },
+  "archive_index": {
+    "module": "persona_runtime.persistence.archive_index",
+    "compatibility": "moved"
+  },
+  "archive_query": {
+    "module": "persona_runtime.persistence.archive_query",
+    "compatibility": "moved"
+  },
+  "archive_search": {
+    "module": "persona_runtime.persistence.archive_search",
+    "compatibility": "moved"
+  },
+  "audit": {
+    "module": "persona_runtime.foundation.audit",
+    "compatibility": "moved"
+  },
+  "automatic_backup": {
+    "module": "persona_runtime.operations.automatic_backup",
+    "compatibility": "moved"
+  },
+  "automatic_memory": {
+    "module": "persona_runtime.memory.automatic_memory",
+    "compatibility": "moved"
+  },
+  "automatic_memory_output": {
+    "module": "persona_runtime.memory.automatic_memory_output",
+    "compatibility": "moved"
+  },
+  "automatic_memory_schedule": {
+    "module": "persona_runtime.memory.automatic_memory_schedule",
+    "compatibility": "moved"
+  },
+  "behavior": {
+    "module": "persona_runtime.characters.behavior",
+    "compatibility": "moved"
+  },
+  "bridge_health": {
+    "module": "persona_runtime.channels.local.bridge_health",
+    "compatibility": "bridge"
+  },
+  "bubble_contract": {
+    "module": "persona_runtime.dialogue.replies.bubble_contract",
+    "compatibility": "moved"
+  },
+  "bubble_limits": {
+    "module": "persona_runtime.dialogue.replies.bubble_limits",
+    "compatibility": "moved"
+  },
+  "call_limits": {
+    "module": "persona_runtime.foundation.call_limits",
+    "compatibility": "moved"
+  },
+  "character": {
+    "module": "persona_runtime.characters.character",
+    "compatibility": "moved"
+  },
+  "character_context": {
+    "module": "persona_runtime.characters.character_context",
+    "compatibility": "moved"
+  },
+  "character_embedding": {
+    "module": "persona_runtime.characters.character_embedding",
+    "compatibility": "moved"
+  },
+  "character_pack": {
+    "module": "persona_runtime.characters.character_pack",
+    "compatibility": "moved"
+  },
+  "character_pack_format": {
+    "module": "persona_runtime.characters.character_pack_format",
+    "compatibility": "moved"
+  },
+  "character_pack_restore": {
+    "module": "persona_runtime.characters.character_pack_restore",
+    "compatibility": "moved"
+  },
+  "character_policy": {
+    "module": "persona_runtime.characters.character_policy",
+    "compatibility": "moved"
+  },
+  "character_retrieval": {
+    "module": "persona_runtime.characters.character_retrieval",
+    "compatibility": "moved"
+  },
+  "character_runtime": {
+    "module": "persona_runtime.characters.character_runtime",
+    "compatibility": "moved"
+  },
+  "character_selector": {
+    "module": "persona_runtime.characters.character_selector",
+    "compatibility": "moved"
+  },
+  "character_selector_protocol": {
+    "module": "persona_runtime.characters.character_selector_protocol",
+    "compatibility": "moved"
+  },
+  "character_semantic_index": {
+    "module": "persona_runtime.characters.character_semantic_index",
+    "compatibility": "moved"
+  },
+  "chat": {
+    "module": "persona_runtime.dialogue.chat",
+    "compatibility": "transition"
+  },
+  "chat_display": {
+    "module": "persona_runtime.dialogue.chat_display",
+    "compatibility": "moved"
+  },
+  "chat_record_admin": {
+    "module": "persona_runtime.chat_record_admin",
+    "compatibility": "entry"
+  },
+  "chat_record_backup": {
+    "module": "persona_runtime.persistence.chat_record_backup",
+    "compatibility": "moved"
+  },
+  "chat_record_ingest": {
+    "module": "persona_runtime.persistence.chat_record_ingest",
+    "compatibility": "moved"
+  },
+  "chat_record_links": {
+    "module": "persona_runtime.persistence.chat_record_links",
+    "compatibility": "moved"
+  },
+  "chat_record_memory": {
+    "module": "persona_runtime.memory.chat_record_memory",
+    "compatibility": "moved"
+  },
+  "chat_record_metadata": {
+    "module": "persona_runtime.persistence.chat_record_metadata",
+    "compatibility": "moved"
+  },
+  "chat_record_store": {
+    "module": "persona_runtime.persistence.chat_record_store",
+    "compatibility": "moved"
+  },
+  "chat_stream": {
+    "module": "persona_runtime.providers.chat_stream",
+    "compatibility": "moved"
+  },
+  "cognitive": {
+    "module": "persona_runtime.dialogue.cognitive",
+    "compatibility": "moved"
+  },
+  "communication_consumption": {
+    "module": "persona_runtime.dialogue.research.communication_consumption",
+    "compatibility": "moved"
+  },
+  "communication_spec": {
+    "module": "persona_runtime.dialogue.research.communication_spec",
+    "compatibility": "moved"
+  },
+  "community_action_tool": {
+    "module": "persona_runtime.dialogue.companion.community_action_tool",
+    "compatibility": "moved"
+  },
+  "community_launch": {
+    "module": "persona_runtime.community_launch",
+    "compatibility": "entry"
+  },
+  "community_models": {
+    "module": "persona_runtime.providers.community_models",
+    "compatibility": "moved"
+  },
+  "companion": {
+    "module": "persona_runtime.dialogue.companion.companion",
+    "compatibility": "moved"
+  },
+  "companion_card": {
+    "module": "persona_runtime.dialogue.companion.companion_card",
+    "compatibility": "moved"
+  },
+  "companion_chat_contract": {
+    "module": "persona_runtime.dialogue.companion.companion_chat_contract",
+    "compatibility": "moved"
+  },
+  "companion_consumption": {
+    "module": "persona_runtime.dialogue.companion.companion_consumption",
+    "compatibility": "moved"
+  },
+  "companion_contract": {
+    "module": "persona_runtime.dialogue.companion.companion_contract",
+    "compatibility": "moved"
+  },
+  "companion_export": {
+    "module": "persona_runtime.imports.companion_export",
+    "compatibility": "moved"
+  },
+  "companion_history": {
+    "module": "persona_runtime.imports.companion_history",
+    "compatibility": "moved"
+  },
+  "companion_identity": {
+    "module": "persona_runtime.dialogue.companion.companion_identity",
+    "compatibility": "moved"
+  },
+  "companion_im": {
+    "module": "persona_runtime.dialogue.companion.companion_im",
+    "compatibility": "moved"
+  },
+  "companion_intake": {
+    "module": "persona_runtime.imports.companion_intake",
+    "compatibility": "moved"
+  },
+  "companion_native": {
+    "module": "persona_runtime.dialogue.companion.companion_native",
+    "compatibility": "moved"
+  },
+  "companion_persona": {
+    "module": "persona_runtime.dialogue.companion.companion_persona",
+    "compatibility": "moved"
+  },
+  "companion_prompt_light": {
+    "module": "persona_runtime.dialogue.companion.companion_prompt_light",
+    "compatibility": "moved"
+  },
+  "companion_schema": {
+    "module": "persona_runtime.persistence.schema.companion_schema",
+    "compatibility": "moved"
+  },
+  "companion_selective_reply": {
+    "module": "persona_runtime.dialogue.companion.companion_selective_reply",
+    "compatibility": "moved"
+  },
+  "companion_world": {
+    "module": "persona_runtime.channels.minecraft.companion_world",
+    "compatibility": "moved"
+  },
+  "config": {
+    "module": "persona_runtime.foundation.config",
+    "compatibility": "bridge"
+  },
+  "context_builders": {
+    "module": "persona_runtime.dialogue.context_builders",
+    "compatibility": "moved"
+  },
+  "context_m4": {
+    "module": "persona_runtime.dialogue.context_m4",
+    "compatibility": "moved"
+  },
+  "context_memory": {
+    "module": "persona_runtime.dialogue.context_memory",
+    "compatibility": "moved"
+  },
+  "context_policy": {
+    "module": "persona_runtime.dialogue.context_policy",
+    "compatibility": "moved"
+  },
+  "continuous_decision_use": {
+    "module": "persona_runtime.dialogue.continuous_decision_use",
+    "compatibility": "moved"
+  },
+  "conversation": {
+    "module": "persona_runtime.conversation",
+    "compatibility": "entry"
+  },
+  "conversation_actions": {
+    "module": "persona_runtime.dialogue.conversation_actions",
+    "compatibility": "moved"
+  },
+  "conversation_backup": {
+    "module": "persona_runtime.persistence.conversation_backup",
+    "compatibility": "moved"
+  },
+  "conversation_bubbles": {
+    "module": "persona_runtime.dialogue.conversation_bubbles",
+    "compatibility": "moved"
+  },
+  "conversation_context": {
+    "module": "persona_runtime.dialogue.conversation_context",
+    "compatibility": "moved"
+  },
+  "conversation_host": {
+    "module": "persona_runtime.channels.desktop.conversation_host",
+    "compatibility": "moved"
+  },
+  "conversation_runtime": {
+    "module": "persona_runtime.channels.local.conversation_runtime",
+    "compatibility": "moved"
+  },
+  "conversation_search": {
+    "module": "persona_runtime.retrieval.conversation_search",
+    "compatibility": "moved"
+  },
+  "conversation_timeline": {
+    "module": "persona_runtime.dialogue.sessions.conversation_timeline",
+    "compatibility": "moved"
+  },
+  "conversation_vectors": {
+    "module": "persona_runtime.memory.conversation_vectors",
+    "compatibility": "moved"
+  },
+  "conversation_windows": {
+    "module": "persona_runtime.channels.desktop.conversation_windows",
+    "compatibility": "moved"
+  },
+  "copy_session_memory": {
+    "module": "persona_runtime.copy_session_memory",
+    "compatibility": "entry"
+  },
+  "corpus_dataset": {
+    "module": "persona_runtime.learning.corpus_dataset",
+    "compatibility": "moved"
+  },
+  "corpus_dataset_export": {
+    "module": "persona_runtime.learning.corpus_dataset_export",
+    "compatibility": "moved"
+  },
+  "corpus_files": {
+    "module": "persona_runtime.learning.corpus_files",
+    "compatibility": "moved"
+  },
+  "corpus_ingest": {
+    "module": "persona_runtime.learning.corpus_ingest",
+    "compatibility": "moved"
+  },
+  "corpus_learning": {
+    "module": "persona_runtime.learning.corpus_learning",
+    "compatibility": "moved"
+  },
+  "corpus_learning_bundle": {
+    "module": "persona_runtime.learning.corpus_learning_bundle",
+    "compatibility": "moved"
+  },
+  "corpus_learning_review": {
+    "module": "persona_runtime.learning.corpus_learning_review",
+    "compatibility": "moved"
+  },
+  "corpus_learning_transport": {
+    "module": "persona_runtime.learning.corpus_learning_transport",
+    "compatibility": "moved"
+  },
+  "corpus_moect": {
+    "module": "persona_runtime.learning.corpus_moect",
+    "compatibility": "moved"
+  },
+  "corpus_review": {
+    "module": "persona_runtime.learning.corpus_review",
+    "compatibility": "moved"
+  },
+  "corpus_store": {
+    "module": "persona_runtime.learning.corpus_store",
+    "compatibility": "moved"
+  },
+  "corpus_views": {
+    "module": "persona_runtime.learning.corpus_views",
+    "compatibility": "moved"
+  },
+  "decision_capsule": {
+    "module": "persona_runtime.characters.disposition.decision_capsule",
+    "compatibility": "moved"
+  },
+  "decision_sources": {
+    "module": "persona_runtime.characters.disposition.decision_sources",
+    "compatibility": "moved"
+  },
+  "deepseek_browser_bridge": {
+    "module": "persona_runtime.channels.desktop.deepseek_browser_bridge",
+    "compatibility": "cli"
+  },
+  "deepseek_download": {
+    "module": "persona_runtime.imports.deepseek_download",
+    "compatibility": "moved"
+  },
+  "deepseek_export": {
+    "module": "persona_runtime.imports.deepseek_export",
+    "compatibility": "moved"
+  },
+  "deepseek_intake": {
+    "module": "persona_runtime.imports.deepseek_intake",
+    "compatibility": "moved"
+  },
+  "deepseek_native_contract": {
+    "module": "persona_runtime.providers.deepseek_native_contract",
+    "compatibility": "moved"
+  },
+  "deepseek_native_response": {
+    "module": "persona_runtime.providers.deepseek_native_response",
+    "compatibility": "moved"
+  },
+  "deepseek_native_transport": {
+    "module": "persona_runtime.providers.deepseek_native_transport",
+    "compatibility": "moved"
+  },
+  "deepseek_reply_decision": {
+    "module": "persona_runtime.providers.deepseek_reply_decision",
+    "compatibility": "moved"
+  },
+  "deepseek_webview": {
+    "module": "persona_runtime.channels.desktop.deepseek_webview",
+    "compatibility": "moved"
+  },
+  "delivery": {
+    "module": "persona_runtime.dialogue.replies.delivery",
+    "compatibility": "moved"
+  },
+  "deployment": {
+    "module": "persona_runtime.operations.deployment",
+    "compatibility": "moved"
+  },
+  "desktop": {
+    "module": "persona_runtime.channels.desktop.desktop",
+    "compatibility": "moved"
+  },
+  "desktop_activation": {
+    "module": "persona_runtime.channels.desktop.desktop_activation",
+    "compatibility": "moved"
+  },
+  "desktop_archive": {
+    "module": "persona_runtime.channels.desktop.desktop_archive",
+    "compatibility": "moved"
+  },
+  "desktop_archive_search": {
+    "module": "persona_runtime.channels.desktop.desktop_archive_search",
+    "compatibility": "moved"
+  },
+  "desktop_batches": {
+    "module": "persona_runtime.channels.desktop.desktop_batches",
+    "compatibility": "moved"
+  },
+  "desktop_character": {
+    "module": "persona_runtime.channels.desktop.desktop_character",
+    "compatibility": "moved"
+  },
+  "desktop_client": {
+    "module": "persona_runtime.channels.desktop.desktop_client",
+    "compatibility": "moved"
+  },
+  "desktop_context": {
+    "module": "persona_runtime.channels.desktop.desktop_context",
+    "compatibility": "moved"
+  },
+  "desktop_delivery": {
+    "module": "persona_runtime.channels.desktop.desktop_delivery",
+    "compatibility": "moved"
+  },
+  "desktop_disposition": {
+    "module": "persona_runtime.channels.desktop.desktop_disposition",
+    "compatibility": "moved"
+  },
+  "desktop_evaluation": {
+    "module": "persona_runtime.channels.desktop.desktop_evaluation",
+    "compatibility": "moved"
+  },
+  "desktop_knowledge": {
+    "module": "persona_runtime.channels.desktop.desktop_knowledge",
+    "compatibility": "moved"
+  },
+  "desktop_links": {
+    "module": "persona_runtime.channels.desktop.desktop_links",
+    "compatibility": "moved"
+  },
+  "desktop_messages": {
+    "module": "persona_runtime.channels.desktop.desktop_messages",
+    "compatibility": "moved"
+  },
+  "desktop_organization": {
+    "module": "persona_runtime.channels.desktop.desktop_organization",
+    "compatibility": "moved"
+  },
+  "desktop_presentation": {
+    "module": "persona_runtime.channels.desktop.desktop_presentation",
+    "compatibility": "moved"
+  },
+  "desktop_profile": {
+    "module": "persona_runtime.channels.desktop.desktop_profile",
+    "compatibility": "moved"
+  },
+  "desktop_quotas": {
+    "module": "persona_runtime.channels.desktop.desktop_quotas",
+    "compatibility": "moved"
+  },
+  "desktop_recovery": {
+    "module": "persona_runtime.channels.desktop.desktop_recovery",
+    "compatibility": "moved"
+  },
+  "desktop_runtime": {
+    "module": "persona_runtime.channels.desktop.desktop_runtime",
+    "compatibility": "moved"
+  },
+  "desktop_selector": {
+    "module": "persona_runtime.channels.desktop.desktop_selector",
+    "compatibility": "moved"
+  },
+  "desktop_sessions": {
+    "module": "persona_runtime.channels.desktop.desktop_sessions",
+    "compatibility": "moved"
+  },
+  "desktop_turn_retry": {
+    "module": "persona_runtime.channels.desktop.desktop_turn_retry",
+    "compatibility": "moved"
+  },
+  "diagnostic_export": {
+    "module": "persona_runtime.operations.diagnostic_export",
+    "compatibility": "moved"
+  },
+  "dialogue_assembly": {
+    "module": "persona_runtime.dialogue.dialogue_assembly",
+    "compatibility": "moved"
+  },
+  "dialogue_communication_pipeline": {
+    "module": "persona_runtime.dialogue.research.dialogue_communication_pipeline",
+    "compatibility": "moved"
+  },
+  "dialogue_context": {
+    "module": "persona_runtime.dialogue.dialogue_context",
+    "compatibility": "moved"
+  },
+  "dialogue_continuity": {
+    "module": "persona_runtime.dialogue.dialogue_continuity",
+    "compatibility": "moved"
+  },
+  "dialogue_display": {
+    "module": "persona_runtime.dialogue.dialogue_display",
+    "compatibility": "moved"
+  },
+  "dialogue_frame": {
+    "module": "persona_runtime.dialogue.research.dialogue_frame",
+    "compatibility": "moved"
+  },
+  "dialogue_generation": {
+    "module": "persona_runtime.dialogue.dialogue_generation",
+    "compatibility": "moved"
+  },
+  "dialogue_outlet": {
+    "module": "persona_runtime.dialogue.dialogue_outlet",
+    "compatibility": "moved"
+  },
+  "dialogue_pipeline": {
+    "module": "persona_runtime.dialogue.research.dialogue_pipeline",
+    "compatibility": "moved"
+  },
+  "dialogue_portable": {
+    "module": "persona_runtime.dialogue.dialogue_portable",
+    "compatibility": "moved"
+  },
+  "dialogue_receipt": {
+    "module": "persona_runtime.dialogue.dialogue_receipt",
+    "compatibility": "moved"
+  },
+  "dialogue_repair": {
+    "module": "persona_runtime.dialogue.dialogue_repair",
+    "compatibility": "moved"
+  },
+  "dialogue_stance": {
+    "module": "persona_runtime.dialogue.dialogue_stance",
+    "compatibility": "moved"
+  },
+  "dialogue_voice": {
+    "module": "persona_runtime.dialogue.dialogue_voice",
+    "compatibility": "moved"
+  },
+  "disposition": {
+    "module": "persona_runtime.characters.disposition.disposition",
+    "compatibility": "moved"
+  },
+  "disposition_compile": {
+    "module": "persona_runtime.characters.disposition.disposition_compile",
+    "compatibility": "moved"
+  },
+  "disposition_shadow": {
+    "module": "persona_runtime.characters.disposition.disposition_shadow",
+    "compatibility": "moved"
+  },
+  "emergency": {
+    "module": "persona_runtime.operations.emergency",
+    "compatibility": "moved"
+  },
+  "en5_display": {
+    "module": "persona_runtime.dialogue.research.en5_display",
+    "compatibility": "moved"
+  },
+  "en5_replay_scope": {
+    "module": "persona_runtime.dialogue.research.en5_replay_scope",
+    "compatibility": "moved"
+  },
+  "evaluation": {
+    "module": "persona_runtime.learning.evaluation.evaluation",
+    "compatibility": "moved"
+  },
+  "evaluation_assistant": {
+    "module": "persona_runtime.learning.evaluation.evaluation_assistant",
+    "compatibility": "moved"
+  },
+  "evaluation_material": {
+    "module": "persona_runtime.learning.evaluation.evaluation_material",
+    "compatibility": "moved"
+  },
+  "evaluation_metrics": {
+    "module": "persona_runtime.learning.evaluation.evaluation_metrics",
+    "compatibility": "moved"
+  },
+  "expression_assets": {
+    "module": "persona_runtime.learning.expression_assets",
+    "compatibility": "moved"
+  },
+  "expression_candidates": {
+    "module": "persona_runtime.learning.expression_candidates",
+    "compatibility": "moved"
+  },
+  "expression_compat": {
+    "module": "persona_runtime.learning.expression_compat",
+    "compatibility": "moved"
+  },
+  "expression_contract": {
+    "module": "persona_runtime.learning.expression_contract",
+    "compatibility": "moved"
+  },
+  "expression_corpus_sources": {
+    "module": "persona_runtime.learning.expression_corpus_sources",
+    "compatibility": "moved"
+  },
+  "expression_learning": {
+    "module": "persona_runtime.learning.expression_learning",
+    "compatibility": "moved"
+  },
+  "expression_persona_draft": {
+    "module": "persona_runtime.learning.expression_persona_draft",
+    "compatibility": "moved"
+  },
+  "expression_protocol": {
+    "module": "persona_runtime.learning.expression_protocol",
+    "compatibility": "moved"
+  },
+  "expression_publication": {
+    "module": "persona_runtime.learning.expression_publication",
+    "compatibility": "moved"
+  },
+  "expression_realizer": {
+    "module": "persona_runtime.learning.expression_realizer",
+    "compatibility": "moved"
+  },
+  "expression_runtime": {
+    "module": "persona_runtime.learning.expression_runtime",
+    "compatibility": "moved"
+  },
+  "expression_sources": {
+    "module": "persona_runtime.learning.expression_sources",
+    "compatibility": "moved"
+  },
+  "expression_transport": {
+    "module": "persona_runtime.learning.expression_transport",
+    "compatibility": "moved"
+  },
+  "expression_utterance": {
+    "module": "persona_runtime.learning.expression_utterance",
+    "compatibility": "moved"
+  },
+  "expression_utterance_publication": {
+    "module": "persona_runtime.learning.expression_utterance_publication",
+    "compatibility": "moved"
+  },
+  "fixed_decision_use": {
+    "module": "persona_runtime.dialogue.fixed_decision_use",
+    "compatibility": "moved"
+  },
+  "generation_retry": {
+    "module": "persona_runtime.dialogue.replies.generation_retry",
+    "compatibility": "moved"
+  },
+  "history_context": {
+    "module": "persona_runtime.dialogue.history_context",
+    "compatibility": "moved"
+  },
+  "host": {
+    "module": "persona_runtime.host",
+    "compatibility": "entry"
+  },
+  "im_punctuation": {
+    "module": "persona_runtime.dialogue.replies.im_punctuation",
+    "compatibility": "moved"
+  },
+  "import_admission_v2": {
+    "module": "persona_runtime.imports.import_admission_v2",
+    "compatibility": "moved"
+  },
+  "import_analysis": {
+    "module": "persona_runtime.imports.import_analysis",
+    "compatibility": "moved"
+  },
+  "import_analysis_v2": {
+    "module": "persona_runtime.imports.import_analysis_v2",
+    "compatibility": "moved"
+  },
+  "import_card_fields": {
+    "module": "persona_runtime.imports.import_card_fields",
+    "compatibility": "moved"
+  },
+  "import_card_job": {
+    "module": "persona_runtime.imports.import_card_job",
+    "compatibility": "moved"
+  },
+  "import_card_publish": {
+    "module": "persona_runtime.imports.import_card_publish",
+    "compatibility": "moved"
+  },
+  "import_history": {
+    "module": "persona_runtime.imports.import_history",
+    "compatibility": "moved"
+  },
+  "import_history_service": {
+    "module": "persona_runtime.imports.import_history_service",
+    "compatibility": "moved"
+  },
+  "import_library": {
+    "module": "persona_runtime.imports.import_library",
+    "compatibility": "moved"
+  },
+  "import_markdown": {
+    "module": "persona_runtime.imports.import_markdown",
+    "compatibility": "moved"
+  },
+  "import_memory_scope": {
+    "module": "persona_runtime.imports.import_memory_scope",
+    "compatibility": "moved"
+  },
+  "import_personas": {
+    "module": "persona_runtime.imports.import_personas",
+    "compatibility": "moved"
+  },
+  "import_plan": {
+    "module": "persona_runtime.imports.import_plan",
+    "compatibility": "moved"
+  },
+  "import_profile_workspace": {
+    "module": "persona_runtime.imports.import_profile_workspace",
+    "compatibility": "moved"
+  },
+  "import_prompts": {
+    "module": "persona_runtime.imports.import_prompts",
+    "compatibility": "moved"
+  },
+  "import_scope": {
+    "module": "persona_runtime.imports.import_scope",
+    "compatibility": "moved"
+  },
+  "import_style": {
+    "module": "persona_runtime.imports.import_style",
+    "compatibility": "moved"
+  },
+  "ingress": {
+    "module": "persona_runtime.dialogue.ingress",
+    "compatibility": "transition"
+  },
+  "install_step": {
+    "module": "persona_runtime.operations.install_step",
+    "compatibility": "moved"
+  },
+  "installation": {
+    "module": "persona_runtime.operations.installation",
+    "compatibility": "moved"
+  },
+  "instance": {
+    "module": "persona_runtime.operations.instance",
+    "compatibility": "moved"
+  },
+  "knowledge_admin": {
+    "module": "persona_runtime.retrieval.knowledge_admin",
+    "compatibility": "moved"
+  },
+  "knowledge_catalog": {
+    "module": "persona_runtime.retrieval.catalog",
+    "compatibility": "moved"
+  },
+  "knowledge_context": {
+    "module": "persona_runtime.retrieval.knowledge_context",
+    "compatibility": "moved"
+  },
+  "knowledge_dns": {
+    "module": "persona_runtime.retrieval.web.knowledge_dns",
+    "compatibility": "moved"
+  },
+  "knowledge_fetch": {
+    "module": "persona_runtime.retrieval.web.knowledge_fetch",
+    "compatibility": "moved"
+  },
+  "knowledge_filing": {
+    "module": "persona_runtime.retrieval.knowledge_filing",
+    "compatibility": "moved"
+  },
+  "knowledge_filing_admin": {
+    "module": "persona_runtime.retrieval.knowledge_filing_admin",
+    "compatibility": "cli"
+  },
+  "knowledge_filing_worker": {
+    "module": "persona_runtime.retrieval.knowledge_filing_worker",
+    "compatibility": "moved"
+  },
+  "knowledge_general": {
+    "module": "persona_runtime.retrieval.knowledge_general",
+    "compatibility": "moved"
+  },
+  "knowledge_handoff": {
+    "module": "persona_runtime.retrieval.knowledge_handoff",
+    "compatibility": "moved"
+  },
+  "knowledge_lexical": {
+    "module": "persona_runtime.retrieval.knowledge_lexical",
+    "compatibility": "moved"
+  },
+  "knowledge_lexical_search": {
+    "module": "persona_runtime.retrieval.knowledge_lexical_search",
+    "compatibility": "moved"
+  },
+  "knowledge_maintenance": {
+    "module": "persona_runtime.retrieval.knowledge_maintenance",
+    "compatibility": "moved"
+  },
+  "knowledge_native": {
+    "module": "persona_runtime.retrieval.web.knowledge_native",
+    "compatibility": "moved"
+  },
+  "knowledge_native_memory": {
+    "module": "persona_runtime.retrieval.web.knowledge_native_memory",
+    "compatibility": "moved"
+  },
+  "knowledge_native_route": {
+    "module": "persona_runtime.retrieval.web.knowledge_native_route",
+    "compatibility": "moved"
+  },
+  "knowledge_native_store": {
+    "module": "persona_runtime.retrieval.web.knowledge_native_store",
+    "compatibility": "moved"
+  },
+  "knowledge_native_topic": {
+    "module": "persona_runtime.retrieval.web.knowledge_native_topic",
+    "compatibility": "moved"
+  },
+  "knowledge_output": {
+    "module": "persona_runtime.retrieval.knowledge_output",
+    "compatibility": "moved"
+  },
+  "knowledge_package": {
+    "module": "persona_runtime.retrieval.knowledge_package",
+    "compatibility": "moved"
+  },
+  "knowledge_package_repair": {
+    "module": "persona_runtime.retrieval.knowledge_package_repair",
+    "compatibility": "moved"
+  },
+  "knowledge_processing": {
+    "module": "persona_runtime.retrieval.knowledge_processing",
+    "compatibility": "moved"
+  },
+  "knowledge_retrieval": {
+    "module": "persona_runtime.retrieval.knowledge_retrieval",
+    "compatibility": "moved"
+  },
+  "knowledge_revision_restore": {
+    "module": "persona_runtime.retrieval.knowledge_revision_restore",
+    "compatibility": "moved"
+  },
+  "knowledge_revisions": {
+    "module": "persona_runtime.retrieval.knowledge_revisions",
+    "compatibility": "moved"
+  },
+  "knowledge_routing": {
+    "module": "persona_runtime.retrieval.knowledge_routing",
+    "compatibility": "moved"
+  },
+  "knowledge_search_notice": {
+    "module": "persona_runtime.retrieval.web.knowledge_search_notice",
+    "compatibility": "moved"
+  },
+  "knowledge_service": {
+    "module": "persona_runtime.retrieval.knowledge_service",
+    "compatibility": "moved"
+  },
+  "knowledge_store": {
+    "module": "persona_runtime.retrieval.knowledge_store",
+    "compatibility": "moved"
+  },
+  "knowledge_study": {
+    "module": "persona_runtime.retrieval.knowledge_study",
+    "compatibility": "moved"
+  },
+  "knowledge_titles": {
+    "module": "persona_runtime.retrieval.knowledge_titles",
+    "compatibility": "moved"
+  },
+  "knowledge_transfer": {
+    "module": "persona_runtime.retrieval.knowledge_transfer",
+    "compatibility": "moved"
+  },
+  "knowledge_translation": {
+    "module": "persona_runtime.retrieval.web.knowledge_translation",
+    "compatibility": "moved"
+  },
+  "knowledge_wait": {
+    "module": "persona_runtime.retrieval.web.knowledge_wait",
+    "compatibility": "moved"
+  },
+  "knowledge_web": {
+    "module": "persona_runtime.retrieval.web.knowledge_web",
+    "compatibility": "moved"
+  },
+  "knowledge_web_decision": {
+    "module": "persona_runtime.retrieval.web.knowledge_web_decision",
+    "compatibility": "moved"
+  },
+  "knowledge_web_transport": {
+    "module": "persona_runtime.retrieval.web.knowledge_web_transport",
+    "compatibility": "moved"
+  },
+  "knowledge_wikimedia": {
+    "module": "persona_runtime.retrieval.web.knowledge_wikimedia",
+    "compatibility": "moved"
+  },
+  "lifecycle": {
+    "module": "persona_runtime.operations.lifecycle",
+    "compatibility": "moved"
+  },
+  "local_knowledge": {
+    "module": "persona_runtime.retrieval.local_knowledge",
+    "compatibility": "moved"
+  },
+  "local_lookup_route": {
+    "module": "persona_runtime.retrieval.local_lookup_route",
+    "compatibility": "moved"
+  },
+  "local_minecraft": {
+    "module": "persona_runtime.channels.minecraft.local_minecraft",
+    "compatibility": "moved"
+  },
+  "local_relay": {
+    "module": "persona_runtime.channels.local.local_relay",
+    "compatibility": "moved"
+  },
+  "local_repair": {
+    "module": "persona_runtime.channels.local.local_repair",
+    "compatibility": "moved"
+  },
+  "local_service": {
+    "module": "persona_runtime.channels.local.local_service",
+    "compatibility": "moved"
+  },
+  "local_workbench": {
+    "module": "persona_runtime.channels.desktop.local_workbench",
+    "compatibility": "moved"
+  },
+  "logging_safe": {
+    "module": "persona_runtime.foundation.logging_safe",
+    "compatibility": "bridge"
+  },
+  "lookup_continuation": {
+    "module": "persona_runtime.retrieval.lookup_continuation",
+    "compatibility": "moved"
+  },
+  "lookup_target": {
+    "module": "persona_runtime.retrieval.lookup_target",
+    "compatibility": "moved"
+  },
+  "maid_catalog": {
+    "module": "persona_runtime.channels.minecraft.maid_catalog",
+    "compatibility": "moved"
+  },
+  "maid_commissions": {
+    "module": "persona_runtime.channels.minecraft.maid_commissions",
+    "compatibility": "moved"
+  },
+  "maid_contact": {
+    "module": "persona_runtime.channels.minecraft.maid_contact",
+    "compatibility": "moved"
+  },
+  "maid_display": {
+    "module": "persona_runtime.channels.minecraft.maid_display",
+    "compatibility": "moved"
+  },
+  "main_reply": {
+    "module": "persona_runtime.main_reply",
+    "compatibility": "entry"
+  },
+  "maintenance": {
+    "module": "persona_runtime.operations.maintenance",
+    "compatibility": "moved"
+  },
+  "managed_organization": {
+    "module": "persona_runtime.memory.managed_organization",
+    "compatibility": "moved"
+  },
+  "memory_evidence": {
+    "module": "persona_runtime.memory.memory_evidence",
+    "compatibility": "moved"
+  },
+  "memory_policy": {
+    "module": "persona_runtime.memory.memory_policy",
+    "compatibility": "moved"
+  },
+  "memory_recall": {
+    "module": "persona_runtime.memory.memory_recall",
+    "compatibility": "moved"
+  },
+  "memory_specialist": {
+    "module": "persona_runtime.memory.memory_specialist",
+    "compatibility": "moved"
+  },
+  "memory_specialist_admin": {
+    "module": "persona_runtime.memory.memory_specialist_admin",
+    "compatibility": "cli"
+  },
+  "message_origin": {
+    "module": "persona_runtime.dialogue.message_origin",
+    "compatibility": "moved"
+  },
+  "message_time": {
+    "module": "persona_runtime.dialogue.message_time",
+    "compatibility": "moved"
+  },
+  "message_window": {
+    "module": "persona_runtime.dialogue.message_window",
+    "compatibility": "moved"
+  },
+  "migration": {
+    "module": "persona_runtime.persistence.migration",
+    "compatibility": "moved"
+  },
+  "migration_corpus": {
+    "module": "persona_runtime.persistence.migration_corpus",
+    "compatibility": "moved"
+  },
+  "models": {
+    "module": "persona_runtime.foundation.models",
+    "compatibility": "transition"
+  },
+  "network_proxy": {
+    "module": "persona_runtime.providers.network_proxy",
+    "compatibility": "transition"
+  },
+  "ordinary_materials": {
+    "module": "persona_runtime.dialogue.replies.ordinary_materials",
+    "compatibility": "moved"
+  },
+  "ordinary_providers": {
+    "module": "persona_runtime.ordinary_providers",
+    "compatibility": "entry"
+  },
+  "ordinary_reply": {
+    "module": "persona_runtime.dialogue.replies.ordinary_reply",
+    "compatibility": "moved"
+  },
+  "organization": {
+    "module": "persona_runtime.memory.organization",
+    "compatibility": "moved"
+  },
+  "organization_output": {
+    "module": "persona_runtime.memory.organization_output",
+    "compatibility": "moved"
+  },
+  "organization_schedule": {
+    "module": "persona_runtime.memory.organization_schedule",
+    "compatibility": "moved"
+  },
+  "output_history": {
+    "module": "persona_runtime.dialogue.replies.output_history",
+    "compatibility": "moved"
+  },
+  "owner_dialogue": {
+    "module": "persona_runtime.dialogue.sessions.owner_dialogue",
+    "compatibility": "moved"
+  },
+  "owner_timeline": {
+    "module": "persona_runtime.dialogue.sessions.owner_timeline",
+    "compatibility": "moved"
+  },
+  "owner_window": {
+    "module": "persona_runtime.dialogue.sessions.owner_window",
+    "compatibility": "moved"
+  },
+  "partwise_reply": {
+    "module": "persona_runtime.dialogue.replies.partwise_reply",
+    "compatibility": "moved"
+  },
+  "paths": {
+    "module": "persona_runtime.foundation.paths",
+    "compatibility": "bridge"
+  },
+  "persona_cleanup": {
+    "module": "persona_runtime.characters.persona_cleanup",
+    "compatibility": "moved"
+  },
+  "persona_management": {
+    "module": "persona_runtime.characters.persona_management",
+    "compatibility": "moved"
+  },
+  "persona_world": {
+    "module": "persona_runtime.characters.persona_world",
+    "compatibility": "moved"
+  },
+  "persona_world_topics": {
+    "module": "persona_runtime.characters.persona_world_topics",
+    "compatibility": "moved"
+  },
+  "portable_memory": {
+    "module": "persona_runtime.memory.portable_memory",
+    "compatibility": "moved"
+  },
+  "presentation": {
+    "module": "persona_runtime.dialogue.replies.presentation",
+    "compatibility": "moved"
+  },
+  "private_lookup": {
+    "module": "persona_runtime.retrieval.private_lookup",
+    "compatibility": "moved"
+  },
+  "private_personas": {
+    "module": "persona_runtime.private_personas",
+    "compatibility": "entry"
+  },
+  "private_reply_entry": {
+    "module": "persona_runtime.dialogue.replies.private_reply_entry",
+    "compatibility": "moved"
+  },
+  "private_reply_output": {
+    "module": "persona_runtime.dialogue.replies.private_reply_output",
+    "compatibility": "moved"
+  },
+  "private_transport_recovery": {
+    "module": "persona_runtime.providers.private_transport_recovery",
+    "compatibility": "moved"
+  },
+  "proactive": {
+    "module": "persona_runtime.characters.proactive",
+    "compatibility": "moved"
+  },
+  "profile": {
+    "module": "persona_runtime.characters.profile",
+    "compatibility": "moved"
+  },
+  "progress": {
+    "module": "persona_runtime.operations.progress",
+    "compatibility": "moved"
+  },
+  "prompt_assembly": {
+    "module": "persona_runtime.dialogue.prompt_assembly",
+    "compatibility": "moved"
+  },
+  "provider_compat": {
+    "module": "persona_runtime.providers.provider_compat",
+    "compatibility": "transition"
+  },
+  "provider_policy": {
+    "module": "persona_runtime.providers.provider_policy",
+    "compatibility": "moved"
+  },
+  "public_lookup": {
+    "module": "persona_runtime.retrieval.web.public_lookup",
+    "compatibility": "moved"
+  },
+  "qq_bridge": {
+    "module": "persona_runtime.channels.qq.qq_bridge",
+    "compatibility": "bridge"
+  },
+  "qq_client": {
+    "module": "persona_runtime.channels.qq.qq_client",
+    "compatibility": "bridge"
+  },
+  "qq_context_journal": {
+    "module": "persona_runtime.channels.qq.qq_context_journal",
+    "compatibility": "moved"
+  },
+  "qq_core_sync": {
+    "module": "persona_runtime.channels.qq.qq_core_sync",
+    "compatibility": "moved"
+  },
+  "qq_handoff": {
+    "module": "persona_runtime.channels.qq.qq_handoff",
+    "compatibility": "moved"
+  },
+  "qq_handoff_checks": {
+    "module": "persona_runtime.channels.qq.qq_handoff_checks",
+    "compatibility": "moved"
+  },
+  "qq_local_actions": {
+    "module": "persona_runtime.channels.qq.qq_local_actions",
+    "compatibility": "bridge"
+  },
+  "qq_native_reply": {
+    "module": "persona_runtime.channels.qq.qq_native_reply",
+    "compatibility": "bridge"
+  },
+  "qq_one_shot": {
+    "module": "persona_runtime.channels.qq.qq_one_shot",
+    "compatibility": "cli"
+  },
+  "qq_opening_archive": {
+    "module": "persona_runtime.channels.qq.qq_opening_archive",
+    "compatibility": "moved"
+  },
+  "qq_private_routes": {
+    "module": "persona_runtime.channels.qq.qq_private_routes",
+    "compatibility": "bridge"
+  },
+  "qq_recall_notice": {
+    "module": "persona_runtime.channels.qq.qq_recall_notice",
+    "compatibility": "bridge"
+  },
+  "qq_session": {
+    "module": "persona_runtime.channels.qq.qq_session",
+    "compatibility": "moved"
+  },
+  "qq_shared_memory": {
+    "module": "persona_runtime.channels.qq.qq_shared_memory",
+    "compatibility": "moved"
+  },
+  "qq_testing": {
+    "module": "persona_runtime.qq_testing",
+    "compatibility": "entry"
+  },
+  "qq_text": {
+    "module": "persona_runtime.channels.qq.qq_text",
+    "compatibility": "moved"
+  },
+  "quotas": {
+    "module": "persona_runtime.foundation.quotas",
+    "compatibility": "moved"
+  },
+  "quote_context": {
+    "module": "persona_runtime.dialogue.quote_context",
+    "compatibility": "moved"
+  },
+  "recall_context": {
+    "module": "persona_runtime.memory.recall_context",
+    "compatibility": "moved"
+  },
+  "recall_policy": {
+    "module": "persona_runtime.memory.recall_policy",
+    "compatibility": "moved"
+  },
+  "recall_rollback": {
+    "module": "persona_runtime.memory.recall_rollback",
+    "compatibility": "moved"
+  },
+  "recall_runtime": {
+    "module": "persona_runtime.memory.recall_runtime",
+    "compatibility": "moved"
+  },
+  "recall_sources": {
+    "module": "persona_runtime.memory.recall_sources",
+    "compatibility": "moved"
+  },
+  "recall_support": {
+    "module": "persona_runtime.memory.recall_support",
+    "compatibility": "moved"
+  },
+  "recent_search_notice": {
+    "module": "persona_runtime.retrieval.web.recent_search_notice",
+    "compatibility": "moved"
+  },
+  "references": {
+    "module": "persona_runtime.retrieval.references",
+    "compatibility": "moved"
+  },
+  "reply_batch": {
+    "module": "persona_runtime.dialogue.replies.reply_batch",
+    "compatibility": "moved"
+  },
+  "reply_presentation": {
+    "module": "persona_runtime.dialogue.replies.reply_presentation",
+    "compatibility": "moved"
+  },
+  "reply_protocol": {
+    "module": "persona_runtime.dialogue.replies.reply_protocol",
+    "compatibility": "moved"
+  },
+  "reply_provenance": {
+    "module": "persona_runtime.dialogue.replies.reply_provenance",
+    "compatibility": "moved"
+  },
+  "reply_service": {
+    "module": "persona_runtime.dialogue.replies.reply_service",
+    "compatibility": "moved"
+  },
+  "reply_transport": {
+    "module": "persona_runtime.dialogue.replies.reply_transport",
+    "compatibility": "moved"
+  },
+  "research_contract": {
+    "module": "persona_runtime.retrieval.research_contract",
+    "compatibility": "moved"
+  },
+  "retrieval_egress": {
+    "module": "persona_runtime.retrieval.retrieval_egress",
+    "compatibility": "moved"
+  },
+  "retrieval_freshness": {
+    "module": "persona_runtime.retrieval.retrieval_freshness",
+    "compatibility": "moved"
+  },
+  "role_authority": {
+    "module": "persona_runtime.characters.role_authority",
+    "compatibility": "moved"
+  },
+  "roleplay": {
+    "module": "persona_runtime.characters.disposition.roleplay",
+    "compatibility": "moved"
+  },
+  "roleplay_prompts": {
+    "module": "persona_runtime.characters.disposition.roleplay_prompts",
+    "compatibility": "moved"
+  },
+  "runtime_control": {
+    "module": "persona_runtime.operations.runtime_control",
+    "compatibility": "moved"
+  },
+  "scene_desktop": {
+    "module": "persona_runtime.channels.desktop.scene_desktop",
+    "compatibility": "moved"
+  },
+  "scene_jev": {
+    "module": "persona_runtime.providers.scene_jev",
+    "compatibility": "moved"
+  },
+  "scene_policy": {
+    "module": "persona_runtime.dialogue.replies.scene_policy",
+    "compatibility": "moved"
+  },
+  "scene_publication": {
+    "module": "persona_runtime.dialogue.replies.scene_publication",
+    "compatibility": "moved"
+  },
+  "scene_runtime": {
+    "module": "persona_runtime.dialogue.replies.scene_runtime",
+    "compatibility": "moved"
+  },
+  "scene_style": {
+    "module": "persona_runtime.dialogue.replies.scene_style",
+    "compatibility": "moved"
+  },
+  "scene_voice": {
+    "module": "persona_runtime.dialogue.replies.scene_voice",
+    "compatibility": "moved"
+  },
+  "schema_bubbles": {
+    "module": "persona_runtime.persistence.schema.schema_bubbles",
+    "compatibility": "moved"
+  },
+  "schema_corpus": {
+    "module": "persona_runtime.persistence.schema.schema_corpus",
+    "compatibility": "moved"
+  },
+  "schema_corpus_learning": {
+    "module": "persona_runtime.persistence.schema.schema_corpus_learning",
+    "compatibility": "moved"
+  },
+  "schema_corpus_moect": {
+    "module": "persona_runtime.persistence.schema.schema_corpus_moect",
+    "compatibility": "moved"
+  },
+  "schema_corpus_views": {
+    "module": "persona_runtime.persistence.schema.schema_corpus_views",
+    "compatibility": "moved"
+  },
+  "schema_dialogue": {
+    "module": "persona_runtime.persistence.schema.schema_dialogue",
+    "compatibility": "moved"
+  },
+  "schema_dialogue_generation": {
+    "module": "persona_runtime.persistence.schema.schema_dialogue_generation",
+    "compatibility": "moved"
+  },
+  "schema_dialogue_sources": {
+    "module": "persona_runtime.persistence.schema.schema_dialogue_sources",
+    "compatibility": "moved"
+  },
+  "schema_disposition": {
+    "module": "persona_runtime.persistence.schema.schema_disposition",
+    "compatibility": "moved"
+  },
+  "schema_expression_assets": {
+    "module": "persona_runtime.persistence.schema.schema_expression_assets",
+    "compatibility": "moved"
+  },
+  "schema_expression_runtime": {
+    "module": "persona_runtime.persistence.schema.schema_expression_runtime",
+    "compatibility": "moved"
+  },
+  "schema_expression_utterance": {
+    "module": "persona_runtime.persistence.schema.schema_expression_utterance",
+    "compatibility": "moved"
+  },
+  "schema_local_knowledge": {
+    "module": "persona_runtime.persistence.schema.schema_local_knowledge",
+    "compatibility": "moved"
+  },
+  "schema_m4": {
+    "module": "persona_runtime.persistence.schema.v05_memory",
+    "compatibility": "moved"
+  },
+  "schema_m5": {
+    "module": "persona_runtime.persistence.schema.v06_profiles",
+    "compatibility": "moved"
+  },
+  "schema_m6": {
+    "module": "persona_runtime.persistence.schema.v07_characters",
+    "compatibility": "moved"
+  },
+  "schema_m61": {
+    "module": "persona_runtime.persistence.schema.v08_ingress",
+    "compatibility": "moved"
+  },
+  "schema_m62": {
+    "module": "persona_runtime.persistence.schema.v09_reply_batches",
+    "compatibility": "moved"
+  },
+  "schema_m63": {
+    "module": "persona_runtime.persistence.schema.v10_delivery",
+    "compatibility": "moved"
+  },
+  "schema_m70": {
+    "module": "persona_runtime.persistence.schema.v11_references",
+    "compatibility": "moved"
+  },
+  "schema_m72": {
+    "module": "persona_runtime.persistence.schema.v12_context",
+    "compatibility": "moved"
+  },
+  "schema_m73": {
+    "module": "persona_runtime.persistence.schema.v13_sessions",
+    "compatibility": "moved"
+  },
+  "schema_m74": {
+    "module": "persona_runtime.persistence.schema.v14_presentation",
+    "compatibility": "moved"
+  },
+  "schema_m754r2": {
+    "module": "persona_runtime.persistence.schema.v15_selector",
+    "compatibility": "moved"
+  },
+  "schema_m8a": {
+    "module": "persona_runtime.persistence.schema.organization_tasks",
+    "compatibility": "moved"
+  },
+  "schema_m8d": {
+    "module": "persona_runtime.persistence.schema.automatic_memory",
+    "compatibility": "moved"
+  },
+  "schema_m8e": {
+    "module": "persona_runtime.persistence.schema.desktop_lifecycle",
+    "compatibility": "moved"
+  },
+  "schema_m9a": {
+    "module": "persona_runtime.persistence.schema.knowledge_packages",
+    "compatibility": "moved"
+  },
+  "schema_m9a3": {
+    "module": "persona_runtime.persistence.schema.public_sources",
+    "compatibility": "moved"
+  },
+  "schema_m9b": {
+    "module": "persona_runtime.persistence.schema.legacy_knowledge",
+    "compatibility": "moved"
+  },
+  "schema_m9b_shadow": {
+    "module": "persona_runtime.persistence.schema.legacy_observations",
+    "compatibility": "moved"
+  },
+  "schema_observation": {
+    "module": "persona_runtime.persistence.schema.schema_observation",
+    "compatibility": "moved"
+  },
+  "schema_private_reply": {
+    "module": "persona_runtime.persistence.schema.schema_private_reply",
+    "compatibility": "moved"
+  },
+  "schema_recall_runtime": {
+    "module": "persona_runtime.persistence.schema.schema_recall_runtime",
+    "compatibility": "moved"
+  },
+  "schema_recall_support": {
+    "module": "persona_runtime.persistence.schema.schema_recall_support",
+    "compatibility": "moved"
+  },
+  "schema_rolling_chat": {
+    "module": "persona_runtime.persistence.schema.schema_rolling_chat",
+    "compatibility": "moved"
+  },
+  "sdk_reference_guard": {
+    "module": "persona_runtime.foundation.sdk_reference_guard",
+    "compatibility": "moved"
+  },
+  "search_notice_context": {
+    "module": "persona_runtime.retrieval.search_notice_context",
+    "compatibility": "moved"
+  },
+  "search_v2": {
+    "module": "persona_runtime.retrieval.web.search_v2",
+    "compatibility": "moved"
+  },
+  "search_v2_agent": {
+    "module": "persona_runtime.retrieval.web.search_v2_agent",
+    "compatibility": "moved"
+  },
+  "search_v2_knowledge": {
+    "module": "persona_runtime.retrieval.web.search_v2_knowledge",
+    "compatibility": "moved"
+  },
+  "search_v2_protocol": {
+    "module": "persona_runtime.retrieval.web.search_v2_protocol",
+    "compatibility": "moved"
+  },
+  "search_v2_receipts": {
+    "module": "persona_runtime.retrieval.web.search_v2_receipts",
+    "compatibility": "moved"
+  },
+  "security": {
+    "module": "persona_runtime.foundation.security",
+    "compatibility": "transition"
+  },
+  "semantic_knowledge": {
+    "module": "persona_runtime.retrieval.semantic_knowledge",
+    "compatibility": "moved"
+  },
+  "server": {
+    "module": "persona_runtime.dialogue.server",
+    "compatibility": "transition"
+  },
+  "service": {
+    "module": "persona_runtime.dialogue.service",
+    "compatibility": "transition"
+  },
+  "session_organization": {
+    "module": "persona_runtime.memory.session_organization",
+    "compatibility": "moved"
+  },
+  "session_privacy": {
+    "module": "persona_runtime.dialogue.sessions.session_privacy",
+    "compatibility": "moved"
+  },
+  "sessions": {
+    "module": "persona_runtime.dialogue.sessions.sessions",
+    "compatibility": "moved"
+  },
+  "shutdown_evidence": {
+    "module": "persona_runtime.operations.shutdown_evidence",
+    "compatibility": "moved"
+  },
+  "single_retrieval": {
+    "module": "persona_runtime.retrieval.single_retrieval",
+    "compatibility": "moved"
+  },
+  "situation_observation": {
+    "module": "persona_runtime.dialogue.situation_observation",
+    "compatibility": "moved"
+  },
+  "source_evidence": {
+    "module": "persona_runtime.dialogue.source_evidence",
+    "compatibility": "moved"
+  },
+  "source_plan": {
+    "module": "persona_runtime.retrieval.source_plan",
+    "compatibility": "moved"
+  },
+  "storage": {
+    "module": "persona_runtime.persistence.storage",
+    "compatibility": "transition"
+  },
+  "style_study": {
+    "module": "persona_runtime.learning.style_study",
+    "compatibility": "moved"
+  },
+  "submissions": {
+    "module": "persona_runtime.learning.evaluation.submissions",
+    "compatibility": "moved"
+  },
+  "temporary_search": {
+    "module": "persona_runtime.retrieval.web.temporary_search",
+    "compatibility": "moved"
+  },
+  "three_way_route": {
+    "module": "persona_runtime.retrieval.three_way_route",
+    "compatibility": "moved"
+  },
+  "tk_notice": {
+    "module": "persona_runtime.channels.desktop.tk_notice",
+    "compatibility": "moved"
+  },
+  "topics": {
+    "module": "persona_runtime.characters.topics",
+    "compatibility": "moved"
+  },
+  "transcript": {
+    "module": "persona_runtime.persistence.transcript",
+    "compatibility": "moved"
+  },
+  "transcript_admin": {
+    "module": "persona_runtime.persistence.transcript_admin",
+    "compatibility": "cli"
+  },
+  "transcript_schema": {
+    "module": "persona_runtime.persistence.schema.transcript_schema",
+    "compatibility": "moved"
+  },
+  "tray": {
+    "module": "persona_runtime.channels.desktop.tray",
+    "compatibility": "moved"
+  },
+  "turn_input": {
+    "module": "persona_runtime.dialogue.turn_input",
+    "compatibility": "moved"
+  },
+  "unified": {
+    "module": "persona_runtime.dialogue.unified",
+    "compatibility": "moved"
+  },
+  "unified_schema": {
+    "module": "persona_runtime.persistence.schema.unified_schema",
+    "compatibility": "moved"
+  },
+  "winefox_decisions": {
+    "module": "persona_runtime.dialogue.winefox_decisions",
+    "compatibility": "moved"
+  },
+  "winefox_hunt": {
+    "module": "persona_runtime.channels.minecraft.winefox_hunt",
+    "compatibility": "moved"
+  },
+  "winefox_models": {
+    "module": "persona_runtime.providers.winefox_models",
+    "compatibility": "moved"
+  },
+  "workbench_appearance": {
+    "module": "persona_runtime.channels.desktop.workbench_appearance",
+    "compatibility": "moved"
+  },
+  "workbench_dependency_probe": {
+    "module": "persona_runtime.operations.workbench_dependency_probe",
+    "compatibility": "moved"
+  },
+  "workbench_errors": {
+    "module": "persona_runtime.channels.desktop.workbench_errors",
+    "compatibility": "moved"
+  },
+  "workbench_import": {
+    "module": "persona_runtime.channels.desktop.workbench_import",
+    "compatibility": "moved"
+  },
+  "workbench_instance": {
+    "module": "persona_runtime.channels.desktop.workbench_instance",
+    "compatibility": "moved"
+  },
+  "workbench_presentation": {
+    "module": "persona_runtime.channels.desktop.workbench_presentation",
+    "compatibility": "moved"
+  },
+  "workbench_submissions": {
+    "module": "persona_runtime.channels.desktop.workbench_submissions",
+    "compatibility": "moved"
+  },
+  "workbench_timeline": {
+    "module": "persona_runtime.channels.desktop.workbench_timeline",
+    "compatibility": "moved"
+  },
+  "workbench_webview": {
+    "module": "persona_runtime.channels.desktop.workbench_webview",
+    "compatibility": "moved"
+  },
+  "world_link": {
+    "module": "persona_runtime.channels.minecraft.world_link",
+    "compatibility": "moved"
+  },
+  "writer_history": {
+    "module": "persona_runtime.dialogue.replies.writer_history",
+    "compatibility": "moved"
+  }
+}
