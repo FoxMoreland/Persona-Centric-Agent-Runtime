@@ -10,6 +10,8 @@ import net.neoforged.fml.ModList;
 /** Use the blade's normal use/release lifecycle so its own eligibility and cost still apply. */
 final class WorkArts {
     private final MaidWork desk;
+    private final BladeTimeline timeline=new BladeTimeline();
+    void detach(){reset();timeline.clear();}
     private boolean charging;
     private ItemStack held=ItemStack.EMPTY;
     private LivingEntity focus;
@@ -81,6 +83,11 @@ final class WorkArts {
             if(cast){
                 lastArt=b.name();
                 desk.artUsed(lastArt);
+                if(timeline.follow(m,stack,target)){
+                    charging=false;
+                    focus=null;
+                    held=ItemStack.EMPTY;
+                }
                 if(j.wantsArt())desk.credit(1,"art");
             }else if(j.wantsArt())desk.phase("locked");
             abort();

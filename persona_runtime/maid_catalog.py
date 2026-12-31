@@ -190,10 +190,21 @@ def choice_spec(picks, scene):
     if count != "none":
         require(str(count).isdecimal() and 0 < int(count) <= MAX_COUNT, "invalid_work_count")
         spec["count"] = int(count)
+    if spec["result"].startswith("sa_"):
+        skill = spec["result"].removeprefix("sa_")
+        # A registered art and the matching item identify the native controller directly.
+        if task in COMBAT and any(
+            item.get("key") == skill and item.get("kind") == "blade" and item.get("art")
+            for item in scene.get("items", ())
+        ):
+            task = spec["mode"] = "attack"
+            spec["gear"] = skill
+        else:
+            spec["result"] = "any"
     for field, name in (("items", "gear"), ("targets", "target")):
         choice = spec[name]
         for v in scene.get(field, ()):
-            if choice == v["key"] or (name == "gear" and spec["result"] == "sa_" + v["key"]):
+            if choice == v["key"]:
                 spec[name] = v["key"]
                 spec[name + "_name"] = v["name"]
                 spec[name + "_type"] = v.get("type", "")
@@ -220,7 +231,9 @@ def choice_spec(picks, scene):
             "iron_sword": "attack",
             "diamond_sword": "attack",
         }
-        if family in channel and task == "attack":
+        if family in channel and (
+            task == "attack" or family == "blade" and spec["result"] in ("sa", "arts")
+        ):
             spec["mode"] = channel[family]
         # Ranged abilities belong to their own native task. Only a blade can request a Slash Art.
         if spec["mode"] != "attack" and spec["result"] in ("sa", "arts"):

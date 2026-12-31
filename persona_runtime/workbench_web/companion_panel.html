@@ -83,9 +83,11 @@ function drawPair(s){
  hide("pairDetach",!paired);txt("pairDetach",unpairing?"取消":"解除配对");hide("pairCancel",!offer);
  txt("pairWorldName",c?.world_name||s.world_name||"");
  txt("pairModel",c?[c.label,c.model,c.dimension].filter(Boolean).join(" · "):s.model||"");
- txt("pairState",c?"核对游戏里的六位配对码，再确认这只女仆。":s.problem?explainPair(s.problem):states[s.state]||"等待连接");
+ const pairing=s.state==="running"&&s.work_version===0
+   ?"已连接。要使用原生工作委托，请在退出游戏后将 PCAR 联动附属换成 2.2.0。":states[s.state]||"等待连接";
+ txt("pairState",c?"核对游戏里的六位配对码，再确认这只女仆。":s.problem?explainPair(s.problem):pairing);
  txt("pairCode",s.code||"");txt("pairExpiry",offer?"剩余 "+Math.max(0,Math.ceil(s.expires-Date.now()/1000))+" 秒 · "+(c?"等你确认":"请在游戏里选中女仆"):"");
- txt("pairData","配对后，当前正文服务会接收聊天所需的游戏现场，例如姿态、时间、周围动物和委托进度。");
+ txt("pairData","配对后，正文服务会收到游戏时间、你和女仆的距离、装备与背包物品、附近生物、委托进度和棋局结果。");
  txt("pairCost","开启后由"+(s.service==="jev"?" Jev":"正文服务另一次工具调用")+"判断行动。发送本轮发言、最多两条近期玩家发言和必要现场，按服务计费。"+(s.service==="main"?"自定义服务须支持工具调用。":""));
  txt("pairGo",unpairing?"确认解除":s.problem?"尝试重连":paired?"保存设置":c?"确认配对":offer?"等待游戏选择…":"开始配对");
  $("pairGo").disabled=pairBusy||(offer&&!c);

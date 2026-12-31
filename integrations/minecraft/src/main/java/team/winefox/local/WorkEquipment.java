@@ -22,6 +22,18 @@ final class WorkEquipment {
     static boolean blade(ItemStack s){return !s.isEmpty()&&SlashBladeCompat.isSlashBladeItem(s);}
     static String itemId(ItemStack s){
         if(s.isEmpty())return "";
+        if (blade(s)) {
+            // The special art distinguishes two blades with the same translated display name.
+            try {
+                Object state=getState(s);
+                if (state!=null) {
+                    Object key=Class.forName(STATE+"ISlashBladeState").getMethod("getSlashArtsKey").invoke(state);
+                    if (key!=null) return MaidField.item(s)+"/"+key;
+                }
+            } catch (ReflectiveOperationException|LinkageError|RuntimeException ignored) {
+                return MaidField.item(s);
+            }
+        }
         ResourceLocation gun=GunCommonUtil.getGunId(s);
         return gun==null?MaidField.item(s):gun.toString();
     }

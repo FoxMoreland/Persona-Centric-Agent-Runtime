@@ -101,7 +101,8 @@ public final class HuntDriver {
         }
         incoming=next;
         label=response.has("work_progress")?response.getAsJsonObject("work_progress").get("label").getAsString():
-            response.has("progress")?display(response.getAsJsonObject("progress")):"";
+            response.has("progress")?display(response.getAsJsonObject("progress")):
+            w.community && !w.orders ? "更多工作委托需要 PCAR 2.2.0 工作台" : "";
         if(response.has("counted"))receipts.add(response.get("counted").getAsString());
         if(response.has("retired"))receipts.add(response.get("retired").getAsString());
     }

@@ -80,7 +80,8 @@ def build(version, game, jdk, out):
         ]
         options = Path(box) / "javac.args"
         options.write_text("\n".join('"' + a.replace("\\", "/") + '"' for a in args), encoding="utf8")
-        subprocess.run([str(tool), "-J-Dfile.encoding=UTF-8", "@" + str(options)], check=True)
+        subprocess.run([str(tool), "-J-Dfile.encoding=UTF-8", "-J-Dstdout.encoding=UTF-8",
+                        "-J-Dstderr.encoding=UTF-8", "@" + str(options)], check=True)
         files = {p.relative_to(SRC / "resources").as_posix(): p.read_bytes() for p in resources}
         files["META-INF/LICENSE"] = LICENSE.read_bytes().replace(b"\r\n", b"\n")
         for f in target.rglob("*.class"):

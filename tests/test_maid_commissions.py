@@ -403,3 +403,15 @@ class OrderTests(unittest.IsolatedAsyncioTestCase):
                 history.execute("UPDATE chat_history_events SET digest='x' WHERE id='e1'")
                 self.link.stop("control_off")
                 self.assertEqual(plans.supply_missing_count("2", reply), reply)
+
+    async def test_specific_art_selects_its_item_regardless_of_slot_order(self):
+        left = dict(key="i1", kind="blade", name="701", art="10")
+        right = dict(key="i2", kind="blade", name="701", art="11")
+        for items in ([left, right], [right, left]):
+            chosen = mc.choice_spec(dict(action="attack", gear="i1", result="sa_i2"), {"items": items})
+            self.assertEqual((chosen["mode"], chosen["gear"], chosen["art"]), ("attack", "i2", "11"))
+
+    async def test_confirmed_art_and_blade_select_the_melee_controller(self):
+        field = {"items": [dict(key="i2", kind="blade", name="701", art="102")]}
+        chosen = mc.choice_spec(dict(action="danmaku_attack", gear="i2", result="sa_i2"), field)
+        self.assertEqual((chosen["mode"], chosen["gear"], chosen["art"]), ("attack", "i2", "102"))

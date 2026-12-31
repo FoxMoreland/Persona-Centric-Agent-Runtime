@@ -47,7 +47,7 @@ final class MaidCombat {
 
     void abortArt(){arts.abort();}
     void forget(){
-        arts.reset();
+        arts.detach();
         shots.clear();defeated.clear();subject=null;threat=null;allowed=false;
         rescue=false;emergency="";returnTo=null;priorItem=null;
     }
