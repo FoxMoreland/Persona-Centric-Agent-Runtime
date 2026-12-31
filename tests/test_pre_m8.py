@@ -104,7 +104,7 @@ class PrivateTests(unittest.TestCase):
         self.store=Store(self.paths);self.store.initialize();self.service=RuntimeService(self.store)
         self.pid=self.service.create_persona(generic_persona())['id'];self.service.use_persona(self.pid)
         self.cfg=ConfigStore(self.paths);self.cfg.initialize();self.private=PrivatePersonas(self.paths)
-        self.package={'format':'pcar_character_v1','persona_spec':generic_persona().to_dict(),'character':empty_character()}
+        self.package={'format':'pcar_character_06','persona_spec':generic_persona().to_dict(),'character':empty_character()}
         self.package['persona_spec']['name']='人工私有示例角色'
         self.package['character']['lorebook']=[{'id':'artificial','title':'人工资料','category':'fixture','keywords':['人工'],
             'text':'这是完全人工构造且只用于测试隐私发布防护的独特长句，不属于任何用户角色。','priority':0,'enabled':True,'visibility':'conversation','dependencies':[]}]
