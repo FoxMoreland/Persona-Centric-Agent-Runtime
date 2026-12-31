@@ -152,6 +152,7 @@ class WorldLink:
         self.arm_on_first_join = False
         self.step_valid = None
         self.hunts = None
+        self.orders = None
         self.private_screen = None
         self.private_mode = None
         self.rollback_epoch = None
@@ -237,6 +238,13 @@ class WorldLink:
         notice = getattr(getattr(self.work, "provider", None), "motion_notice", None)
         return notice[2] if notice and notice[0] is self and self.clock() < notice[1] else None
 
+    def commission(self, job=None):
+        if self.orders and (job is None or str(job).startswith("m")):
+            row=self.orders.public(job)
+            if row and (row["active"] or not self.hunts or not (self.hunts.public() or {}).get("active")):
+                return row
+        return self.hunts.public(job) if self.hunts else None
+
     def summary(self):
         state = self.state()
         return {
@@ -250,7 +258,8 @@ class WorldLink:
             "seen_ms": self.last_seen,
             "current": state == "running",
             "motion": self.motion_status(),
-            "commission":self.hunts.public() if self.hunts else None,
+            "commission":self.commission(),
+            "work_version":1 if self.orders and self.orders.available else 0,
         }
 
     def status(self):
@@ -268,6 +277,7 @@ class WorldLink:
         with self.db() as db:
             self._invalidate(db, why)
             if self.hunts:self.hunts.stop(db,why)
+            if self.orders:self.orders.stop(db,why)
         return self.summary()
 
     def control(self, enabled, epoch=None):
@@ -377,6 +387,8 @@ class WorldLink:
                 out["motion"] = self.motion_status()
             if self.hunts:
                 self.hunts.pulse(db,data,out)
+            if self.orders:
+                self.orders.pulse(db,data,out)
             if self.private_screen and self.state() == "running":
                 out.update(screen=self.private_screen, window=self.private_mode)
             if self.active and self.state() == "running":
@@ -421,7 +433,9 @@ class WorldLink:
         if self.hunts and self.active and self.state()=="running":
             with self.db(False) as db:
                 fresh=not db.execute("SELECT 1 FROM commands WHERE id=?",(op,)).fetchone()
-            if fresh:self.hunts.before_motion({"steps":[action]})
+            if fresh:
+                self.hunts.before_motion({"steps":[action]})
+                if self.orders:self.orders.before_motion({"steps":[action]})
         return self._enqueue(entry, op, action, source)
 
     def _enqueue(self,entry,op,action,source):
@@ -590,10 +604,11 @@ class WorldLink:
             return self.status()
         if method=="task" and self.hunts:
             self._check()
-            return {"task":self.hunts.public(args.get("id"))}
+            return {"task":self.commission(args.get("id"))}
         if method=="task_control" and self.hunts:
             require(args.get("action") in ("pause","resume","cancel") and args.get("id"),"invalid_hunt_command")
-            return self.hunts.order(args["op"],{"intent":args["action"]},expected=args["id"])
+            book=self.orders if self.orders and self.orders.belongs(args["id"]) else self.hunts
+            return book.order(args["op"],{"intent":args["action"]},expected=args["id"])
         if method == "act":
             return self.request(entry, **args)
         if method == "operation":

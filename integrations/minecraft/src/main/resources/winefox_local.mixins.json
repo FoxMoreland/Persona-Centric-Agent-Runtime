@@ -3,6 +3,26 @@
   "minVersion": "0.8.5",
   "package": "team.winefox.local.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["VoiceGuard", "ManagerGuard", "CallbackGuard", "HistoryAccess", "HuntFollow"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "VoiceGuard",
+    "ManagerGuard",
+    "CallbackGuard",
+    "HistoryAccess",
+    "HuntFollow",
+    "WorkOwnership",
+    "WorkTorch",
+    "WorkHoney",
+    "WorkFarm",
+    "WorkMeal",
+    "WorkGoodsAction",
+    "WorkFeed",
+    "WorkFishing",
+    "WorkAnimal",
+    "WorkPickup",
+    "WorkFire",
+    "WorkBoard"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

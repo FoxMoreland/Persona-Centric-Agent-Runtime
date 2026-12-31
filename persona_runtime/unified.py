@@ -98,6 +98,18 @@ def actor(cid, role):
 def original(db, cid, eid):
     if not eid:
         return None
+    if isinstance(eid, str) and eid.startswith("maid."):
+        row = db.execute("""SELECT c.*,m.role,m.text,m.digest,m.turn_id,m.recorded_at,m.publication_id
+            FROM chatlog.conversation_events c
+            JOIN temp.chat_history_events m ON m.id=c.event_id AND m.archive_seq=c.seq
+            JOIN chatlog.messages raw ON raw.event_id=m.id AND raw.phase='world_contact'
+            JOIN conversations x ON x.conversation_id=c.conversation_id AND x.persona_id=m.persona_id
+            JOIN conversation_receipts r ON r.publication_id=m.publication_id AND r.endpoint_id=c.endpoint_id
+            WHERE c.conversation_id=? AND c.event_id=? AND c.platform_id=m.id AND m.publication_id=m.id
+            AND m.role='persona' AND m.turn_id IS NULL AND r.result='presented'""",(cid,eid)).fetchone()
+        if row:
+            require(fingerprint(row["text"]) == row["digest"],"chat_record_digest_mismatch")
+        return row
     row = db.execute(
         """SELECT c.*,m.role,m.text,m.digest,m.turn_id,m.recorded_at,m.publication_id
         FROM chatlog.conversation_events c JOIN temp.chat_history_events m ON m.id=c.event_id AND m.archive_seq=c.seq

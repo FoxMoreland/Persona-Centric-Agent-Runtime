@@ -191,6 +191,9 @@ class Desktop:
         if method == "startup":
             require(self.startup and type(args.get("enabled")) is bool, "uc_startup_unavailable")
             return {"enabled": self.startup.set_enabled(args["enabled"])}
+        if method == "notice_seen" and set(args)=={"event_id"}:
+            from .maid_contact import seen
+            return seen(self.work,args["event_id"])
         if method == "history":
             require("private_window" not in args, "local_operation_denied")
             return asyncio.to_thread(self.uc.page, **args)

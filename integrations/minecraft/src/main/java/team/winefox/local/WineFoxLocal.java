@@ -52,6 +52,8 @@ public final class WineFoxLocal {
     volatile boolean paused,focused;
     volatile long contact;
     volatile String motion="";
+    private volatile String alert="";
+    private String shown="";
     volatile int enabled=-1;
     private final AtomicReference<Permit> pending=new AtomicReference<>();
     private final ConcurrentLinkedQueue<Response> results=new ConcurrentLinkedQueue<>();
@@ -59,6 +61,7 @@ public final class WineFoxLocal {
     private Audit audit;
     private long sequence;
     private final HuntDriver hunts=new HuntDriver();
+    private final MaidWork orders=new MaidWork();
 
     public WineFoxLocal(IEventBus modBus) {
         PrivateChannel.install(this,modBus);
@@ -87,6 +90,7 @@ public final class WineFoxLocal {
     private void stopping(ServerStoppingEvent event) {
         if(session.server()!=event.getServer())return;
         enabled=-1;
+        orders.end();
         hunts.end();
         session=Session.inactive();
         sample=null;
@@ -99,6 +103,13 @@ public final class WineFoxLocal {
         paused=mc.isPaused() || mc.screen!=null && mc.screen.isPauseScreen();
         focused=mc.isWindowActive();
         PrivateChannel.finishWardrobe(mc);
+        String message=alert;
+        if(mc.player!=null&&focused&&!paused&&!message.isEmpty()&&!message.equals(shown)){
+            shown=message;
+            if(!(mc.screen instanceof PrivateScreen))
+                mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    PrivateChannel.name()+" · 有新消息，按 J 查看"),true);
+        }
         clientWindow=focused && !paused && mc.getOverlay()==null && mc.screen instanceof PrivateScreen page
                 ?page.window():null;
     }
@@ -135,7 +146,7 @@ public final class WineFoxLocal {
         v.addProperty("server_tick",server.getTickCount());
         v.addProperty("maid_tick",m.tickCount);
         v.addProperty("model",m.getModelId());
-        if(m.isYsmModel())v.addProperty("ysm_model",m.getYsmModelId());
+        if(MaidField.usesYsm(m))v.addProperty("ysm_model",m.getYsmModelId());
         v.addProperty("alive",m.isAlive());v.addProperty("owner_present",true);
         v.addProperty("paused",paused||server.isPaused());
         v.addProperty("focus",focused);
@@ -186,7 +197,7 @@ public final class WineFoxLocal {
         if(!consumed.add(op)){refuse(p,"stale");return;}
         EntityMaid m=t.maid();
         if(m==null || before==null || paused || server.isPaused() || !server.isSameThread() ||
-                m.isPassenger() || m.isSleeping() || !m.isAlive() || !w.owner.equals(m.getOwnerUUID())){
+                m.isSleeping() || !m.isAlive() || !w.owner.equals(m.getOwnerUUID())){
             refuse(p,"unsafe");return;
         }
         String check=switch(kind){
@@ -196,6 +207,7 @@ public final class WineFoxLocal {
             default->"";
         };
         if(check.isEmpty() || !before.get(check).equals(data.get("expected"))){refuse(p,"changed");return;}
+        if(m.isPassenger() && (!w.orders||!MaidWork.dismountForMotion(m))){refuse(p,"unsafe");return;}
         switch(kind) {
             case "sit","stand" -> {
                 if(kind.equals("sit"))m.getNavigation().stop();
@@ -225,12 +237,13 @@ public final class WineFoxLocal {
         LocalWire w=link;
         MinecraftServer server=event.getServer();
         if(s.server()!=server||!server.isSameThread())return;
-        if(w==null||!w.root.equals(s.path())){hunts.end();return;}
+        if(w==null||!w.root.equals(s.path())){orders.end();hunts.end();return;}
         Permit p=pending.getAndSet(null);
         if(p==null && audit==null && server.getTickCount()%2!=0)return;
         try {
             Target current=target(server,w);
-            hunts.tick(w,s,current,enabled,paused||server.isPaused());
+            orders.tick(w,s,current,enabled,paused||server.isPaused());
+            hunts.tick(w,s,current,enabled,paused||server.isPaused()||orders.rescuing());
             JsonObject view=current.maid()!=null ? read(server,current) : null;
             sample=new Sample(s.epoch(),current.state(),view);
             if(audit!=null && server.getTickCount()>audit.tick()) {
@@ -275,9 +288,10 @@ public final class WineFoxLocal {
                 if(w!=null){
                     exchange(w);
                     failed=false;
-                } else {hunts.disconnect();contact=0;enabled=-1;confirmedWindow=null;}
+                } else {orders.disconnect();hunts.disconnect();contact=0;enabled=-1;confirmedWindow=null;}
             }catch(Exception ex){
                 link=null;
+                orders.disconnect();
                 hunts.disconnect();
                 contact=0;
                 confirmedWindow=null;
@@ -309,11 +323,16 @@ public final class WineFoxLocal {
             args.addProperty("maid",w.maid.toString());
             args.add("view",snap.view());
             hunts.describe(args,w,snap.view());
+            orders.describe(args,w);
         }
         long began=System.nanoTime();
         JsonObject answer=w.call("pulse",args);
+        alert=s==session&&answer.has("work_alert")?answer.get("work_alert").getAsString():"";
         motion=s==session && answer.has("motion") ? answer.get("motion").getAsString() : "";
-        if(s==session)hunts.receive(w,s.epoch(),answer,began);
+        if(s==session){
+            orders.receive(w,s.epoch(),answer,began);
+            hunts.receive(w,s.epoch(),answer,began);
+        }
         confirmedWindow=answer.has("screen")?new Window(s.epoch(),answer.get("screen").getAsString(),
                 answer.get("window").getAsString()):null;
         contact=System.nanoTime();

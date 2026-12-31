@@ -9,6 +9,7 @@ from .local_relay import authority, label, require
 from .models import RuntimeErrorBase
 from .owner_timeline import read_pair
 from .winefox_models import CAPABILITIES, Transport
+from . import maid_catalog
 
 
 def frame_message(db, item):
@@ -98,7 +99,7 @@ class Plans:
         return out
 
     def task(self):
-        return self.tasks.public() if self.tasks else None
+        return self.w.commission() if self.tasks else None
 
     def current(self, tid):
         with read_pair(self.work.store) as db:
@@ -132,6 +133,35 @@ class Plans:
                 (pair["stream"],),
             ).fetchone()
             return ids, last["entry"], bool(latest and latest[0] == ids[-1])
+
+    def supply_missing_count(self, tid, answer):
+        """Follow only the immediately preceding, still readable request in this world."""
+        if not self.w.orders or not self.w.orders.available:
+            return answer
+        with read_pair(self.work.store) as db:
+            previous = db.execute(
+                """SELECT m.event_id,e.id FROM owner_dialogue_members m
+                   JOIN owner_dialogue_groups g ON g.id=m.reply_group
+                   LEFT JOIN temp.chat_history_events e ON e.id=m.event_id AND e.digest=m.digest
+                   WHERE g.stream=? AND g.turn_id<>? AND g.successor IS NULL
+                   ORDER BY m.archive_seq DESC LIMIT 1""",
+                (self.work.pair["stream"], tid),
+            ).fetchone()
+        if not previous or not previous[1]:
+            return answer
+        with self.w.db(False) as db:
+            prior = db.execute(
+                """SELECT decision,result FROM body_plans WHERE latest=? AND epoch=? AND generation=?
+                   AND status='incomplete'""",
+                (previous[0], self.w.epoch, self.w.generation),
+            ).fetchone()
+        if not prior or json.loads(prior["result"]).get("reason") != "count":
+            return answer
+        request = json.loads(prior["decision"])
+        spec = request.get("spec", {})
+        if not request.get("native") or request["intent"]!="work" or spec.get("mode") not in maid_catalog.HUNT:
+            return answer
+        return {**spec, "action":spec["mode"], "count":answer["count"]}
 
     def permit_current(self, db, op):
         row = db.execute(
@@ -234,8 +264,9 @@ class Plans:
         w = self.w
         if not latest or stamp[:2] != (w.epoch, w.generation) or stamp[2] <= w.now():
             return self.finish(pid, basic | {"state": "superseded"})
-        if self.tasks and kind in ("cancel", "pause"):
-            return self.finish(pid, basic | self.tasks.order(pid, plan, tid))
+        book = w.orders if plan.get("native") else self.tasks
+        if book and kind in ("cancel", "pause"):
+            return self.finish(pid, basic | book.order(pid, plan, tid, expected=plan.get("expected")))
         if w.state() != "running" or not w.active:
             return self.finish(
                 pid,
@@ -244,6 +275,8 @@ class Plans:
             )
         if kind == "execute" and self.tasks:
             self.tasks.before_motion(plan)
+            if w.orders:
+                w.orders.before_motion(plan)
         done = []
         for i, action in enumerate(plan["steps"]):
             step = await self.step(pid, i, entry, action)
@@ -251,11 +284,11 @@ class Plans:
             if step["state"] not in ("verified", "unchanged"):
                 return self.finish(pid, basic | {"state": step["state"], "steps": done})
         if kind != "execute":
-            if not self.tasks:
+            if not book:
                 return self.finish(pid, basic | {"state": "unavailable"})
             if not self.current(tid)[2] or stamp[:2] != (w.epoch, w.generation):
                 return self.finish(pid, basic | {"state": "superseded"})
-            return self.finish(pid, basic | {"steps": done} | self.tasks.order(pid, plan, tid))
+            return self.finish(pid, basic | {"steps": done} | book.order(pid, plan, tid, expected=plan.get("expected")))
         return self.finish(pid, basic | {"state": "verified", "steps": done})
 
 
@@ -263,12 +296,16 @@ def current_commission(task, history):
     """Leave old jobs in the task panel. A new result belongs to the first exchange after it happened."""
     if not task or task["status"] == "cancelled":
         return None
+    if task.get("mode")=="board_games" and task.get("winner"):
+        return maid_catalog.job_view(task)
     if task["status"] == "completed":
         from datetime import datetime
 
         last = next((m.get("timestamp") for m in reversed(history) if m["role"] == "user"), None)
         if not last or int(datetime.fromisoformat(last).timestamp() * 1000) >= task["changed"]:
             return None
+    if "mode" in task:
+        return maid_catalog.job_view(task)
     return {k: task[k] for k in ("animal", "goal", "done", "remaining", "status", "phase")}
 
 
@@ -276,10 +313,22 @@ def decision_context(frame, fresh):
     """Use the owner's words and the current commission, leaving the companion free to tell her story."""
     scene = frame.get("scene", {})
     body = {key: scene[key] for key in ("world", "sitting") if key in scene}
+    if "maid" in scene:
+        # Task choices already name every supported controller. Repeating the registry
+        # beside the owner's request invites the planner to select an unrelated mode.
+        body["maid"] = {k:v for k,v in scene["maid"].items() if k != "modes"}
+        for key in ("home", "schedule", "activity", "distance"):
+            if key in scene:
+                body[key] = scene[key]
     if task := scene.get("task"):
-        body["task"] = {key: task[key] for key in ("status", "goal", "animal", "done")}
+        body["task"] = (maid_catalog.job_view(task) if "mode" in task else
+                        {key: task[key] for key in ("status", "goal", "animal", "done")})
     previous = [message for message in frame["recent"] if message["role"] == "user"
                 and message.get("entry") != "deepseek"]
+    # The active order carries the previous decision and its progress. Keep earlier words
+    # for unresolved references when no such order exists. The writer keeps all dialogue.
+    if "maid" in scene and task and "mode" in task and task["status"] in ("running","waiting","paused"):
+        previous = []
     return {"scene": body, "recent": previous[-2:], "current": fresh}
 
 
@@ -307,6 +356,10 @@ class EmbodiedDecisions:
             from .winefox_hunt import Hunts
             self.plans = Plans(work, world)
             self.plans.tasks = Hunts(world)
+            if self.auth.get("community") and world.public:
+                from .maid_commissions import Commissions
+
+                Commissions(world)
         else:
             self.plans=None
         with work.store.connection(write=True) as db:
@@ -341,6 +394,10 @@ class EmbodiedDecisions:
                     if k in ctx
                 }
             )
+        orders = self.plans.w.orders
+        if scene["world"] == "running" and orders and orders.available:
+            scene["maid"] = orders.field
+            scene["activity"] = ctx.get("activity")
         task = current_commission(self.plans.task(), history)
         if task:
             scene["task"] = task
@@ -348,7 +405,7 @@ class EmbodiedDecisions:
                 scene["last_nearby"] = self.plans.w.observed.get("nearby")
         return scene
 
-    def select(self, answer):
+    def select(self, answer, observed=None):
         action = answer["action"]
         ctx = self.plans.describe()
         if action in CAPABILITIES:
@@ -356,6 +413,25 @@ class EmbodiedDecisions:
             return {"intent": "execute", "steps": steps}
         from .winefox_hunt import ANIMALS, CHANGES
 
+        book = self.plans.w.orders
+        if book and book.available and (action in maid_catalog.WORK or action in maid_catalog.COMMANDS):
+            existing = self.plans.task()
+            legacy = existing and "animal" in existing and existing["active"]
+            if not (legacy and action in CHANGES):
+                spec = maid_catalog.choice_spec(answer, observed if observed is not None else book.field)
+                intent = action if action in maid_catalog.COMMANDS else "work"
+                action = spec["mode"]
+                if action in ANIMALS and not spec.get("count") and existing and existing.get("mode")==action and existing["status"]=="paused":
+                    intent = "resume"
+                steps = []
+                missing_count = action in maid_catalog.HUNT and not (0 < spec.get("count", 0) <= 16)
+                if intent in ("work", "resume", "approve") and action not in ("rest","equip") and not missing_count:
+                    if ctx.get("sitting"):
+                        steps.append("stand")
+                    if ctx.get("home") and action in (*ANIMALS, "torch"):
+                        steps.append("follow")
+                return {"intent":intent, "steps":steps, "spec":spec, "native":True,
+                        "expected":existing["id"] if intent!="work" and existing else None}
         if action in ANIMALS or action in CHANGES:
             count = answer.get("count")
             n = int(count) if type(count) is str and count in {str(x) for x in range(1, 17)} else None
@@ -420,13 +496,19 @@ class EmbodiedDecisions:
                     code = "superseded"
                     return
                 action = answer["action"]
-                plan = self.select(answer) if self.plans else None
+                requested = answer
+                if target and action == "modify" and answer.get("count") not in (None, "none"):
+                    requested = target.supply_missing_count(tid, answer)
+                plan = self.select(requested, context.get("scene",{}).get("maid")) if self.plans else None
                 data = {"choice": answer, "usage": usage, "plan": plan}
                 if not self.plans:
                     code=("classified" if self.auth.get("community") else "idle" if action=="idle" else "unavailable")
                 elif plan["intent"] == "chat":
                     code = "idle"
                 else:
+                    if (plan["intent"]=="progress" and target.w.orders and stamp and
+                            context.get("scene",{}).get("task")):
+                        target.w.orders.handled(context["scene"]["task"], stamp[2]-12000)
                     result = await self.plans.execute(tid, plan, stamp)
                     code = result["state"]
                     data["result"] = result

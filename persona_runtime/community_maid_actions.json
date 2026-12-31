@@ -1,0 +1,136 @@
+{
+  "action": {
+    "instructions": "对方这会儿想做什么？没说全的，接着前面的话理解。",
+    "criteria": {
+      "idle": "闲聊、回忆、引用、假设，或约好以后做",
+      "progress": "问手头有什么、正在做什么或还差多少",
+      "pause": "先停一停，留着下次继续",
+      "resume": "接着做原来的事",
+      "modify": "改数量",
+      "cancel": "收工，剩下的也不用做了",
+      "approve": "同意刚提过的办法",
+      "decline": "否决刚提过的办法",
+      "sit": "坐下",
+      "stand": "起身",
+      "follow": "跟上去",
+      "home": "留下看家",
+      "day": "白天工作",
+      "night": "夜里工作",
+      "all": "全天工作",
+      "cow": "猎牛",
+      "sheep": "猎羊",
+      "either": "打牛或羊都行",
+      "rest": "收起手头的活，歇着",
+      "equip": "拿出或换上装备",
+      "attack": "护卫、近战、用拔刀剑或使剑技",
+      "ranged_attack": "用弓",
+      "crossbow_attack": "用弩",
+      "danmaku_attack": "用御币打弹幕",
+      "trident_attack": "用三叉戟",
+      "farm": "种庄稼或收庄稼",
+      "sugar_cane": "种甘蔗或收甘蔗",
+      "melon": "收南瓜或西瓜",
+      "cocoa": "种可可或收可可",
+      "honey": "装蜂蜜或取蜜脾",
+      "grass": "清理花草",
+      "snow": "扫雪",
+      "feed": "喂对方吃东西",
+      "shears": "剪毛",
+      "milk": "挤奶",
+      "torch": "沿路插火把",
+      "feed_animal": "喂动物或让动物繁殖",
+      "fishing": "钓鱼",
+      "extinguishing": "灭火",
+      "board_games": "下棋",
+      "gun_attack": "用枪"
+    }
+  },
+  "span": {
+    "instructions": "这句话跟手头的事怎么接？",
+    "criteria": {
+      "normal": "照常，或没提",
+      "ongoing": "一直做下去",
+      "once": "就这一次",
+      "brief": "临时帮忙，忙完接着做原来的事",
+      "instead": "原来的事到此为止，改做这件",
+      "add": "在原来的数上再加"
+    }
+  },
+  "count": {
+    "instructions": "这回说了多少？",
+    "criteria": {
+      "none": "没说具体数"
+    }
+  },
+  "result": {
+    "instructions": "对方想要什么结果？",
+    "criteria": {
+      "any": "没有特别要求",
+      "bottle": "瓶装蜂蜜",
+      "comb": "蜜脾",
+      "pumpkin": "南瓜",
+      "melon": "西瓜",
+      "sow": "播种",
+      "crop": "收成",
+      "grass": "除草留花",
+      "flower": "采花",
+      "wool": "羊毛",
+      "baby": "幼崽出生",
+      "fed": "喂过动物",
+      "fish": "钓到鱼",
+      "pickup": "收进背包的东西",
+      "seat": "入座",
+      "round": "下完一局",
+      "gomoku": "五子棋",
+      "chess": "国际象棋",
+      "xiangqi": "中国象棋",
+      "hit": "命中",
+      "kill": "击败",
+      "sa": "这把刀的特殊剑技",
+      "arts": "指定的剑技",
+      "milk": "牛奶",
+      "sheep": "剪过毛的羊",
+      "light": "插好的火把",
+      "wheat": "小麦",
+      "carrot": "胡萝卜",
+      "potato": "马铃薯",
+      "beetroot": "甜菜",
+      "exact": "数量刚好，不能多"
+    }
+  },
+  "target": {
+    "instructions": "说的是谁，或哪一处？",
+    "criteria": {
+      "auto": "没有指定",
+      "hostile": "敌对生物",
+      "aim": "正指着的那个",
+      "here": "就在这里",
+      "cow": "牛",
+      "sheep": "羊",
+      "pig": "猪",
+      "chicken": "鸡",
+      "zombie": "僵尸",
+      "skeleton": "骷髅",
+      "creeper": "苦力怕",
+      "specific": "另有指定"
+    }
+  },
+  "gear": {
+    "instructions": "对方点名要用什么？",
+    "criteria": {
+      "auto": "自己选",
+      "blade": "拔刀剑",
+      "sword": "普通剑",
+      "axe": "斧头",
+      "bow": "弓",
+      "crossbow": "弩",
+      "trident": "三叉戟",
+      "gun": "枪",
+      "iron_sword": "铁剑",
+      "diamond_sword": "钻石剑",
+      "bread": "面包",
+      "rare": "明确同意用贵重物品",
+      "specific": "指定了别的东西"
+    }
+  }
+}

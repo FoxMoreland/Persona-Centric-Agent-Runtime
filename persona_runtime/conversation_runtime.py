@@ -25,9 +25,12 @@ class ConversationHost(Loopback):
         self.identity_lock = None
         self.closed = False
         self.pairing = None
+        self.outreach = None
         if work.pair.get("live", {}).get("community") and not world:
             from .companion_world import Pairing
             self.pairing = self.desktop.pairing = Pairing(self)
+            from .maid_contact import Outreach
+            self.outreach = Outreach(self)
 
     async def start(self, port=0):
         home = self.work.store.paths.home
@@ -76,6 +79,8 @@ class ConversationHost(Loopback):
         if self.closed:
             return
         self.closed = True
+        if self.outreach:
+            await self.outreach.close()
         self.quit_event.set()
         try:
             if self.tray:

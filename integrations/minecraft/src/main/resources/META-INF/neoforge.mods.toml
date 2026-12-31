@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="AGPL-3.0-only"
 [[mods]]
 modId="winefox_local"
-version="2.1.0"
+version="2.2.0"
 displayName="PCAR · Touhou Little Maid"
 description='''Pair your companion with a tamed maid in a local Minecraft world.'''
 [[mixins]]

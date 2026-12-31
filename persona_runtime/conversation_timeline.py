@@ -24,6 +24,8 @@ LEFT JOIN owner_dialogue_members d ON d.reply_group=g.id AND d.archive_seq=g.las
 LEFT JOIN local_inputs target ON target.event_id=d.event_id
 WHERE c.conversation_id=? AND m.persona_id=? AND (m.role='user' OR
     (c.channel='deepseek' AND m.channel='deepseek' AND c.kind='offline' AND m.publication_id IS NULL) OR
+    (m.id GLOB 'maid.*' AND m.platform_id=m.id AND m.publication_id=m.id AND m.turn_id IS NULL
+     AND EXISTS (SELECT 1 FROM chatlog.messages raw WHERE raw.event_id=m.id AND raw.phase='world_contact')) OR
     (t.cancelled_at IS NULL AND p.id IS NOT NULL AND NOT EXISTS(
       SELECT 1 FROM owner_dialogue_groups a JOIN owner_dialogue_members x ON x.reply_group=a.id
       WHERE a.turn_id=m.turn_id AND NOT EXISTS(SELECT 1 FROM temp.chat_history_events h
@@ -55,6 +57,11 @@ def project(db, row, cid, private):
                             (row["event_id"],)).fetchone()
         if source:
             item.update(window=source[0],line=source[1])
+    elif row["event_id"].startswith("maid.") and row["role"]=="persona":
+        state = "presented" if row["result"]=="presented" and original(db,cid,row["event_id"]) else "available"
+        item.update(kind="contact", state=state, confirmed_at=row["settled_at"])
+        if state=="available":
+            item["contact_id"]=row["event_id"]
     elif row["role"] == "user":
         item.update(
             state="archived" if row["kind"] == "offline" else "accepted", reply_channel=row["destination"]

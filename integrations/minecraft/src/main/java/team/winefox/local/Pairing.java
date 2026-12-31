@@ -53,7 +53,7 @@ final class Pairing {
             data.addProperty("dimension",player.serverLevel().dimension().location().toString());
             data.addProperty("time",server.overworld().getGameTime());
             data.addProperty("label",entity.getDisplayName().getString());
-            data.addProperty("model",entity.isYsmModel() ? entity.getYsmModelId() : entity.getModelId());
+            data.addProperty("model",MaidField.usesYsm(entity) ? entity.getYsmModelId() : entity.getModelId());
             PrivateChannel.IO.execute(() -> {
                 try {
                     if (session!=mod.session) return;

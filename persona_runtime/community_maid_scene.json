@@ -1,0 +1,328 @@
+{
+  "modes": {
+    "rest": "歇一会儿",
+    "equip": "换装备",
+    "attack": "近身作战",
+    "ranged_attack": "用弓护卫",
+    "crossbow_attack": "用弩护卫",
+    "danmaku_attack": "打弹幕",
+    "trident_attack": "用三叉戟护卫",
+    "farm": "照料农田",
+    "sugar_cane": "照料甘蔗",
+    "melon": "收瓜",
+    "cocoa": "照料可可",
+    "honey": "采蜜",
+    "grass": "清理花草",
+    "snow": "扫雪",
+    "feed": "给对方喂吃的",
+    "shears": "剪毛",
+    "milk": "挤奶",
+    "torch": "插火把",
+    "feed_animal": "照料动物",
+    "fishing": "钓鱼",
+    "extinguishing": "灭火",
+    "board_games": "下棋",
+    "gun_attack": "持枪护卫",
+    "cow": "打牛",
+    "sheep": "打羊",
+    "either": "打牛羊"
+  },
+  "facts": {
+    "current": "你在{work}。",
+    "past": "上次停下来的时候，你在{work}。",
+    "saved_work": "之前在{work}，中途停了。",
+    "held": "手里拿着{item}。",
+    "items": "身上有{items}。",
+    "sight": "附近有{targets}。",
+    "target": "对方正指着{target}。",
+    "blade": "这把刀的剑技是{art}。",
+    "required": "说好用{item}。",
+    "detail": "要的是{result}。",
+    "art": "对方想看{art}。",
+    "choice": "可以改用{item}，得先问问对方。",
+    "contact": "跟对方说一声吧。",
+    "task_unit": "{item} × {count}",
+    "count": "要{verb} {goal} {unit}，已经{verb}了 {done} {unit}。",
+    "aim": "要{verb} {goal} {unit}。",
+    "done": "已经{verb}了 {done} {unit}。",
+    "extra": "这一回{verb}了 {done} {unit}。",
+    "missing": "手边缺{item}。",
+    "suspended": "先前在{work}，还剩 {left} {unit}。",
+    "gear_state": "{item}的耐久还剩 {left}/{total}。",
+    "last": "刚才在{work}。",
+    "assigned": "这次要{work}。",
+    "no_gear": "没带{item}。",
+    "free": "这会儿歇着呢。",
+    "was": "上回说好要{work}。",
+    "result": "刚拿到{result}。",
+    "which": "说的是{target}。"
+  },
+  "measure": {
+    "attack": [
+      "击败",
+      "个"
+    ],
+    "ranged_attack": [
+      "击败",
+      "个"
+    ],
+    "crossbow_attack": [
+      "击败",
+      "个"
+    ],
+    "danmaku_attack": [
+      "击败",
+      "个"
+    ],
+    "trident_attack": [
+      "击败",
+      "个"
+    ],
+    "gun_attack": [
+      "击败",
+      "个"
+    ],
+    "farm": [
+      "收",
+      "株"
+    ],
+    "sugar_cane": [
+      "收",
+      "根"
+    ],
+    "melon": [
+      "收",
+      "个"
+    ],
+    "cocoa": [
+      "收",
+      "个"
+    ],
+    "honey": [
+      "装",
+      "瓶"
+    ],
+    "grass": [
+      "清掉",
+      "株"
+    ],
+    "snow": [
+      "扫",
+      "处"
+    ],
+    "feed": [
+      "喂",
+      "次"
+    ],
+    "shears": [
+      "剪",
+      "只"
+    ],
+    "milk": [
+      "挤",
+      "桶"
+    ],
+    "torch": [
+      "放",
+      "根"
+    ],
+    "feed_animal": [
+      "喂",
+      "只"
+    ],
+    "fishing": [
+      "钓",
+      "条"
+    ],
+    "extinguishing": [
+      "灭",
+      "次火"
+    ],
+    "board_games": [
+      "下",
+      "局"
+    ],
+    "cow": [
+      "打",
+      "头"
+    ],
+    "sheep": [
+      "打",
+      "只"
+    ],
+    "either": [
+      "打",
+      "只"
+    ],
+    "bottle": [
+      "装",
+      "瓶"
+    ],
+    "comb": [
+      "取",
+      "块"
+    ],
+    "sow": [
+      "种",
+      "株"
+    ],
+    "wool": [
+      "收",
+      "块"
+    ],
+    "baby": [
+      "等到",
+      "只"
+    ],
+    "pickup": [
+      "拿到",
+      "件"
+    ],
+    "hit": [
+      "打中",
+      "次"
+    ],
+    "sa": [
+      "使",
+      "次"
+    ],
+    "arts": [
+      "使",
+      "次"
+    ],
+    "fallback": [
+      "做",
+      "次"
+    ],
+    "blade": [
+      "用",
+      "次"
+    ]
+  },
+  "state": {
+    "starting": "刚要动手。",
+    "working": "还在忙。",
+    "waiting": "还得等等。",
+    "no_path": "那边走不过去。",
+    "missing": "要用的东西没带齐。",
+    "full": "背包满了。",
+    "schedule": "到了休息的时间。",
+    "seat": "还在找座位。",
+    "water": "附近没找到能下竿的水面。",
+    "light": "这儿够亮了。",
+    "unavailable": "这里做不了这件事。",
+    "disabled": "这个世界里用不了它。",
+    "battle": "你先去应付眼前的危险了。",
+    "safe": "危险过去了。",
+    "interrupted": "手里的事先搁下了。",
+    "manual": "对方刚给你换了个活儿。",
+    "paused": "先停下来了。",
+    "finished": "做完了。",
+    "cancelled": "对方说剩下的不用做了。",
+    "lost": "刚才盯着的那个不见了。",
+    "not_mine": "刚才那只被别人打掉了。",
+    "unknown": "还没看清结果。",
+    "approval": "换个办法得先问问对方。",
+    "restricted": "这么做还会动到别的东西。",
+    "cold": "这招还得等一会儿。",
+    "absent": "指定的那件装备没在身上。",
+    "tool": "手里没合适的工具。",
+    "ammo": "手边没有合适的弹药。",
+    "bottle": "手边没有空瓶。",
+    "bucket": "手边没空桶。",
+    "torch": "身上没有火把了。",
+    "rod": "缺一根钓竿。",
+    "shears": "手头缺把剪刀。",
+    "food": "身上没合适的吃的。",
+    "extinguisher": "手边没灭火器。",
+    "blade": "手头没有能用的拔刀剑。",
+    "gear": "装备换好了。",
+    "fishing": "已经抛竿了。",
+    "playing": "棋局已经开始了。",
+    "locked": "这把刀使不出那一招。",
+    "no_target": "附近没找到合适的目标。",
+    "sitting": "正坐着呢。",
+    "sleeping": "正在睡觉。",
+    "unavailable_target": "没找到对方指的那个。",
+    "breakage": "这件工具坏了。",
+    "in_menu": "对方正在翻你的背包。",
+    "too_far": "离得远了，够不着。",
+    "no_permission": "现在还不能动手。",
+    "idle": "这会儿闲着。",
+    "fallback": "手边只有别的工具。",
+    "combat": "正在交手。",
+    "seated": "已经坐到棋盘边了。",
+    "line": "还在等鱼上钩。",
+    "no_board": "没找到空棋盘。",
+    "no_hive": "还没找到能采蜜的蜂巢。",
+    "no_crop": "还没见到成熟的。",
+    "no_animal": "附近没找到合适的动物。",
+    "no_fire": "眼前没谁着火。",
+    "no_block": "附近没找到能下手的地方。"
+  },
+  "world": {
+    "closed": "游戏关了。",
+    "paused": "游戏暂停了。",
+    "absent": "还没进游戏。",
+    "loading": "正在进游戏。",
+    "unloaded": "你那边的区块还在加载。",
+    "unavailable": "暂时看不见游戏里发生的事。",
+    "stalled": "游戏里的时间停住了。",
+    "disconnected": "刚才和游戏断开了。",
+    "rollback": "存档退回了早些时候。",
+    "mismatch": "打开的是另一个世界。"
+  },
+  "place": {
+    "desktop": "你们在工作台聊天。",
+    "minecraft": "你们在游戏里说话。",
+    "codex": "对方托人捎了句话。",
+    "time": [
+      "清早",
+      "白天",
+      "傍晚",
+      "夜里",
+      "黎明"
+    ],
+    "home": "你留在这儿看家。",
+    "sit": "你正坐着。",
+    "night": "你夜里干活。",
+    "day": "你白天干活。",
+    "off": "这会儿游戏里的事得先放一放。",
+    "around": "{time}，你们相隔大约 {distance} 格。",
+    "sheep": "羊",
+    "cow": "牛",
+    "none": "手里空着。",
+    "from": "上次见面时，"
+  },
+  "nouns": {
+    "bottle": "蜂蜜瓶",
+    "comb": "蜜脾",
+    "pumpkin": "南瓜",
+    "melon": "西瓜",
+    "sow": "播种",
+    "crop": "收庄稼",
+    "grass": "只拔草，花留着",
+    "flower": "花",
+    "wool": "羊毛",
+    "baby": "幼崽",
+    "fed": "喂过的动物",
+    "fish": "鱼",
+    "pickup": "收到背包里",
+    "seat": "入座",
+    "round": "下完一局",
+    "gomoku": "五子棋",
+    "chess": "国际象棋",
+    "xiangqi": "象棋",
+    "hit": "打中",
+    "kill": "击败目标",
+    "sa": "这把刀的剑技",
+    "arts": "特定的剑技",
+    "milk": "牛奶",
+    "sheep": "剪过的羊",
+    "light": "插好的火把",
+    "wheat": "小麦",
+    "carrot": "胡萝卜",
+    "potato": "马铃薯",
+    "beetroot": "甜菜"
+  }
+}

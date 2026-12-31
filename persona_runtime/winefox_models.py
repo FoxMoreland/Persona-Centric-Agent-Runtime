@@ -34,6 +34,9 @@ class Texts:
     character: str
     digest: str
     scene: dict
+    maid: dict | None = None
+    previous: str | None = None
+    first_220: str | None = None
 
     @classmethod
     def read(cls, folder, pins):
@@ -55,6 +58,10 @@ class Texts:
 
     def surroundings(self, entry, view):
         """Only the current speaker and the physical facts go beside their dialogue."""
+        if self.maid and ("maid" in view or (view.get("task") or {}).get("mode")):
+            from .maid_catalog import describe
+
+            return describe(self.maid["scene"], entry, view)
         if not self.scene:
             return ""
         words = self.scene
@@ -270,7 +277,7 @@ class Transport:
             elif is_tool:
                 from .community_action_tool import choices
 
-                result = choices(obj, self.texts.rules)
+                result = choices(obj, self.texts.rules, payload)
             else:
                 result = obj["choices"][0]["message"]["content"]
             record.update(usage=usage, model_echoed=obj.get("model") == model, state="received")
@@ -288,6 +295,10 @@ class Transport:
 
     async def decide(self, tid, frame):
         questions = {k: dict(type="choice", **v) for k, v in self.texts.rules.items() if k != "writer"}
+        if self.community and self.texts.maid and "maid" in frame.get("scene", {}):
+            from .maid_catalog import options
+
+            questions = options(self.texts.maid, frame)
         if self.community and self.jev is None:
             from .community_action_tool import wire
 
@@ -323,7 +334,8 @@ class Transport:
         try:
             location = ""
             if "scene" in frame or not self.community:
-                location = self.texts.surroundings(frame["current"][-1].get("entry"), frame.get("scene", {}))
+                entry = frame["current"][-1].get("entry") if frame["current"] else frame.get("contact_entry")
+                location = self.texts.surroundings(entry, frame.get("scene", {}))
         except (KeyError, IndexError, TypeError, ValueError, AttributeError):
             location = ""
         if location:

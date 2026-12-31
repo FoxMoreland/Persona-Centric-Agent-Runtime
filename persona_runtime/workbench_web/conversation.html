@@ -193,12 +193,14 @@ function render(rows){
     }
     segment=m.segment_id;
     const mine=m.role==="user",row=make("article","row"+(mine?" mine":""));row.dataset.id=m.id;
+    if(m.contact_id)row.dataset.contact=m.contact_id;
     if(m.channel==="desktop"&&m.state==="pending")row.dataset.pending="desktop";
     const meta=make("div","meta");
     meta.append(make("b","",mine?"我":info.name),make("span","",labels[m.channel]||m.channel),make("span","",m.timestamp.slice(11,16)));
     if(m.kind==="imported" && m.window)meta.append(make("span","",m.window.slice(0,48)));
     if(m.transcribed)meta.append(make("span","","网页补录"));
     if(m.kind==="offline")meta.append(make("span","","离线补入"));
+    if(m.kind==="contact")meta.append(make("span","","主动联系"));
     if(m.kind==="correction")meta.append(make("span","","已更正"));
     if(m.text!=null){
       meta.append(btn("引用",()=>selectQuote(m)));
@@ -298,7 +300,7 @@ function update(s){
   const motion={unavailable:"这次动作判断未完成",unknown:"动作结果待核对",expired:"这次动作已过期",refused:"游戏未执行此动作",blocked:"游戏当前无法执行此动作"}[w.motion];
   txt("game",motion||g);
   if(desktopOnly){$("worldInfo").parentElement.hidden=!s.paired;hide("job",!s.paired)}
-  const task=t?(t.animal==="cow"?"牛":t.animal==="either"?"牛羊":"羊")+"　"+t.done+" / "+t.goal+"　"+(jobs[t.status]||t.status):"当前没有委托";
+  const task=t?.label||(t?(t.animal==="cow"?"牛":t.animal==="either"?"牛羊":"羊")+"　"+t.done+" / "+t.goal+"　"+(jobs[t.status]||t.status):"当前没有委托");
   txt("job",task);txt("worldInfo",(motion||g)+"　"+task);
   txt("model",s.name+" · "+s.model);txt("control",desktopOnly?"游戏控制设置":w.active?"暂停游戏操作":"允许游戏操作");
   hide("gameTools",!w.current||!live);hide("steps",!w.current||!w.active||!live);hide("tasks",!t?.active||!live);
@@ -384,6 +386,17 @@ async function showNews(first){
   draw();dialog.showModal()
 }
 $("bulletin").onclick=()=>showNews(false).catch(problem);
+async function noteVisibleContacts(){
+  if(document.hidden||!document.hasFocus()||document.querySelector("dialog[open]"))return;
+  const range=scrollPane.getBoundingClientRect();
+  for(const row of $("rows").querySelectorAll("[data-contact]")){
+    const body=row.querySelector(".bubble")?.getBoundingClientRect();
+    if(body&&body.bottom>range.top&&body.top<range.bottom){
+      await api("notice_seen",{event_id:row.dataset.contact});
+      delete row.dataset.contact;
+    }
+  }
+}
 async function poll(){
   if(loading||!token||document.hidden)return;loading=true;
   try{
@@ -411,7 +424,8 @@ async function poll(){
     if(!newsChecked&&!$("bulletin").hidden&&!document.querySelector("dialog[open]")){
       newsChecked=true;showNews(true).catch(()=>note("暂时无法读取公告，可稍后从公告入口重试。"))
     }
-    if(s.state==="online"&&(s.response==="running"||s.response==="queued"))await present()
+    if(s.state==="online"&&(s.response==="running"||s.response==="queued"))await present();
+    await noteVisibleContacts()
   }catch(e){offline=true;problem(e)}finally{loading=false}
 }
 if(!token){note("请从系统托盘打开工作台。")}else{poll();setInterval(poll,1100)}

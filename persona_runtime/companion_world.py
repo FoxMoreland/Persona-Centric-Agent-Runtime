@@ -143,6 +143,7 @@ class Pairing:
             view = summary.get("observed") or {}
             out.update(
                 allowed=w.allow_control,
+                work_version=summary["work_version"],
                 model=view.get("ysm_model") or view.get("model"),
                 sitting=view.get("sitting"),
                 current=summary["current"],
@@ -234,6 +235,7 @@ class Pairing:
             path,
             {
                 "kind": "pcar-local-v1",
+                "maid_orders": 1,
                 "live": True,
                 "controller": w.controller,
                 "binding": w.binding,
@@ -271,12 +273,12 @@ class Pairing:
             lock.close()
             raise
 
-    def _disconnect(self):
+    def _disconnect(self, why="detached"):
         s = self.server
         w = s.world
         try:
             if w:
-                w.stop("detached")
+                w.stop(why)
                 if s.minecraft:
                     s.minecraft.reconcile(closing=True)
                 if (
@@ -422,7 +424,7 @@ class Pairing:
     def close(self):
         self._cleanup_offer()
         if self.link_file:
-            self._disconnect()
+            self._disconnect("service_stop")
 
 
 def path_matches(old, root):

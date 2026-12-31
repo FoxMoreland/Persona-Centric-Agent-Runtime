@@ -26,8 +26,13 @@ final class PrivateScreen extends Screen {
     private static final int PRIMARY=0xffe4f5e9, MUTED=0xffadc6bd, GREEN=0xff99e2bf, HONEY=0xffffd390;
     private static final DateTimeFormatter TIME=DateTimeFormatter.ofPattern("MM-dd HH:mm")
             .withZone(ZoneId.systemDefault());
-    private record Item(String label,String body,boolean mine){}
-    private record Line(FormattedCharSequence text,int color,int gap,int part){}
+    private record Item(String label,String body,boolean mine,String contact){
+        Item(String label,String body,boolean mine){this(label,body,mine,"");}
+    }
+    private record Line(FormattedCharSequence text,int color,int gap,int part,String contact){
+        Line(FormattedCharSequence text,int color,int gap,int part){this(text,color,gap,part,"");}
+    }
+    private String visibleContact="";
     private final EntityMaid maid;
     private final String screen=UUID.randomUUID().toString();
     private final String epoch=PrivateChannel.epoch();
@@ -332,6 +337,12 @@ final class PrivateScreen extends Screen {
     }
 
     void afterFrame(){
+        if(!visibleContact.isEmpty()&&live()&&chat()&&!busy&&claim==null&&tracking.isEmpty()){
+            JsonObject confirm=new JsonObject();confirm.addProperty("event_id",visibleContact);
+            visibleContact="";
+            call("notice_seen",confirm,r->{refresh=0;dirty=true;});
+            return;
+        }
         if(!firstPaint||showing==null||claim==null||paintQueued||!live()||!chat()||busy)return;
         firstPaint=false;
         renderedFrames++;
@@ -438,7 +449,7 @@ final class PrivateScreen extends Screen {
                 String via=mine&&!str(m,"reply_channel").isEmpty()&&!source.equals(str(m,"reply_channel"))?"  → "+channel(str(m,"reply_channel")):"";
                 String label=(mine?PrivateChannel.player():PrivateChannel.name())+"   "+tag+via+"   "+time(m);
                 String body=m.has("text")?str(m,"text"):"["+stateLabel(str(m,"state"))+"]";
-                items.add(new Item(label,body,mine));
+                items.add(new Item(label,body,mine,str(m,"contact_id")));
             }
             if(active&&(note.equals("正在核对本机连接")||note.equals("暂时无法读取记录")))
                 note=all?"跨端历史 · 只读":cursor!=null?"私聊历史 · 只读":"私聊";
@@ -512,11 +523,12 @@ final class PrivateScreen extends Screen {
         List<FormattedCharSequence> body=font.split(Component.literal(item.body()),wide-35);
         if(body.isEmpty()&&current)lines.add(new Line(Component.empty().getVisualOrderText(),PRIMARY,8,0));
         for(int i=0;i<body.size();i++)
-            lines.add(new Line(body.get(i),PRIMARY,i==body.size()-1?8:2,current?i:-1));
+            lines.add(new Line(body.get(i),PRIMARY,i==body.size()-1?8:2,current?i:-1,item.contact()));
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         firstPaint=false;
+        visibleContact="";
         boolean usable=active&&live();
         int right=left+wide;
         g.fill(0,0,width,height,0x2608100d);
@@ -553,6 +565,7 @@ final class PrivateScreen extends Screen {
                     (!clippedHeader||scroll>0||line.part()>=0||line.gap()!=8||y>start+font.lineHeight)){
                 g.drawString(font,line.text(),left+14,y,line.color(),false);
                 if(line.part()>=0)firstPaint=true;
+                if(!line.contact().isEmpty())visibleContact=line.contact();
             }
             y+=font.lineHeight+line.gap();
         }
@@ -577,6 +590,7 @@ final class PrivateScreen extends Screen {
             default->status;
         };
         String progress=usable?HuntDriver.progress():"";
+        progress=font.plainSubstrByWidth(progress,Math.max(1,wide-64));
         int taskWidth=progress.isEmpty()?0:font.width(progress)+12;
         g.drawString(font,font.plainSubstrByWidth(status,Math.max(1,wide-25-taskWidth)),left+11,bottom-66,MUTED,false);
         if(!progress.isEmpty())g.drawString(font,progress,right-10-font.width(progress),bottom-66,HONEY,false);

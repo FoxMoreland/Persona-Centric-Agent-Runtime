@@ -338,6 +338,8 @@ class Loopback:
                 self.intake.expire()
             if self.minecraft:
                 self.minecraft.reconcile()
+            if getattr(self, "outreach", None):
+                self.outreach.tick()
             if not self.unified or not self.desktop.paused:
                 self.work.ingress.tick()
             await asyncio.sleep(0.09)

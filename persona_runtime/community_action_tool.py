@@ -9,7 +9,9 @@ TOOL = "record_action"
 
 def wire(model, state, questions):
     official = model["base_url"].rstrip("/") in (DS_URL, DS_URL + "/v1", DS_URL + "/beta")
-    require(set(questions) == {"action", "count"}, "invalid_action_questions")
+    require(set(questions) in ({"action", "count"}, {"action", "count", "span", "gear", "target", "result"},
+                               {"action", "span", "gear", "target", "result"}),
+            "invalid_action_questions")
     schema = {
         "type": "object",
         "properties": {k: {"type": "string", "enum": list(v["criteria"])} for k, v in questions.items()},
@@ -32,7 +34,7 @@ def wire(model, state, questions):
     return packet
 
 
-def choices(result, rules):
+def choices(result, rules, payload=None):
     """Accept one typed operation. Neither prose nor history is executable."""
     code = "invalid_action_response"
     rows = result.get("choices")
@@ -46,6 +48,11 @@ def choices(result, rules):
     args = fn.get("arguments")
     require(type(args) is str and len(args) <= 1024, code)
     data = parse_object(args)
-    require(type(data) is dict and set(data) == {"action", "count"}, code)
-    require(all(type(v) is str and v in rules[k]["criteria"] for k, v in data.items()), code)
+    if payload is not None:
+        fields = payload["tools"][0]["function"]["parameters"]["properties"]
+        choices = {k: spec["enum"] for k, spec in fields.items()}
+    else:
+        choices = {k: rules[k]["criteria"] for k in ("action", "count")}
+    require(type(data) is dict and data.keys() == choices.keys(), code)
+    require(all(type(v) is str and v in choices[k] for k, v in data.items()), code)
     return data

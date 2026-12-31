@@ -145,7 +145,7 @@ def select(db, cid, current, recent, hits):
 def add_history(db, cid, frame, ids, previous):
     """Use imported originals as prior dialogue, preserving every current live input."""
     if not db.execute("""SELECT 1 FROM chatlog.conversation_events
-                        WHERE conversation_id=? AND channel='deepseek' LIMIT 1""", (cid,)).fetchone():
+                        WHERE conversation_id=? AND (channel='deepseek' OR event_id GLOB 'maid.*') LIMIT 1""", (cid,)).fetchone():
         return previous
     end = db.execute("SELECT min(seq) FROM chatlog.conversation_events WHERE event_id IN (SELECT value FROM json_each(?))",
                      (encoded(ids),)).fetchone()[0]
@@ -155,14 +155,14 @@ def add_history(db, cid, frame, ids, previous):
         return previous
     rows = db.execute("""SELECT c.event_id,c.channel FROM chatlog.companion_order o
         JOIN chatlog.conversation_events c ON c.seq=o.seq
-        WHERE o.conversation_id=? AND o.seq<? AND (c.channel='deepseek'
+        WHERE o.conversation_id=? AND o.seq<? AND (c.channel='deepseek' OR c.event_id GLOB 'maid.*'
         OR c.event_id IN (SELECT value FROM json_each(?)))
         ORDER BY o.effective DESC,o.tie DESC,o.seq DESC LIMIT 200""",(cid,end,encoded(previous)))
     merged = []
     for eid, channel in rows:
         if eid in live:
             merged.append((eid,live[eid]))
-        elif count and channel=="deepseek":
+        elif count and (channel=="deepseek" or eid.startswith("maid.")):
             row = original(db,cid,eid)
             if row and len(row["text"])<=space:
                 merged.append((eid,message(row)))

@@ -291,6 +291,7 @@ class MinecraftChannel:
                 "timestamp",
                 "recorded_at",
                 "transcribed",
+                "contact_id",
                 "state",
                 "reply_channel",
                 "position",
@@ -344,6 +345,9 @@ class MinecraftChannel:
             require((scope == "owner") == (w.private_mode == "owner"), "minecraft_view_changed")
             return self.history(client, **data)
         require(w.private_mode == "private", "minecraft_read_only")
+        if method == "notice_seen" and set(data)=={"event_id"}:
+            from .maid_contact import seen
+            return seen(self.work,data["event_id"],client)
         if method == "pending" and not data:
             return self.next_request(client)
         if method == "submit":

@@ -53,10 +53,15 @@ def store_private(file, data):
 def own_texts(name, character):
     rules = read(SOURCE / "persona_runtime/community_actions.json")
     scene = read(SOURCE / "persona_runtime/community_scene.json")
-    return Texts(
-        "community", {"writer": name, **rules}, character,
-        fingerprint([name, character, rules, scene]), scene
-    )
+    maid = {k: read(SOURCE / f"persona_runtime/community_maid_{k}.json") for k in ("actions", "scene")}
+    old = fingerprint([name, character, rules, scene])
+    first = fingerprint([old, maid])
+    supplement = read(SOURCE / "persona_runtime/community_maid_supplement.json")
+    maid["supplement"] = supplement
+    from .maid_catalog import bind_wording
+    bind_wording(maid)
+    return Texts("community", {"writer": name, **rules}, character,
+                 fingerprint([old, maid]), scene, maid, old, first)
 
 
 def initialize(

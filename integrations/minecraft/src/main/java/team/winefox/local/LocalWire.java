@@ -19,7 +19,7 @@ import java.util.UUID;
 /** This class runs only on the add-on I/O worker. */
 final class LocalWire {
     static final Gson GSON = new Gson();
-    final boolean live, community;
+    final boolean live, community, orders;
     final String name, player;
     final UUID maid;
     final UUID owner;
@@ -30,6 +30,7 @@ final class LocalWire {
 
     private LocalWire(JsonObject value) throws IOException {
         community="pcar-local-v1".equals(value.get("kind").getAsString());
+        orders=community&&value.has("maid_orders")&&value.get("maid_orders").getAsInt()==1;
         if (!community && !"winefox-local-v2".equals(value.get("kind").getAsString())) throw new IOException();
         name = value.has("name") ? value.get("name").getAsString() : "同伴";
         player = value.has("player") ? value.get("player").getAsString() : "我";

@@ -55,20 +55,26 @@ def prepare(store, config, auth, held=False):
         authority(db, config, cfg, pair)
         current = profile.head(db, pid, "core")["data"]
         require([current["name"], current["introduction"]] == saved, "profile_mismatch")
-        if auth.get("community_revision") == companion_schema.VERSION:
+        previous = auth.get("community_revision") == companion_schema.VERSION
+        if previous:
             companion_schema.validate(db)
-            require(auth["edition"] == texts.digest, "community_edition_changed")
-            return auth, texts
-        require("community_revision" not in auth and auth.get("unified"), "community_schema_incompatible")
+            if auth["edition"] == texts.digest:
+                return auth, texts
+            require(auth["edition"] in (texts.previous, texts.first_220), "community_edition_changed")
+        else:
+            require("community_revision" not in auth and auth.get("unified"), "community_schema_incompatible")
 
-    # The 2.0 host did not version community additions. Snapshot first, before changing any file.
+    # Snapshot both original 2.0 imports and upgrades from a recognised 2.1 edition.
     recovery = backup(store.paths, _held=held)
     try:
         with store.connection(write=True) as db:
             require(owner_dialogue._record(db, pid) == pair, "settings_changed")
             authority(db, config, cfg, pair)
             _snapshot(home, pair["revision"])
-            companion_schema.install(db, recovery)
+            if not previous:
+                companion_schema.install(db, recovery)
+            else:
+                db.execute("UPDATE companion_edition SET recovery=? WHERE slot=1", (recovery,))
             auth = _persist(db, config, pid, pair, auth, texts)
     except Exception:
         recover_settings(store)

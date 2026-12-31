@@ -100,7 +100,8 @@ public final class HuntDriver {
             }
         }
         incoming=next;
-        label=response.has("progress")?display(response.getAsJsonObject("progress")):"";
+        label=response.has("work_progress")?response.getAsJsonObject("work_progress").get("label").getAsString():
+            response.has("progress")?display(response.getAsJsonObject("progress")):"";
         if(response.has("counted"))receipts.add(response.get("counted").getAsString());
         if(response.has("retired"))receipts.add(response.get("retired").getAsString());
     }
@@ -293,10 +294,12 @@ public final class HuntDriver {
         if(tick<nextHit||!eligible(victim,player,o.animal()) || !allowed(o,w,s,generation))return;
         nextHit=tick+18;
         strikes++;
-        m.swing(InteractionHand.MAIN_HAND);
         striking=victim;
         fatal=false;
-        try{m.doHurtTarget(victim);}
+        try{
+            m.swing(InteractionHand.MAIN_HAND);
+            if(victim.isAlive())m.doHurtTarget(victim);
+        }
         finally{striking=null;}
         if(fatal&&victim.isDeadOrDying()){
             nearby=null;
