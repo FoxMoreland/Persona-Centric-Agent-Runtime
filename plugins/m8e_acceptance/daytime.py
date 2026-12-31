@@ -14,7 +14,7 @@ import time
 import psutil
 
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.instance import current_process_identity, process_identity_alive
 from persona_runtime.lifecycle import ServiceController, read_console
 from persona_runtime.paths import RuntimePaths, DEFAULT_HOME

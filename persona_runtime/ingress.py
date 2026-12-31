@@ -74,7 +74,7 @@ class IngressService:
         self.next_settlement_check = 0
 
     def recover(self):
-        from .desktop_recovery import model_binding
+        from persona_runtime.channels.desktop.desktop_recovery import model_binding
         cfg = self.config.load()
         now, mono = self.epoch(), self.monotonic()
         clocks = {}
@@ -419,7 +419,7 @@ class IngressService:
             provider.check_channel(channel)
         require_text(text,'text');require_text(rid,'request_id')
         if 'desktop_presentation' in value:
-            from .tk_notice import CONTRACT
+            from persona_runtime.channels.desktop.tk_notice import CONTRACT
             if channel!='desktop' or value['desktop_presentation']!=CONTRACT:raise RuntimeErrorBase('invalid_desktop_presentation')
         if channel=='desktop' and 'public_task' in value and 'lookup_span' not in value:
             from persona_runtime.retrieval.private_lookup import composer_span
@@ -460,13 +460,13 @@ class IngressService:
         fp=digest(payload);now=self.epoch();mono=self.monotonic();clock_updates={}
         with self.store.connection(write=True) as conn:
             if local_route is not None:
-                from .local_relay import require
+                from persona_runtime.channels.local.local_relay import require
                 require(channel=='desktop' and desktop_ticket and value.get('persona_id')==local_route.persona
                         and value.get('session_id')==local_route.session)
                 local_route.check(conn,self.config,provider)
             old=conn.execute('SELECT * FROM ingress_receipts WHERE source_key=? OR (channel=? AND request_id=?)',(source,channel,rid)).fetchone()
             if old:
-                from .local_relay import installed
+                from persona_runtime.channels.local.local_relay import installed
                 if installed(conn):
                     entry_row=conn.execute('SELECT entry,recipient FROM local_inputs WHERE event_id=?',(old['event_id'],)).fetchone()
                     expected=(local_route.entry,local_route.recipient) if local_route else ('desktop','desktop')
@@ -474,7 +474,7 @@ class IngressService:
                     if hasattr(local_route,'duplicate'):local_route.duplicate(conn,old['event_id'])
                 if old['source_key']!=source or old['fingerprint']!=fp or (value.get('persona_id') and old['persona_id']!=value['persona_id']) or (value.get('session_id') and old['session_id']!=value['session_id']):raise RuntimeErrorBase('submission_conflict')
                 return self._receipt(conn,old)
-            from .local_repair import require_open
+            from persona_runtime.channels.local.local_repair import require_open
             require_open(self.store.paths,cfg['instance_id'])
             # A v1 intent cannot be silently replayed through v2 after upgrade.
             if conn.execute('SELECT 1 FROM turns WHERE source_key=?',(channel+':'+rid,)).fetchone():raise RuntimeErrorBase('legacy_submission_exists')
@@ -492,7 +492,7 @@ class IngressService:
             if 'expected_input_policy' in value and value['expected_input_policy']!=pol['id']:
                 raise RuntimeErrorBase('input_buffer_policy_changed')
             if desktop_ticket is not None:
-                from .desktop_recovery import verify_intent
+                from persona_runtime.channels.desktop.desktop_recovery import verify_intent
                 if channel != 'desktop':
                     raise RuntimeErrorBase("invalid_ingress_input")
                 marker = verify_intent(conn, self.store, self.config, value, desktop_ticket)
@@ -508,7 +508,7 @@ class IngressService:
                     raise RuntimeErrorBase('history_preparation_pending')
             policy={**buffer_policy(pol),'id':pol['id'],'mode':pol['mode'],'reply_mode':pol['reply_mode'],'revision':pol['revision'],'context':context_snapshot(pol,conn,self.store),'expression':json.loads(pol['data_json']).get('expression') or expression_snapshot(pol['reply_mode'],pol['id'],version=1)}
             if channel == "desktop":
-                from .desktop_recovery import model_binding
+                from persona_runtime.channels.desktop.desktop_recovery import model_binding
                 policy["desktop_binding"] = model_binding(cfg)
                 from .private_reply_entry import selected
                 route = None if roleplay else selected(conn,cfg['instance_id'],pid)
@@ -518,10 +518,10 @@ class IngressService:
                 from .main_reply import admit, MARKER
                 if not roleplay and (accepted_writer := admit(self.config,cfg,route)):
                     policy[MARKER] = accepted_writer
-                from .desktop_turn_retry import admission_scope
+                from persona_runtime.channels.desktop.desktop_turn_retry import admission_scope
                 policy["desktop_retry_contract"] = admission_scope(conn,self.config,pid,sid)
             elif channel == 'qq':
-                from .qq_native_reply import configured,fixed_window,full_local_ready,full_local_required,pro_test
+                from persona_runtime.channels.qq.qq_native_reply import configured,fixed_window,full_local_ready,full_local_required,pro_test
                 if not self.engine.requires_direct_route and getattr(provider,'check_channel',None):
                     provider.check_channel(channel,qq_scope=(pid,sid,{'bot':bot,'sender':peer}))
                 full_local=full_local_required(self.store.paths)
@@ -543,7 +543,7 @@ class IngressService:
                             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
                         policy.update(private_reply_instance=cfg['instance_id'],private_reply_route=RESEARCH)
                         policy['context']['qq_full_local']=True
-                        from .qq_native_reply import full_local_audience
+                        from persona_runtime.channels.qq.qq_native_reply import full_local_audience
                         if full_local_audience(self.store.paths,cfg,pid,sid)=='owner':
                             if getattr(provider,'audience',None)!='owner':
                                 raise RuntimeErrorBase('private_chat_owner_scope_required')
@@ -553,7 +553,7 @@ class IngressService:
                             if not session_privacy.writer_consent(conn,self.config,cfg,pid,sid,accepted_writer)['enabled']:
                                 raise RuntimeErrorBase('main_reply_session_authorization_required')
                             policy[MARKER]=accepted_writer
-                        from .qq_native_reply import public_lookup_enabled
+                        from persona_runtime.channels.qq.qq_native_reply import public_lookup_enabled
                         if public_lookup_enabled(self.store.paths,cfg,pid,sid):
                             if session_privacy.public_scope(conn,self.config,cfg['instance_id'],pid,sid,grant)['enabled']:
                                 policy['context']['qq_public_lookup']=True
@@ -579,7 +579,7 @@ class IngressService:
             replay_request(self.store.paths,conn,value,pid,sid)
             if 'desktop_presentation' in value:policy['desktop_presentation']=value['desktop_presentation']
             from .scene_policy import KEY as SCENE_KEY
-            from .tk_notice import CONTRACT as VISIBLE_DESKTOP
+            from persona_runtime.channels.desktop.tk_notice import CONTRACT as VISIBLE_DESKTOP
             if policy.get('desktop_presentation')!=VISIBLE_DESKTOP:
                 policy['context'].pop('import_style',None)
             if SCENE_KEY in policy['context'] and not policy.get('private_reply_instance') and policy.get('desktop_presentation')!=VISIBLE_DESKTOP:
@@ -678,7 +678,7 @@ class IngressService:
             conn.execute('UPDATE ingress_receipts SET ingress_ms=? WHERE id=?',((time.perf_counter()-started)*1000,receipt))
             result=self._receipt(conn,conn.execute('SELECT * FROM ingress_receipts WHERE id=?',(receipt,)).fetchone())
             if desktop_ticket is not None:
-                from .desktop_recovery import record_acceptance
+                from persona_runtime.channels.desktop.desktop_recovery import record_acceptance
                 record_acceptance(conn, self.store.paths, marker)
         self.clocks.update(clock_updates);self.schedule_committed()
         self.engine.presentation_wakeup.notify()
@@ -691,7 +691,7 @@ class IngressService:
             policy=json.loads(batch["policy_json"])
             if manual_buffer(policy):
                 if reason!='explicit_confirm':raise RuntimeErrorBase(MANUAL_WAIT)
-                from .desktop_recovery import model_binding
+                from persona_runtime.channels.desktop.desktop_recovery import model_binding
                 if policy.get('desktop_binding')!=model_binding(config):
                     raise RuntimeErrorBase('manual_buffer_scope_changed')
                 from .delivery import DeliveryService
@@ -700,7 +700,7 @@ class IngressService:
                 if not latest:raise RuntimeErrorBase('batch_not_collecting')
                 DeliveryService(self.store).new_input(conn,latest[0],batch['persona_id'],batch['session_id'],'desktop',{},exclude_batch=batch['id'])
             if batch["id"] in self.restored_clocks:
-                from .desktop_recovery import model_binding
+                from persona_runtime.channels.desktop.desktop_recovery import model_binding
                 if policy.get("desktop_binding") != model_binding(config):
                     conn.execute("""UPDATE input_batches SET state='interrupted_buffer',seal_reason='recovery_unverified',
                                     revision=revision+1 WHERE id=?""", (batch["id"],))
@@ -747,7 +747,7 @@ class IngressService:
                 if policy.get('desktop_retry_contract'):
                     conn.execute('INSERT INTO desktop_turn_checkpoints VALUES(?,?)',(tid,policy['desktop_retry_contract']))
             if b['channel']=='desktop' or policy.get('private_reply_instance'):
-                from .desktop_recovery import register
+                from persona_runtime.channels.desktop.desktop_recovery import register
                 register(conn,tid,self.config.load())
             conn.execute("UPDATE input_batches SET state='linked',revision=revision+1,updated_at=? WHERE id=?",(timestamp(),b['id']))
 
@@ -795,7 +795,7 @@ class IngressService:
             if action=='confirm':
                 if not session_id or batch['state']!='interrupted_buffer' or batch['sealed_at'] or not manual_buffer(json.loads(batch['policy_json'])):
                     raise RuntimeErrorBase('batch_not_waiting_confirmation')
-                from .local_repair import require_open
+                from persona_runtime.channels.local.local_repair import require_open
                 require_open(self.store.paths)
                 self.engine._session(conn,persona_id,'desktop',session_id)
             if action=='resume' and batch['state']!='interrupted_buffer':raise RuntimeErrorBase('batch_not_interrupted')
@@ -811,13 +811,13 @@ class IngressService:
 
     def tick(self):
         if self.engine.draining:return
-        from .local_repair import require_open,RepairInProgress
+        from persona_runtime.channels.local.local_repair import require_open,RepairInProgress
         try:require_open(self.store.paths)
         except RepairInProgress:return
         if self.monotonic() >= self.next_settlement_check:
             self.next_settlement_check = self.monotonic() + 5
             self.engine._recover_saved_replies(pending_only=True)
-        from .desktop_activation import locked
+        from persona_runtime.channels.desktop.desktop_activation import locked
         if locked():
             return
         with self.store.connection(write=True) as conn:

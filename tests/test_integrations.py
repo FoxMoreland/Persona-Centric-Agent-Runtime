@@ -10,7 +10,7 @@ import unittest
 
 from persona_runtime.config import ConfigStore
 from persona_runtime.deployment import REPO, child_environment
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.paths import RuntimePaths
 

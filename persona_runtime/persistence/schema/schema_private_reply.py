@@ -63,7 +63,7 @@ def migrate(db):
 
 
 def initialize_nodes(db):
-    from persona_runtime.desktop_turn_retry import initialize
+    from persona_runtime.channels.desktop.desktop_turn_retry import initialize
     initialize(db)
     execute_schema(db, """
     DROP TRIGGER IF EXISTS private_reply_attempt_retained;

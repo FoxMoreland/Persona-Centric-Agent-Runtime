@@ -38,7 +38,7 @@ def window(db,key,sid,target,*,before,after,cutoff=None,exclude=None):
     if any(type(n) is not int or not 0<=n<=50 for n in (before,after)):
         raise RuntimeErrorBase('reference_window_invalid')
     if key['channel']=='desktop' and target['kind']=='desktop_message':
-        from . import desktop_messages
+        from persona_runtime.channels.desktop import desktop_messages
         message=desktop_messages.resolve(db,key['persona_id'],target,whole=True)
         if not message or message['session_id']!=sid:
             raise RuntimeErrorBase('reference_unavailable')

@@ -13,7 +13,7 @@ from experiments.expression_persona_draft import protocol as p,study
 from experiments.expression_persona_draft.review import report
 from persona_runtime.learning.expression_transport import ExpressionCallFailure
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 
 VOICE={'core_traits':['坦率','温和'],'style':'说话随和，认真任务清楚利落。'}
 

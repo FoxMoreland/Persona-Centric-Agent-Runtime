@@ -14,7 +14,7 @@ sys.path.insert(0,str(ROOT))
 from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.dialogue_context import require
 from persona_runtime.config import atomic_json
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from scripts.dialogue_context import OUT,read,sha,verify_freeze
 
 VERSION='cr2-postrun-audit-v1'

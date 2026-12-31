@@ -108,7 +108,7 @@ def service(module):
 
 
 def desktop(paths, phase):
-    from persona_runtime import workbench_webview as gui
+    from persona_runtime.channels.desktop import workbench_webview as gui
     from persona_runtime.app_processes import AppProcesses
     from persona_runtime.lifecycle import ServiceController, port_open
     data=json.loads((paths.home/'replay.private.json').read_bytes())

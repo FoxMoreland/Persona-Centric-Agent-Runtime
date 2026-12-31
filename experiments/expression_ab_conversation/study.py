@@ -11,7 +11,7 @@ import time
 
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelError
 from persona_runtime.config import ConfigStore
-from persona_runtime.deepseek_native_response import NativeResponse
+from persona_runtime.providers.deepseek_native_response import NativeResponse
 from persona_runtime.learning.expression_persona_draft import PROFILE
 from persona_runtime.learning.expression_runtime import ExpressionRuntime
 from persona_runtime.learning.expression_transport import ExpressionHTTPClient

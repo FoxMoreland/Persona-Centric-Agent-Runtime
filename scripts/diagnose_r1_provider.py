@@ -22,7 +22,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import model_tls_context
 from persona_runtime.config import ConfigStore
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import endpoint,usage_fields
+from persona_runtime.providers.provider_compat import endpoint,usage_fields
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.security import unprotect
 from scripts.expression_selection_r1 import OUT,HOME,read,sha,timestamp

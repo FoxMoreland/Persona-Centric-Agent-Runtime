@@ -75,8 +75,8 @@ class Templates(unittest.TestCase):
             light.render_blocks(blocks,legacy_instruction=MINIMAL_INSTRUCTION,legacy_contract=chat_contract())
 
     def test_profile_desktop_and_existing_parser_capacity(self):
-        from persona_runtime.desktop_context import companion_candidate, companion_description, companion_activation_allowed
-        from persona_runtime.desktop_client import LocalClient
+        from persona_runtime.channels.desktop.desktop_context import companion_candidate, companion_description, companion_activation_allowed
+        from persona_runtime.channels.desktop.desktop_client import LocalClient
         profile=choose('minimal_experience')
         self.assertEqual(profile['version'],'companion-runtime-v6')
         self.assertEqual(profile['format_contract'],'schema3-companion-v3')

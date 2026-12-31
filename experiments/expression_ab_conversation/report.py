@@ -73,7 +73,7 @@ def report(root):
         if purpose in ('expression','expression_notice'):
             raw=path.with_name(purpose+'.response.raw.json')
             if raw.exists():
-                from persona_runtime.provider_compat import usage_fields
+                from persona_runtime.providers.provider_compat import usage_fields
                 usage=usage_fields(read(raw).get('usage'),deepseek=True)
         total=(usage or {}).get('total_tokens')
         if type(total) is int:known+=total

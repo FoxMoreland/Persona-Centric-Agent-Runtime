@@ -25,7 +25,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.characters.character import CharacterService,empty_character
 from persona_runtime.characters.character_policy import choose
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.dialogue_voice import freeze as freeze_voice
 from persona_runtime.dialogue_context import (SharedEvidence,route,ROUTING_RULES,SYSTEM,UNDERSTANDING_VERSION,require)
 from persona_runtime.dialogue_pipeline import (DialoguePipeline,VERSION,FROZEN,HOME,OUT,collect)

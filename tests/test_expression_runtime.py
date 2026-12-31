@@ -113,7 +113,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
     async def test_webview_new_input_closes_prior_and_only_reads_confirmed_prefix(self):
         from persona_runtime.ingress import IngressService
-        from persona_runtime.tk_notice import CONTRACT
+        from persona_runtime.channels.desktop.tk_notice import CONTRACT
         prior=await self.submit()
         self.acknowledge(prior,0)
         ingress=IngressService(self.chat)
@@ -148,7 +148,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
     async def test_webview_new_input_settles_prior_with_only_saved_draft(self):
         from persona_runtime.ingress import IngressService
-        from persona_runtime.tk_notice import CONTRACT
+        from persona_runtime.channels.desktop.tk_notice import CONTRACT
         async def interrupted(*args):raise RuntimeError("812")
         with patch.object(self.runtime,"execute",side_effect=interrupted):
             prior=await self.submit()
@@ -165,7 +165,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
     async def test_reopen_can_present_saved_webview_reply_without_new_model_call(self):
         from persona_runtime.ingress import IngressService
-        from persona_runtime.tk_notice import CONTRACT
+        from persona_runtime.channels.desktop.tk_notice import CONTRACT
         ingress=IngressService(self.chat)
         async def interrupted(*args):raise RuntimeError("814")
         with patch.object(self.runtime,"execute",side_effect=interrupted):

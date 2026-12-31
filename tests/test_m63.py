@@ -21,7 +21,7 @@ from persona_runtime.persistence.schema.v08_ingress import SCHEMA8
 from persona_runtime.persistence.schema.v09_reply_batches import SCHEMA9
 from persona_runtime.persistence.schema.v10_delivery import SCHEMA10
 from persona_runtime.server import create_app
-from persona_runtime.qq_bridge import QQBridge
+from persona_runtime.channels.qq.qq_bridge import QQBridge
 
 
 class Fake:

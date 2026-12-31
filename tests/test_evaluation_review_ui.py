@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from tests import test_m761_desktop as desktop_base
 from tests.test_m763_desktop import descendants
-from persona_runtime.desktop_evaluation import open_review
+from persona_runtime.channels.desktop.desktop_evaluation import open_review
 
 
 class ReviewUI(unittest.TestCase):
@@ -36,8 +36,8 @@ class ReviewUI(unittest.TestCase):
             return object()
         self.enterContext(patch.object(w.client,'manage',side_effect=manage))
         self.enterContext(patch.object(w,'run_task',side_effect=run))
-        warning=self.enterContext(patch('persona_runtime.desktop_evaluation.messagebox.showwarning'))
-        error=self.enterContext(patch('persona_runtime.desktop_evaluation.messagebox.showerror'))
+        warning=self.enterContext(patch('persona_runtime.channels.desktop.desktop_evaluation.messagebox.showwarning'))
+        error=self.enterContext(patch('persona_runtime.channels.desktop.desktop_evaluation.messagebox.showerror'))
         buttons['载入'].invoke();w.update()
         return w,dialog,combos,reason,buttons,status,saved,warning,error
 

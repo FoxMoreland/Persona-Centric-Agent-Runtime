@@ -17,21 +17,21 @@ from aiohttp import web
 from . import session_privacy
 from persona_runtime.persistence.archive import fingerprint
 from .chat import ChatEngine
-from .community_models import models, recover_settings, save_services
+from persona_runtime.providers.community_models import models, recover_settings, save_services
 from .config import ConfigStore, atomic_json
-from .conversation_runtime import ConversationHost
-from .conversation_windows import Login, open_local
+from persona_runtime.channels.local.conversation_runtime import ConversationHost
+from persona_runtime.channels.desktop.conversation_windows import Login, open_local
 from .ingress import IngressService
 from .instance import InstanceLock, current_process_identity, process_identity_alive
-from .local_relay import MARKER, enable, require
-from .local_workbench import NoTransport, Workbench
+from persona_runtime.channels.local.local_relay import MARKER, enable, require
+from persona_runtime.channels.desktop.local_workbench import NoTransport, Workbench
 from .models import PersonaSpec, RuntimeErrorBase, identifier
 from .paths import RuntimePaths
 from .security import protect, unprotect
 from .service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .winefox_decisions import EmbodiedDecisions
-from .winefox_models import DS_NAME, DS_URL, Texts
+from persona_runtime.providers.winefox_models import DS_NAME, DS_URL, Texts
 
 SOURCE = Path(__file__).resolve().parents[1]
 VERSION = "2.2.0"
@@ -58,7 +58,7 @@ def own_texts(name, character):
     first = fingerprint([old, maid])
     supplement = read(SOURCE / "persona_runtime/community_maid_supplement.json")
     maid["supplement"] = supplement
-    from .maid_catalog import bind_wording
+    from persona_runtime.channels.minecraft.maid_catalog import bind_wording
     bind_wording(maid)
     prior = fingerprint([old, maid])
     intent = read(SOURCE / "persona_runtime/community_maid_intent.json")
@@ -104,7 +104,7 @@ def initialize(
         stage = RuntimePaths(Path(temp))
         cfg = ConfigStore(stage)
         cfg.initialize()
-        from .winefox_models import JEV, JEV_URL
+        from persona_runtime.providers.winefox_models import JEV, JEV_URL
 
         texts = own_texts(name, character)
         main, jev = models(
@@ -163,7 +163,7 @@ def check_profile_before_open(paths, binding):
     if binding:
         return
     from .companion_identity import check_edition, CARD
-    from .community_models import JOURNAL
+    from persona_runtime.providers.community_models import JOURNAL
 
     home = paths.home
     journal = home / JOURNAL
@@ -201,7 +201,7 @@ def open_work(paths, binding, transport=None, *, _held=False):
 
 
 def paired_world(work, binding):
-    from .world_link import WorldLink
+    from persona_runtime.channels.minecraft.world_link import WorldLink
 
     pair = read(Path(binding["pair"]))
     require(fingerprint(pair) == binding["pair_digest"], "world_binding_changed")

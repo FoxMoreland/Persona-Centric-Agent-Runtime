@@ -3,7 +3,7 @@ import re
 import unicodedata
 
 from persona_runtime.learning.corpus_files import digest
-from persona_runtime.qq_text import is_code_line
+from persona_runtime.channels.qq.qq_text import is_code_line
 
 
 VERSION = 'el4-independent-action-display-v1'

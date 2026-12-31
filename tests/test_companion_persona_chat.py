@@ -4,9 +4,9 @@ from unittest.mock import patch
 from pathlib import Path
 from experiments import companion_c2_chat as trial
 from persona_runtime.config import ConfigStore
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 
 
 class PurposeChat(fixture.C2ChatTests):

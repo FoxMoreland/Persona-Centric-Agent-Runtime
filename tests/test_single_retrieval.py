@@ -219,7 +219,7 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
                          ['not_dispatched','acquired'])
 
     async def test_pending_notice_reports_wait_and_resumes_once(self):
-        from persona_runtime.workbench_timeline import turn_card
+        from persona_runtime.channels.desktop.workbench_timeline import turn_card
 
         tid = await self.submit('701 702')
         def phase():
@@ -238,7 +238,7 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.tools, [('native','701'),('search','701'),('native','702'),('search','702')])
 
     async def test_background_search_finishes_before_window_returns(self):
-        from persona_runtime.workbench_timeline import turn_card
+        from persona_runtime.channels.desktop.workbench_timeline import turn_card
         self.providers.background_lookup = True
         self.answers = {'701':'701 711','702':'702 712'}
         tid = await self.submit('701 702')

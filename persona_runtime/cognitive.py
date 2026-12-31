@@ -95,7 +95,7 @@ class CognitiveService:
         if not details.get('state_version'):missing.append('manual_state_unset_or_expired')
         from persona_runtime.learning.evaluation.evaluation_material import descriptor as evaluation_descriptor
         evaluation=evaluation_descriptor(self.engine,conn,turn)
-        from .provider_compat import describe_request
+        from persona_runtime.providers.provider_compat import describe_request
         wire=describe_request(json.loads(turn['model_snapshot'])|{'_reply_mode':turn.get('reply_mode_snapshot'),
                               '_expression_snapshot':turn.get('expression_snapshot')})
         manifest={**({'evaluation':evaluation} if evaluation else {}),'context_id':identifier(),'task_type':'dialogue','purpose':'provider_probe' if turn['channel']=='test' else 'conversation',
@@ -156,7 +156,7 @@ class CognitiveService:
             with self.store.connection() as conn:evidence=self.dialogue.basic_evidence(conn,turn)
         else:evidence=self.dialogue.evidence(turn)
         pro_test = json.loads(turn.get('context_policy_snapshot') or '{}').get('qq_pro_test')
-        from .qq_native_reply import full_local_required
+        from persona_runtime.channels.qq.qq_native_reply import full_local_required
         knowledge={'state':'disabled','evidence':[]} if quoted or pro_test or full_local_required(self.store.paths) else self.engine.knowledge.prepare_turn(turn)
         self.engine.scene.ensure(turn)
         with self.store.connection() as conn:
@@ -277,7 +277,7 @@ class CognitiveService:
         manifest=ReflectionBuilder.build(task,payload,messages)|{'context_id':identifier(),'task_type':'reflection',
             'organization_task_id':task['id'],'created_at':timestamp(),'input_characters':sum(len(m['content']) for m in messages),
             'excluded_state_refs':[],'truncation_info':[],'soft_tendencies':[]}
-        from .provider_compat import describe_request
+        from persona_runtime.providers.provider_compat import describe_request
         if payload.get('proactive'):
             manifest['hard_constraints']=['explicit_appointment','frozen_scope','private_proactive_authorization','automatic_quota']
             manifest['scope']=payload['scope']

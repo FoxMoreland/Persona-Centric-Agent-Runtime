@@ -15,7 +15,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.config import atomic_json
 from persona_runtime.instance import InstanceLock
-from persona_runtime.local_relay import MARKER, require
+from persona_runtime.channels.local.local_relay import MARKER, require
 from persona_runtime.models import identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store

@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from persona_runtime.bridge_health import heartbeat_loop
+from persona_runtime.channels.local.bridge_health import heartbeat_loop
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.paths import RuntimePaths

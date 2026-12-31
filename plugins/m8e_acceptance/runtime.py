@@ -136,7 +136,7 @@ def install_service():
 
 def install_bridge():
     paths,out,expected=owner()
-    from persona_runtime.qq_bridge import QQBridge
+    from persona_runtime.channels.qq.qq_bridge import QQBridge
     original_handle=QQBridge.handle
     async def handle(bridge,*args,**kwargs):
         started=time.perf_counter();accepted=False
@@ -196,7 +196,7 @@ def window():
             args=args[:2]+['-c',code]+args[4:]
         return start(processes,role,args,**kwargs)
     AppProcesses.start=spawn
-    from persona_runtime import desktop
+    from persona_runtime.channels.desktop import desktop
     base=desktop.Workbench
     class AcceptanceWorkbench(base):
         def __init__(self,*args,**kwargs):

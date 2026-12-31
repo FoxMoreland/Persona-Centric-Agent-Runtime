@@ -5,7 +5,7 @@ from datetime import datetime
 
 from . import unified
 from persona_runtime.persistence.archive import encoded, fingerprint
-from .local_relay import Relay, require
+from persona_runtime.channels.local.local_relay import Relay, require
 from .message_origin import binding, source_time
 from .models import LOCAL_USER_ID, identifier, timestamp
 from .owner_timeline import read_pair

@@ -35,7 +35,7 @@ class Desktop(unittest.TestCase):
     def test_stale_mapping_dialog_preserves_original_draft(self):
         w=self.window();w.persona_id=w.dispo_pid='A';w.dispo_document={'schema_version':1,'definitions':[],'source_versions':{}}
         w.edit_relationship_mapping();dialog=w.character_dialogs[-1];w.persona_id='B'
-        with patch('persona_runtime.desktop_disposition.messagebox.showwarning') as warning:
+        with patch('persona_runtime.channels.desktop.desktop_disposition.messagebox.showwarning') as warning:
             next(x for x in descendants(dialog) if x.winfo_class()=='TButton' and x.cget('text')=='保留到本地草案').invoke()
             warning.assert_called_once()
         self.assertEqual(w.dispo_document['schema_version'],1);dialog.destroy()

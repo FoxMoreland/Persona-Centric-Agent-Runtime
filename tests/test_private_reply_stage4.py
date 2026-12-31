@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import desktop_recovery
+from persona_runtime.channels.desktop import desktop_recovery
 from persona_runtime.chat import ModelError
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import identifier
@@ -280,14 +280,14 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('992346721638572',str(self.providers.bodies))
 
     async def test_native_search_and_fetch_detect_refused_local_proxy_before_send(self):
-        from persona_runtime.deepseek_native_transport import DeepSeekNativeClient
+        from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient
         from persona_runtime.retrieval.web.knowledge_web_transport import request
         from persona_runtime.generation_retry import pause_before_send
         from tests.test_m9r0_native_contract import model
         native=model();live=self.config.load()['model']
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0));proxy=f'http://127.0.0.1:{sock.getsockname()[1]}'
-            with patch('persona_runtime.deepseek_native_transport.outbound_proxy',return_value=proxy),patch('persona_runtime.network_proxy.outbound_proxy',return_value=proxy):
+            with patch('persona_runtime.providers.deepseek_native_transport.outbound_proxy',return_value=proxy),patch('persona_runtime.providers.network_proxy.outbound_proxy',return_value=proxy):
                 for task in (lambda:DeepSeekNativeClient().complete(native,[{'role':'user','content':'929'}]),
                              lambda:request('search',{'query':'929'},live),
                              lambda:request('fetch',{'url':'https://example.org/929'},live)):
@@ -300,7 +300,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
         from aiohttp import web
         from aiohttp.test_utils import TestServer
         from persona_runtime.generation_retry import pause_before_send
-        from persona_runtime.scene_jev import JevTransport
+        from persona_runtime.providers.scene_jev import JevTransport
         bodies=[]
         async def drop(request):
             bodies.append(await request.json());request.transport.close()

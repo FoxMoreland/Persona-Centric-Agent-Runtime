@@ -13,7 +13,7 @@ class NaturalDesktopTests(unittest.TestCase):
         result=unittest.TestCase.doCleanups(self);self.windows.clear();gc.collect();return result
 
     def test_fourth_mode_and_concrete_preview_cancel_controls(self):
-        from persona_runtime.desktop_batches import REPLY_LABELS
+        from persona_runtime.channels.desktop.desktop_batches import REPLY_LABELS
         self.assertIn('natural_structured',REPLY_LABELS)
         w=self.window();w.show_page('delivery');w.update()
         labels={b.cget('text') for b,_ in w.buttons}

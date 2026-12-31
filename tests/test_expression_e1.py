@@ -14,7 +14,7 @@ from experiments.expression_e1.runner import (fingerprint, public_model, report,
 from experiments.expression_e1.transport import ExpressionCallFailure, ExpressionHTTPClient
 from experiments.expression_e1.review import view, candidate
 from persona_runtime.config import atomic_json
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 
 
 REPO = Path(__file__).resolve().parents[1]

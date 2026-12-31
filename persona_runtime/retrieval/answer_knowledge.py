@@ -338,7 +338,7 @@ def apply(db, job, body, raw, candidates, now):
 
 
 def asset(config, role):
-    from persona_runtime.provider_policy import is_official_deepseek
+    from persona_runtime.providers.provider_policy import is_official_deepseek
     from persona_runtime.session_privacy import recipients
     from persona_runtime.characters.character_embedding import safe_path
     home=config.paths.home
@@ -411,7 +411,7 @@ async def tick(engine):
     from persona_runtime.call_limits import CallLimitPending, take
     from persona_runtime.instance import current_process_identity, process_identity_alive
     from persona_runtime.retrieval.knowledge_filing import manual_state, search_in_progress
-    from persona_runtime.provider_compat import build_request
+    from persona_runtime.providers.provider_compat import build_request
     from persona_runtime.retrieval.web.temporary_search import attachment,store_attachment
     dbstore=engine.store
     if await _manual_cleanup(dbstore):

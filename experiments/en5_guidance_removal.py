@@ -18,7 +18,7 @@ from persona_runtime.dialogue_generation import GenerationHTTPClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once

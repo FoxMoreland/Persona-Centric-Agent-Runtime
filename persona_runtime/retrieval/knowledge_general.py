@@ -14,7 +14,7 @@ OUTPUT_PROFILE='native-two-stage-output-v1'
 def processing_model(model,data,*,config=None):
     stage=data.get('stage')
     if config is not None and stage in ('conversation_native','conversation_search','conversation_fetch'):
-        from persona_runtime.provider_policy import is_deepseek_text_relay
+        from persona_runtime.providers.provider_policy import is_deepseek_text_relay
         if is_deepseek_text_relay(model):
             settings=config.load()
             if settings.get('private_research_account')=='native_web':

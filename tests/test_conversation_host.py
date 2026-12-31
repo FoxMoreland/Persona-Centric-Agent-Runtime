@@ -2,9 +2,9 @@
 
 from persona_runtime.persistence import chat_record_store
 from persona_runtime.persistence.conversation_backup import backup, restore
-from persona_runtime.conversation_host import Desktop
+from persona_runtime.channels.desktop.conversation_host import Desktop
 from persona_runtime.retrieval.conversation_search import ConversationIndex
-from persona_runtime.local_workbench import Workbench, create
+from persona_runtime.channels.desktop.local_workbench import Workbench, create
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from tests.test_unified_conversation import UnifiedCase
@@ -178,8 +178,8 @@ class Archive(UnifiedCase):
         work = Workbench(paths)
         port = work.client("desktop")
         s = port.submit("1", "245")
-        from persona_runtime.local_minecraft import MinecraftChannel
-        from persona_runtime.world_link import WorldLink
+        from persona_runtime.channels.minecraft.local_minecraft import MinecraftChannel
+        from persona_runtime.channels.minecraft.world_link import WorldLink
 
         w = WorldLink(work, self.binding)
         mc = MinecraftChannel(work, w)

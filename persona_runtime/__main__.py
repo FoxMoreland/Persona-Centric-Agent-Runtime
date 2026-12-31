@@ -111,9 +111,9 @@ def dispatch(args, paths: RuntimePaths):
         return configure_model(paths,args.role,base_url=args.base_url,name=args.model,key_stdin=args.key_stdin)
     if args.group == "gui":
         if args.frontend == "webview":
-            from .workbench_webview import run
+            from persona_runtime.channels.desktop.workbench_webview import run
         else:
-            from .desktop import run
+            from persona_runtime.channels.desktop.desktop import run
         run(paths)
         return {"closed": True}
     if args.group in ("paths", "init-storage"):
@@ -137,7 +137,7 @@ def dispatch(args, paths: RuntimePaths):
     group, action = args.group, args.action
     if group == 'selector':
         from .config import ConfigStore
-        from .desktop_client import LocalClient
+        from persona_runtime.channels.desktop.desktop_client import LocalClient
         client=LocalClient(ConfigStore(paths))
         if action=='status':return client.manage('character.selector-status')
         with store.connection() as conn:pid=store.current(conn)

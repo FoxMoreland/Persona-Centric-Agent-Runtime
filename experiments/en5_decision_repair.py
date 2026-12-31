@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.deepseek_reply_decision import BASE, VERSION
+from persona_runtime.providers.deepseek_reply_decision import BASE, VERSION
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.private_personas import provider_identity
 from .corpus_reply_study import read_private, save_once

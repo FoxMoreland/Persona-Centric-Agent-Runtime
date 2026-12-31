@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.companion import choose, capture_restore
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.models import RuntimeErrorBase
 from tests import test_desktop as base
 from tests import test_m72_desktop as context_fixture
@@ -79,7 +79,7 @@ class CompanionDesktopTests(unittest.TestCase):
     def test_restore_sends_only_restore_intent_qq_and_legacy_have_no_automatic_restore(self):
         w=self.ready(policy(True));jobs=[]
         with patch.object(w,'run_task',side_effect=lambda n,r,a,success=None,**kw:jobs.append(a)), \
-                patch('persona_runtime.desktop_context.messagebox.askokcancel',return_value=True), \
+                patch('persona_runtime.channels.desktop.desktop_context.messagebox.askokcancel',return_value=True), \
                 patch.object(w.client,'update_companion_policy',return_value=policy()) as save:
             w.change_companion_mode(False);jobs[-1](None)
         self.assertEqual(set(save.call_args.kwargs),{'persona_id','channel','mode','expected_version',
@@ -95,7 +95,7 @@ class CompanionDesktopTests(unittest.TestCase):
 
     def test_restore_scope_is_shown_and_cancel_writes_nothing(self):
         w=self.ready(policy(True))
-        with patch('persona_runtime.desktop_context.messagebox.askokcancel',return_value=False) as ask, \
+        with patch('persona_runtime.channels.desktop.desktop_context.messagebox.askokcancel',return_value=False) as ask, \
                 patch.object(w,'run_task') as run:
             w.change_companion_mode(False);run.assert_not_called()
         text=ask.call_args.args[1]
@@ -115,11 +115,11 @@ class CompanionDesktopTests(unittest.TestCase):
 
     def test_pending_resolution_and_late_results_preserve_current_scope_and_draft(self):
         w=self.ready();w.batch_rows=[{'persona_id':'artificial','channel':'desktop','state':'collecting'}]
-        with patch('persona_runtime.desktop_context.messagebox.askyesnocancel',return_value=None),patch.object(w,'run_task') as run:
+        with patch('persona_runtime.channels.desktop.desktop_context.messagebox.askyesnocancel',return_value=None),patch.object(w,'run_task') as run:
             w.change_companion_mode(True);run.assert_not_called()
         for answer,expected in ((True,'seal'),(False,'cancel')):
             jobs=[]
-            with patch('persona_runtime.desktop_context.messagebox.askyesnocancel',return_value=answer), \
+            with patch('persona_runtime.channels.desktop.desktop_context.messagebox.askyesnocancel',return_value=answer), \
                     patch.object(w,'run_task',side_effect=lambda n,r,a,success=None,**kw:jobs.append((a,success,kw))), \
                     patch.object(w.client,'update_companion_policy') as save:
                 w.change_companion_mode(True);jobs[-1][0](None)
@@ -144,7 +144,7 @@ class CompanionDesktopTests(unittest.TestCase):
             w.change_reply_mode('desktop');w.save_disposition_mode();run.assert_not_called()
 
     def test_c2_actual_version_and_conflicting_controls(self):
-        from persona_runtime.desktop_context import companion_candidate, companion_description
+        from persona_runtime.channels.desktop.desktop_context import companion_candidate, companion_description
         value=policy(True)
         value['companion']=choose('minimal_chat')
         data=json.loads(value['data_json']);data['companion']=value['companion']

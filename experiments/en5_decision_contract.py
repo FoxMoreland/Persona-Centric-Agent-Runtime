@@ -6,8 +6,8 @@ import time
 from dataclasses import dataclass
 
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.provider_compat import build_request
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 
 STUDY = 'en5-ling-reply-decision-v1'

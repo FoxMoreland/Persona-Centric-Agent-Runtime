@@ -50,10 +50,10 @@ def local_service(module):
 
 
 def phase(home,reopen):
-    from persona_runtime import workbench_webview as desktop
+    from persona_runtime.channels.desktop import workbench_webview as desktop
     from persona_runtime.app_processes import AppProcesses
     from persona_runtime.lifecycle import ServiceController
-    from persona_runtime.workbench_import import WorkbenchData
+    from persona_runtime.channels.desktop.workbench_import import WorkbenchData
     paths=RuntimePaths(home)
     pid,sid,tid,uid=json.loads((home/"joint-presentation.json").read_text())
     store=Store(paths)

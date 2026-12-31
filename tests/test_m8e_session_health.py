@@ -11,9 +11,9 @@ from unittest.mock import Mock,patch
 from persona_runtime.app_runtime import AppRuntime
 from persona_runtime.config import ConfigStore
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.qq_session import login_status_verified
+from persona_runtime.channels.qq.qq_session import login_status_verified
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.desktop_runtime import connection_status_text
+from persona_runtime.channels.desktop.desktop_runtime import connection_status_text
 
 
 class SessionHealthTests(unittest.TestCase):
@@ -25,11 +25,11 @@ class SessionHealthTests(unittest.TestCase):
         self.record={'instance_id':self.cfg['instance_id'],'bot':self.cfg['bot_qq'],'qq_listener':self.identity}
 
     def status(self,responses,record=None,listener=None):
-        from persona_runtime.qq_session import _health_credentials
+        from persona_runtime.channels.qq.qq_session import _health_credentials
         _health_credentials.clear()
         with patch('persona_runtime.lifecycle.listener',return_value=self.identity if listener is None else listener), \
                 patch('persona_runtime.lifecycle.same_process',return_value=True), \
-                patch('persona_runtime.qq_session.web_call',side_effect=responses) as call:
+                patch('persona_runtime.channels.qq.qq_session.web_call',side_effect=responses) as call:
             result=login_status_verified(self.paths,record or self.record)
             return result,call.call_count
 
@@ -52,7 +52,7 @@ class SessionHealthTests(unittest.TestCase):
                                 (self.record,self.identity|{'ProcessId':999})):
             with self.subTest(record=record),patch('persona_runtime.lifecycle.listener',return_value=listener), \
                     patch('persona_runtime.lifecycle.same_process',return_value=True), \
-                    patch('persona_runtime.qq_session.web_call') as call:
+                    patch('persona_runtime.channels.qq.qq_session.web_call') as call:
                 with self.assertRaises(RuntimeErrorBase):login_status_verified(self.paths,record)
                 call.assert_not_called()
 
@@ -76,22 +76,22 @@ class SessionHealthTests(unittest.TestCase):
         self.assertIn('状态待核对',connection_status_text({}))
 
     def test_status_refresh_reuses_auth_without_consuming_login_rate(self):
-        from persona_runtime.qq_session import _health_credentials
+        from persona_runtime.channels.qq.qq_session import _health_credentials
         _health_credentials.clear()
         with patch('persona_runtime.lifecycle.listener',return_value=self.identity), \
                 patch('persona_runtime.lifecycle.same_process',return_value=True), \
-                patch('persona_runtime.qq_session.web_call',side_effect=[
+                patch('persona_runtime.channels.qq.qq_session.web_call',side_effect=[
                     {'Credential':'in-memory'}, {'isLogin':False}, {'isLogin':False}]) as call:
             login_status_verified(self.paths,self.record);login_status_verified(self.paths,self.record)
         self.assertEqual(sum(c.args[1]=='/auth/login' for c in call.call_args_list),1)
         self.assertEqual(call.call_count,3)
 
     def test_network_status_failure_does_not_force_another_auth(self):
-        from persona_runtime.qq_session import _health_credentials
+        from persona_runtime.channels.qq.qq_session import _health_credentials
         _health_credentials.clear()
         with patch('persona_runtime.lifecycle.listener',return_value=self.identity), \
                 patch('persona_runtime.lifecycle.same_process',return_value=True), \
-                patch('persona_runtime.qq_session.web_call',side_effect=[
+                patch('persona_runtime.channels.qq.qq_session.web_call',side_effect=[
                     {'Credential':'in-memory'},TimeoutError(),{'isLogin':False}]) as call:
             with self.assertRaises(TimeoutError):login_status_verified(self.paths,self.record)
             login_status_verified(self.paths,self.record)
@@ -100,7 +100,7 @@ class SessionHealthTests(unittest.TestCase):
 
 class ProbeTests(unittest.IsolatedAsyncioTestCase):
     async def test_successful_status_call_is_connection_proof_even_when_account_offline(self):
-        from persona_runtime.bridge_health import heartbeat_loop
+        from persona_runtime.channels.local.bridge_health import heartbeat_loop
         class Client:
             async def get_login_info(self):return {'user_id':'123'}
             async def get_status(self):return {'online':False}

@@ -10,7 +10,7 @@ from aiohttp.test_utils import TestServer
 
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import atomic_json
-from persona_runtime.desktop import Workbench
+from persona_runtime.channels.desktop.desktop import Workbench
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
@@ -294,7 +294,7 @@ class WorkbenchLoopback(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.provider.calls),1)
 
     async def test_lost_ack_response_reuses_displayed_notice_and_search(self):
-        from persona_runtime.desktop_client import TransportUnknown
+        from persona_runtime.channels.desktop.desktop_client import TransportUnknown
         native,seen=self.setup_web()
         self.release_route.set()
         real=self.window.client.manage

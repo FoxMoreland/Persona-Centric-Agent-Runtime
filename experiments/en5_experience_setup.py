@@ -103,7 +103,7 @@ def material_source(state_path, source_home):
     base=read_private(outside_repository(state['body_repair_manifest']))['positions'][0]['model']
     endpoint=contract['opening_requests'][next(iter(contract['opening_requests']))][0]['endpoint']
     require(base['name']=='deepseek-v4-pro' and base['base_url']==endpoint,'source_model_changed')
-    from persona_runtime.provider_policy import require_generation_provider
+    from persona_runtime.providers.provider_policy import require_generation_provider
     require_generation_provider(base)
     return {'spec':spec,'character':character,'source_private_id':record['id'],'source_persona_id':row[0],
             'source_character_version':contract['character_version'],'contract_sha256':checksum(contract_path),
@@ -265,7 +265,7 @@ def activate(root,approval_path=None):
             return read_private(root/'activation.private.json')
         material_source(Path(binding['source_state']),source.home)
         original=ConfigStore(source).load()['model']
-        from persona_runtime.provider_policy import require_generation_provider
+        from persona_runtime.providers.provider_policy import require_generation_provider
         require_generation_provider(original)
         require(original.get('encrypted_key') and original['base_url'].rstrip('/').removesuffix('/v1')==
                 cfg.load()['model']['base_url'].rstrip('/').removesuffix('/v1'),'credential_source_changed')
@@ -313,7 +313,7 @@ def activate(root,approval_path=None):
 
 async def run_desktop(root,part=None,driver=None,*,material_sha256=None):
     """Driver receives the mapped normal Tk Workbench and its real local application."""
-    from persona_runtime.desktop import Workbench
+    from persona_runtime.channels.desktop.desktop import Workbench
     from persona_runtime.server import create_app
     root=outside_repository(root); paths,binding=binding_at(root)
     if binding['mode']=='author_material_replay':

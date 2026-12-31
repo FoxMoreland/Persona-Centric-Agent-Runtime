@@ -98,7 +98,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.config.update({'character_selector':{'enabled':True,'base_url':'http://127.0.0.1:1/v1','name':'selector'}})
         self.policy(character_retrieval_mode='hybrid_llm');self.enable('current');t=await self.turn('书店')
         from persona_runtime.characters.character_selector_protocol import candidates
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         calls=[]
         def pool(version,policy,members,scenario):
             return candidates(version,members,{'lore':[],'example':[]},policy['config'])
@@ -231,7 +231,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
     async def test_structural_changes_only_protocol_no_material_or_wire_refill(self):
         from persona_runtime.companion_contract import structural_contract,REMOVALS
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         from persona_runtime.reply_batch import bubble_prompt
         from tests.m71_fixtures import seed_turn
         data=deepcopy(self.data);data['lorebook'][0]['text']+=REMOVALS[0][1];self.save(data)

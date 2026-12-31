@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from persona_runtime.characters import character
-from persona_runtime import context_policy, scene_policy, tk_notice
+from persona_runtime import context_policy, scene_policy
+from persona_runtime.channels.desktop import tk_notice
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import identifier

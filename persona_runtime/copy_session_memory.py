@@ -106,7 +106,7 @@ def check_task(store, db, task, payload, model):
     channel_ok=task['channel']=='desktop'
     if full and task['channel']=='qq':
         from .config import ConfigStore
-        from .qq_native_reply import full_local_ready
+        from persona_runtime.channels.qq.qq_native_reply import full_local_ready
         channel_ok=full_local_ready(store.paths,ConfigStore(store.paths).load(),pid,sid)
     if (not batch or stage not in ('extract','verify') or task['id']!=batch[stage+'_task_id']
             or not channel_ok or payload['session_id']!=sid or payload['persona_id']!=pid):

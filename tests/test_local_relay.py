@@ -10,11 +10,12 @@ from threading import Barrier
 from unittest.mock import patch
 
 from persona_runtime.persistence import chat_record_store
-from persona_runtime import owner_dialogue, workbench_timeline
+from persona_runtime import owner_dialogue
+from persona_runtime.channels.desktop import workbench_timeline
 from persona_runtime.config import atomic_json
-from persona_runtime.local_relay import OfflineDecisions, Relay, Route
-from persona_runtime.local_service import Desktop, Loopback
-from persona_runtime.local_workbench import Workbench, create
+from persona_runtime.channels.local.local_relay import OfflineDecisions, Relay, Route
+from persona_runtime.channels.local.local_service import Desktop, Loopback
+from persona_runtime.channels.desktop.local_workbench import Workbench, create
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.persistence.transcript import TranscriptService
@@ -138,7 +139,7 @@ class LocalContinuity(RelayCase):
         )
         self.assertFalse(list((self.paths.home / "private").glob("qq*")))
         self.assertNotIn("qq", self.pair)
-        with patch("persona_runtime.qq_native_reply.full_local_audience", side_effect=AssertionError):
+        with patch("persona_runtime.channels.qq.qq_native_reply.full_local_audience", side_effect=AssertionError):
             a = self.c.submit("010", "1101")
             self.assertEqual(self.c.submit("010", "1101"), a)
             self.assertEqual(a["state"], "collecting")

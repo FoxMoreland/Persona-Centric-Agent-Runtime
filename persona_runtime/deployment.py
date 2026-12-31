@@ -191,7 +191,7 @@ def write_component_config(paths):
     data["provider_settings"]["enable"] = False
     data["disable_metrics"] = True
     data["provider"], data["provider_sources"] = [], []
-    from .qq_private_routes import ordinary_routes
+    from persona_runtime.channels.qq.qq_private_routes import ordinary_routes
     peers = [cfg['owner_qq']] if cfg['owner_qq'] else []
     peers.extend(route.peer for route in ordinary_routes(paths,cfg))
     data["platform_settings"].update(enable_id_white_list=True, id_whitelist=["persona-onebot:FriendMessage:" + peer for peer in peers],

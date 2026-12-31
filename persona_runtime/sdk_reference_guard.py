@@ -39,7 +39,7 @@ def observe_ingress(paths, cfg):
         atomic_json(target,{})
 
     def admit(event):
-        from .qq_bridge import raw_event_type
+        from persona_runtime.channels.qq.qq_bridge import raw_event_type
         category = raw_event_type(event,cfg)
         counts[category] += 1
         field = {'group':'group_id','other_private':'user_id'}.get(category)

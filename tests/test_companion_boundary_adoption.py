@@ -64,7 +64,7 @@ class BoundaryAdoption(unittest.TestCase):
         from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
         from persona_runtime.companion_chat_contract import chat_contract
         from persona_runtime.config import ConfigStore
-        from persona_runtime.desktop_client import LocalClient
+        from persona_runtime.channels.desktop.desktop_client import LocalClient
         from persona_runtime.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
         from tests import test_companion_c2_chat as chat_fixture

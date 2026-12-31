@@ -63,7 +63,7 @@ def review_binding(cfg, digest):
 
 
 def available(config, cfg):
-    from .provider_policy import is_official_deepseek
+    from persona_runtime.providers.provider_policy import is_official_deepseek
     if cfg['model']['name']!='deepseek-v4-pro' or not is_official_deepseek(cfg['model']):
         return None
     value = settings(cfg)

@@ -10,7 +10,7 @@ from scripts import r4_expression_realization as run
 from scripts.r4_expression_report import attribution
 from persona_runtime import generation_retry as retry
 from persona_runtime.dialogue_voice import freeze,render
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from tests.r4_expression_fixture import fixture,rubric
 
 

@@ -3,7 +3,7 @@ from copy import deepcopy
 import json,re
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.deepseek_native_contract import VERSION, OUTPUT_TOKENS, supplement, tool_accounting
+from persona_runtime.providers.deepseek_native_contract import VERSION, OUTPUT_TOKENS, supplement, tool_accounting
 from persona_runtime.models import RuntimeErrorBase
 
 STAGE = 'conversation_native'
@@ -123,7 +123,7 @@ def bind_public_event(db, event_id, pid, sid, channel, text, task):
 
 def request_model(model, inputs):
     task = public_task(inputs['public_task'])
-    from persona_runtime.deepseek_native_contract import official_endpoint
+    from persona_runtime.providers.deepseek_native_contract import official_endpoint
     official_endpoint(model)
     if 'retrieval_profile' in inputs and inputs['retrieval_profile']!=RETRIEVAL_PROFILE:
         raise ValueError('native_retrieval_profile_invalid')
@@ -351,7 +351,7 @@ class NativeRetrieval:
         calls = []; errors = []; result = {}; needed = False
         decision = {'need_web': False, 'decision_source': 'disabled'}
         def call(stage, inputs):
-            from persona_runtime.desktop_presentation import PresentationPending
+            from persona_runtime.channels.desktop.desktop_presentation import PresentationPending
             try:
                 value, tid = self.processor._call(turn, stage, inputs)
                 if tid not in calls: calls.append(tid)
@@ -404,7 +404,7 @@ class NativeRetrieval:
                             confirmed=db.execute("SELECT json_extract(value,'$.data.fully_presented') FROM knowledge_control WHERE key=?",
                                 ('knowledge.search_notice.turn.'+turn['id'],)).fetchone()
                             if not confirmed or confirmed[0]!=1:raise RuntimeErrorBase('search_notice_not_fully_presented')
-                        from persona_runtime import tk_notice
+                        from persona_runtime.channels.desktop import tk_notice
                         desktop_gate=tk_notice.required(db,turn)
                     if desktop_gate:tk_notice.wait(self.processor.service,turn)
                 else:

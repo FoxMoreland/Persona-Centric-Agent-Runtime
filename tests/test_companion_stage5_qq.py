@@ -13,7 +13,7 @@ from persona_runtime.delivery import DeliveryService
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.qq_bridge import QQBridge, allowed_message
+from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 

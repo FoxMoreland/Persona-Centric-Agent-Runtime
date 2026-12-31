@@ -7,10 +7,10 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from persona_runtime.desktop import run
+from persona_runtime.channels.desktop.desktop import run
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.workbench_errors import report_failure
+from persona_runtime.channels.desktop.workbench_errors import report_failure
 
 
 class WorkbenchStartupTests(unittest.TestCase):
@@ -28,14 +28,14 @@ class WorkbenchStartupTests(unittest.TestCase):
     def environment(self):
         stack = ExitStack()
         self.addCleanup(stack.close)
-        self.show = stack.enter_context(patch('persona_runtime.workbench_errors.show_error', return_value=True))
-        self.lock_type = stack.enter_context(patch('persona_runtime.desktop.acquire_or_wake'))
+        self.show = stack.enter_context(patch('persona_runtime.channels.desktop.workbench_errors.show_error', return_value=True))
+        self.lock_type = stack.enter_context(patch('persona_runtime.channels.desktop.desktop.acquire_or_wake'))
         self.lock = self.lock_type.return_value
-        self.controller_type = stack.enter_context(patch('persona_runtime.desktop.ServiceController'))
+        self.controller_type = stack.enter_context(patch('persona_runtime.channels.desktop.desktop.ServiceController'))
         self.controller = self.controller_type.return_value
         self.controller.start_console.return_value = {'previous_stale': False}
         self.controller.has_resident_processes.return_value = False
-        self.window_type = stack.enter_context(patch('persona_runtime.desktop.Workbench'))
+        self.window_type = stack.enter_context(patch('persona_runtime.channels.desktop.desktop.Workbench'))
         self.window = self.window_type.return_value
         self.window.shutdown_started = True
         self.force = stack.enter_context(patch('persona_runtime.emergency.force_stop_all_elevated', return_value={'success': True}))
@@ -46,7 +46,7 @@ class WorkbenchStartupTests(unittest.TestCase):
         try:
             raise ValueError(private)
         except ValueError as error:
-            with patch('persona_runtime.workbench_errors.show_error', return_value=True) as show:
+            with patch('persona_runtime.channels.desktop.workbench_errors.show_error', return_value=True) as show:
                 result = report_failure(self.paths, error, 'create_workbench')
         raw = Path(result['path']).read_text(encoding='utf-8')
         self.assertNotIn(private, raw)
@@ -60,8 +60,8 @@ class WorkbenchStartupTests(unittest.TestCase):
         self.assertTrue(result['shown'])
 
     def test_unwritable_log_still_notifies_without_system_drive_fallback(self):
-        with patch('persona_runtime.workbench_errors.atomic_json', side_effect=OSError('PRIVATE_IO_PATH')), \
-                patch('persona_runtime.workbench_errors.show_error', return_value=True) as show:
+        with patch('persona_runtime.channels.desktop.workbench_errors.atomic_json', side_effect=OSError('PRIVATE_IO_PATH')), \
+                patch('persona_runtime.channels.desktop.workbench_errors.show_error', return_value=True) as show:
             result = report_failure(self.paths, OSError('PRIVATE_IO_PATH'), 'initialize_paths')
         self.assertFalse(result['saved'])
         self.assertTrue(result['shown'])
@@ -70,7 +70,7 @@ class WorkbenchStartupTests(unittest.TestCase):
         self.assertEqual(Path(result['path']).parent, self.paths.home / 'logs')
 
     def test_notification_failure_is_recorded_without_hiding_original_error(self):
-        with patch('persona_runtime.workbench_errors.show_error', side_effect=OSError('private-display-error')):
+        with patch('persona_runtime.channels.desktop.workbench_errors.show_error', side_effect=OSError('private-display-error')):
             result = report_failure(self.paths, RuntimeError('private-main-error'), 'mainloop')
         self.assertTrue(result['saved'])
         self.assertFalse(result['shown'])
@@ -125,7 +125,7 @@ class WorkbenchStartupTests(unittest.TestCase):
     def test_incomplete_cleanup_does_not_open_workbench_or_report_success(self):
         self.environment()
         self.controller.has_resident_processes.return_value = True
-        with patch('persona_runtime.workbench_instance.time.monotonic', side_effect=[0, 6]), self.assertRaises(RuntimeErrorBase):
+        with patch('persona_runtime.channels.desktop.workbench_instance.time.monotonic', side_effect=[0, 6]), self.assertRaises(RuntimeErrorBase):
             run(self.paths)
         self.window_type.assert_not_called()
         self.controller.end_console.assert_called_once()

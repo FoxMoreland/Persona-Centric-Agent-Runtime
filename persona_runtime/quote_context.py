@@ -2,7 +2,7 @@
 
 import json
 
-from . import desktop_messages as messages
+from persona_runtime.channels.desktop import desktop_messages as messages
 from persona_runtime.persistence.archive import encoded, fingerprint, serialize_reference_block
 from .models import RuntimeErrorBase
 

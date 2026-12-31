@@ -16,7 +16,7 @@ from persona_runtime.learning.corpus_store import outside_repository
 
 VERSION='en5-original-inputs-v1'
 ASSEMBLERS=('experiments/en5_experience_replay.py','experiments/en5_experience_material.py',
-            'experiments/en5_experience_setup.py','persona_runtime/en5_display.py','persona_runtime/desktop.py',
+            'experiments/en5_experience_setup.py','persona_runtime/en5_display.py','persona_runtime/channels/desktop/desktop.py',
             'persona_runtime/en5_replay_scope.py','persona_runtime/retrieval/web/knowledge_native.py')
 
 

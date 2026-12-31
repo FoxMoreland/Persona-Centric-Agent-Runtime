@@ -151,7 +151,7 @@ def project(engine, db, turn, messages, details):
     try:
         contract,checksum=library.contract("style")
         model=json.loads(turn["model_snapshot"])
-        from persona_runtime.provider_policy import require_generation_provider
+        from persona_runtime.providers.provider_policy import require_generation_provider
         require_generation_provider(model)
         if checksum!=binding["contract"] or model["name"]!=contract["reply_model"]:
             return messages,details

@@ -13,7 +13,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 os.environ['TEMP']=os.environ['TMP']='D:/Persona-Centric Agent Runtime/tmp'
 from tests.test_m762 import M762
-from persona_runtime.desktop import Workbench
+from persona_runtime.channels.desktop.desktop import Workbench
 from persona_runtime.characters.profile import append_version
 
 

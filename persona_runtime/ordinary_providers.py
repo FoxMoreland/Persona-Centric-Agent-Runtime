@@ -14,9 +14,9 @@ from .chat import ChatCompletionsClient
 from persona_runtime.retrieval.knowledge_routing import configured_model, binding as jev_binding
 from persona_runtime.retrieval.web.knowledge_web_decision import usage
 from .models import RuntimeErrorBase
-from .provider_compat import build_request
-from .scene_jev import JevTransport
-from .provider_policy import DEEPSEEK_TEXT_RELAY, is_official_deepseek, is_official_typesafe_jev
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.scene_jev import JevTransport
+from persona_runtime.providers.provider_policy import DEEPSEEK_TEXT_RELAY, is_official_deepseek, is_official_typesafe_jev
 
 
 OFFICIAL_DEEPSEEK_ROUTE = 'deepseek-official-jev-ef-v1'
@@ -125,7 +125,7 @@ class ReviewedPrivateChatProviders:
 
     def check_channel(self, channel, *, qq_scope=None):
         if channel=='qq':
-            from .qq_native_reply import full_local_audience
+            from persona_runtime.channels.qq.qq_native_reply import full_local_audience
             if not qq_scope:
                 raise RuntimeErrorBase('direct_qq_durable_ingress_required')
             cfg=self.config.load()
@@ -261,7 +261,7 @@ class ReviewedPrivateChatProviders:
             return self.search_model()
         settings=self.config.load()
         model=settings['organization']['model']
-        from .provider_policy import is_deepseek_text_relay
+        from persona_runtime.providers.provider_policy import is_deepseek_text_relay
         allowed=is_official_deepseek(model) if self.generation_route else is_deepseek_text_relay(model)
         if (settings['organization']['reuse_chat'] or model['name']!='deepseek-flash' or not allowed
                 or self.bundle.get('notice')!={k:model[k] for k in ('base_url','name')}):
@@ -273,7 +273,7 @@ class ReviewedPrivateChatProviders:
         return bool(self.retrieval_spec and self.config.load().get('private_search_backend')=='external')
 
     def search_model(self):
-        from .deepseek_native_contract import official_endpoint,private_research_model
+        from persona_runtime.providers.deepseek_native_contract import official_endpoint,private_research_model
         model=private_research_model(self.config)
         if self.bundle.get('search_account','main')!=self.config.load().get('private_research_account','main'):
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
@@ -415,7 +415,7 @@ class ReviewedPrivateChatProviders:
         messages=visible(packet)
         if sum(len(m['content']) for m in messages)>model['max_input_chars']:
             raise RuntimeErrorBase('private_reply_input_budget_exceeded')
-        from .provider_policy import is_private_compatible_writer
+        from persona_runtime.providers.provider_policy import is_private_compatible_writer
         if self.compatible_writer and is_private_compatible_writer(model):
             model=model|{'_private_writer_stream':True}
         request,_=build_request(model,messages)
@@ -437,7 +437,7 @@ class ReviewedPrivateChatProviders:
         if role is not None:
             identity=role.identity_receipt
             model=model|{'_qq_writer_system_sha256':identity['system_sha256']}
-        from .provider_policy import is_openrouter_writer
+        from persona_runtime.providers.provider_policy import is_openrouter_writer
         hydrogen = is_openrouter_writer(model)
         response=await (self.hydrogen_writer if hydrogen else self.writer).complete(model,messages)
         raw,usage=response

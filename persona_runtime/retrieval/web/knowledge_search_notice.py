@@ -65,7 +65,7 @@ class SearchNotice:
         evidence = cognitive.dialogue.basic_evidence(db, dict(root))
         messages, details = cognitive.dialogue.render(db, turn, evidence, character)
         manifest = cognitive._manifest(db, turn, messages, details)
-        from persona_runtime.provider_compat import describe_request
+        from persona_runtime.providers.provider_compat import describe_request
         from persona_runtime.reply_protocol import descriptor
         manifest.update(provider_request_contract=describe_request(model),
             model_snapshot_hash=fingerprint({key: value for key, value in model.items() if key != 'encrypted_key'}),
@@ -83,7 +83,7 @@ class SearchNotice:
         if runtime.outlet.available(db) and policy.get('enabled') and policy.get('protocol')==PROFILE:
             runtime.outlet.freeze_notice(db,dict(root),task,runtime.capture_context(db,dict(root),details))
         else:
-            from persona_runtime import tk_notice
+            from persona_runtime.channels.desktop import tk_notice
             if tk_notice.required(db,dict(root)):tk_notice.freeze_sources(db,dict(root),task['id'],details)
         return {'messages': messages, 'manifest': manifest}
 
@@ -126,7 +126,7 @@ class SearchNotice:
             from persona_runtime.bubble_limits import DETAIL_REQUIRED, MAX_BUBBLE_CHARS
             if len(text) > MAX_BUBBLE_CHARS:
                 raise RuntimeErrorBase(DETAIL_REQUIRED)
-        from persona_runtime import tk_notice
+        from persona_runtime.channels.desktop import tk_notice
         if presented is None and tk_notice.required(db,root):
             return tk_notice.prepare(db,root,task['id'],response)
         event_id = identifier()

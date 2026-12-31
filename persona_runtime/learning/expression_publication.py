@@ -188,7 +188,7 @@ class ExpressionPublication:
                     if db.execute("SELECT state FROM expression_publications WHERE id=?",(publication_id,)).fetchone()[0]=="unknown":
                         self._close(db,pub,"desktop_presentation_unknown")
                     return {"state":"closed","already_applied":False}
-            from persona_runtime.desktop_presentation import record_paint
+            from persona_runtime.channels.desktop.desktop_presentation import record_paint
             record_paint(db,receipt_id,utterance_id,state,reason)
             now=timestamp()
             db.execute('INSERT INTO expression_presentation_receipts VALUES(?,?,?,?,?,?,?)',(receipt_id,utterance_id,lease_id,presenter_id,body_hash,state,now))

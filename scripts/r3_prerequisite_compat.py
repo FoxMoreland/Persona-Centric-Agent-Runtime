@@ -2,7 +2,7 @@
 import hashlib
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_selector_protocol import messages,prompt_for
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from tests.prompt_baseline_fixture import capture_all
 
 

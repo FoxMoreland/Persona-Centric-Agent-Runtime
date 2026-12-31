@@ -81,7 +81,7 @@ class AuditedRetry(unittest.IsolatedAsyncioTestCase):
 
 class RuntimeRetry(fixture.SelectorTests):
     async def test_desktop_selector_terminal_retry_keeps_first_receipt(self):
-        from persona_runtime import desktop_turn_retry
+        from persona_runtime.channels.desktop import desktop_turn_retry
         from persona_runtime.models import identifier
         self.enable()
         turn=await self.turn('书店')

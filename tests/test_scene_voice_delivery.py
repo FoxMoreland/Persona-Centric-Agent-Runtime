@@ -5,7 +5,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import scene_policy, tk_notice
+from persona_runtime import scene_policy
+from persona_runtime.channels.desktop import tk_notice
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import atomic_json
@@ -168,7 +169,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
 
     async def _presentation_host(self):
         from types import SimpleNamespace
-        from persona_runtime.workbench_presentation import WorkbenchPresentation
+        from persona_runtime.channels.desktop.workbench_presentation import WorkbenchPresentation
         self.enable()
         turn=self.send("801")
         plan=await self.wait_for(turn,lambda v:v.get('scene_speech'))
@@ -176,7 +177,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
         routes={"expression.v2.offer":self.pub.offer,"expression.v2.ack":self.pub.acknowledge,
                 "expression.v2.pending_receipts":self.pub.pending_receipts}
         def manage(action,**args):
-            from persona_runtime.desktop_client import LocalAPIError, TransportUnknown
+            from persona_runtime.channels.desktop.desktop_client import LocalAPIError, TransportUnknown
             try:return routes[action](**args)
             except TransportUnknown:raise
             except RuntimeErrorBase as error:raise LocalAPIError(str(error),400) from error
@@ -188,7 +189,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
         return host,args,turn["id"],client,routes
 
     async def test_proven_unpainted_lease_reoffers_only_after_reconciliation(self):
-        from persona_runtime.desktop_client import TransportUnknown
+        from persona_runtime.channels.desktop.desktop_client import TransportUnknown
         host,args,tid,_,routes=await self._presentation_host()
         original=routes["expression.v2.offer"]
         def lose_response(**kw):
@@ -206,8 +207,8 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.main.calls),1)
 
     async def test_host_and_service_restart_reuse_durable_decision(self):
-        from persona_runtime.workbench_presentation import WorkbenchPresentation
-        from persona_runtime.desktop_client import TransportUnknown
+        from persona_runtime.channels.desktop.workbench_presentation import WorkbenchPresentation
+        from persona_runtime.channels.desktop.desktop_client import TransportUnknown
         host,args,tid,client,routes=await self._presentation_host()
         offer=host.begin("802","806","speech",args)
         self.assertTrue(host.decide("802",offer["id"],"presented"))
@@ -292,7 +293,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('search_notice',names)
 
     async def test_paid_preface_echo_keeps_receipt_and_material_without_republication(self):
-        from persona_runtime.workbench_timeline import retrieved_notes,page
+        from persona_runtime.channels.desktop.workbench_timeline import retrieved_notes,page
         self.enable();self.need_web=True
         self.main.output='ID-NOTICE'
         turn=self.send('801',public='801');sid=turn['session_id'];tid=turn['id']
@@ -428,7 +429,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
 
     async def test_normal_workbench_renders_each_bubble_once(self):
         from aiohttp.test_utils import TestServer
-        from persona_runtime.desktop import Workbench
+        from persona_runtime.channels.desktop.desktop import Workbench
         from persona_runtime.server import create_app
         self.enable()
         self.worker.cancel()

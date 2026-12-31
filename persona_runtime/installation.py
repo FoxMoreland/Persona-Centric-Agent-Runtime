@@ -88,7 +88,7 @@ def activated(paths):
 
 
 def provisioning_environment(paths):
-    from .network_proxy import configured_proxy
+    from persona_runtime.providers.network_proxy import configured_proxy
     proxy=configured_proxy('https');http=configured_proxy('http')
     if not proxy or not http:raise ValueError('公共下载需要已开启的Windows手动HTTP/HTTPS系统代理；不会回退直连。')
     env=child_environment(paths)
@@ -274,7 +274,7 @@ def register_existing(paths,*,source_root=None,frontend='tk',wake_existing=False
     paths.require_fresh_epoch()
     if data.get('version')!=4 or not data.get('instance_id'):raise ValueError('实例配置不兼容，未登记。')
     if wake_existing:
-        from .workbench_instance import wake_active
+        from persona_runtime.channels.desktop.workbench_instance import wake_active
         if wake_active(paths):return {'woke_existing':True,'runtime_home':str(paths.home)}
     interpreter = runtime_python(paths)
     if frontend == 'webview':
@@ -301,7 +301,7 @@ def prepare_model(paths,*,local_source=None,source_root=None):
             target=staging/name
             if local_source:shutil.copyfile(Path(local_source)/name,target)
             else:
-                from .network_proxy import system_urlopen
+                from persona_runtime.providers.network_proxy import system_urlopen
                 url='https://huggingface.co/'+index['artifact_repository']+'/resolve/'+index['revision']+'/'+name
                 with system_urlopen(url,timeout=120) as response,target.open('wb') as output:shutil.copyfileobj(response,output)
             if file_hash(target)!=expected:raise ValueError('模型文件不完整：'+name)
@@ -386,7 +386,7 @@ def doctor(home=None,*,network=False,source_root=None):
         import tkinter
         tcl=tkinter.Tcl();checks.append({'name':'tkinter','ready':True,'version':tcl.eval('info patchlevel')})
     except Exception:checks.append({'name':'tkinter','ready':False})
-    from .network_proxy import configured_proxy
+    from persona_runtime.providers.network_proxy import configured_proxy
     checks.append({'name':'system_proxy','ready':bool(configured_proxy('http') and configured_proxy('https'))})
     if home is not None:
         from .paths import RuntimePaths
@@ -411,7 +411,7 @@ def doctor(home=None,*,network=False,source_root=None):
         migration=None
         checks.append({'name':'runtime_home','ready':False})
     if network:
-        from .network_proxy import system_urlopen
+        from persona_runtime.providers.network_proxy import system_urlopen
         try:
             with system_urlopen('https://pypi.org/simple/aiohttp/',timeout=20) as response:ok=response.status==200
             checks.append({'name':'public_download_route','ready':ok,'network_route':'system_proxy'})

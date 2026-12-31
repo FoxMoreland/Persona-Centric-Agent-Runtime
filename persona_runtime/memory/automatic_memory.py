@@ -185,7 +185,7 @@ class AutomaticMemory:
 
     def payload(self,db,pid,sid,selected,turns,purpose='extract',previous=None):
         from persona_runtime.ordinary_materials import full_revision,history_access
-        from persona_runtime.qq_native_reply import full_local_ready
+        from persona_runtime.channels.qq.qq_native_reply import full_local_ready
         full_route=(selected['channel']=='desktop' or selected['channel']=='qq' and
                     full_local_ready(self.store.paths,self.engine.config.load(),pid,sid))
         full=full_revision(self.store,db,pid,sid,self.engine.model(),'organization') if full_route else None

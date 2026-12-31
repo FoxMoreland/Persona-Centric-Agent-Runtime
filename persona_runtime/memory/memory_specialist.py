@@ -53,7 +53,7 @@ def validate_record(config,pid,sid,role,record):
 
 
 def check_wire(record, model, chat):
-    from persona_runtime.provider_compat import build_request
+    from persona_runtime.providers.provider_compat import build_request
     request,_=build_request(model|{'_json_output':True},chat)
     if (fingerprint(request) not in record['spec']['allowed_requests']
             or sum(len(m['content']) for m in chat)>model['max_input_chars']):

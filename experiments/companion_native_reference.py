@@ -33,7 +33,7 @@ from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, safe
 from persona_runtime.characters.profile import snapshot, source_blocked
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'native-reference-trial-v1'
@@ -41,8 +41,8 @@ TURN_VERSION = 'native-reference-turn-v1'
 REASONING_PROFILE = {'version': 'native-text-low-v1'}
 SOURCE_FILES = (Path(__file__), ROOT / 'experiments/companion_reference.py',
     ROOT / 'experiments/companion_native_trial.py',
-    ROOT / 'persona_runtime/chat.py', ROOT / 'persona_runtime/chat_stream.py',
-    ROOT / 'persona_runtime/provider_compat.py', ROOT / 'persona_runtime/generation_retry.py')
+    ROOT / 'persona_runtime/chat.py', ROOT / 'persona_runtime/providers/chat_stream.py',
+    ROOT / 'persona_runtime/providers/provider_compat.py', ROOT / 'persona_runtime/generation_retry.py')
 RECOVERY_VERSION = 'native-interval-postprocess-recovery-v1'
 # Only the first native-window incident is eligible for this source migration.
 RECOVERY_OLD_HASHES = {

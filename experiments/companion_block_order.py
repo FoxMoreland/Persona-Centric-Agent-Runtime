@@ -29,7 +29,7 @@ from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME
 from persona_runtime.private_personas import safe
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import expression_snapshot, prompt_contract
 from persona_runtime.turn_input import render_input
 
@@ -45,7 +45,7 @@ REQUEST_FIELDS = REQUIRED_REQUEST_FIELDS | {'transport', 'kind', 'model_hash'}
 INTERNAL_MODEL_FIELDS = frozenset(('_companion_profile', '_generation_profile', '_reply_mode',
                                    '_expression_snapshot', '_dialogue_profile'))
 SOURCE_FILES = (Path(__file__), ROOT / 'persona_runtime/companion.py',
-                ROOT / 'persona_runtime/provider_compat.py', ROOT / 'persona_runtime/reply_batch.py',
+                ROOT / 'persona_runtime/providers/provider_compat.py', ROOT / 'persona_runtime/reply_batch.py',
                 ROOT / 'experiments/companion_private_reference.py')
 
 

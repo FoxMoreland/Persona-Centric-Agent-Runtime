@@ -14,7 +14,7 @@ from experiments.corpus_reply_trial import (KINDS, TrialLedger, assemble_new, bi
 from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
 from persona_runtime.learning.corpus_store import fingerprint
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 
 
 CREDENTIALS = {'base_url': 'https://api.deepseek.com', 'encrypted_key': 'KEY-ID-001'}

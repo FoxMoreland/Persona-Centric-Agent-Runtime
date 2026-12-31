@@ -30,7 +30,7 @@ def capture(conn, event_id, selected_scope, target, *, max_input_chars=None):
     else:
         resolved = resolve(conn, selected_scope, target)
         if selected_scope['channel'] == 'desktop':
-            from persona_runtime.desktop_messages import branch
+            from persona_runtime.channels.desktop.desktop_messages import branch
             if branch(conn, sid) and resolved.get('session_id') != sid:
                 raise RuntimeErrorBase('reference_unavailable')
         bound = binding(resolved)

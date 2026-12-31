@@ -17,14 +17,14 @@ from decimal import Decimal
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient, ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.deepseek_native_contract import VERSION, CONFLICTS, official_endpoint
+from persona_runtime.providers.deepseek_native_contract import VERSION, CONFLICTS, official_endpoint
 from persona_runtime.generation_retry import audited_complete
 from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import PersonaSpec, identifier, timestamp
-from persona_runtime.network_proxy import outbound_proxy
+from persona_runtime.providers.network_proxy import outbound_proxy
 from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request, describe_request
+from persona_runtime.providers.provider_compat import build_request, describe_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .m9r_comparison_materials import SPEC,SCENARIOS,VERSION as MATERIALS_VERSION
@@ -104,7 +104,7 @@ class SimulatedClient:
     async def complete(self,model,messages):
         text='我会先把节奏放慢，先试最省事的一步。'
         if '_native_web_profile' in model:
-            from persona_runtime.deepseek_native_response import NativeResponse
+            from persona_runtime.providers.deepseek_native_response import NativeResponse
             tool=model['_native_web_profile']['tools']!='none'
             native={'model':'deepseek-flash','choices':[{'message':{'role':'assistant','content':text,
                 **({'server_tool_calls':[{'index':0,'calls':[{'index':0,'id':'simulated','type':'deepseek_read_url',
@@ -402,7 +402,7 @@ def cleanup_credentials(root):
 def report(root):
     root=root_path(root);plan=load_plan(root,check_source=False);rows=[];tokens=0;unknown=0;calls=0
     tool_counts={'tool_search':0,'tool_fetch':0,'tool_image_search':0};tool_unknown=0;cny=Decimal(0);usd=Decimal(0)
-    from persona_runtime.deepseek_native_contract import tool_accounting
+    from persona_runtime.providers.deepseek_native_contract import tool_accounting
     for position in plan['positions']:
         file=root/'positions'/position['id']/'result.json'
         if not file.exists():rows.append({'id':position['id'],'status':'not_executed_or_reserved'});continue

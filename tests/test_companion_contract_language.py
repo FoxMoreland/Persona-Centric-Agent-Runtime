@@ -15,7 +15,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.dialogue_voice import bubble_contract, freeze as voice_profile
 from persona_runtime.paths import DEFAULT_HOME
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import ReplySchemaError, validate_reply
 
 

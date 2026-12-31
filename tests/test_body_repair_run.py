@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.learning.corpus_store import fingerprint
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from experiments.body_repair_run import APPROVAL_VERSION, VERSION, RepairTransport, execute, load_results, slot_ledger
 from experiments.corpus_reply_study import save_once
 from experiments.corpus_reply_trial import public_model

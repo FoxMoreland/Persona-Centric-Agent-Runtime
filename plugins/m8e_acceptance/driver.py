@@ -170,7 +170,7 @@ def observe(formal=False):
 
 
 def greeting():
-    from persona_runtime.desktop_client import LocalClient
+    from persona_runtime.channels.desktop.desktop_client import LocalClient
     paths=RuntimePaths(HOME);cfg=ConfigStore(paths).load();client=LocalClient(ConfigStore(paths));pid=read(EVIDENCE/'real-1/owner.json')['persona_id']
     policy=client.manage('proactive.policy.current',persona_id=pid)
     client.manage('proactive.policy.update',persona_id=pid,expected_selected=pid,expected_version=policy['revision'],operation_id='m8e-I2-greeting-policy',data={'enabled':True})

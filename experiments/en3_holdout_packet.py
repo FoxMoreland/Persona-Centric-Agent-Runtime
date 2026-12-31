@@ -15,7 +15,7 @@ from persona_runtime.dialogue_assembly import load_offline_bundle
 from persona_runtime.learning.expression_corpus_sources import document, register_bundle
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import render_input
@@ -32,7 +32,7 @@ def assembly_sources():
     paths = ('experiments/en3_holdout_packet.py', 'experiments/fresh_scene_assembly.py',
              'persona_runtime/dialogue_assembly.py','persona_runtime/dialogue_repair.py',
              'persona_runtime/dialogue_display.py','persona_runtime/learning/expression_protocol.py',
-             'persona_runtime/turn_input.py','persona_runtime/provider_compat.py')
+             'persona_runtime/turn_input.py','persona_runtime/providers/provider_compat.py')
     return {name:digest((repo/name).read_bytes().replace(b'\r\n',b'\n')) for name in paths}
 
 

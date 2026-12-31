@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import authority_guard, parse_receipt, public_model
 from .corpus_scene_selection import load_materials

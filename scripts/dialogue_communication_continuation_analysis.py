@@ -158,7 +158,7 @@ def canonical(bundle, ident):
 
 def provider_parameters(model, messages):
     """Compare the deterministic supplier payload, never per-attempt deadlines."""
-    from persona_runtime.provider_compat import build_request
+    from persona_runtime.providers.provider_compat import build_request
     body, _ = build_request(model, messages)
     return {key: value for key, value in body.items() if key != 'messages'}
 

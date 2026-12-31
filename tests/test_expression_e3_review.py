@@ -8,7 +8,7 @@ import unittest
 from experiments.expression_e3_review import common,runner
 from experiments.expression_e3_review.report import report,billing
 from persona_runtime.chat import ModelCompletion
-from persona_runtime.deepseek_native_response import NativeResponse
+from persona_runtime.providers.deepseek_native_response import NativeResponse
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.instance import InstanceLock
 from persona_runtime.persistence.storage import Store

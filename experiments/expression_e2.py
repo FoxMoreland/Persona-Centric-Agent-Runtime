@@ -12,7 +12,7 @@ from persona_runtime.learning.expression_candidates import ExpressionCandidates
 from persona_runtime.learning.expression_learning import ExpressionLearning
 from persona_runtime.models import PersonaSpec, generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from experiments.expression_e1.current import build_messages
@@ -55,8 +55,8 @@ def prepare(root):
                       'sources': sources, 'job_id': job['id'], 'curated_asset': curated})
     dependency_paths = [p.relative_to(REPO).as_posix() for p in (REPO / 'persona_runtime').glob('expression_*.py')]
     dependency_paths += ['persona_runtime/persistence/schema/schema_expression_assets.py', 'persona_runtime/persistence/storage.py',
-                         'persona_runtime/private_personas.py', 'persona_runtime/provider_policy.py',
-                         'persona_runtime/provider_compat.py', 'persona_runtime/persistence/migration.py',
+                         'persona_runtime/private_personas.py', 'persona_runtime/providers/provider_policy.py',
+                         'persona_runtime/providers/provider_compat.py', 'persona_runtime/persistence/migration.py',
                          'persona_runtime/vendor/maibot_expression_style.py', 'persona_runtime/vendor/maibot_expression_learning_prompt.py',
                          'experiments/expression_e2.py', 'pyproject.toml', 'uv.lock']
     plan = {'version': 'expression-e2-real-learning-v1', 'kind': 'real', 'materials': 'synthetic fixtures; never formal enrollment',

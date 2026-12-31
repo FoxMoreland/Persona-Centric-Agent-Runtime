@@ -57,7 +57,7 @@ def active(db, turn, base):
         live = _live_privacy(db,base['instance'])
         if not live:
             return False
-        from persona_runtime.qq_native_reply import assert_bound
+        from persona_runtime.channels.qq.qq_native_reply import assert_bound
         try:
             if assert_bound(db,live[0].paths,live[1],turn) != base.get('qq_origin'):
                 return False

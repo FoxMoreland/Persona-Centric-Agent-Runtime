@@ -16,7 +16,7 @@ from persona_runtime.models import PERSONA_REQUIRED_FIELDS, PersonaSpec, Runtime
 from persona_runtime.characters.persona_management import active as require_live_persona
 from persona_runtime.private_personas import provider_identity
 from persona_runtime.characters.profile import append_version
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.scene_voice import SCENES
 from persona_runtime.service import RuntimeService
 

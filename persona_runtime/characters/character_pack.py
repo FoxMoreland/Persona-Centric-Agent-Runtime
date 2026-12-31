@@ -90,7 +90,7 @@ def save_selected(source, destination):
 
 
 def _desktop_sessions(db, pid):
-    from persona_runtime.workbench_timeline import DESKTOP, SESSION_TITLES
+    from persona_runtime.channels.desktop.workbench_timeline import DESKTOP, SESSION_TITLES
     return {row['id']: dict(row) for row in db.execute(f"""SELECT s.id,s.created_at,
         coalesce(json_extract(n.value,'$'),'') AS title FROM sessions s
         LEFT JOIN session_lifecycle l ON l.session_id=s.id
@@ -136,7 +136,7 @@ class Projection:
         self.summaries()
 
     def history(self, destination):
-        from persona_runtime.desktop_messages import POSITION_STRIDE, segments
+        from persona_runtime.channels.desktop.desktop_messages import POSITION_STRIDE, segments
         from persona_runtime.imports.import_history import META
         from persona_runtime.scene_policy import read
         from persona_runtime.sessions import blockers
@@ -189,7 +189,7 @@ class Projection:
                             self.quotes[key] = (destination, dict(reference) if reference else None, portable)
 
     def project_event(self, event, turn, meta, end, own):
-        from persona_runtime.desktop_messages import POSITION_STRIDE, _whole_event
+        from persona_runtime.channels.desktop.desktop_messages import POSITION_STRIDE, _whole_event
         from persona_runtime.imports.import_history import PREFIX
         ident = event['id']
         blocked = event['exclusion'] or ('history_withdrawn' if ident.startswith(PREFIX) and meta.get('withdrawn') else None)
@@ -225,7 +225,7 @@ class Projection:
                               'speaker': '', 'raw_time': None, 'excluded': None})]
 
     def attach_quotes(self):
-        from persona_runtime.desktop_messages import MESSAGE_KIND, resolve
+        from persona_runtime.channels.desktop.desktop_messages import MESSAGE_KIND, resolve
         for key, (sid, row, portable) in self.quotes.items():
             if portable:
                 target = portable['id']

@@ -277,7 +277,7 @@ def attribution(candidate, control, receipts):
     same_backend = bool(known and ma==mb)
     parameters_known = bool(ca and cb)
     if parameters_known:
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         wa = build_request(ca['model'],ca['messages'])[0]
         wb = build_request(cb['model'],cb['messages'])[0]
         same_params = {k:v for k,v in wa.items() if k!='messages'} == {k:v for k,v in wb.items() if k!='messages'}

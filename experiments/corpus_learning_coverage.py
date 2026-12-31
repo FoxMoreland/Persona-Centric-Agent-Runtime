@@ -14,7 +14,7 @@ from pathlib import Path
 from persona_runtime.learning.corpus_files import CorpusError,digest
 from persona_runtime.learning.corpus_store import encoded,fingerprint,outside_repository
 from persona_runtime.learning.expression_learning import learning_messages
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.learning.corpus_learning_review import export_learning_review
 
 

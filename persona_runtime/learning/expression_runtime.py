@@ -1,6 +1,6 @@
 """独立表达用途：完整主稿、一次表达请求、单一发布权和已呈现投影。"""
 from persona_runtime.call_limits import resume_on_limit, gate, turn_scope as quota_turn, CallLimitPending
-from persona_runtime.local_repair import RepairInProgress
+from persona_runtime.channels.local.local_repair import RepairInProgress
 import asyncio
 from dataclasses import asdict
 import hashlib
@@ -177,9 +177,9 @@ class ExpressionRuntime:
         public = {'base_url':main_model['base_url'],'name':main_model['name'],'max_tokens':limits['max_tokens'],
                   'timeout':limits['timeout'],'_json_output':True,
                   '_dialogue_profile':{'version':'natural-dialogue-v8','seed':turn_id,'temperature':1.0}}
-        from persona_runtime.provider_policy import require_generation_provider
+        from persona_runtime.providers.provider_policy import require_generation_provider
         require_generation_provider(public)
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         request = build_request(public,messages)[0]
         with self.store.connection(write=True) as db:
             current = dict(db.execute('SELECT * FROM turns WHERE id=?',(turn_id,)).fetchone());self._validate_main(db,current,draft)
@@ -276,7 +276,7 @@ class ExpressionRuntime:
                 return {'state':row['state'],'result':json.loads(row['result_json']),'new_call':False}
             try:data=json.loads(raw)
             except (ValueError,TypeError):data={}
-            from persona_runtime.provider_compat import usage_fields
+            from persona_runtime.providers.provider_compat import usage_fields
             usage=usage_fields(data.get('usage') if isinstance(data,dict) else None,deepseek=True)
             db.execute('UPDATE expression_runs SET usage_json=? WHERE id=?',(json.dumps(usage) if usage is not None else None,run_id))
             turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(row['turn_id'],)).fetchone());draft=self._draft(db,turn['id'])
@@ -328,7 +328,7 @@ class ExpressionRuntime:
             return {'draft':dict(receipt) if receipt else None,'run':dict(run) if run else None,'publication':dict(pub) if pub else None}
 
     def settle_prior(self, turn):
-        from persona_runtime.tk_notice import required
+        from persona_runtime.channels.desktop.tk_notice import required
         from persona_runtime.learning.expression_publication import ExpressionPublication
         from persona_runtime.learning.expression_utterance_publication import SpeechPublication
         reason = "desktop_reply_superseded"
@@ -408,7 +408,7 @@ class ExpressionRuntime:
     def recover_desktop_publications(self):
         from persona_runtime.learning.expression_publication import ExpressionPublication
         from persona_runtime.scene_publication import native_policy
-        from persona_runtime.tk_notice import required
+        from persona_runtime.channels.desktop.tk_notice import required
         with self.store.connection() as db:
             rows=db.execute("""SELECT t.* FROM turns t JOIN expression_runtime_turns m ON m.turn_id=t.id
                 JOIN expression_main_receipts d ON d.turn_id=t.id AND d.execution_revision=t.execution_revision

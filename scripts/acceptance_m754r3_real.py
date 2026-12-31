@@ -8,7 +8,7 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from persona_runtime.models import generic_persona

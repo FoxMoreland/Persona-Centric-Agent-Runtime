@@ -12,13 +12,13 @@ from persona_runtime import main_reply
 from persona_runtime.characters import role_authority
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient,ModelError
-from persona_runtime.chat_stream import ChatStream
+from persona_runtime.providers.chat_stream import ChatStream
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.private_reply_output import limits
-from persona_runtime.qq_native_reply import FULL_LOCAL_FILE
+from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE
 from tests.test_openrouter_main_reply import event
 from tests import test_runtime_epoch_06 as epoch
 
@@ -175,8 +175,8 @@ class RoleTests(unittest.TestCase):
         messages=[{'role':'system','content':'706'},{'role':'user','content':'711'}]
         for altered in (messages[1:], [messages[0]|{'content':'708'},messages[1]],
                         [*messages,{'role':'system','content':'708'}]):
-            with (patch('persona_runtime.desktop_activation.admit'),patch('persona_runtime.chat.aiohttp.ClientSession') as http,
-                  patch('persona_runtime.provider_compat.build_request',return_value=({'messages':altered},{}))):
+            with (patch('persona_runtime.channels.desktop.desktop_activation.admit'),patch('persona_runtime.chat.aiohttp.ClientSession') as http,
+                  patch('persona_runtime.providers.provider_compat.build_request',return_value=({'messages':altered},{}))):
                 with self.assertRaisesRegex(RuntimeErrorBase,'private_writer_system_changed'):
                     asyncio.run(ChatCompletionsClient().complete(model,messages))
                 http.assert_not_called()

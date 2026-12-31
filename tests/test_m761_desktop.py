@@ -40,7 +40,7 @@ class Desktop(unittest.TestCase):
 
     def test_refresh_requires_explicit_draft_discard(self):
         w=self.window();w.dispo_dirty=True
-        with patch('persona_runtime.desktop_disposition.messagebox.askyesno',return_value=False),patch.object(w,'run_task') as run:
+        with patch('persona_runtime.channels.desktop.desktop_disposition.messagebox.askyesno',return_value=False),patch.object(w,'run_task') as run:
             w.refresh_dispositions();run.assert_not_called()
 
     def test_preview_late_query_does_not_replace_new_draft(self):
@@ -53,7 +53,7 @@ class Desktop(unittest.TestCase):
 
     def test_unsaved_projection_prevents_switch_and_source_read_revalidates(self):
         w=self.window();w.dispo_dirty=True
-        with patch('persona_runtime.desktop_character.messagebox.askyesno',return_value=False):self.assertFalse(w.character_can_leave())
+        with patch('persona_runtime.channels.desktop.desktop_character.messagebox.askyesno',return_value=False):self.assertFalse(w.character_can_leave())
         self.assertTrue(w.dispo_dirty)
         w.dispo_pid='A';w.dispo_sources=[{'source_id':'source','version_id':'version','content_hash':'hash','text':'old'}]
         w.dispo_source_list.insert('end','source');w.dispo_source_list.selection_set(0);actions=[]
@@ -78,5 +78,5 @@ class Desktop(unittest.TestCase):
         self.assertLessEqual(buttons[0].winfo_rooty()+buttons[0].winfo_height(),dialog.winfo_rooty()+dialog.winfo_height())
         entry=next(b for b in controls(dialog) if b.winfo_class()=='TEntry');entry.insert('end','修改')
         self.assertTrue(dialog.character_dirty())
-        with patch('persona_runtime.desktop_disposition.messagebox.askyesno',return_value=False):self.assertFalse(w.character_can_leave())
+        with patch('persona_runtime.channels.desktop.desktop_disposition.messagebox.askyesno',return_value=False):self.assertFalse(w.character_can_leave())
         dialog.destroy()

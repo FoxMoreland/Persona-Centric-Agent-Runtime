@@ -103,7 +103,7 @@ class QQIsolationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.cfg.load()['owner_qq'],'11111')
 
     async def test_mixed_bridge_events_write_only_the_authorized_message_once(self):
-        from persona_runtime.qq_bridge import QQBridge
+        from persona_runtime.channels.qq.qq_bridge import QQBridge
         bridge = QQBridge(self.paths)
         self.addAsyncCleanup(bridge.close)
 
@@ -144,9 +144,9 @@ class QQIsolationTests(unittest.IsolatedAsyncioTestCase):
         self.fake.complete.assert_not_called()
 
     async def test_bridge_suppresses_forbidden_peer_and_delivery(self):
-        from persona_runtime.qq_bridge import QQBridge
+        from persona_runtime.channels.qq.qq_bridge import QQBridge
         bridge=QQBridge(self.paths);self.acceptance();send=AsyncMock()
-        with patch('persona_runtime.qq_bridge.allowed_message',return_value={'sender':'11111'}),patch.object(bridge,'request',new_callable=AsyncMock) as request,patch.object(bridge.journal,'remember') as journal:
+        with patch('persona_runtime.channels.qq.qq_bridge.allowed_message',return_value={'sender':'11111'}),patch.object(bridge,'request',new_callable=AsyncMock) as request,patch.object(bridge.journal,'remember') as journal:
             self.assertFalse(await bridge.handle(object(),send));journal.assert_not_called();request.assert_not_called();send.assert_not_called()
             with self.assertRaisesRegex(RuntimeErrorBase,'qq_test_account_not_ready'):await bridge.deliver({},send)
             with self.assertRaisesRegex(RuntimeErrorBase,'qq_test_account_not_ready'):await bridge.deliver_stream({},send)

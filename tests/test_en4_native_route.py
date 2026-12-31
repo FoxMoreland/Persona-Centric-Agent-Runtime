@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.deepseek_native_contract import build_request
+from persona_runtime.providers.deepseek_native_contract import build_request
 from persona_runtime.retrieval.web.knowledge_native import RETRIEVAL_PROFILE, request_model
 from persona_runtime.retrieval.web.knowledge_native_route import flash_model, for_new_work, PERMISSION, ROUTE
 from persona_runtime.models import RuntimeErrorBase, identifier

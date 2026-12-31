@@ -17,7 +17,7 @@ from persona_runtime.automatic_backup import Backups,INTERVAL
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.instance import InstanceLock
 from persona_runtime.lifecycle import ServiceController
-from persona_runtime.local_repair import LocalRepair,RepairInProgress,require_open,read
+from persona_runtime.channels.local.local_repair import LocalRepair,RepairInProgress,require_open,read
 from persona_runtime.models import PersonaSpec,RuntimeErrorBase,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
@@ -354,7 +354,7 @@ class SupervisionTests(InstanceTest):
 
     def test_storage_repair_waits_for_sqlite_writer_while_backup_is_running(self):
         from persona_runtime import automatic_backup,maintenance
-        from persona_runtime.local_repair import RepairInProgress,require_open
+        from persona_runtime.channels.local.local_repair import RepairInProgress,require_open
         self.own()
         now=[200000.]
         supervisor=AppRuntime(self.controller,clock=lambda:now[0])
@@ -429,7 +429,7 @@ class SupervisionTests(InstanceTest):
 
     def test_foreign_service_listener_is_not_contacted_or_released(self):
         import socket
-        from persona_runtime.desktop_client import LocalClient,LocalAPIError
+        from persona_runtime.channels.desktop.desktop_client import LocalClient,LocalAPIError
         self.own()
         with socket.socket() as external:
             external.bind(('127.0.0.1',0));external.listen()

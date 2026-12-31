@@ -14,7 +14,7 @@ from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.tk_notice import CONTRACT
+from persona_runtime.channels.desktop.tk_notice import CONTRACT
 
 
 class ReplyDouble:

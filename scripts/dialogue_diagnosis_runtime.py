@@ -28,7 +28,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store

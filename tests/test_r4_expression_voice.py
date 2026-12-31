@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 from persona_runtime.dialogue_voice import freeze,read,render,bubble_contract,VERSION,EXPRESSION_REALIZATION_VERSION
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.config import atomic_json
 from persona_runtime.persistence.archive import fingerprint
 from tests import test_dialogue_voice as voice_fixture

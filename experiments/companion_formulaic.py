@@ -33,7 +33,7 @@ from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, provider_identity, safe
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import SessionService
 from persona_runtime.persistence.storage import Store

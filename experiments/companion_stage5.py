@@ -23,7 +23,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.characters.profile import ProfileService, snapshot
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input

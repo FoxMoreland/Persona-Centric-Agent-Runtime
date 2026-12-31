@@ -15,7 +15,7 @@ from experiments.companion_workbench_check import NetworkFence
 from persona_runtime.characters.character_embedding import SemanticFailure
 from persona_runtime.characters.character_runtime import CharacterRuntime
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
 from persona_runtime.private_personas import provider_identity

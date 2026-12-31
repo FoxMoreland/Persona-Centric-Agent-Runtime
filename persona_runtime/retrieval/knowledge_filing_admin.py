@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from persona_runtime.characters.character_embedding import private_directory, safe_path
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.deepseek_native_contract import official_endpoint, private_research_model
+from persona_runtime.providers.deepseek_native_contract import official_endpoint, private_research_model
 from persona_runtime.retrieval.knowledge_filing import AWAITING_MANUAL, MANUAL_REQUEST, SCHEMA
 from persona_runtime.persistence.migration import _offline, _snapshot
 from persona_runtime.models import RuntimeErrorBase

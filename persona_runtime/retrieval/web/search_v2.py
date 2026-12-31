@@ -8,9 +8,9 @@ import math
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelError
-from persona_runtime.deepseek_native_contract import official_endpoint
+from persona_runtime.providers.deepseek_native_contract import official_endpoint
 from persona_runtime.retrieval.web.knowledge_web_transport import official_json_post
-from persona_runtime.provider_compat import usage_fields
+from persona_runtime.providers.provider_compat import usage_fields
 from persona_runtime.retrieval.web.search_v2_protocol import (
     FUNCTIONS_SHA256, MAX_ACTIONS, MAX_TOOL_INPUT_CHARS, VERSION, SearchV2Error, checked_calls,
     _bounded_view, _content_size, flash_request, model_reply, rebalance_tool_history, tool_arguments, tool_projection, tool_transcript, wire_json,

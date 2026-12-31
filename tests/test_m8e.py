@@ -247,7 +247,7 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
         delivery=DeliveryService(self.store)
         with self.store.connection() as db:bid=db.execute('SELECT id FROM reply_batches').fetchone()[0]
         view=delivery.by_batch(bid)
-        from persona_runtime.qq_bridge import QQBridge
+        from persona_runtime.channels.qq.qq_bridge import QQBridge
         bridge=QQBridge(self.paths)
         async def request(method,path,value=None):
             part_id=path.split('/')[-2]
@@ -458,7 +458,7 @@ desktop.Workbench=Hidden;desktop.run(p)
 
     def test_closed_tray_does_not_retain_tcl_interpreter(self):
         import tkinter as tk,weakref
-        from persona_runtime.tray import Tray
+        from persona_runtime.channels.desktop.tray import Tray
         root=tk.Tk();root.withdraw();tray=Tray(root);reference=weakref.ref(root)
         tray.close();root.destroy();del root
         self.assertIsNone(reference())
@@ -466,7 +466,7 @@ desktop.Workbench=Hidden;desktop.run(p)
     def test_tray_native_callbacks_do_not_reenter_tk(self):
         import tkinter as tk,ctypes,threading
         from ctypes import wintypes as w
-        from persona_runtime.tray import Tray
+        from persona_runtime.channels.desktop.tray import Tray
         root=tk.Tk();root.withdraw();received=[];tray=None
         root.show_from_tray=lambda:received.append(threading.get_ident())
         try:
@@ -520,7 +520,7 @@ desktop.Workbench=Hidden;desktop.run(p)
 
     def test_native_tray_uses_existing_window_and_cleans_icon(self):
         import tkinter as tk
-        from persona_runtime.tray import Tray
+        from persona_runtime.channels.desktop.tray import Tray
         root=tk.Tk();root.withdraw();tray=None
         try:
             tray=Tray(root);self.assertTrue(tray.active);tray.close();self.assertFalse(tray.active)

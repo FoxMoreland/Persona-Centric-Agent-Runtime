@@ -99,10 +99,10 @@ def local_service(module):
 
 
 def desktop(home, phase, exercise_case=None):
-    from persona_runtime import workbench_webview as gui
+    from persona_runtime.channels.desktop import workbench_webview as gui
     from persona_runtime.app_processes import AppProcesses
     from persona_runtime.lifecycle import ServiceController,port_open
-    from persona_runtime.workbench_import import WorkbenchData
+    from persona_runtime.channels.desktop.workbench_import import WorkbenchData
     from persona_runtime.session_privacy import status
     paths=RuntimePaths(home);store=Store(paths);cfg=ConfigStore(paths)
     identity=json.loads((home/'cycle.json').read_text())

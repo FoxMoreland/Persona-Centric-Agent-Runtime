@@ -10,7 +10,7 @@ from persona_runtime import companion_im as im,companion_selective_reply as sele
 from persona_runtime.companion import IM_VERSION,SELECTIVE_VERSION
 from persona_runtime.im_punctuation import GUIDANCE,EXPRESSION_PROFILE,delegate_blocks,delegated_for_turn
 from persona_runtime.prompt_assembly import PromptBlock
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from experiments.expression_persona_draft import protocol as v1,protocol_v2 as v2
 from experiments.expression_persona_draft.study import model_for
 from tests.prompt_baseline_fixture import capture

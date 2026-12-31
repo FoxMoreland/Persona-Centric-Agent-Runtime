@@ -5,11 +5,11 @@ import json
 import sqlite3
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from .local_relay import authority, label, require
+from persona_runtime.channels.local.local_relay import authority, label, require
 from .models import RuntimeErrorBase
 from .owner_timeline import read_pair
-from .winefox_models import CAPABILITIES, Transport
-from . import maid_catalog
+from persona_runtime.providers.winefox_models import CAPABILITIES, Transport
+from persona_runtime.channels.minecraft import maid_catalog
 
 
 def frame_message(db, item):
@@ -353,11 +353,11 @@ class EmbodiedDecisions:
     def attach(self, work, world=None):
         self.work = work
         if world is not None:
-            from .winefox_hunt import Hunts
+            from persona_runtime.channels.minecraft.winefox_hunt import Hunts
             self.plans = Plans(work, world)
             self.plans.tasks = Hunts(world)
             if self.auth.get("community") and world.public:
-                from .maid_commissions import Commissions
+                from persona_runtime.channels.minecraft.maid_commissions import Commissions
 
                 Commissions(world)
         else:
@@ -411,7 +411,7 @@ class EmbodiedDecisions:
         if action in CAPABILITIES:
             steps = ["stand", "follow"] if action == "follow" and ctx.get("sitting") else [action]
             return {"intent": "execute", "steps": steps}
-        from .winefox_hunt import ANIMALS, CHANGES
+        from persona_runtime.channels.minecraft.winefox_hunt import ANIMALS, CHANGES
 
         book = self.plans.w.orders
         if book and book.available and (action in maid_catalog.WORK or action in maid_catalog.COMMANDS):

@@ -10,7 +10,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 
 from persona_runtime.chat import ChatCompletionsClient, ModelError
-from persona_runtime.deepseek_native_response import NativeResponse
+from persona_runtime.providers.deepseek_native_response import NativeResponse
 from persona_runtime.retrieval.web.knowledge_native_store import save_receipt, load_receipt
 from persona_runtime.models import RuntimeErrorBase
 from tests.test_m9r0_native_contract import model, response, sse
@@ -81,7 +81,7 @@ class Folding(unittest.TestCase):
     def test_explicit_invalid_tool_usage_never_looks_like_documented_omission(self):
         parser = NativeResponse(); raw = response(); raw['usage']['server_tool_use'] = None
         parser.consume(raw); value = parser.complete()
-        from persona_runtime.deepseek_native_contract import tool_accounting
+        from persona_runtime.providers.deepseek_native_contract import tool_accounting
         self.assertIsNone(tool_accounting(value[1], terminal=True)['estimated_tool_amount'])
 
     def test_receipt_scope_attempt_and_corruption_checks_share_existing_tables(self):
@@ -116,7 +116,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
         app = web.Application(); app.router.add_post('/chat/completions', provider)
         self.server = TestServer(app); await self.server.start_server()
         self.addAsyncCleanup(self.server.close)
-        self.endpoint_patch = patch('persona_runtime.deepseek_native_transport.official_endpoint',
+        self.endpoint_patch = patch('persona_runtime.providers.deepseek_native_transport.official_endpoint',
             return_value=str(self.server.make_url('/chat/completions')))
         self.endpoint_patch.start(); self.addCleanup(self.endpoint_patch.stop)
 
@@ -201,7 +201,7 @@ class UnknownMainGuard(unittest.IsolatedAsyncioTestCase):
         await self.check_unknown(timeout=True)
 
     def test_plain_stream_terminal_error_consumes_same_frame_usage_without_done(self):
-        from persona_runtime.chat_stream import ChatStream
+        from persona_runtime.providers.chat_stream import ChatStream
         parser=ChatStream({'name':'deepseek-flash','base_url':'https://api.deepseek.com/v1'})
         raw={'error':{'message':'synthetic failure'},'choices':[],'usage':response()['usage']}
         with self.assertRaisesRegex(ModelError,'provider_aborted') as caught:

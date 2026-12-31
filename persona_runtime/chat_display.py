@@ -6,7 +6,7 @@ import re
 from .models import identifier, LOCAL_USER_ID
 from .presentation import render
 from .reply_batch import ReplySchemaError, expression_version
-from .qq_text import is_code_line
+from persona_runtime.channels.qq.qq_text import is_code_line
 from .bubble_contract import V3
 
 VERSION = 'chat-sentences-v1'

@@ -11,7 +11,7 @@ from persona_runtime.companion import choose, checked, read, GENERATION_PROFILE
 from persona_runtime.companion_im import GUIDANCE as OLD_GUIDANCE
 from persona_runtime.companion_selective_reply import GUIDANCE, INSTRUCTION_VERSION
 from persona_runtime.config import ConfigStore
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from tests.prompt_baseline_fixture import capture

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.qq_native_reply import full_local_audience
+from persona_runtime.channels.qq.qq_native_reply import full_local_audience
 
 
 def digest(text):

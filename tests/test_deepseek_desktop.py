@@ -12,10 +12,10 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_files import CorpusError
-from persona_runtime.deepseek_browser_bridge import ORIGIN, deliver, serve
+from persona_runtime.channels.desktop.deepseek_browser_bridge import ORIGIN, deliver, serve
 from persona_runtime.imports.deepseek_export import inspect
 from persona_runtime.imports.deepseek_intake import DeepSeekInbox
-from persona_runtime.desktop_activation import DesktopActivation
+from persona_runtime.channels.desktop.desktop_activation import DesktopActivation
 from persona_runtime.imports.import_library import ImportLibrary
 from persona_runtime.imports.import_markdown import parse
 from persona_runtime.paths import RuntimePaths
@@ -95,7 +95,7 @@ class DeepSeekArchiveTest(unittest.TestCase):
         settings = {"edition": "development", "home": str(self.paths.home)}
         request = {"version": 1, "action": "remember", "id": "a"*32, "target": "scope-1"}
         inbox = DeepSeekInbox(self.paths)
-        with patch("persona_runtime.deepseek_browser_bridge._launch"):
+        with patch("persona_runtime.channels.desktop.deepseek_browser_bridge._launch"):
             self.assertEqual(deliver(settings, request)["state"], "key_required")
             self.assertIsNone(inbox.preferred())
             with patch.object(DesktopActivation, "status", return_value={"state":"verified"}):
@@ -114,7 +114,7 @@ class DeepSeekArchiveTest(unittest.TestCase):
         subprocess.run(
             [sys.executable, "-B", "-c",
              "import sys; sys.stdin = sys.stdout = None; "
-             "from persona_runtime.deepseek_browser_bridge import ORIGIN, serve; "
+             "from persona_runtime.channels.desktop.deepseek_browser_bridge import ORIGIN, serve; "
              "assert serve('community', ORIGIN) == 1"],
             check=True, timeout=15,
         )
@@ -160,7 +160,7 @@ class DeepSeekArchiveTest(unittest.TestCase):
     def test_native_message_framing(self):
         payload = json.dumps({"version": 1, "action": "probe"}).encode()
         output = io.BytesIO()
-        with patch("persona_runtime.deepseek_browser_bridge._folder", return_value=self.paths.home):
+        with patch("persona_runtime.channels.desktop.deepseek_browser_bridge._folder", return_value=self.paths.home):
             (self.paths.home / "instance.json").write_text('{"edition":"development"}')
             self.assertEqual(serve("development", ORIGIN, io.BytesIO(struct.pack("<I", len(payload)) + payload), output), 0)
         self.assertEqual(json.loads(output.getvalue()[4:]), {"state": "ready", "edition": "development"})
@@ -202,7 +202,7 @@ class DeepSeekActivationTest(unittest.IsolatedAsyncioTestCase):
 
 class DeepSeekBrowserTests(unittest.TestCase):
     def test_verification_has_separate_resource_policy(self):
-        from persona_runtime.deepseek_webview import ASSET_HOSTS, CHAT_HOST, VERIFICATION_HOSTS, approved, approved_resource
+        from persona_runtime.channels.desktop.deepseek_webview import ASSET_HOSTS, CHAT_HOST, VERIFICATION_HOSTS, approved, approved_resource
 
         host = next(iter(VERIFICATION_HOSTS))
         origin = "https://" + host
@@ -219,7 +219,7 @@ class DeepSeekBrowserTests(unittest.TestCase):
         self.assertFalse(approved(origin, {CHAT_HOST}))
 
     def test_hcaptcha_loads_only_as_verified_embedded_resources(self):
-        from persona_runtime.deepseek_webview import ASSET_HOSTS, CHAT_HOST, approved, approved_frame, approved_resource
+        from persona_runtime.channels.desktop.deepseek_webview import ASSET_HOSTS, CHAT_HOST, approved, approved_frame, approved_resource
 
         sdk = "https://js.hcaptcha.com/1/api.js"
         widget = "https://newassets.hcaptcha.com/captcha/v1/example/static/hcaptcha.html"
@@ -248,7 +248,7 @@ class DeepSeekBrowserTests(unittest.TestCase):
         self.assertFalse(approved_resource("https://someone.w.hcaptcha.com/logo.png", "Image", "GET"))
 
     def test_turnstile_is_allowed_in_frames_but_not_as_a_page_or_download(self):
-        from persona_runtime.deepseek_webview import ASSET_HOSTS, CHAT_HOST, approved, approved_frame, approved_resource
+        from persona_runtime.channels.desktop.deepseek_webview import ASSET_HOSTS, CHAT_HOST, approved, approved_frame, approved_resource
 
         sdk = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=loaded"
         widget = "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/example"
@@ -269,7 +269,7 @@ class DeepSeekBrowserTests(unittest.TestCase):
 
     def test_challenge_pending_and_timeout_have_visible_status(self):
         from types import SimpleNamespace
-        from persona_runtime.deepseek_webview import ExportBrowser
+        from persona_runtime.channels.desktop.deepseek_webview import ExportBrowser
 
         timer = SimpleNamespace(Enabled=True)
         timer.Stop = lambda: setattr(timer, "Enabled", False)
@@ -290,7 +290,7 @@ class DeepSeekBrowserTests(unittest.TestCase):
 
     def test_failed_navigation_reports_error(self):
         from types import SimpleNamespace
-        from persona_runtime.deepseek_webview import ExportBrowser
+        from persona_runtime.channels.desktop.deepseek_webview import ExportBrowser
 
         timer = SimpleNamespace(Enabled=True)
         timer.Stop = lambda: setattr(timer, "Enabled", False)

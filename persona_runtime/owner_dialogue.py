@@ -115,11 +115,11 @@ def authority(db, config, cfg, record, *, destinations=None):
     from persona_runtime import main_reply, session_privacy
     from persona_runtime.persistence import transcript
     from .private_reply_entry import RESEARCH, retired, selected
-    from .qq_native_reply import full_local_audience
+    from persona_runtime.channels.qq.qq_native_reply import full_local_audience
     from persona_runtime.persistence.storage import Store
 
     pid = record["persona"]
-    from . import local_relay
+    from persona_runtime.channels.local import local_relay
 
     if local_relay.is_local(record):
         return local_relay.authority(db, config, cfg, record)
@@ -226,7 +226,7 @@ def stamp(db, config, cfg, pid, sid, channel, route, provider):
 
     record = _record(db, pid)
     if record.get("mode"):
-        from .local_relay import check_provider
+        from persona_runtime.channels.local.local_relay import check_provider
         check_provider(record,provider)
         _require(record.get(channel)==sid and channel=="desktop","local_binding_changed")
     if not record["enabled"] or record.get(channel) != sid:
@@ -244,7 +244,7 @@ def marked(turn):
 
 def _pending(db, engine, group):
     """The common write lock arbitrates with SpeechPublication.offer."""
-    from . import desktop_recovery
+    from persona_runtime.channels.desktop import desktop_recovery
     from .call_limits import finish, turn_scope
     from .ordinary_reply import unconfirmed_dispatch
     from .progress import record
@@ -310,7 +310,7 @@ def _continue_unanswered(db, engine, binding, token, identity, channel, seq, gid
     # A follow-up in the new window can arrive after its first joint draft was
     # prepared. Preserve native batching for conversations which never switched.
     if binding.get("mode"):
-        from .local_relay import prior_endpoint
+        from persona_runtime.channels.local.local_relay import prior_endpoint
 
         if not binding.get("live") and not binding.get("conversation_id") and not prior_endpoint(db, candidates[0], entry):
             return
@@ -395,7 +395,7 @@ def intake(
     ).fetchone()
     _require(current, "owner_dialogue_original_missing")
     if binding.get("mode"):
-        from .local_relay import add_input
+        from persona_runtime.channels.local.local_relay import add_input
 
         add_input(db, event, local_route)
     seq = current["archive_seq"]

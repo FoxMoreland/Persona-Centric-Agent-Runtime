@@ -357,7 +357,7 @@ def _live_base(db, config, owner):
         return None
     live={'instance':instance,'consent':consent}
     if channel=='qq':
-        from persona_runtime.qq_native_reply import public_lookup_enabled
+        from persona_runtime.channels.qq.qq_native_reply import public_lookup_enabled
         if not public_lookup_enabled(config.paths,cfg,pid,sid):
             return None
         live['qq_origin']={'bot':cfg['bot_qq'],'sender':cfg['owner_qq']}

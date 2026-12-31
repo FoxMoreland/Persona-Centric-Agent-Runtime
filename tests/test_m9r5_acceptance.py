@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from persona_runtime.chat import ChatCompletionsClient,ModelError
 from persona_runtime.models import identifier,RuntimeErrorBase,LOCAL_USER_ID
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_policy import require_generation_provider
 from tests import test_m9r_native_retrieval as fixture
 
 

@@ -5,7 +5,7 @@ import time
 import math
 
 from .models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
-from .qq_text import plain_qq_text
+from persona_runtime.channels.qq.qq_text import plain_qq_text
 
 PART_CHARS = 450
 TERMINAL = ("sent", "skipped", "resolved")

@@ -21,7 +21,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.provider_compat import build_request,usage_fields
+from persona_runtime.providers.provider_compat import build_request,usage_fields
 from persona_runtime.generation_retry import safe_diagnostics
 from persona_runtime.dialogue_pipeline import DialoguePipeline,collect,current,source_guard,FROZEN
 from persona_runtime.dialogue_context import route,require

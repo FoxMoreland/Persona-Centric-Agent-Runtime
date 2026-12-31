@@ -22,7 +22,7 @@ from scripts.grok47_r1_retry import RetryReceipts
 from scripts.verify_prompt_assembly_r0 import formal_hashes
 from persona_runtime.config import atomic_json
 from persona_runtime.chat import ModelCompletion
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.characters.character_selector_protocol import parse_output,prompt_for
 from persona_runtime.reply_batch import validate_reply
 from scripts.r3_prerequisite_analysis import ARMS,validate_labels,material_row,statistics

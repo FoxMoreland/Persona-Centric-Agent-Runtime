@@ -87,7 +87,7 @@ def capacity(db,config,scope,now):
 
 
 def take(db,config,scope,category,now=None):
-    from .local_repair import require_dispatch
+    from persona_runtime.channels.local.local_repair import require_dispatch
     require_dispatch(config.paths)
     now=time.time() if now is None else now
     reason=capacity(db,config,scope,now)
@@ -110,7 +110,7 @@ def record_call(db,scope,category,now):
 
 async def acquire(store,scope,category,*,check=None):
     from .config import ConfigStore
-    from .local_repair import RepairInProgress,wait_until_open
+    from persona_runtime.channels.local.local_repair import RepairInProgress,wait_until_open
     config=ConfigStore(store.paths)
     if not config.file.exists():config.initialize()
     while True:
@@ -187,7 +187,7 @@ async def wait_for_budget(store,wait):
 
 
 def resume_on_limit(method):
-    from .local_repair import RepairInProgress,wait_until_open
+    from persona_runtime.channels.local.local_repair import RepairInProgress,wait_until_open
     @wraps(method)
     async def resume(self,*args,**kwargs):
         while True:

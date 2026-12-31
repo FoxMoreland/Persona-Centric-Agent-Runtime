@@ -16,7 +16,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatCompletionsClient,ChatEngine
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import generic_persona,identifier,timestamp
 from persona_runtime.memory.organization import OrganizationEngine
@@ -145,7 +145,7 @@ def worker(out,opening):
         window=None
         try:
             port=asyncio.run_coroutine_threadsafe(start(),loop).result(120)
-            from persona_runtime.desktop import Workbench
+            from persona_runtime.channels.desktop.desktop import Workbench
             from experiments.companion_workbench_trial import OwnedController
             window=Workbench(paths,managed_lifecycle=False,controller=OwnedController(SimpleNamespace(running=True)));window.withdraw();window.persona_id=owner['persona_id']
             def control():

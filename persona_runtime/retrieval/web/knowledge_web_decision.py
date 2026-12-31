@@ -74,10 +74,10 @@ def usage(value):
     return result or None
 
 async def execute(model,body):
-    from persona_runtime.desktop_activation import admit, unauthorized
+    from persona_runtime.channels.desktop.desktop_activation import admit, unauthorized
     admit()
     from persona_runtime.chat import ModelCompletion,ModelError,model_tls_context
-    from persona_runtime.network_proxy import outbound_proxy
+    from persona_runtime.providers.network_proxy import outbound_proxy
     from persona_runtime.security import unprotect
     url=model['base_url'].rstrip('/')+'/systemone';proxy=outbound_proxy(url)
     sent=False;status=None;started=time.monotonic()

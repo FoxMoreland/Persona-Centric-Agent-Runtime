@@ -8,7 +8,7 @@ import tkinter as tk
 import unittest
 from unittest.mock import Mock, patch
 
-from persona_runtime.desktop import Workbench
+from persona_runtime.channels.desktop.desktop import Workbench
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.persistence.storage import Store
@@ -19,7 +19,7 @@ from persona_runtime.characters.profile import ProfileService
 
 class DesktopTests(unittest.TestCase):
     def test_tray_status_action_restores_hidden_window_after_menu_callback(self):
-        from persona_runtime.tray import Tray
+        from persona_runtime.channels.desktop.tray import Tray
         window=self.window();window.tray=Tray(window)
         window.current_page='chat';window.hide_to_tray()
         with patch('tkinter.Menu.tk_popup'),patch.object(window,'focus_force') as focus:
@@ -388,10 +388,10 @@ class DesktopTests(unittest.TestCase):
         action.assert_not_called()
         self.assertTrue(dialog.winfo_exists())
         self.editor(dialog).insert("1.0", "未保存")
-        with patch("persona_runtime.desktop.messagebox.askyesno", return_value=False):
+        with patch("persona_runtime.channels.desktop.desktop.messagebox.askyesno", return_value=False):
             self.control(dialog, "取消").invoke()
             self.assertTrue(dialog.winfo_exists())
-        with patch("persona_runtime.desktop.messagebox.askyesno", return_value=True):
+        with patch("persona_runtime.channels.desktop.desktop.messagebox.askyesno", return_value=True):
             window.tk.call(dialog.protocol("WM_DELETE_WINDOW"))
         self.assertFalse(dialog.winfo_exists())
         action.assert_not_called()
@@ -565,13 +565,13 @@ class DesktopTests(unittest.TestCase):
         window.controller.management_url.return_value = "http://127.0.0.1:6285"
         Workbench.open_panel(window, "astrbot")
         action = window.run_task.call_args.args[2]
-        with patch("persona_runtime.desktop.open_browser", return_value=True) as browser:
+        with patch("persona_runtime.channels.desktop.desktop.open_browser", return_value=True) as browser:
             action(None)
             browser.assert_called_once_with("http://127.0.0.1:6285")
-        with patch("persona_runtime.desktop.open_browser", return_value=False):
+        with patch("persona_runtime.channels.desktop.desktop.open_browser", return_value=False):
             with self.assertRaisesRegex(ValueError, "未接受"):
                 action(None)
-        with patch("persona_runtime.desktop.open_browser", side_effect=OSError("sensitive detail")):
+        with patch("persona_runtime.channels.desktop.desktop.open_browser", side_effect=OSError("sensitive detail")):
             with self.assertRaisesRegex(ValueError, "无法启动默认浏览器") as error:
                 action(None)
             self.assertNotIn("sensitive", str(error.exception))
@@ -585,10 +585,10 @@ class DesktopTests(unittest.TestCase):
         box=dialog.character_editors[('appearance','height_cm')];box.insert('1.0','162')
         with patch.object(window,'run_task',return_value=None):dialog.character_save()
         self.assertEqual(box.get('1.0','end-1c'),'162')
-        with patch('persona_runtime.desktop_character.messagebox.askyesno',return_value=False):
+        with patch('persona_runtime.channels.desktop.desktop_character.messagebox.askyesno',return_value=False):
             self.assertFalse(window.character_can_leave())
             self.assertTrue(dialog.winfo_exists())
-        with patch('persona_runtime.desktop_character.messagebox.askyesno',return_value=True):
+        with patch('persona_runtime.channels.desktop.desktop_character.messagebox.askyesno',return_value=True):
             self.assertTrue(window.character_can_leave())
 
     def test_m6_character_form_async_save_and_repeat_noop(self):
@@ -639,7 +639,7 @@ class DesktopTests(unittest.TestCase):
         window = self.window()
         force_buttons = [button for button, _ in window.buttons if button.cget("text") == "强制停止全部相关程序"]
         self.assertEqual(len(force_buttons), 2)
-        with patch("persona_runtime.desktop.messagebox.askyesno", return_value=True), patch.object(window, "run_task") as task:
+        with patch("persona_runtime.channels.desktop.desktop.messagebox.askyesno", return_value=True), patch.object(window, "run_task") as task:
             window.force_stop_everything()
             self.assertTrue(task.call_args.kwargs["urgent"])
             self.assertEqual(task.call_args.args[1], {"emergency"})
@@ -654,7 +654,7 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(len(buttons), 2)
         window.session_id = 'keep-session'
         window.chat_input.insert('1.0', 'keep-draft')
-        with patch('persona_runtime.desktop.messagebox.askyesno', return_value=True), patch.object(window, 'run_task') as task:
+        with patch('persona_runtime.channels.desktop.desktop.messagebox.askyesno', return_value=True), patch.object(window, 'run_task') as task:
             window.force_stop_qq()
             self.assertTrue(task.call_args.kwargs['urgent'])
             with patch.object(window.controller, 'force_stop_qq', return_value={'success': True}) as force:

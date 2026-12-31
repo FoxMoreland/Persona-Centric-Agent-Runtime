@@ -50,8 +50,8 @@ async def run_astrbot(paths, stop):
     os.chdir(bot)
     sys.path.insert(0, str(bot))
     os.environ.update(ASTRBOT_ROOT=str(bot), ASTRBOT_CLI="1")
-    from .qq_context_journal import configured_journal
-    from .qq_core_sync import http_worker
+    from persona_runtime.channels.qq.qq_context_journal import configured_journal
+    from persona_runtime.channels.qq.qq_core_sync import http_worker
     from .sdk_reference_guard import install,install_context_capture,observe_ingress
     cfg = ConfigStore(paths).load()
     install(admit_event=observe_ingress(paths,cfg))

@@ -4,7 +4,7 @@ The 42/7 core layout and the paired archive IDs stay intact. An edition upgrade 
 its own version row, so opening a 2.0 profile never switches to an empty conversation.
 """
 
-from persona_runtime.local_relay import require
+from persona_runtime.channels.local.local_relay import require
 from persona_runtime.models import timestamp
 from persona_runtime.persistence.storage import execute_schema
 

@@ -32,7 +32,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-six-pair-v1'

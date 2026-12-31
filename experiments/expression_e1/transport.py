@@ -7,9 +7,9 @@ import time
 import aiohttp
 
 from persona_runtime.chat import model_tls_context
-from persona_runtime.network_proxy import outbound_proxy
-from persona_runtime.provider_compat import build_request, endpoint, response_metadata, usage_fields
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.network_proxy import outbound_proxy
+from persona_runtime.providers.provider_compat import build_request, endpoint, response_metadata, usage_fields
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.security import unprotect
 
 

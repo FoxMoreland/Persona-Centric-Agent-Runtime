@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from scripts.acceptance_m73 import Acceptance
 from persona_runtime.config import atomic_json
-from persona_runtime.desktop_client import LocalAPIError
+from persona_runtime.channels.desktop.desktop_client import LocalAPIError
 
 
 def run(output):

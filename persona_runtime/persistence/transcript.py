@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 import json
 
-from persona_runtime import desktop_messages
+from persona_runtime.channels.desktop import desktop_messages
 from persona_runtime.persistence import chat_record_store
 from persona_runtime.persistence.archive import fingerprint, scope
 from persona_runtime.models import RuntimeErrorBase, timestamp

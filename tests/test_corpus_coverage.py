@@ -11,7 +11,7 @@ from persona_runtime.learning.corpus_files import CorpusError,digest
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_learning import CorpusLearning
 from persona_runtime.learning.expression_learning import learning_messages
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.vendor.maibot_expression_learning_prompt import PROMPT
 from experiments.corpus_learning_coverage import (select_six,freeze_coverage,prepare_coverage,
     run_coverage,verify_prepared,export_coverage,atomic_json,validate_envelope)
@@ -67,7 +67,7 @@ class CoverageFlow(unittest.TestCase):
         manifest={'view_id':view['id'],'view_payload_hash':view['payload_hash'],'batches':[],
             'legacy_assembler':{'path':'persona_runtime/learning/expression_learning.py'},
             'vendor_template':{'path':'persona_runtime/vendor/maibot_expression_learning_prompt.py','prompt_utf8_sha256':digest(PROMPT.encode())},
-            'wire_serializer':{'path':'persona_runtime/provider_compat.py'}}
+            'wire_serializer':{'path':'persona_runtime/providers/provider_compat.py'}}
         for name in ('legacy_assembler','vendor_template','wire_serializer'):
             manifest[name]['sha256']=digest((root/manifest[name]['path']).read_bytes().replace(b'\r\n',b'\n'))
         for position,fragment in enumerate(chosen,1):

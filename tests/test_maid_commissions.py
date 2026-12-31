@@ -7,9 +7,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import maid_catalog as mc
-from persona_runtime.maid_commissions import Commissions
-from persona_runtime.winefox_models import Transport
+from persona_runtime.channels.minecraft import maid_catalog as mc
+from persona_runtime.channels.minecraft.maid_commissions import Commissions
+from persona_runtime.providers.winefox_models import Transport
 from persona_runtime.winefox_decisions import EmbodiedDecisions, Plans, decision_context
 from persona_runtime.characters.disposition.decision_sources import parse_choices
 from persona_runtime.community_action_tool import choices, wire

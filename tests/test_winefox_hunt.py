@@ -1,8 +1,8 @@
 """Physical event accounting is independent of voice generation."""
 
 from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.winefox_hunt import Hunts
-from persona_runtime.world_link import WorldLink
+from persona_runtime.channels.minecraft.winefox_hunt import Hunts
+from persona_runtime.channels.minecraft.world_link import WorldLink
 from tests import test_local_minecraft as helper
 
 

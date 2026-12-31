@@ -8,7 +8,7 @@ from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
 from persona_runtime.private_reply_output import (
     ADVISORY_VERSION, FACT_REVIEW_VERSION, SEARCH_SPEECH_VERSION, SEMANTIC_REVIEW_VERSION, VERSION, assess, limits,
 )
-from persona_runtime.workbench_timeline import turn_card
+from persona_runtime.channels.desktop.workbench_timeline import turn_card
 from tests import test_private_reply_stage3 as stage3
 
 
@@ -240,7 +240,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         class Writer:
             async def complete(self, actual, messages):
                 received.append((actual['name'],messages))
-                from persona_runtime.provider_compat import build_request
+                from persona_runtime.providers.provider_compat import build_request
                 requests.append(build_request(actual,messages)[0])
                 return ('{"body":"706","detail":"707"}' if messages[0]['content']=='712' else '706。'), {}
 
@@ -273,7 +273,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all('search_notice_presented' not in json.loads(m[1][1]['content'])
                             for m in received[-4:]))
 
-        from persona_runtime.provider_policy import PRIVATE_COMPATIBLE_WRITER, require_generation_provider
+        from persona_runtime.providers.provider_policy import PRIVATE_COMPATIBLE_WRITER, require_generation_provider
         from persona_runtime.session_privacy import recipients
         gateway, model_name = PRIVATE_COMPATIBLE_WRITER
         self.config.update({
@@ -331,7 +331,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(requests[-2]['response_format'],{'type':'json_object'})
 
         from unittest.mock import AsyncMock
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         from persona_runtime.retrieval import lookup_target
         from persona_runtime import session_privacy
         from persona_runtime.retrieval.knowledge_routing import configured_model
@@ -397,7 +397,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(session_privacy.status(self.store,self.config,self.pid,self.sid)['public_lookup']['available'])
         search=signed.search_model()
         reply=ModelCompletion('',{}, {},native={'outcome':'completed','assistant':{}})
-        with patch('persona_runtime.deepseek_native_transport.DeepSeekNativeClient.complete',
+        with patch('persona_runtime.providers.deepseek_native_transport.DeepSeekNativeClient.complete',
                    new=AsyncMock(return_value=reply)) as capture:
             send,endpoint,payload=signed.bind_retrieve('native','820',{'question':'821','as_of':'2026-11-21'},search)
             await send()

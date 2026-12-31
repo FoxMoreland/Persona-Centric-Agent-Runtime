@@ -1,7 +1,7 @@
 """Decode a retained first HTTP body. Both frozen v8 SSE and plain completions are supported."""
 import json
 
-from .provider_compat import usage_fields
+from persona_runtime.providers.provider_compat import usage_fields
 
 
 def parse_receipt(raw, streaming):

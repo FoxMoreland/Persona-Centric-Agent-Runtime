@@ -32,7 +32,7 @@ class SearchNoticeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(spoken['text'],'等我翻翻看，这个我想查清楚再跟你说。')
             from types import SimpleNamespace
             from unittest.mock import Mock
-            from persona_runtime.desktop import Workbench
+            from persona_runtime.channels.desktop.desktop import Workbench
             transcript=Mock();transcript.yview.return_value=(0.0,1.0)
             window=SimpleNamespace(transcript=transcript,turns=[waiting],chat_batches=[],
                 persona_id=waiting['persona_id'],session_id=waiting['session_id'])
@@ -58,7 +58,7 @@ class SearchNoticeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(notes,self.main.calls[0][0]['content'])
         self.assertNotIn(spoken['text'],self.main.calls[0][0]['content'])
         self.assertEqual(len(self.main.notice_calls),1)
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         body,_=build_request(*self.provider.calls[0])
         self.assertEqual(body['thinking'],{'type':'enabled'});self.assertEqual(body['reasoning_effort'],'high')
         self.assertIn({'type':'deepseek_web_search'},body['tools'])
@@ -106,7 +106,7 @@ class SearchNoticeTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('搜索尚未开始',messages[0]['content'])
         self.assertNotIn('目前还没有检索结果',messages[-1]['content'])
         self.assertIn('帮我查公开游戏攻略',messages[-1]['content'])
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         body,_=build_request(model,messages)
         # Check the serialized outgoing request and final persona context, not
         # just the declaration of the short-message helper.
@@ -213,7 +213,7 @@ class SearchNoticeTests(unittest.IsolatedAsyncioTestCase):
 
     def test_link_and_ordinary_inputs_use_deep_search_for_new_tasks_only(self):
         from persona_runtime.retrieval.web.knowledge_native import request_model,RETRIEVAL_PROFILE
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         model={'base_url':'https://api.deepseek.com/v1','name':'deepseek-flash','max_tokens':2048}
         inputs={'public_task':{'question':'读取公开页面','intent':'read_link','url':'https://example.org/','depth':'ordinary'},'retrieval_profile':RETRIEVAL_PROFILE}
         body,_=build_request(request_model(model,inputs),[{'role':'user','content':'公开页面'}])

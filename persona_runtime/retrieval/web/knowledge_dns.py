@@ -11,7 +11,7 @@ RESOLVER='https://cloudflare-dns.com/dns-query'
 VERSION='public-target-dns-v2-system-proxy'
 
 def system_proxy():
-    from persona_runtime.network_proxy import outbound_proxy
+    from persona_runtime.providers.network_proxy import outbound_proxy
     return outbound_proxy(RESOLVER)
 
 def answer_addresses(data,hostname,kind):

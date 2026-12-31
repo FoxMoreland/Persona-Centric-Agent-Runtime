@@ -13,7 +13,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 async def check():
     from persona_runtime.sdk_reference_guard import install
-    from persona_runtime.qq_bridge import allowed_message
+    from persona_runtime.channels.qq.qq_bridge import allowed_message
     from aiocqhttp import Event
     from astrbot.core.platform.sources.aiocqhttp.aiocqhttp_platform_adapter import AiocqhttpAdapter
     install(); install()

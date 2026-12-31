@@ -14,11 +14,11 @@ import tempfile
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
-from persona_runtime.deepseek_native_contract import PRICE_VERSION, tool_accounting
+from persona_runtime.providers.deepseek_native_contract import PRICE_VERSION, tool_accounting
 from persona_runtime.retrieval.web.knowledge_native_store import load_receipt
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.turn_input import load_turn_input
 
 

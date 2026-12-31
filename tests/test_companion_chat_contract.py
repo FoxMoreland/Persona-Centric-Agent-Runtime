@@ -9,7 +9,7 @@ from persona_runtime.companion import choose, checked, read
 from persona_runtime.companion_contract import structural_contract
 from persona_runtime.companion_chat_contract import REPLACEMENTS, RENDERER, chat_contract
 from persona_runtime.models import identifier, RuntimeErrorBase
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply, expression_snapshot
 from tests import test_m753 as fixture
 

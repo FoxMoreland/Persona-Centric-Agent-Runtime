@@ -173,7 +173,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         msgs=[{'role':'system','content':'JSON'},{'role':'user','content':'102'}]
         with self.assertRaisesRegex(RuntimeErrorBase,'unreviewed_request'):
             specialist.check_wire(rec,model,msgs)
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
         wire,_=build_request(model|{'_json_output':True},msgs)
         rec['spec']['allowed_requests']=[fingerprint(wire)]
         specialist.check_wire(rec,model,msgs)
@@ -184,7 +184,7 @@ class MemoryEvidenceTests(unittest.TestCase):
         from persona_runtime import session_privacy
         from persona_runtime.config import ConfigStore,atomic_json
         from persona_runtime.models import identifier
-        from persona_runtime.provider_compat import build_request
+        from persona_runtime.providers.provider_compat import build_request
 
         self.add(self.sid,'a')
         self.add(self.sid,'b')

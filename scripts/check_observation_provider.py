@@ -7,7 +7,7 @@ from persona_runtime.config import ConfigStore
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.security import unprotect
 from scripts.m763_r04 import model_identity
-from persona_runtime.provider_compat import endpoint
+from persona_runtime.providers.provider_compat import endpoint
 
 
 async def run(home,output):

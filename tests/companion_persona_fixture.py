@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import generic_persona
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from tests.test_companion_chat_contract import Runtime
 
 

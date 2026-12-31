@@ -53,7 +53,7 @@ class SpeechPublication:
             if qq_origin is None:
                 raise ExpressionAssetError('speech_presentation_scope_mismatch')
             from persona_runtime.config import ConfigStore
-            from persona_runtime.qq_native_reply import assert_bound
+            from persona_runtime.channels.qq.qq_native_reply import assert_bound
             if assert_bound(db, self.store.paths, ConfigStore(self.store.paths).load(), turn) != qq_origin:
                 raise ExpressionAssetError('speech_presentation_scope_mismatch')
         elif qq_origin is not None:
@@ -198,7 +198,7 @@ class SpeechPublication:
             db=stack.enter_context(self.store.connection(write=True))
             unit=self._owner(db,persona_id,session_id,utterance_id,qq_origin)
             if self.store.current(db)!=persona_id:raise ExpressionAssetError('speech_persona_not_selected')
-            from persona_runtime.local_relay import target
+            from persona_runtime.channels.local.local_relay import target
             if (db.execute("SELECT 1 FROM conversations WHERE transport_id=?", (session_id,)).fetchone()
                     or target(db,unit['turn_id']) not in ('desktop','continued')):
                 return {'state':'stopped','reason':'other_reply_recipient','new_offer':False}
@@ -272,7 +272,7 @@ class SpeechPublication:
         with self.store.connection(write=True) as db:
             unit = self._owner(db,persona_id,session_id,utterance_id,qq_origin)
             platform_key = 'qq.platform.speech.' + receipt_id
-            from persona_runtime.local_relay import target
+            from persona_runtime.channels.local.local_relay import target
             if (db.execute("SELECT 1 FROM conversations WHERE transport_id=?", (session_id,)).fetchone()
                     or target(db,unit['turn_id']) not in ('desktop','continued')):
                 raise ExpressionAssetError('speech_presentation_scope_mismatch')
@@ -300,7 +300,7 @@ class SpeechPublication:
             if webview and state=="presented" and pub["state"] not in ("closed","complete"):
                 try:
                     if unit["phase"]=="search_notice" and unit['source_kind']!='maibot_private_reply':
-                        from persona_runtime.tk_notice import check_root
+                        from persona_runtime.channels.desktop.tk_notice import check_root
                         root=dict(db.execute("SELECT * FROM turns WHERE id=?", (unit["turn_id"],)).fetchone())
                         check_root(db,root)
                     self.outlet.validate(db,unit)
@@ -312,7 +312,7 @@ class SpeechPublication:
             if pub['state'] in ('closed','complete'):raise ExpressionAssetError('speech_publication_closed')
             if item['state'] not in ('offered','unknown'):raise ExpressionAssetError('speech_receipt_conflict')
             if qq_origin is None:
-                from persona_runtime.desktop_presentation import record_paint
+                from persona_runtime.channels.desktop.desktop_presentation import record_paint
                 record_paint(db,receipt_id,fragment_id,state,reason)
             else:
                 db.execute('INSERT INTO knowledge_control VALUES (?,?)', (platform_key, encoded(platform_message_id)))
@@ -348,9 +348,9 @@ class SpeechPublication:
 
     def confirm_inline_main(self,persona_id,session_id,turn_id,publication_id,revision,fragments):
         """Settle a freshly rendered copy of the same reviewed body. Retain the first observation."""
-        from persona_runtime import desktop_recovery
+        from persona_runtime.channels.desktop import desktop_recovery
         from persona_runtime.retrieval.private_lookup import recovered_main
-        from persona_runtime.workbench_timeline import require_session
+        from persona_runtime.channels.desktop.workbench_timeline import require_session
         with self.store.connection(write=True) as db:
             require_session(db,persona_id,session_id)
             pub=db.execute("""SELECT p.* FROM expression_speech_publications p JOIN expression_speech_units u

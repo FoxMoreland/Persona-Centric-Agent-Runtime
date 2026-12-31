@@ -25,7 +25,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import SCHEMA_VERSION, Store
-from persona_runtime.workbench_webview import DesktopControls, workbench_html
+from persona_runtime.channels.desktop.workbench_webview import DesktopControls, workbench_html
 
 
 class Transport:

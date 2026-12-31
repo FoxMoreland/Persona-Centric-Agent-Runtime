@@ -5,8 +5,8 @@ from pathlib import Path
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import fingerprint
 from persona_runtime.learning.expression_learning import learning_messages
-from persona_runtime.provider_compat import build_request
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.vendor.maibot_expression_learning_prompt import PROMPT
 
 
@@ -73,7 +73,7 @@ def load_approved_bundle(corpus, approval_path, preview_root):
     root = Path(__file__).resolve().parents[2]
     expected_paths = {'legacy_assembler':'persona_runtime/learning/expression_learning.py',
                       'vendor_template':'persona_runtime/vendor/maibot_expression_learning_prompt.py',
-                      'wire_serializer':'persona_runtime/provider_compat.py'}
+                      'wire_serializer':'persona_runtime/providers/provider_compat.py'}
     for name, expected in expected_paths.items():
         record = manifest.get(name, {})
         if record.get('path') != expected or record.get('sha256') != digest((root/expected).read_bytes().replace(b'\r\n',b'\n')):

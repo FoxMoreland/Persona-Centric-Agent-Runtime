@@ -168,7 +168,7 @@ class PrivatePersonas:
                     binding(ConfigStore(self.paths),cfg)
                     model=writer(cfg)
                 if kind in FIXED_MODEL_PERMISSIONS:
-                    from .provider_policy import require_generation_provider
+                    from persona_runtime.providers.provider_policy import require_generation_provider
                     if cfg.get('private_research_account')=='native_web' and kind=='knowledge_native':
                         model=cfg['native_web_model']
                     elif cfg.get('private_research_account')=='native_web' and kind in ('knowledge_study','knowledge_notice'):
@@ -392,7 +392,7 @@ def guard_cloud_dispatch(store,persona_id,kind,model,*,db=None,decision_use=None
         raise RuntimeErrorBase('en5_specific_use_unavailable')
     if policy is not None and (kind in ('main','organization','proactive','knowledge_router','selector','expression','expression_learning') or kind in FIXED_MODEL_PERMISSIONS) and private.model_authorized(persona_id,policy,kind,model):return
     if kind==OPENROUTER_WRITER_PERMISSION:
-        from .provider_policy import is_openrouter_writer
+        from persona_runtime.providers.provider_policy import is_openrouter_writer
         copied=store.paths.home/'runtime/private-copy-policy.json'
         copy_policy=None
         if policy is None and copied.is_file() and json.loads(copied.read_bytes()).get('persona_id')==persona_id:

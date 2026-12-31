@@ -46,7 +46,7 @@ class NativeTransportTests(unittest.IsolatedAsyncioTestCase):
         from persona_runtime.chat import ModelError
         model={'name':'jev-test','base_url':'https://jev.invalid/v1','encrypted_key':'wrong-user','timeout':60,'max_input_chars':24000}
         with patch('persona_runtime.security.unprotect',side_effect=OSError('DPAPI')), \
-                patch('persona_runtime.network_proxy.configured_proxy',return_value='http://127.0.0.1:7890'), \
+                patch('persona_runtime.providers.network_proxy.configured_proxy',return_value='http://127.0.0.1:7890'), \
                 patch('aiohttp.ClientSession',side_effect=AssertionError('must not dispatch')):
             with self.assertRaisesRegex(ModelError,'jev_credential_unavailable') as caught:
                 await execute(model,request(model,{'question':'查询'}))
@@ -68,7 +68,7 @@ class NativeTransportTests(unittest.IsolatedAsyncioTestCase):
         model={'name':'jev-test','base_url':'https://jev.invalid/v1','encrypted_key':'protected-jev','timeout':60,'max_input_chars':24000}
         with patch('aiohttp.ClientSession',Session),patch('aiohttp.TCPConnector',return_value=None), \
                 patch('persona_runtime.security.unprotect',return_value='jev-key-fixture'), \
-                patch('persona_runtime.network_proxy.configured_proxy',return_value='http://127.0.0.1:7890'):
+                patch('persona_runtime.providers.network_proxy.configured_proxy',return_value='http://127.0.0.1:7890'):
             value=await execute(model,request(model,{'question':'查一下更新'}))
         self.assertEqual(parse(value[0])['need_web'],True);self.assertEqual(value[1]['total_tokens'],3)
         self.assertEqual(calls[0][0],'https://jev.invalid/v1/systemone')

@@ -10,7 +10,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.config import ConfigStore
 from persona_runtime.persistence.storage import Store
 from persona_runtime.chat import ChatEngine
-from persona_runtime.desktop import Workbench
+from persona_runtime.channels.desktop.desktop import Workbench
 
 
 def main():

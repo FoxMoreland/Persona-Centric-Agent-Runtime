@@ -7,7 +7,7 @@ from unittest.mock import patch
 import urllib.request
 
 from persona_runtime.chat import ModelError
-from persona_runtime.network_proxy import _SystemProxyHandler, system_urlopen
+from persona_runtime.providers.network_proxy import _SystemProxyHandler, system_urlopen
 
 
 class SynchronousProxyTests(unittest.TestCase):
@@ -47,7 +47,7 @@ class SynchronousProxyTests(unittest.TestCase):
 
     def test_redirects_stay_on_system_proxy_despite_environment_bypass(self):
         with self.proxy() as (proxy, requests), \
-                patch("persona_runtime.network_proxy.configured_proxy", return_value=proxy), \
+                patch("persona_runtime.providers.network_proxy.configured_proxy", return_value=proxy), \
                 patch.dict("os.environ", {"NO_PROXY": "*", "HTTP_PROXY": "http://wrong.invalid:9"}), \
                 patch("urllib.request.proxy_bypass", side_effect=AssertionError("must not bypass")):
             with system_urlopen("http://first.invalid/start", timeout=5) as response:
@@ -56,7 +56,7 @@ class SynchronousProxyTests(unittest.TestCase):
 
     def test_https_target_uses_connect_to_the_required_proxy(self):
         request = urllib.request.Request("https://first.invalid/document")
-        with patch("persona_runtime.network_proxy.configured_proxy", return_value="http://127.0.0.1:7890"), \
+        with patch("persona_runtime.providers.network_proxy.configured_proxy", return_value="http://127.0.0.1:7890"), \
                 patch("urllib.request.proxy_bypass", side_effect=AssertionError("must not bypass")):
             _SystemProxyHandler().proxy_open(request, "system", "https")
         self.assertEqual(request.host, "127.0.0.1:7890")
@@ -67,14 +67,14 @@ class SynchronousProxyTests(unittest.TestCase):
         for proxy, code in ((None, "system_proxy_required"),
                 ("https://127.0.0.1:7890", "system_proxy_protocol_unsupported")):
             with self.subTest(proxy=proxy), \
-                    patch("persona_runtime.network_proxy.configured_proxy", return_value=proxy), \
+                    patch("persona_runtime.providers.network_proxy.configured_proxy", return_value=proxy), \
                     patch("urllib.request.HTTPHandler.http_open", side_effect=AssertionError("must not connect")):
                 with self.assertRaisesRegex(ModelError, "^" + code + "$"):
                     system_urlopen("http://first.invalid/document", timeout=5)
 
     def test_redirect_to_non_web_protocol_is_rejected(self):
         with self.proxy() as (proxy, requests), \
-                patch("persona_runtime.network_proxy.configured_proxy", return_value=proxy):
+                patch("persona_runtime.providers.network_proxy.configured_proxy", return_value=proxy):
             with self.assertRaisesRegex(ModelError, "^network_url_scheme_invalid$"):
                 system_urlopen("http://first.invalid/non-web", timeout=5)
         self.assertEqual(requests, ["http://first.invalid/non-web"])

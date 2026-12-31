@@ -20,7 +20,7 @@ from scripts.verify_prompt_assembly_r0 import formal_hashes
 from persona_runtime.chat import ChatCompletionsClient,ModelCompletion,ModelError
 from persona_runtime.config import atomic_json
 from persona_runtime.dialogue_voice import freeze,render
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.generation_retry import audited_complete as original_audited_complete
 from tests.r4_expression_fixture import fixture,rubric

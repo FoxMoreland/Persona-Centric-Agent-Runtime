@@ -61,7 +61,7 @@ class WikimediaFetcher:
         headers = {'User-Agent': 'PCAR/0.9 public-knowledge-reader '
             '(https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime)', 'Accept': 'application/json'}
         try:
-            from persona_runtime.network_proxy import outbound_proxy
+            from persona_runtime.providers.network_proxy import outbound_proxy
             timeout=source.get('timeout',10);proxy=outbound_proxy(source['endpoint'])
             hostname=urllib.parse.urlsplit(source['endpoint']).hostname
             if hostname in ('zh.wikipedia.org','www.wikidata.org'):

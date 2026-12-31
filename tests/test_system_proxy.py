@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.chat import ChatCompletionsClient, ModelError
-from persona_runtime.network_proxy import configured_proxy, outbound_proxy
+from persona_runtime.providers.network_proxy import configured_proxy, outbound_proxy
 
 
 class ProxyPolicyTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class ProxyPolicyTests(unittest.TestCase):
             self.assertEqual(outbound_proxy("https://example.com"), "http://127.0.0.1:7890")
 
     def test_local_service_does_not_leave_machine(self):
-        with patch("persona_runtime.network_proxy.configured_proxy", side_effect=AssertionError("local only")):
+        with patch("persona_runtime.providers.network_proxy.configured_proxy", side_effect=AssertionError("local only")):
             for url in ("http://localhost:18765", "http://127.0.0.1:18765", "http://[::1]:18765"):
                 self.assertIsNone(outbound_proxy(url))
 
@@ -71,7 +71,7 @@ class ProxyWireTests(unittest.IsolatedAsyncioTestCase):
                 return Response({"query": {"search": []}})
         model = {"base_url": "https://api.deepseek.com/v1", "name": "deepseek-flash", "encrypted_key": "", "max_tokens": 50, "timeout": 10}
         from persona_runtime.retrieval.web import knowledge_web_transport as web, knowledge_wikimedia as wiki, knowledge_dns as dns
-        with patch("persona_runtime.network_proxy.configured_proxy", return_value=proxy), \
+        with patch("persona_runtime.providers.network_proxy.configured_proxy", return_value=proxy), \
                 patch("aiohttp.ClientSession", Session), patch.object(web, "unprotect", return_value="test"), \
                 patch.object(wiki, "public_target", new=AsyncMock(return_value={"via_system_proxy": True})), \
                 patch.object(dns, "public_target", new=AsyncMock(return_value={"via_system_proxy": True})):
@@ -87,7 +87,7 @@ class ProxyWireTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_proxy_never_constructs_model_http_session(self):
         model = {"base_url": "https://api.deepseek.com/v1", "name": "deepseek-flash", "encrypted_key": "", "max_tokens": 50, "timeout": 10}
-        with patch("persona_runtime.network_proxy.configured_proxy", return_value=None), \
+        with patch("persona_runtime.providers.network_proxy.configured_proxy", return_value=None), \
                 patch("aiohttp.ClientSession", side_effect=AssertionError("must not connect")):
             with self.assertRaisesRegex(ModelError, "system_proxy_required"):
                 await ChatCompletionsClient(allow_loopback_fixture=True, ).complete(model, [{"role": "user", "content": "public"}])

@@ -13,12 +13,12 @@ from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatCompletionsClient
 from persona_runtime.companion import choose
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import generic_persona, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.characters.persona_management import PersonaManagement
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 

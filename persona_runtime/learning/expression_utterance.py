@@ -1,6 +1,6 @@
 """通用人物出口：源稿与口吻冻结，主回复兼容31，查前发言独立记账。"""
 from persona_runtime.call_limits import resume_on_limit, gate, turn_scope as quota_turn, CallLimitPending
-from persona_runtime.local_repair import RepairInProgress
+from persona_runtime.channels.local.local_repair import RepairInProgress
 import asyncio
 import hashlib
 import json
@@ -159,9 +159,9 @@ class CharacterOutlet:
                     public={k:frozen[k] for k in ('base_url','name')}
                     public.update(max_tokens=policy.get('max_tokens',8192),timeout=policy.get('timeout',120),_json_output=True,
                         _dialogue_profile={'version':'natural-dialogue-v8','seed':utterance_id,'temperature':1.0})
-                    from persona_runtime.provider_policy import require_generation_provider
+                    from persona_runtime.providers.provider_policy import require_generation_provider
                     require_generation_provider(public)
-                    from persona_runtime.provider_compat import build_request
+                    from persona_runtime.providers.provider_compat import build_request
                     request=build_request(public,build_messages(json.loads(unit['voice_json']),unit['body']))[0]
                     if len(encoded(request))>min(60000,policy.get('max_input_characters',60000)):
                         raise ExpressionAssetError('speech_request_capacity')
@@ -227,7 +227,7 @@ class CharacterOutlet:
             if run['result_json']:return {'state':run['state'],'new_call':False}
             try:data=json.loads(raw)
             except (ValueError,TypeError):data={}
-            from persona_runtime.provider_compat import usage_fields
+            from persona_runtime.providers.provider_compat import usage_fields
             usage=usage_fields(data.get('usage') if isinstance(data,dict) else None,deepseek=True)
             db.execute('UPDATE expression_speech_runs SET usage_json=? WHERE id=?',(encoded(usage) if usage is not None else None,run_id))
             try:

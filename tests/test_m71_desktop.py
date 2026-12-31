@@ -61,7 +61,7 @@ class SearchDesktopTests(unittest.TestCase):
         self.assertFalse(calls[0]['error_current']())
 
     def test_rebuild_transport_failure_reuses_operation_payload(self):
-        from persona_runtime.desktop_client import TransportUnknown
+        from persona_runtime.channels.desktop.desktop_client import TransportUnknown
         w=self.window();w.persona_id='persona-a';requests=[];pending=[]
         def manage(action,**args):
             if action=='archive.search-status':return {'status':'ok','cache_instance_id':'cache','generation':2}

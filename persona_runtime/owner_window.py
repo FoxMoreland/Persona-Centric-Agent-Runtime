@@ -169,7 +169,7 @@ class Window:
                 and g["first_seq"] <= m["archive_seq"] <= g["last_seq"]
             )
             if self.pair.get("mode"):
-                from .local_relay import verify_input
+                from persona_runtime.channels.local.local_relay import verify_input
 
                 verify_input(db,m["event_id"])
             addresses[m["event_id"]] = (m["origin_sid"], m["reply_group"], m)
@@ -196,7 +196,7 @@ class Window:
                 group = by_turn[out["turn_id"]]
                 _require(group["session_id"] == out["session_id"])
                 if self.pair.get("mode"):
-                    from .local_relay import visible_before
+                    from persona_runtime.channels.local.local_relay import visible_before
 
                     if not visible_before(db, out["publication_id"], self.group["first_seq"]):
                         continue

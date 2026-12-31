@@ -17,7 +17,7 @@ from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelError, 
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import RuntimeErrorBase, generic_persona
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.qq_bridge import QQBridge, allowed_message
+from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message
 from persona_runtime.security import protect, unprotect
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService

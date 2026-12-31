@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,7 +10,7 @@ from unittest.mock import patch
 
 from persona_runtime import community_launch as launch
 from persona_runtime import companion_identity as identity
-from persona_runtime.community_models import AUTH, JOURNAL
+from persona_runtime.providers.community_models import AUTH, JOURNAL
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 
@@ -24,6 +25,7 @@ def snapshot(folder):
 
 class DatabaseFloor(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ))
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name).resolve()

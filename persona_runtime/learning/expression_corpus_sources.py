@@ -9,7 +9,7 @@ from persona_runtime.learning.corpus_learning import CorpusLearning
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.learning.expression_assets import authority, normalized_scope, policy
 from persona_runtime.models import timestamp
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 
 REPLAY = 'offline_replay'

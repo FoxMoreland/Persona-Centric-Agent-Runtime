@@ -244,7 +244,7 @@ class SessionService:
         return row
 
     def seal(self, session_id, persona_id, expected_revision, operation_id, channel='desktop', bot='', peer='', reason='manual', _automatic=False, _clock_evidence=None):
-        from .qq_native_reply import keeps_session_open
+        from persona_runtime.channels.qq.qq_native_reply import keeps_session_open
         from .owner_dialogue import keeps_desktop_open
         if reason not in ('manual','idle','new_session'):raise RuntimeErrorBase('invalid_seal_reason')
         selected=scope(persona_id,channel,bot,peer); value={'session_id':session_id,'revision':expected_revision,'reason':reason}
@@ -291,7 +291,7 @@ class SessionService:
 
     def branch(self, session_id, persona_id, anchor, operation_id):
         """Create an independently writable desktop session from a visible message."""
-        from . import desktop_messages
+        from persona_runtime.channels.desktop import desktop_messages
 
         selected = scope(persona_id, 'desktop')
         anchor = desktop_messages.target(anchor)

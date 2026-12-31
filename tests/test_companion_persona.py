@@ -14,7 +14,7 @@ from persona_runtime.companion import choose, checked
 from persona_runtime.companion_chat_contract import chat_contract
 from persona_runtime.models import generic_persona, RuntimeErrorBase
 from persona_runtime.prompt_assembly import bounded, byte_size, DIAGNOSTIC_BYTES
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from tests.companion_persona_fixture import legacy_requests
 from tests import test_companion_chat_contract as fixture
 

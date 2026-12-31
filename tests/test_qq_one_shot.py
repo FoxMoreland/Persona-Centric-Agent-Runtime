@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from aiohttp import web
 
-from persona_runtime import qq_one_shot as acceptance
+from persona_runtime.channels.qq import qq_one_shot as acceptance
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 
@@ -236,7 +236,7 @@ class QQOneShotTests(unittest.IsolatedAsyncioTestCase):
         runner = (
             "import asyncio, json, sys; from pathlib import Path; "
             "sys.path[:] = json.loads(sys.argv[2]); "
-            "from persona_runtime.qq_one_shot import run_online; "
+            "from persona_runtime.channels.qq.qq_one_shot import run_online; "
             "from persona_runtime.paths import RuntimePaths; "
             "asyncio.run(run_online(RuntimePaths(Path(sys.argv[1])), 'send', 'local-test'))"
         )

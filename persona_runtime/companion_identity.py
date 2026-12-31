@@ -7,9 +7,9 @@ from persona_runtime.persistence.schema import companion_schema
 from persona_runtime import owner_dialogue
 from persona_runtime.characters import profile
 from persona_runtime.persistence.archive import encoded, fingerprint
-from .community_models import AUTH, JOURNAL, recover_settings
+from persona_runtime.providers.community_models import AUTH, JOURNAL, recover_settings
 from .config import atomic_json
-from .local_relay import MARKER, MODE, authority, require
+from persona_runtime.channels.local.local_relay import MARKER, MODE, authority, require
 from .security import protect
 
 CARD = "private/character.json"

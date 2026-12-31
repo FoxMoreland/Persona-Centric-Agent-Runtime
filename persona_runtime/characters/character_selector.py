@@ -97,7 +97,7 @@ class SelectorService:
             'candidate_hash':pool['fingerprint'],'candidate_ids':pool['payload']['roots'],
             'source_hashes':[{k:r[k] for k in ('kind','id','source_hash')} for r in pool['payload']['sources']],
             'scope':scope,'model_name':model['name'],'model_snapshot_hash':digest({k:v for k,v in model.items() if k!='encrypted_key'}),'created_at':timestamp(),'persisted':True}
-        from persona_runtime.provider_compat import describe_request
+        from persona_runtime.providers.provider_compat import describe_request
         manifest['provider_request_contract']=describe_request(model|{'_json_output':True,'_character_selection':True})
         raw=encode(manifest)
         if len(raw.encode('utf-8'))>128*1024:raise RuntimeErrorBase('context_manifest_too_large')
@@ -123,7 +123,7 @@ class SelectorService:
                     'SELECT 1 FROM desktop_turn_checkpoints WHERE turn_id=?',(turn['id'],)).fetchone())
                 prior_audit=[]
                 if watch:
-                    from persona_runtime import desktop_turn_retry as stage_retry
+                    from persona_runtime.channels.desktop import desktop_turn_retry as stage_retry
                     previous=conn.execute('SELECT usage_json FROM character_selection_attempts WHERE id=?',(aid,)).fetchone()
                     prior_audit=json.loads(previous[0] or '{}').get('generation_retry',{}).get('attempts',[])
                     wire_id=identifier()

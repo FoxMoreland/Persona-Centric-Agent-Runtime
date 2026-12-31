@@ -5,7 +5,7 @@ import threading
 import time
 
 from .config import atomic_json
-from .local_repair import LocalRepair
+from persona_runtime.channels.local.local_repair import LocalRepair
 from .models import RuntimeErrorBase,timestamp
 
 BACKOFF=(2,5,15,30,60)

@@ -53,8 +53,8 @@ class ChatCompletionsClient:
     async def route_reachable(self,model):
         """Check the configured route without sending headers, credentials or messages."""
         from urllib.parse import urlsplit
-        from .network_proxy import outbound_proxy
-        from .provider_policy import require_generation_provider
+        from persona_runtime.providers.network_proxy import outbound_proxy
+        from persona_runtime.providers.provider_policy import require_generation_provider
         require_generation_provider(model,allow_loopback_fixture=self.allow_loopback_fixture,
                                     allow_private_compatible_writer=self.allow_private_compatible_writer,
                                     allow_openrouter_writer=self.allow_openrouter_writer)
@@ -71,14 +71,14 @@ class ChatCompletionsClient:
         except (OSError,TimeoutError):return False
 
     async def complete(self, model, messages):
-        from .desktop_activation import admit, unauthorized
+        from persona_runtime.channels.desktop.desktop_activation import admit, unauthorized
         admit()
         if '_native_web_profile' in model:
-            from .deepseek_native_transport import DeepSeekNativeClient
+            from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient
             return await DeepSeekNativeClient(ssl_context=self.ssl_context).complete(model,messages)
         if not model["base_url"] or not model["name"]:
             raise ModelError("model_not_configured")
-        from .provider_policy import is_openrouter_writer, is_private_compatible_writer, require_generation_provider
+        from persona_runtime.providers.provider_policy import is_openrouter_writer, is_private_compatible_writer, require_generation_provider
         try:require_generation_provider(model,allow_loopback_fixture=self.allow_loopback_fixture,
                                         allow_private_compatible_writer=self.allow_private_compatible_writer,
                                         allow_openrouter_writer=self.allow_openrouter_writer)
@@ -94,7 +94,7 @@ class ChatCompletionsClient:
             except (OSError,ValueError):
                 if not hydrogen:raise
                 raise ModelError('model_not_configured',diagnostics={'request_headers_sent':False}) from None
-        from .provider_compat import build_request,endpoint,usage_fields,response_metadata,is_grok47,request_timeout
+        from persona_runtime.providers.provider_compat import build_request,endpoint,usage_fields,response_metadata,is_grok47,request_timeout
         try:
             payload,wire=build_request(model,messages);url=endpoint(model)
         except ValueError as error:
@@ -137,7 +137,7 @@ class ChatCompletionsClient:
             return result
         # Keep the OS trust store and add the project's pinned public CA bundle
         # for every model purpose. Isolated probes and production use one path.
-        from .network_proxy import outbound_proxy
+        from persona_runtime.providers.network_proxy import outbound_proxy
         proxy=outbound_proxy(url)
         transport['network_route']='system_proxy' if proxy else 'local'
         connector=aiohttp.TCPConnector(ssl=self.ssl_context or model_tls_context())
@@ -159,7 +159,7 @@ class ChatCompletionsClient:
                                 details['retry_not_before_epoch']=until
                         raise ModelError(f"provider_http_{response.status}", diagnostics=details)
                     if payload['stream']:
-                        from .chat_stream import read_stream
+                        from persona_runtime.providers.chat_stream import read_stream
                         return await read_stream(response,model,diagnostic,started=started)
                     raw = bytearray()
                     async for chunk in response.content.iter_chunked(65536):
@@ -191,7 +191,7 @@ class ChatCompletionsClient:
                                            reasoning_present=any(bool(message.get(k)) for k in ('reasoning','reasoning_details','reasoning_content')))
                         from .main_reply import RESPONSE_MODELS
                         if data.get('model') not in RESPONSE_MODELS[model['name']]:
-                            from .provider_compat import unexpected_model_metadata
+                            from persona_runtime.providers.provider_compat import unexpected_model_metadata
                             diagnostics.update(unexpected_model_metadata(data.get('model')))
                         code = ('provider_unexpected_response_model' if data.get('model') not in RESPONSE_MODELS[model['name']] else
                                 'provider_tool_call_not_supported' if message.get('tool_calls') or message.get('function_call')
@@ -297,7 +297,7 @@ class ChatEngine:
         self.scene_publication = ScenePublication(self)
         self.expression.outlet.scene = self.scene_publication
         self.expression.outlet.ordinary = self.private_reply.ordinary
-        from .desktop_presentation import PresentationWakeup
+        from persona_runtime.channels.desktop.desktop_presentation import PresentationWakeup
         self.presentation_wakeup = PresentationWakeup()
         self.cognitive.dialogue = SceneDialogue(store,self)
 
@@ -308,7 +308,7 @@ class ChatEngine:
         self.scene.before_notice(turn)
 
     def recover(self):
-        from . import desktop_recovery
+        from persona_runtime.channels.desktop import desktop_recovery
         from .private_reply_entry import candidate, recover as recover_private_reply
         from .instance import process_identity_alive
         config = self.config.load()
@@ -343,7 +343,7 @@ class ChatEngine:
         self.expression.recover_desktop_publications()
 
     def _recover_saved_replies(self, *, pending_only=False):
-        from .desktop_recovery import contract, validate_turn
+        from persona_runtime.channels.desktop.desktop_recovery import contract, validate_turn
         from persona_runtime.learning.expression_runtime import enabled
         from .scene_publication import native_policy
         from .private_personas import guard_cloud_dispatch
@@ -401,7 +401,7 @@ class ChatEngine:
 
     def session(self, channel="desktop", session_id=None, fresh=False, persona_id=None, title=None):
         if title is not None:
-            from .workbench_timeline import session_title, save_session_title
+            from persona_runtime.channels.desktop.workbench_timeline import session_title, save_session_title
             if channel!="desktop" or not fresh:
                 raise RuntimeErrorBase("invalid_session_title")
             title=session_title(title)
@@ -426,7 +426,7 @@ class ChatEngine:
             return {'session_id':sid,'persona_id':pid,'channel':channel}
 
     def desktop_sessions(self):
-        from .workbench_timeline import SESSION_TITLES
+        from persona_runtime.channels.desktop.workbench_timeline import SESSION_TITLES
         with self.store.connection() as conn:
             persona_id = self.service._persona(conn)["id"]
             return [dict(row) for row in conn.execute(
@@ -452,7 +452,7 @@ class ChatEngine:
         provider=self.private_reply.ordinary.providers
         if getattr(provider,"check_channel",None):
             provider.check_channel(channel)
-        from .local_repair import require_open
+        from persona_runtime.channels.local.local_repair import require_open
         require_open(self.store.paths)
         from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
@@ -569,7 +569,7 @@ class ChatEngine:
                 if candidate_route:
                     bind(conn,turn_id,self.config.load()['instance_id'],candidate_route)
                 if channel=='desktop':
-                    from .desktop_turn_retry import admission_scope
+                    from persona_runtime.channels.desktop.desktop_turn_retry import admission_scope
                     from .main_reply import admit, MARKER
                     if not roleplay and (accepted_writer := admit(self.config,self.config.load(),candidate_route)):
                         model[MARKER] = accepted_writer
@@ -610,7 +610,7 @@ class ChatEngine:
             record_progress(conn, turn_id, "accepted")
             record_progress(conn, turn_id, "queued")
             if channel == "desktop":
-                from .desktop_recovery import register
+                from persona_runtime.channels.desktop.desktop_recovery import register
                 register(conn, turn_id, self.config.load())
         self._schedule(turn_id)
         self.presentation_wakeup.notify()
@@ -740,7 +740,7 @@ class ChatEngine:
             self.service._owned(conn, "sessions", session_id, persona_id)
             latest = conn.execute("SELECT coalesce(max(a.seq),0) FROM request_activity a "
                                   "JOIN turns t ON t.id=a.turn_id WHERE t.session_id=?", (session_id,)).fetchone()[0]
-            from .tk_notice import waiting
+            from persona_runtime.channels.desktop.tk_notice import waiting
             pending=waiting(conn,session_id)
             return {**({'pending_notices':pending} if pending else {}),
                     "version": latest, "turns": None if version == latest else [self._view(conn, row[0]) for row in conn.execute(
@@ -798,8 +798,8 @@ class ChatEngine:
             private = candidate(db,turn_id)
         if private:
             return await self.private_reply.run(turn_id)
-        from .desktop_presentation import PresentationPending, wait_for_notice, clear_wait
-        from .tk_notice import required
+        from persona_runtime.channels.desktop.desktop_presentation import PresentationPending, wait_for_notice, clear_wait
+        from persona_runtime.channels.desktop.tk_notice import required
         while True:
             with self.store.connection() as db:
                 row = db.execute("SELECT * FROM turns WHERE id=?", (turn_id,)).fetchone()
@@ -861,8 +861,8 @@ class ChatEngine:
             return await self.private_reply.run(turn_id)
         from .generation_retry import ConnectionPending
         from .call_limits import CallLimitPending,QuotaShutdown,gate
-        from .local_repair import RepairInProgress
-        from .desktop_presentation import PresentationPending
+        from persona_runtime.channels.local.local_repair import RepairInProgress
+        from persona_runtime.channels.desktop.desktop_presentation import PresentationPending
         initial = self.get(turn_id)
         if initial['status']!='queued' or initial.get('cancelled_at'):return
         async with self.locks[initial["persona_id"]]:
@@ -874,7 +874,7 @@ class ChatEngine:
             try:
                 latest=self.get(turn_id)
                 if latest['status']!='queued' or latest['execution_revision']!=initial['execution_revision']:return
-                from . import desktop_recovery
+                from persona_runtime.channels.desktop import desktop_recovery
                 with self.store.connection(write=True) as conn:
                     current = conn.execute("SELECT * FROM turns WHERE id=?", (turn_id,)).fetchone()
                     if current["status"] != "queued" or current["cancelled_at"]:
@@ -964,7 +964,7 @@ class ChatEngine:
                     expression_on=not roleplay and not direct_on and expression_enabled(conn,turn_id)
                     if expression_on and import_frozen(turn):raise ModelError('import_style_route_conflict')
                     if prepared["details"].get("import_history_sources") and not (roleplay or scene_on or expression_on or direct_on):
-                        from .tk_notice import required as visible_desktop
+                        from persona_runtime.channels.desktop.tk_notice import required as visible_desktop
                         if visible_desktop(conn,turn):
                             origin = json.loads(turn.get("origin_json") or "null") or {}
                             origin["history_presentation"] = 1
@@ -1004,7 +1004,7 @@ class ChatEngine:
                     watch_main = bool(state and not direct_on and not study and not evaluation
                                       and conn.execute('SELECT 1 FROM desktop_turn_checkpoints WHERE turn_id=?',(turn_id,)).fetchone())
                     if watch_main:
-                        from . import desktop_turn_retry as stage_retry
+                        from persona_runtime.channels.desktop import desktop_turn_retry as stage_retry
                         conn.execute('INSERT OR IGNORE INTO desktop_retry_preparation VALUES(?,?)',
                                      (turn_id,json.dumps(prepared,ensure_ascii=False)))
                         if not conn.execute('SELECT 1 FROM desktop_stage_attempts WHERE attempt_id=?',(attempt_id,)).fetchone():
@@ -1054,7 +1054,7 @@ class ChatEngine:
                         from .private_personas import guard_cloud_dispatch
                         guard_cloud_dispatch(self.store,turn['persona_id'],'main',model)
                         if pro_test:
-                            from .qq_native_reply import pro_test as check_pro_scope
+                            from persona_runtime.channels.qq.qq_native_reply import pro_test as check_pro_scope
                             from . import session_privacy
                             cfg = self.config.load()
                             if (not check_pro_scope(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
@@ -1195,7 +1195,7 @@ class ChatEngine:
                                  ("interrupted" if interrupted else "failed", code, encoded, timestamp(), turn_id))
                     if attempt_id and not saved_plain:
                         if watch_main:
-                            from .desktop_turn_retry import mark_error
+                            from persona_runtime.channels.desktop.desktop_turn_retry import mark_error
                             mark_error(conn,attempt_id,error,False)
                         if getattr(error,'diagnostics',None):
                             details=dict(turn.get('_context_details',{}));details['reply_provider']=error.diagnostics
@@ -1302,7 +1302,7 @@ class ChatEngine:
             conn.execute("UPDATE attempts SET status='completed',usage_json=? WHERE id=?", (encoded, attempt_id))
             record_progress(conn, turn_id, "persisted", attempt_id)
             if turn["channel"] == "desktop":
-                from .desktop_recovery import finish
+                from persona_runtime.channels.desktop.desktop_recovery import finish
                 finish(conn,turn_id)
             from persona_runtime.memory.recall_runtime import queue_feedback
             queue_feedback(conn,turn,attempt_id,'main',details.get('recall_support'))
@@ -1406,7 +1406,7 @@ class ChatEngine:
             from persona_runtime.imports.import_style import frozen as import_frozen
             from .scene_policy import frozen as scene_frozen
             if not import_frozen(turn) and scene_frozen(turn):self.scene.current(db,turn|{'status':'queued'})
-            from .desktop_recovery import release_for_continuation
+            from persona_runtime.channels.desktop.desktop_recovery import release_for_continuation
             release_for_continuation(db,turn,self.desktop_owner)
             db.execute("UPDATE turns SET status='queued',error_code=NULL,updated_at=? WHERE id=?",
                        (timestamp(),turn_id))
@@ -1445,7 +1445,7 @@ class ChatEngine:
                 changed=db.execute("UPDATE turns SET status='queued',error_code=NULL,updated_at=? WHERE id=? AND status IN ('interrupted','failed') AND cancelled_at IS NULL",
                     (timestamp(),turn_id)).rowcount
                 if changed:
-                    from .desktop_recovery import release_for_continuation
+                    from persona_runtime.channels.desktop.desktop_recovery import release_for_continuation
                     release_for_continuation(db,view,self.desktop_owner)
                     record_progress(db,turn_id,'retry_queued')
             if changed:self._schedule(turn_id)

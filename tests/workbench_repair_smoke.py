@@ -10,9 +10,9 @@ from unittest.mock import patch
 
 from persona_runtime.app_processes import AppProcesses
 from persona_runtime.config import ConfigStore
-from persona_runtime.desktop_client import LocalClient,LocalAPIError
+from persona_runtime.channels.desktop.desktop_client import LocalClient,LocalAPIError
 from persona_runtime.lifecycle import ServiceController,port_open
-from persona_runtime.local_repair import read
+from persona_runtime.channels.local.local_repair import read
 from persona_runtime.maintenance import mark_write_fault
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
@@ -22,7 +22,8 @@ from tests.workbench_import_v2_smoke import Screen
 
 def phase_run(home,phase):
     import webview
-    from persona_runtime import workbench_webview as desktop,maintenance,lifecycle
+    from persona_runtime.channels.desktop import workbench_webview as desktop
+    from persona_runtime import maintenance, lifecycle
     assert home==RuntimePaths.from_environment().home and (home/'cycle-fixture').is_file()
     paths=RuntimePaths(home);store=Store(paths);config=ConfigStore(paths)
     pid,sid,number=json.loads((home/'ids.json').read_text())
@@ -99,7 +100,7 @@ def phase_run(home,phase):
                     except LocalAPIError as error:assert error.status==423;refusals.append(path)
                     else:raise AssertionError('write was admitted during repair')
                 result['service_write_rejections']=refusals
-                from persona_runtime.local_repair import RepairInProgress
+                from persona_runtime.channels.local.local_repair import RepairInProgress
                 try:host.controls.live_submit(pid,sid,'651','651')
                 except RepairInProgress:result['host_write_rejected']=True
                 else:raise AssertionError('host accepted a send during repair')

@@ -14,7 +14,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
 from persona_runtime.config import atomic_json
 from persona_runtime.paths import DEFAULT_HOME
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 
 
 class RequestTransform(unittest.TestCase):

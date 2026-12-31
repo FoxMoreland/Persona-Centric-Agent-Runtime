@@ -8,16 +8,16 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import desktop_recovery as recovery
+from persona_runtime.channels.desktop import desktop_recovery as recovery
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore
-from persona_runtime.desktop_client import LocalClient, TransportUnknown
+from persona_runtime.channels.desktop.desktop_client import LocalClient, TransportUnknown
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.workbench_submissions import WorkbenchSubmissions
+from persona_runtime.channels.desktop.workbench_submissions import WorkbenchSubmissions
 
 
 class Completion:
@@ -305,7 +305,7 @@ asyncio.run(main())
             if path == "/v1/health":
                 return health
             if path == "/v1/manage":
-                from persona_runtime.desktop_client import LocalAPIError
+                from persona_runtime.channels.desktop.desktop_client import LocalAPIError
                 raise LocalAPIError("local_api_error",404)
             posted.append(path)
             raise AssertionError(path)

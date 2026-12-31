@@ -1,7 +1,7 @@
 """QQ plain-text contract and durable ledger consistency, without platform calls."""
 import hashlib
 import unittest
-from persona_runtime.qq_text import plain_qq_text
+from persona_runtime.channels.qq.qq_text import plain_qq_text
 from persona_runtime.models import identifier
 from tests import test_m63 as m63
 

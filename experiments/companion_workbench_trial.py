@@ -223,7 +223,7 @@ class TrialRuntime:
 
 
 def open_window(binding_path=None, source_home=DEFAULT_HOME, *, trial_manifest=None, reopen=False):
-    from persona_runtime.desktop import Workbench
+    from persona_runtime.channels.desktop.desktop import Workbench
     with TrialRuntime(binding_path, source_home, trial_manifest=trial_manifest, reopen=reopen) as runtime:
         window = Workbench(runtime.paths, managed_lifecycle=False, controller=OwnedController(runtime))
         if trial_manifest:

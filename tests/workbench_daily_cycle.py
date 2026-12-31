@@ -100,7 +100,7 @@ def setup(home):
 
 def desktop(home,phase):
     import webview
-    import persona_runtime.workbench_webview as desktop_module
+    import persona_runtime.channels.desktop.workbench_webview as desktop_module
     from persona_runtime.app_processes import AppProcesses
     from tests.workbench_import_v2_smoke import Screen
     if home!=RuntimePaths.from_environment().home or not (home/'cycle-fixture').is_file():

@@ -12,8 +12,8 @@ from .dialogue_receipt import parse_receipt
 from persona_runtime.learning.expression_assets import ExpressionAssets, persona, revision_checked
 from .models import RuntimeErrorBase, identifier, timestamp
 from .private_personas import guard_cloud_dispatch, PrivatePersonas
-from .provider_compat import build_request
-from .provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 
 VERSION = 'direct-persona-generation-v1'

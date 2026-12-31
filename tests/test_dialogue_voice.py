@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from persona_runtime.dialogue_voice import freeze,read,render,bubble_contract,VERSION
 from persona_runtime.characters.disposition.decision_capsule import capsule
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from tests import test_m762 as fixture
 
 

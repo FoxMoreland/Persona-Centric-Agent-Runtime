@@ -17,8 +17,8 @@ from persona_runtime.learning.expression_corpus_sources import approval_fields, 
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.private_personas import guard_cloud_dispatch
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.service import RuntimeService

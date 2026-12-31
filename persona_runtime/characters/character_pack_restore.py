@@ -14,7 +14,7 @@ def restore(db, rows, main):
     from persona_runtime.characters import character, profile
     from persona_runtime import sessions
     from persona_runtime.memory.recall_runtime import enqueue_imported_session
-    from persona_runtime.workbench_timeline import save_session_title
+    from persona_runtime.channels.desktop.workbench_timeline import save_session_title
 
     spec = PersonaSpec.from_dict(rows.character['persona_spec'])
     pid = RuntimeService.insert_persona(db, spec)

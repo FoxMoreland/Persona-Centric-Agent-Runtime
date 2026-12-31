@@ -169,7 +169,7 @@ def reclaim(store, pid, sessions, config, cfg):
     from persona_runtime.persistence.archive_query import SearchFailure
     from persona_runtime.private_personas import safe
     from persona_runtime.session_privacy import _witness
-    from persona_runtime.workbench_appearance import IMAGE_TYPES
+    from persona_runtime.channels.desktop.workbench_appearance import IMAGE_TYPES
     ok = True
     try:
         if not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',pid):

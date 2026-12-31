@@ -18,7 +18,7 @@ class NativeProvider:
     async def complete(self,model,messages):
         self.calls.append((copy.deepcopy(model),copy.deepcopy(messages)))
         if '_native_web_profile' not in model:raise AssertionError('retired planner dispatched')
-        from persona_runtime.deepseek_native_response import NativeResponse
+        from persona_runtime.providers.deepseek_native_response import NativeResponse
         from tests.test_m9r0_native_contract import response
         raw=response(content='公开任务资料：先练走位，再换装备。',tools=self.tools)
         parser=NativeResponse();parser.consume(raw);return parser.complete()

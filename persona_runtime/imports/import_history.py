@@ -222,9 +222,9 @@ def page(store,persona_id,session_id,before=None,limit=80,query=None,after=None)
     if after is not None and (type(after) is not int or not 0<after<2**63 or before is not None or query is not None):
         raise ValueError("invalid_page_size")
     with store.connection() as db:
-        from persona_runtime.workbench_timeline import require_session
+        from persona_runtime.channels.desktop.workbench_timeline import require_session
         require_session(db,persona_id,session_id)
-        from persona_runtime.desktop_messages import branch, branch_page
+        from persona_runtime.channels.desktop.desktop_messages import branch, branch_page
         if branch(db, session_id):
             return branch_page(db, persona_id, session_id, before=before, after=after, limit=limit, query=query)
         meta=read(db,META+session_id)
@@ -251,7 +251,7 @@ def page(store,persona_id,session_id,before=None,limit=80,query=None,after=None)
             event.pop("excluded",None)
             event["source"] = {k:v for k,v in source.items() if k not in ("original", "quote")}
             if source.get('quote') and not meta.get('withdrawn'):
-                from persona_runtime.desktop_messages import MESSAGE_KIND
+                from persona_runtime.channels.desktop.desktop_messages import MESSAGE_KIND
                 quote = source['quote']
                 anchor = db.execute("""SELECT e.session_id,e.text,x.reason FROM events e
                     LEFT JOIN source_exclusions x ON x.event_id=e.id WHERE e.id=? AND e.persona_id=? AND e.user_id=?""",

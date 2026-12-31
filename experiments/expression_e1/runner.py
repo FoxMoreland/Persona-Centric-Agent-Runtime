@@ -13,8 +13,8 @@ import uuid
 
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 from scripts.pcar_expression_preflight import inspect
 from .core import (PROMPT_VERSION, TIMING_VERSION, WIRE_VERSION, ExpressionPayloadError,
                    build_messages, decode_output, local_baseline_plan)

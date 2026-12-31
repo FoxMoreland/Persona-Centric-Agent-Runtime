@@ -8,7 +8,7 @@ import json
 from dataclasses import dataclass
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from .local_relay import Route, require
+from persona_runtime.channels.local.local_relay import Route, require
 from .message_origin import source_time
 from .models import LOCAL_USER_ID, identifier, timestamp
 
@@ -127,7 +127,7 @@ def original(db, cid, eid):
         require(row["digest"] == fingerprint(row["text"]), "chat_record_digest_mismatch")
         return dict(row) | {"kind": "imported"}
     if row and row["role"] == "persona":
-        from .local_relay import result_state, verified
+        from persona_runtime.channels.local.local_relay import result_state, verified
 
         if not verified(result_state(db, row["publication_id"])):
             return None

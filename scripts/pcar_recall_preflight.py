@@ -8,8 +8,8 @@ REPO=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(REPO))
 from persona_runtime import __version__
 from persona_runtime.persistence.storage import SCHEMA_VERSION
-from persona_runtime.network_proxy import configured_proxy
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.network_proxy import configured_proxy
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 def read_json(path):
     return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}

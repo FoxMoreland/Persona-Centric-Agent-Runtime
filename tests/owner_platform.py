@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from persona_runtime.qq_bridge import QQBridge, allowed_message
-from persona_runtime.qq_handoff_checks import Endpoint, require
+from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message
+from persona_runtime.channels.qq.qq_handoff_checks import Endpoint, require
 
 
 @dataclass(frozen=True)
@@ -135,7 +135,7 @@ class Loopback(QQBridge):
             return {"status": "ok", "retcode": 0, "data": {"message_id": mid}}
 
         try:
-            with patch("persona_runtime.qq_native_reply.datetime", Later):
+            with patch("persona_runtime.channels.qq.qq_native_reply.datetime", Later):
                 return await self.deliver_native(simulated_send, self.config.load())
         finally:
             self.drain = False

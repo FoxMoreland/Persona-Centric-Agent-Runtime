@@ -69,7 +69,7 @@ class TranscriptTests(unittest.TestCase):
 
     def test_fixed_qq_session_survives_idle_threshold(self):
         from persona_runtime.config import atomic_json
-        from persona_runtime.qq_native_reply import FULL_LOCAL_FILE
+        from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE
         from persona_runtime.sessions import IDLE_SECONDS
         config=ConfigStore(self.paths)
         config.update({'qq_backend':'snowluma','bot_qq':'456','owner_qq':'123'})

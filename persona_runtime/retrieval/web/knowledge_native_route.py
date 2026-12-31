@@ -1,7 +1,7 @@
 """Freeze the public retrieval provider separately for new v8 Pro desktop work."""
 import json
 
-from persona_runtime.deepseek_native_contract import MODEL as NATIVE_MODEL, official_endpoint
+from persona_runtime.providers.deepseek_native_contract import MODEL as NATIVE_MODEL, official_endpoint
 from persona_runtime.models import RuntimeErrorBase
 
 
@@ -28,7 +28,7 @@ def flash_model(base, config=None):
     if base.get('name') != SPEECH_MODEL:
         raise RuntimeErrorBase('native_pro_speech_source_changed')
     # Native requests take only provider configuration. The speech profile belongs to the Pro turn.
-    from persona_runtime.provider_policy import is_deepseek_text_relay
+    from persona_runtime.providers.provider_policy import is_deepseek_text_relay
     settings = config.load() if config is not None and is_deepseek_text_relay(base) else {}
     if settings.get('private_research_account') == 'native_web':
         model = settings['native_web_model']

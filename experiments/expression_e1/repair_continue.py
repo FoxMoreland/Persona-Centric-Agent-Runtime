@@ -10,8 +10,8 @@ import uuid
 
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 from . import repair
 from .repair_protocol import build_messages, model_for
 from .runner import REPO, estimate, execution_lock, fingerprint, load, sha, usage_total

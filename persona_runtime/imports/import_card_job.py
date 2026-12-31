@@ -16,8 +16,8 @@ from persona_runtime.imports.import_library import encode, require
 from persona_runtime.imports.import_prompts import contract_source, has_contract, has_release_permission, release_model
 from persona_runtime.imports.import_profile_workspace import projected_claims
 from persona_runtime.models import PERSONA_REQUIRED_FIELDS, timestamp
-from persona_runtime.provider_compat import build_request, usage_fields
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request, usage_fields
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 VERSION = "pcar-dual-card-v1"
 ADMISSION_REVISION = "pcar-role-card-admission-v2"

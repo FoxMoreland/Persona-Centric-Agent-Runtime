@@ -24,7 +24,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.characters.disposition.roleplay_prompts import APPROVAL_REQUIRED, OFFICIAL, PURPOSES, VERSION as PROMPTS_VERSION
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.workbench_import import WorkbenchData
+from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 from tests.test_import_card_publish import Materials
 from tests.test_import_prompts import LocalModel
 

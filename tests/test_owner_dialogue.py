@@ -23,7 +23,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.memory.memory_recall import MemoryRecall
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
+from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.persistence.transcript import TranscriptService
@@ -288,7 +288,7 @@ class PairFixture(unittest.IsolatedAsyncioTestCase):
                     def now(cls, tz=None):
                         return datetime.now(tz) + timedelta(seconds=2)
 
-                with patch("persona_runtime.qq_native_reply.datetime", Later):
+                with patch("persona_runtime.channels.qq.qq_native_reply.datetime", Later):
                     offer = self.queue.next("875")
             self.assertEqual(offer["state"], "offered")
             self.qq_ack(offer, mid=identifier())

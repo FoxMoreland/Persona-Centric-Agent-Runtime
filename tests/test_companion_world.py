@@ -10,8 +10,8 @@ import aiohttp
 
 from persona_runtime.community_launch import initialize, open_work
 from persona_runtime.companion_identity import current
-from persona_runtime.companion_world import GUARD, LINK, STAMP, Pairing
-from persona_runtime.conversation_runtime import ConversationHost
+from persona_runtime.channels.minecraft.companion_world import GUARD, LINK, STAMP, Pairing
+from persona_runtime.channels.local.conversation_runtime import ConversationHost
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
 from tests.test_community_200 import Recording
@@ -42,7 +42,7 @@ class CommunityWorld(unittest.IsolatedAsyncioTestCase):
         self.pair = self.host.pairing = self.host.desktop.pairing = Pairing(
             self.host, bridge=self.root / "bridge", clock=lambda: self.clock
         )
-        with patch("persona_runtime.conversation_runtime.provider_for", return_value=None):
+        with patch("persona_runtime.channels.local.conversation_runtime.provider_for", return_value=None):
             await self.host.start()
         self.file = self.game / "config" / LINK
 

@@ -8,7 +8,7 @@ import time
 from . import scene_policy
 from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
 from .context_builders import DialogueBuilder
-from .scene_jev import JevTransport
+from persona_runtime.providers.scene_jev import JevTransport
 from .scene_voice import VERSION, WAIT_SECONDS, context, decision, jev_request, project, require
 from .turn_input import load_turn_input
 
@@ -66,7 +66,7 @@ class SceneRuntime:
     @staticmethod
     def targets(db, turn):
         from persona_runtime.retrieval.references import prepare as references
-        from .tk_notice import already_presented
+        from persona_runtime.channels.desktop.tk_notice import already_presented
         ordered = {}
         ids_by_seq = {}
         def add(event, origin, index, role):
@@ -171,7 +171,7 @@ class SceneRuntime:
 
     def before_notice(self, turn):
         if scene_policy.frozen(turn):
-            from .tk_notice import required
+            from persona_runtime.channels.desktop.tk_notice import required
             with self.store.connection() as db:
                 require(required(db,turn),'visible_notice_required')
             self.ensure(turn)

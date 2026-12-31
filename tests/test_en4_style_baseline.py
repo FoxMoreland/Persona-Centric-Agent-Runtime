@@ -7,7 +7,7 @@ from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
@@ -69,7 +69,7 @@ class StyleBaseline(unittest.IsolatedAsyncioTestCase):
 class PrivateNativeAccess(unittest.TestCase):
     def test_only_current_character_and_matching_route_can_be_granted(self):
         from unittest.mock import Mock
-        from persona_runtime.desktop_knowledge import KnowledgeUI
+        from persona_runtime.channels.desktop.desktop_knowledge import KnowledgeUI
         panel=KnowledgeUI()
         panel.persona_id='ID-N4-P'
         panel.view_epoch=3

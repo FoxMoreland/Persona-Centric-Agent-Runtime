@@ -15,8 +15,8 @@ from persona_runtime.learning.corpus_learning_bundle import load_approved_bundle
 from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
 from persona_runtime.learning.expression_learning import filter_candidates
 from persona_runtime.learning.expression_assets import ExpressionAssetError
-from persona_runtime.provider_compat import build_request,usage_fields
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request,usage_fields
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.persistence.schema.schema_corpus_learning import APPLICATION_ID,SCHEMA_VERSION,SCHEMA,TABLES
 
 

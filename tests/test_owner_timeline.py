@@ -6,11 +6,11 @@ import sqlite3
 from unittest.mock import patch
 
 from persona_runtime import owner_timeline as timeline
-from persona_runtime import workbench_timeline
+from persona_runtime.channels.desktop import workbench_timeline
 from persona_runtime.persistence.chat_record_store import companion
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.qq_native_reply import FULL_LOCAL_FILE
+from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE
 from tests.test_owner_dialogue import PairFixture
 
 
@@ -270,7 +270,7 @@ class OwnerTimeline(PairFixture):
         self.assertEqual((partial["state"], partial["shown"], partial["total"]), ("partial", 1, 2))
         self.assertNotIn("text", partial)
         self.assertEqual(before, self.files())
-        with patch("persona_runtime.qq_native_reply.datetime", Later):
+        with patch("persona_runtime.channels.qq.qq_native_reply.datetime", Later):
             second = self.queue.next("875")
         self.qq_ack(second, mid="202")
         final = self.read()["messages"]
@@ -405,7 +405,7 @@ class OwnerTimeline(PairFixture):
 
     async def test_local_admin_and_workbench_route_without_listener(self):
         from persona_runtime.server import create_app
-        from persona_runtime.workbench_import import WorkbenchData
+        from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 
         app = create_app(self.paths, foreground_only=True, private_chat_providers=self.providers)
         handler = next(r.handler for r in app.router.routes() if r.resource.canonical == "/v1/manage")

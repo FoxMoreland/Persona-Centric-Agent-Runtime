@@ -27,7 +27,7 @@ from persona_runtime.characters.character_context import render_parts
 from persona_runtime.context_m4 import build_context
 from persona_runtime.prompt_assembly import PromptBlock
 from persona_runtime.generation_retry import audited_complete,safe_diagnostics
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.private_personas import safe,guard_cloud_dispatch
 from persona_runtime.characters.character_embedding import private_directory
 from scripts import dialogue_communication as base

@@ -21,7 +21,7 @@ from persona_runtime.memory.organization import latest_summary
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.workbench_timeline import save_session_title, selection
+from persona_runtime.channels.desktop.workbench_timeline import save_session_title, selection
 
 
 class CharacterPackTests(unittest.TestCase):
@@ -249,7 +249,7 @@ class CharacterPackTests(unittest.TestCase):
     def test_first_submitted_turn_uses_published_memory_and_exact_citation(self):
         from persona_runtime.chat import ChatEngine
         from persona_runtime.ingress import IngressService
-        from persona_runtime.tk_notice import CONTRACT
+        from persona_runtime.channels.desktop.tk_notice import CONTRACT
         from tests.test_history_continuation import ReplyDouble
 
         with self.sender.connection(write=True) as db:
@@ -337,7 +337,7 @@ class CharacterPackTests(unittest.TestCase):
 
     def test_purge_removes_live_role_and_preserves_other_copy(self):
         from persona_runtime.characters.persona_management import PersonaManagement
-        from persona_runtime.workbench_appearance import image_path
+        from persona_runtime.channels.desktop.workbench_appearance import image_path
         with self.sender.connection(write=True) as db:
             sid, turns = self.transcript(db, 701)
             self.memory(db,turns[0]['user_event_id'],'966')

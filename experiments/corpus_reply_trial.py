@@ -17,7 +17,7 @@ from uuid import uuid4
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
-from persona_runtime.provider_compat import build_request, usage_fields
+from persona_runtime.providers.provider_compat import build_request, usage_fields
 from .corpus_reply_study import read_private, save_once
 
 

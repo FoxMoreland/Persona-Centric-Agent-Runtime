@@ -142,7 +142,7 @@ def row_shape(section, row):
     fields(row, shapes[section])
     ident(row['id'])
     if section == 'sessions':
-        from persona_runtime.workbench_timeline import session_title
+        from persona_runtime.channels.desktop.workbench_timeline import session_title
         check(session_title(row['title']) == row['title'])
     if section in ('turns', 'summaries'):
         ident(row['session_id'])

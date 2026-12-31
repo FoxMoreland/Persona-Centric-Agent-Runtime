@@ -21,7 +21,7 @@ from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
 from persona_runtime.learning.corpus_learning_review import export_learning_review,peak_estimate
 from scripts.pcar_corpus_learning import main as learning_main
 from persona_runtime.learning.expression_learning import learning_messages
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.vendor.maibot_expression_learning_prompt import PROMPT
 from tests.test_corpus_moect import document,message,pair
 
@@ -97,7 +97,7 @@ class LearningFixture(unittest.TestCase):
         manifest={'view_id':view['id'],'view_payload_hash':view['payload_hash'],'batches':[],
                   'legacy_assembler':{'path':'persona_runtime/learning/expression_learning.py'},
                   'vendor_template':{'path':'persona_runtime/vendor/maibot_expression_learning_prompt.py','prompt_utf8_sha256':digest(PROMPT.encode())},
-                  'wire_serializer':{'path':'persona_runtime/provider_compat.py'}}
+                  'wire_serializer':{'path':'persona_runtime/providers/provider_compat.py'}}
         for name in ('legacy_assembler','vendor_template','wire_serializer'):
             manifest[name]['sha256']=digest((root/manifest[name]['path']).read_bytes().replace(b'\r\n',b'\n'))
         for position,fragment in enumerate(fragments,1):

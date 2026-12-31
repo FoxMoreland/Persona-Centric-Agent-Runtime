@@ -5,7 +5,7 @@ import re
 from .config import ConfigStore
 from .models import RuntimeErrorBase
 from .private_personas import canonical, provider_identity, safe, sha
-from .provider_policy import require_generation_provider
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 
 def guard(paths, policy, model, request):

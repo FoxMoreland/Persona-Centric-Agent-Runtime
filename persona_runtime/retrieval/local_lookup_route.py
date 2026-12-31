@@ -269,7 +269,7 @@ def answer_receipt(db,tid):
 
 def recover_storage(store,turn,error):
     from persona_runtime.private_reply_entry import stop
-    from persona_runtime.private_transport_recovery import park_turn
+    from persona_runtime.providers.private_transport_recovery import park_turn
     if error=='local_knowledge_index_corrupt':
         try:
             with store.connection(write=True) as db:

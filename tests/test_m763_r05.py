@@ -120,7 +120,7 @@ class Desktop(unittest.TestCase):
 
     def test_review_options_are_chinese_and_existing_scores_round_trip(self):
         from unittest.mock import patch
-        from persona_runtime.desktop_evaluation import open_review
+        from persona_runtime.channels.desktop.desktop_evaluation import open_review
         from persona_runtime.disposition_core.contracts import ACTIONS
         from tests.test_m763_desktop import descendants
         w=self.window();w.persona_id='artificial';dialog=open_review(w);w.update()
@@ -144,7 +144,7 @@ class Desktop(unittest.TestCase):
             if success:success(value)
         buttons={x.cget('text'):x for x in widgets if x.winfo_class()=='TButton'}
         with patch.object(w,'run_task',side_effect=run),patch.object(w.client,'manage') as manage,\
-             patch('persona_runtime.desktop_evaluation.messagebox.showwarning') as warning:
+             patch('persona_runtime.channels.desktop.desktop_evaluation.messagebox.showwarning') as warning:
             ai={'cases':[{'case_id':str(i),'state':'unavailable','suggestion':None,'suggestion_hash':None,'error':None} for i in range(25)]}
             manage.side_effect=[{'cases':rows},ai,{'revision':2}];buttons['载入'].invoke();w.update()
             self.assertEqual([x.get() for x in combos[1:]],['通过','关键错误','确认或肯定','说明边界','右侧更自然'])
@@ -160,7 +160,7 @@ class Desktop(unittest.TestCase):
 
     def test_review_widgets_have_no_default_answers_and_reject_late_scope(self):
         from unittest.mock import patch
-        from persona_runtime.desktop_evaluation import open_review
+        from persona_runtime.channels.desktop.desktop_evaluation import open_review
         from tests.test_m763_desktop import descendants
         w=self.window();w.persona_id='artificial';dialog=open_review(w);w.update()
         widgets=list(descendants(dialog));combos=[x for x in widgets if x.winfo_class()=='TCombobox']

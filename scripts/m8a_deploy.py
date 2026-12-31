@@ -15,7 +15,7 @@ from scripts.verify_m761_migration import snapshot
 from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import identifier,timestamp
@@ -88,7 +88,7 @@ def host(out):
     out=Path(out);paths=RuntimePaths(DEFAULT_HOME);p=read(out/'deployment-result.json');cfg=ConfigStore(paths)
     require(p['schema']==22 and not cfg.load()['organization']['daily_enabled'],'formal_pause_required')
     controller=ServiceController(paths);require(not controller.has_resident_processes(),'resident_hosts')
-    from persona_runtime.desktop import Workbench
+    from persona_runtime.channels.desktop.desktop import Workbench
     with closing(InstanceLock(paths.home/'runtime/desktop.lock')):
         controller.start_console();window=None;closing_window=False
         try:

@@ -107,12 +107,12 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             or request.path=="/v2/ingress"):
             return web.json_response({"error": "forbidden"}, status=403)
         try:
-            from .local_repair import protected_request,require_open,RepairInProgress
+            from persona_runtime.channels.local.local_repair import protected_request,require_open,RepairInProgress
             action=None
             if request.method=='POST' and request.path=='/v1/manage':
                 action=(await body(request)).get('action')
             if activation is not None:
-                from .desktop_activation import ERROR, allowed_while_locked
+                from persona_runtime.channels.desktop.desktop_activation import ERROR, allowed_while_locked
                 if not allowed_while_locked(request.method, request.path, action) and activation.status()['state'] != 'verified':
                     return web.json_response({'error': ERROR}, status=423)
             if protected_request(request.method,request.path,action):
@@ -320,13 +320,13 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         if request['role'] != 'bridge':
             raise web.HTTPForbidden()
         bridge_persona(request)
-        from .qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         from persona_runtime.learning.expression_utterance_publication import SpeechPublication
         queue = QQNativeDelivery(store,config,SpeechPublication(engine.expression.outlet))
         value = await body(request)
         operation = request.match_info['operation']
         if operation == 'recall':
-            from .qq_recall_notice import apply
+            from persona_runtime.channels.qq.qq_recall_notice import apply
             return web.json_response(apply(store,config,value))
         if operation == 'next':
             return web.json_response(queue.next(value['presenter']))
@@ -402,10 +402,10 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             handler = owner_dialogue.status if action.endswith('.status') else owner_dialogue.configure
             return web.json_response(handler(store,config,**args))
         if action == 'qq.native.memory_share':
-            from .qq_shared_memory import update
+            from persona_runtime.channels.qq.qq_shared_memory import update
             return web.json_response(update(store,config,**args))
         if action == 'qq.native.context_recent':
-            from .qq_context_journal import configured_journal
+            from persona_runtime.channels.qq.qq_context_journal import configured_journal
             journal = configured_journal(paths,config.load())
             if not journal:
                 raise RuntimeErrorBase('qq_context_scope_invalid')
@@ -444,13 +444,13 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
                        'desktop.privacy.connection':session_privacy.connection}[action]
             return web.json_response(handler(store,config,**args))
         if action == "desktop.submission.status":
-            from .desktop_recovery import lookup_intent
+            from persona_runtime.channels.desktop.desktop_recovery import lookup_intent
             if args.get("channel") != "desktop":
                 raise RuntimeErrorBase("invalid_ingress_input")
             with store.connection() as db:
                 return web.json_response(lookup_intent(db, args))
         if action == "desktop.submission.accept":
-            from .desktop_recovery import lookup_intent
+            from persona_runtime.channels.desktop.desktop_recovery import lookup_intent
             intent=args["payload"]
             if intent.get("channel")!="desktop" or not args.get("ticket"):
                 raise RuntimeErrorBase("invalid_ingress_input")
@@ -465,7 +465,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
                     raise RuntimeErrorBase("service_draining")
             return web.json_response(ingress.accept(intent,desktop_ticket=args["ticket"]))
         if action == "desktop.timeline.snapshot":
-            from .workbench_timeline import page
+            from persona_runtime.channels.desktop.workbench_timeline import page
             return web.json_response(await asyncio.to_thread(page,store,**args))
         if action == "desktop.timeline.owner":
             if request['role']!='admin':
@@ -473,16 +473,16 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             from .owner_timeline import page
             return web.json_response(await asyncio.to_thread(page,store,**args))
         if action == 'desktop.message.position':
-            from .workbench_timeline import message_position
+            from persona_runtime.channels.desktop.workbench_timeline import message_position
             return web.json_response(await asyncio.to_thread(message_position, store, **args))
         if action == "desktop.retrieval.notes":
-            from .workbench_timeline import retrieved_notes
+            from persona_runtime.channels.desktop.workbench_timeline import retrieved_notes
             return web.json_response(await asyncio.to_thread(retrieved_notes,store,**args))
         if action == "desktop.lookup.detail":
             from persona_runtime.retrieval.private_lookup import details
             return web.json_response(await asyncio.to_thread(details,store,**args))
         if action == "desktop.stage.retry":
-            from .desktop_turn_retry import retry
+            from persona_runtime.channels.desktop.desktop_turn_retry import retry
             applied = retry(store, **args)
             if applied['state'] == 'accepted':
                 ingress.schedule_committed()
@@ -493,11 +493,11 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             ingress.schedule_committed()
             return web.json_response(applied)
         if action == "desktop.browser.rename":
-            from .workbench_timeline import save_session_title
+            from persona_runtime.channels.desktop.workbench_timeline import save_session_title
             with store.connection(write=True) as db:
                 return web.json_response({"title":save_session_title(db,**args)})
         if action == "desktop.browser.show":
-            from .workbench_timeline import selection
+            from persona_runtime.channels.desktop.workbench_timeline import selection
             return web.json_response(selection(store,**args))
         if action=="quota.workflow.decide":
             from .call_limits import decide
@@ -536,12 +536,12 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             if name not in local:raise RuntimeErrorBase('unknown_import_action')
             return web.json_response(await asyncio.to_thread(local[name],**args))
         if action in ('chat.notice.preview','chat.notice.presented'):
-            from .tk_notice import display
+            from persona_runtime.channels.desktop.tk_notice import display
             result=display(organization.processing.search_notice,**args,acknowledge=action=='chat.notice.presented')
             if action=='chat.notice.presented':engine.presentation_wakeup.notify()
             return web.json_response(result)
         if action in ('chat.notice.unknown','chat.notice.release'):
-            from .tk_notice import isolate
+            from persona_runtime.channels.desktop.tk_notice import isolate
             result=isolate(store, release=action=='chat.notice.release', **args)
             engine.presentation_wakeup.notify()
             return web.json_response(result)
@@ -873,7 +873,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     async def delivery_housekeeping():
         while True:
             try:
-                from .desktop_turn_retry import expire, reconcile_clicks
+                from persona_runtime.channels.desktop.desktop_turn_retry import expire, reconcile_clicks
                 await asyncio.to_thread(expire, store)
                 if not engine.draining and await asyncio.to_thread(reconcile_clicks,store):
                     ingress.schedule_committed()
@@ -953,7 +953,7 @@ def pending_deliveries(store, delivery=None):
 
 
 async def serve(paths):
-    from .desktop_activation import DesktopActivation, current
+    from persona_runtime.channels.desktop.desktop_activation import DesktopActivation, current
     lock = InstanceLock(paths.home / "runtime" / "service.lock")
     activation = DesktopActivation(ConfigStore(paths))
     scope = current.set(activation)

@@ -12,8 +12,8 @@ from persona_runtime.config import atomic_json
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.workbench_instance import acquire_or_wake, next_wakeup
-from persona_runtime.workbench_webview import (
+from persona_runtime.channels.desktop.workbench_instance import acquire_or_wake, next_wakeup
+from persona_runtime.channels.desktop.workbench_webview import (
     APPEARANCE_FILE, DesktopControls, WebViewHost, local_document_matches, read_appearance, workbench_html,
 )
 
@@ -103,13 +103,13 @@ class BrowserWorkbenchTests(unittest.TestCase):
             self.assertEqual(read_appearance(paths), "system")
 
     def test_failed_persona_image_replace_preserves_previous_file(self):
-        from persona_runtime.workbench_appearance import store_image
+        from persona_runtime.channels.desktop.workbench_appearance import store_image
 
         with tempfile.TemporaryDirectory() as temporary:
             paths=RuntimePaths(Path(temporary).resolve())
             image=paths.home/"private"/"workbench-appearance"/"701"/"avatar.png"
             store_image(paths,image,b"original")
-            with patch("persona_runtime.workbench_appearance.replace_closed",side_effect=OSError("write blocked")):
+            with patch("persona_runtime.channels.desktop.workbench_appearance.replace_closed",side_effect=OSError("write blocked")):
                 with self.assertRaises(OSError):
                     store_image(paths,image,b"replacement")
             self.assertEqual(image.read_bytes(),b"original")
@@ -122,7 +122,7 @@ class BrowserWorkbenchTests(unittest.TestCase):
             paths = RuntimePaths(Path(temporary))
             owner = InstanceLock(paths.home / "runtime/desktop.lock")
             try:
-                with patch("persona_runtime.workbench_instance.require_console",
+                with patch("persona_runtime.channels.desktop.workbench_instance.require_console",
                            return_value={"token": "current-lease"}) as verify:
                     self.assertIsNone(acquire_or_wake(paths))
                     verify.assert_called_once_with(paths)

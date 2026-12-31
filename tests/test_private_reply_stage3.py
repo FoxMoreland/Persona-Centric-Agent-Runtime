@@ -413,7 +413,7 @@ class ResearchTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import patch
         from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
         from persona_runtime.chat import ModelCompletion
-        from persona_runtime.deepseek_native_contract import build_request
+        from persona_runtime.providers.deepseek_native_contract import build_request
         nodes=('J1','J2.action','J2.task','J2.stance','J3','J4','J5','J6.mode','J6.coverage','J6.ending','J7')
         bundle={'protocol':'maibot-private-v3','scope':{'instance':self.config.load()['instance_id'],'personas':[self.pid]},
                 'main':{'base_url':'https://api.deepseek.com','name':'deepseek-v4-pro'},
@@ -437,7 +437,7 @@ class ResearchTests(unittest.IsolatedAsyncioTestCase):
             packet={'outcome':'completed','assistant':{'server_tool_calls':[{'calls':[{'status':'completed',
                     'sources':[{'url':'https://example.org/91','snippet':'91','published_at':'2026-11-20'}]}]}]}}
             return ModelCompletion('811',{}, {}, native=packet)
-        with patch('persona_runtime.deepseek_native_transport.DeepSeekNativeClient.complete',native):
+        with patch('persona_runtime.providers.deepseek_native_transport.DeepSeekNativeClient.complete',native):
             result,audit=await provider.retrieve('native','812',query,model)
         self.assertEqual((result['notes'],result['sources'][0]['summary'],result['tool_calls']),('811','91',1))
         self.assertEqual(audit['native']['outcome'],'completed')

@@ -386,8 +386,8 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         await qq_fixture.OrdinaryTests.test_native_qq_lost_offer_is_never_replayed(self)
 
     async def test_transcript_partial_qq_delivery_and_repeated_ack(self):
-        from persona_runtime.qq_native_reply import QQNativeDelivery
-        from persona_runtime.qq_recall_notice import apply
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_recall_notice import apply
         from persona_runtime.persistence.transcript import TranscriptService
         sid=self.configure_native_qq()
         self.providers.body='801。\n\n802。'

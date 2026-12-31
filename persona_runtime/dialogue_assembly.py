@@ -13,8 +13,8 @@ from persona_runtime.learning.expression_corpus_sources import CANDIDATE, REPLAY
 from persona_runtime.learning.expression_protocol import bubble_plan, local_baseline_plan
 from persona_runtime.learning.expression_sources import protected
 from .models import RuntimeErrorBase
-from .provider_compat import build_request
-from .provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 from .turn_input import speaking_members, render_input
 
 

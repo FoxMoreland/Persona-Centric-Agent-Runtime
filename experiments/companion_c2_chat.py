@@ -25,7 +25,7 @@ from persona_runtime.generation_retry import audited_complete
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity, safe
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-c2-workbench-v1'

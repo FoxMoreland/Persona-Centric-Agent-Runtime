@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-from persona_runtime.local_service import Desktop
+from persona_runtime.channels.local.local_service import Desktop
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.persistence.transcript import TranscriptService
-from persona_runtime.winefox_models import Transport
+from persona_runtime.providers.winefox_models import Transport
 from tests.test_local_minecraft import MC, GameCase
 
 
@@ -201,7 +201,7 @@ class Live(GameCase):
         import json
         from unittest.mock import Mock
 
-        from persona_runtime import winefox_models as models
+        from persona_runtime.providers import winefox_models as models
 
         t = object.__new__(Transport)
         import winefox_profile
@@ -271,7 +271,7 @@ class Live(GameCase):
         self.assertEqual(self.w.provider.select({"action": "cow", "count": "none"})["count"], None)
 
     async def test_incremental_workbench_receives_voice_without_reloading(self):
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
 
         ready = asyncio.Event()
         release = asyncio.Event()

@@ -322,7 +322,7 @@ class ManagedOrganization:
                 # the renewed grant, and the original attempt keeps its provider.
                 model=current_model
         if payload.get('knowledge_processing') or payload.get('external_knowledge'):
-            from persona_runtime.qq_native_reply import full_local_required
+            from persona_runtime.channels.qq.qq_native_reply import full_local_required
             if full_local_required(self.store.paths):
                 raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
         if payload.get('knowledge_processing'):
@@ -540,7 +540,7 @@ class ManagedOrganization:
         from persona_runtime.persistence.migration import migration_pending,background_allowed
         if migration_pending(self.store.paths):return False
         if e.draining or e.chat.draining:return False
-        from persona_runtime.local_repair import require_open,RepairInProgress
+        from persona_runtime.channels.local.local_repair import require_open,RepairInProgress
         try:require_open(self.store.paths)
         except RepairInProgress:return False
         from persona_runtime.maintenance import require_writable_storage
@@ -737,7 +737,7 @@ class ManagedOrganization:
                     from persona_runtime.chat import ChatCompletionsClient
                     client=e.client
                     if isinstance(client,ChatCompletionsClient):
-                        from persona_runtime.deepseek_native_transport import DeepSeekNativeClient
+                        from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient
                         from persona_runtime.retrieval.web.knowledge_wait import mark
                         with self.store.connection() as db:
                             root_turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(payload['knowledge_processing']['root_turn_id'],)).fetchone())
@@ -802,7 +802,7 @@ class ManagedOrganization:
                 c['data']['phase']='committed';self.save(db,c)
         except BaseException as error:
             from persona_runtime.generation_retry import safe_diagnostics
-            from persona_runtime.provider_compat import usage_fields
+            from persona_runtime.providers.provider_compat import usage_fields
             code=str(error) if isinstance(error,RuntimeErrorBase) else 'organization_failed'
             cancelled=isinstance(error,asyncio.CancelledError)
             diagnostics=safe_diagnostics(getattr(error,'diagnostics',None))

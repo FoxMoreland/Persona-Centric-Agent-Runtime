@@ -19,7 +19,7 @@ from persona_runtime.characters.character_retrieval import load_config
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.characters.character_selector_protocol import PROMPTS
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.desktop import Workbench
+from persona_runtime.channels.desktop.desktop import Workbench
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import identifier
 from persona_runtime.paths import RuntimePaths

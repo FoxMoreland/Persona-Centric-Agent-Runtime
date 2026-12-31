@@ -11,7 +11,7 @@ from persona_runtime.retrieval import semantic_knowledge as semantic
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.call_limits import CallLimitPending, take
 from persona_runtime.characters.character_embedding import safe_path
-from persona_runtime.deepseek_native_contract import official_endpoint, private_research_model
+from persona_runtime.providers.deepseek_native_contract import official_endpoint, private_research_model
 from persona_runtime.instance import current_process_identity, process_identity_alive
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.retrieval.web.search_v2_knowledge import _live_base, handoff
@@ -53,7 +53,7 @@ def contract(store, config):
 
 
 def check_wire(model, messages):
-    from persona_runtime.provider_compat import build_request
+    from persona_runtime.providers.provider_compat import build_request
 
     wire, _ = build_request(model, messages)
     if (

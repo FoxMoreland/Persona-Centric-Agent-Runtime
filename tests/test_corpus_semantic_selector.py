@@ -11,7 +11,7 @@ from experiments.corpus_semantic_selector import (VERSION, approved_manifest, fi
     parse_selected_ids, run_approved)
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from experiments.corpus_reply_trial import public_model
 from experiments.corpus_reply_study import save_once
 

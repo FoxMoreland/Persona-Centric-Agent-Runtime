@@ -117,7 +117,7 @@ def archive_replies(group,outputs,db):
 
 
 def delivery_state(db,pub):
-    from .local_relay import result_state,verified
+    from persona_runtime.channels.local.local_relay import result_state,verified
     local=result_state(db,pub)
     if local:
         return 'presented' if verified(local) else 'not_confirmed'

@@ -14,12 +14,12 @@ from unittest.mock import AsyncMock, Mock, patch
 from persona_runtime.app_runtime import AppRuntime
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.deployment import prepare, snowluma_settings, transport_token, write_component_config
-from persona_runtime.desktop_runtime import connection_status_text
+from persona_runtime.channels.desktop.desktop_runtime import connection_status_text
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.qq_client import probe_client, require_snowluma, send_private_text
-from persona_runtime.qq_bridge import QQBridge, allowed_message, event_type
+from persona_runtime.channels.qq.qq_client import probe_client, require_snowluma, send_private_text
+from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message, event_type
 
 
 class ConnectionTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class ConnectionTests(unittest.TestCase):
         self.controller = ServiceController(self.paths)
 
     def test_scoped_source_and_self_messages_are_local_context_without_sdk_dispatch(self):
-        from persona_runtime.qq_context_journal import configured_journal
+        from persona_runtime.channels.qq.qq_context_journal import configured_journal
         from persona_runtime.sdk_reference_guard import install_context_capture
         profile = {'context_sources': {'groups': ['777'], 'private': ['789','987'],
                                       'incoming_private': ['987']}}
@@ -72,7 +72,7 @@ class ConnectionTests(unittest.TestCase):
             journal.recent('private','123')
 
     def test_startup_quota_ignores_offline_messages_and_resets_without_duplication(self):
-        from persona_runtime.qq_context_journal import QQContextJournal
+        from persona_runtime.channels.qq.qq_context_journal import QQContextJournal
 
         def open_journal(floor):
             return QQContextJournal(self.paths,'456',['777'],['789'],[],core=['123'],
@@ -100,8 +100,8 @@ class ConnectionTests(unittest.TestCase):
         self.assertEqual(len(restarted.recent('group','777',limit=100)),51)
 
     def test_core_history_has_no_50_message_cap_and_resumes_at_previous_watermark(self):
-        from persona_runtime.qq_context_journal import QQContextJournal
-        from persona_runtime.qq_core_sync import synchronize
+        from persona_runtime.channels.qq.qq_context_journal import QQContextJournal
+        from persona_runtime.channels.qq.qq_core_sync import synchronize
         journal = QQContextJournal(self.paths,'456',[],[],[],core=['123'])
         rows = [{'message_id':n,'time':n,'user_id':123,
                  'message':[{'type':'text','data':{'text':'0901'}}]} for n in range(90,0,-1)]
@@ -120,8 +120,8 @@ class ConnectionTests(unittest.TestCase):
         self.assertEqual(len(journal.recent('private','123',limit=100)),91)
 
     def test_core_sync_does_not_treat_an_empty_initial_page_as_a_checkpoint(self):
-        from persona_runtime.qq_context_journal import QQContextJournal
-        from persona_runtime.qq_core_sync import synchronize
+        from persona_runtime.channels.qq.qq_context_journal import QQContextJournal
+        from persona_runtime.channels.qq.qq_core_sync import synchronize
         journal = QQContextJournal(self.paths,'456',[],[],[],core=['123'])
 
         async def empty(peer, anchor, count):
@@ -272,7 +272,7 @@ class ConnectionTests(unittest.TestCase):
                 patch.object(self.controller, 'release_role') as release, \
                 patch.object(self.controller, 'end_console'), \
                 patch.object(self.controller, 'has_resident_processes', return_value=False), \
-                patch('persona_runtime.qq_session.logout_verified') as logout:
+                patch('persona_runtime.channels.qq.qq_session.logout_verified') as logout:
             report = self.controller.shutdown()
         logout.assert_not_called()
         release.assert_called_once_with('astrbot')
@@ -336,7 +336,7 @@ class DesktopConnectionTests(unittest.TestCase):
             window.save_connection()
             task.call_args.args[2](None)
         self.assertEqual(window.config.load()['qq_backend'], 'snowluma')
-        with patch.object(window, 'run_task') as task, patch('persona_runtime.desktop.filedialog.askdirectory') as choose:
+        with patch.object(window, 'run_task') as task, patch('persona_runtime.channels.desktop.desktop.filedialog.askdirectory') as choose:
             window.prepare_components()
         choose.assert_not_called()
         self.assertEqual(task.call_args.args[0], '准备独立组件')
@@ -409,7 +409,7 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
         self.client.send_msg.assert_not_called()
 
     async def test_sl_heartbeat_publishes_type_mismatch_without_restart_error(self):
-        from persona_runtime.bridge_health import heartbeat_loop
+        from persona_runtime.channels.local.bridge_health import heartbeat_loop
         self.client.get_version_info.return_value = {'app_name': 'NapCat'}
         platform = SimpleNamespace(meta=lambda: SimpleNamespace(name='aiocqhttp', id='persona-onebot'),
                                    get_client=lambda: self.client)

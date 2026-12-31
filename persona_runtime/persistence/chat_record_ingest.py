@@ -67,14 +67,14 @@ def install(db):
     _trigger(db,'accepted_attempt','UPDATE OF status','attempts','turn','NEW.turn_id',"NEW.status='completed' AND OLD.status<>'completed'")
     _trigger(db,'context_receipt','INSERT','context_uses','turn','NEW.turn_id')
     _trigger(db,'privacy_revoke','INSERT','session_privacy_events','revoke','NEW.session_id','NEW.enabled=0')
-    from persona_runtime.desktop_messages import BRANCH_PREFIX
+    from persona_runtime.channels.desktop.desktop_messages import BRANCH_PREFIX
     for action,alias in [('INSERT','NEW'),('UPDATE','NEW'),('DELETE','OLD')]:
         _trigger(db,'branch_'+action.lower(),action,'knowledge_control','session',
                  f'substr({alias}.key,{len(BRANCH_PREFIX)+1})',f"{alias}.key GLOB '{BRANCH_PREFIX}*'")
 
 
 def save_sessions(db, ids=None):
-    from persona_runtime.desktop_messages import BRANCH_PREFIX
+    from persona_runtime.channels.desktop.desktop_messages import BRANCH_PREFIX
     where='' if ids is None else ' WHERE l.session_id IN (SELECT value FROM json_each(?))'
     params=[BRANCH_PREFIX] if ids is None else [BRANCH_PREFIX,encoded(sorted(ids))]
     locked=db.execute("""SELECT 1 FROM chatlog.sessions a JOIN main.session_lifecycle l USING(session_id)

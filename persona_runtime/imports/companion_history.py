@@ -7,7 +7,7 @@ from persona_runtime import unified
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.persistence.chat_record_ingest import MESSAGE_FIELDS
 from persona_runtime.persistence.chat_record_metadata import decorate
-from persona_runtime.local_relay import require
+from persona_runtime.channels.local.local_relay import require
 from persona_runtime.message_origin import binding, source_time
 from persona_runtime.models import LOCAL_USER_ID, identifier, timestamp
 

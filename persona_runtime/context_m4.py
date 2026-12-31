@@ -152,7 +152,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     opening_history = []
     opening=None
     if json.loads(turn.get('context_policy_snapshot') or '{}').get('qq_pro_test') and len(history)<4:
-        from .qq_opening_archive import opening_material
+        from persona_runtime.channels.qq.qq_opening_archive import opening_material
         opening = opening_material(conn,turn)
         if opening:
             opening_history.append({'role':'assistant','content':opening['text']})

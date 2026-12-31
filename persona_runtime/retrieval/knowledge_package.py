@@ -20,7 +20,7 @@ import urllib.request
 from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.config import atomic_json
 from persona_runtime.instance import InstanceLock
-from persona_runtime.network_proxy import system_urlopen
+from persona_runtime.providers.network_proxy import system_urlopen
 
 
 DATA_REVISION = "71ecc16d8ab3e3cd2c33e9428ebfdc2fbedc997f"

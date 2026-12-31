@@ -193,7 +193,7 @@ def main():
     if not args.execute_real or not 1 <= args.limit <= 72:
         parser.error('live execution requires --execute-real and limit 1..72')
     from persona_runtime.config import ConfigStore
-    from persona_runtime.desktop_client import LocalClient
+    from persona_runtime.channels.desktop.desktop_client import LocalClient
     from persona_runtime.paths import RuntimePaths
     from persona_runtime.quotas import QuotaService
     from persona_runtime.persistence.storage import Store

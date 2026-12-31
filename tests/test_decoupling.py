@@ -137,7 +137,7 @@ class InstallationTests(unittest.TestCase):
 
     def test_prepare_download_has_no_direct_fallback(self):
         from persona_runtime.installation import provisioning_environment
-        with patch('persona_runtime.network_proxy.configured_proxy',return_value=None),self.assertRaisesRegex(ValueError,'不会回退直连'):
+        with patch('persona_runtime.providers.network_proxy.configured_proxy',return_value=None),self.assertRaisesRegex(ValueError,'不会回退直连'):
             provisioning_environment(self.paths)
 
     def test_windows_powershell_51_preserves_non_ascii_paths(self):

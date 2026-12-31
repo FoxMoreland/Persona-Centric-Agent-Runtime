@@ -186,7 +186,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sent or self.requests)
 
     def qq_window(self,*,public=False):
-        from persona_runtime.qq_native_reply import FULL_LOCAL_FILE
+        from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE
         sid=self.configure_native_qq(consent=False)
         cfg=self.config.load()
         atomic_json(self.paths.home/FULL_LOCAL_FILE,{'state':'ready','scope':'bound_private_only','web_lookup':False,
@@ -219,7 +219,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sent)
 
     async def test_qq_public_question_waits_for_platform_receipt(self):
-        from persona_runtime.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         self.providers.external_search_candidate=None
         self.providers.search_v2_enabled=True
         self.routes=['web']
@@ -244,7 +244,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         from datetime import datetime,timedelta
         with self.store.connection() as db:
             last=datetime.fromisoformat(db.execute('SELECT presented_at FROM expression_speech_visible ORDER BY rowid DESC LIMIT 1').fetchone()[0])
-        with patch('persona_runtime.qq_native_reply.datetime',wraps=datetime) as clock:
+        with patch('persona_runtime.channels.qq.qq_native_reply.datetime',wraps=datetime) as clock:
             clock.now.return_value=last+timedelta(milliseconds=999)
             self.assertEqual(queue.next('302')['state'],'waiting')
             clock.now.return_value=last+timedelta(seconds=1)
@@ -277,7 +277,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
     async def test_qq_reference_uses_parent_and_neighbors_as_whole_messages(self):
         import asyncio
         from persona_runtime import quote_context
-        from persona_runtime.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         from persona_runtime.persistence.transcript import TranscriptService
         sid=self.qq_window()
         self.providers.body='730。\n\n731。'
@@ -319,7 +319,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_unknown_delivery_cannot_change_the_admitted_message(self):
         from persona_runtime.persistence.archive import read_exact,scope
-        from persona_runtime.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         from persona_runtime.persistence.transcript import TranscriptService
         sid=self.qq_window()
         self.providers.body='710。\r\n\r\n711。'

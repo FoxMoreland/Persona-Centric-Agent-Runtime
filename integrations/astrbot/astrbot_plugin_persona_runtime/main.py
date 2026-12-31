@@ -10,13 +10,13 @@ from astrbot.api.star import Star, register
 from persona_runtime.config import ConfigStore
 from persona_runtime.logging_safe import setup
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.qq_bridge import QQBridge, allowed_message, event_type
-from persona_runtime.qq_client import require_snowluma, send_private_text
-from persona_runtime.qq_native_reply import configured as native_qq_configured
-from persona_runtime.qq_native_reply import pro_test
-from persona_runtime.qq_local_actions import SnowLumaLocalActions, enabled as local_actions_enabled
-from persona_runtime.qq_recall_notice import notice as recall_notice
-from persona_runtime.qq_private_routes import ordinary_routes
+from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message, event_type
+from persona_runtime.channels.qq.qq_client import require_snowluma, send_private_text
+from persona_runtime.channels.qq.qq_native_reply import configured as native_qq_configured
+from persona_runtime.channels.qq.qq_native_reply import pro_test
+from persona_runtime.channels.qq.qq_local_actions import SnowLumaLocalActions, enabled as local_actions_enabled
+from persona_runtime.channels.qq.qq_recall_notice import notice as recall_notice
+from persona_runtime.channels.qq.qq_private_routes import ordinary_routes
 
 
 class PrivateBridge:
@@ -111,7 +111,7 @@ class PrivateBridge:
             self.delivery_wakeup.clear()
 
     async def health(self):
-        from persona_runtime.bridge_health import heartbeat_loop
+        from persona_runtime.channels.local.bridge_health import heartbeat_loop
         await heartbeat_loop(self.paths,self.config,lambda:self.context.platform_manager.platform_insts,
                              client_for=self.platform_client)
 

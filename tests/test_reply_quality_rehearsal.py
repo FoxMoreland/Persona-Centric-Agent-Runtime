@@ -72,7 +72,7 @@ class PlannerRequired(IsolatedAsyncioTestCase):
         self.assertEqual(self.replyer.calls, [])
 
     async def test_new_desktop_reply_keeps_original_and_records_bounded_bubbles(self):
-        from persona_runtime.workbench_timeline import turn_card
+        from persona_runtime.channels.desktop.workbench_timeline import turn_card
 
         self.replyer.reply = "R" * 226
         turn = await self.engine.submit("desktop", self.input, identifier(), session_id=self.sid)

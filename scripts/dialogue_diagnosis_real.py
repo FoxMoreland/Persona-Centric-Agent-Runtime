@@ -23,7 +23,7 @@ from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Sour
 from persona_runtime.generation_retry import audited_complete, safe_diagnostics
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input

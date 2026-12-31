@@ -13,7 +13,7 @@ from persona_runtime.persistence.archive import fingerprint
 from .config import ConfigStore
 from .models import RuntimeErrorBase
 from .output_history import delivery_state
-from .workbench_timeline import PAGE_BYTES
+from persona_runtime.channels.desktop.workbench_timeline import PAGE_BYTES
 
 
 @contextmanager
@@ -73,7 +73,7 @@ def _read_cursor(token, cursor):
 def _delivery(db, source):
     """Return only receipt metadata until the entire registered output was confirmed."""
     pid = source["publication_id"]
-    from .local_relay import local_output
+    from persona_runtime.channels.local.local_relay import local_output
 
     if (receipt := local_output(db, pid)) is not None:
         return receipt
@@ -215,7 +215,7 @@ def _entry(db, pair, scopes, source, original):
         if row["state"] in ("presented", "relayed"):
             row["text"] = original["text"]
     if pair.get("mode"):
-        from .local_relay import label
+        from persona_runtime.channels.local.local_relay import label
 
         dest = label(db, source["reply_group"])["entry"]
         if role == "user":
@@ -224,7 +224,7 @@ def _entry(db, pair, scopes, source, original):
             ).fetchone()
             _validate(via)
             if via[0] == "minecraft":
-                from .local_minecraft import check_source
+                from persona_runtime.channels.minecraft.local_minecraft import check_source
 
                 check_source(db, source["event_id"], via[1])
             row.update(channel=via[0], reply_channel=dest)

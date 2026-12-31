@@ -224,7 +224,7 @@ class SceneEngine(ChatEngine):
         self.check_current(turn['id'])
 
     def await_notice_scene(self,turn):
-        from persona_runtime.tk_notice import required
+        from persona_runtime.channels.desktop.tk_notice import required
         with self.store.connection() as db:
             require(required(db,turn),'visible_notice_required')
         self.wait_scene(turn)

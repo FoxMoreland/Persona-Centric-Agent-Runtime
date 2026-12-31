@@ -209,7 +209,7 @@ class RecallRuntime:
             from persona_runtime.context_builders import policy_for
             config=policy_for(turn);cross=config['cross_session'] and config['context_mode']=='working_set'
             if cross and turn['channel'] == 'desktop':
-                from persona_runtime.desktop_messages import branch
+                from persona_runtime.channels.desktop.desktop_messages import branch
                 cross = not branch(db, turn['session_id'])
             selected=turn_scope(db,turn)
             recent=[dict(r) for r in db.execute("SELECT * FROM turns WHERE persona_id=? AND channel=? AND status='completed' AND rowid<(SELECT rowid FROM turns WHERE id=?) ORDER BY (session_id=?) DESC,rowid DESC LIMIT 10",(turn['persona_id'],turn['channel'],turn['id'],turn['session_id'])) if turn_scope(db,dict(r))==selected]

@@ -17,7 +17,7 @@ from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import generic_persona
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import expression_snapshot, prompt_contract
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store

@@ -43,7 +43,7 @@ def service(module):
 
 
 def desktop(phase):
-    from persona_runtime import workbench_webview as gui
+    from persona_runtime.channels.desktop import workbench_webview as gui
     from persona_runtime.app_processes import AppProcesses
     paths=RuntimePaths.from_environment()
     body=(paths.home/'body.txt').read_bytes().decode('utf-8')

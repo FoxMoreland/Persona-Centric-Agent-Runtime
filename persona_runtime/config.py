@@ -206,7 +206,7 @@ class ConfigStore:
             if type(background[field]) is not int or not low <= background[field] <= high:
                 raise RuntimeErrorBase("Invalid organization model limit")
         if 'lookup_target_model' in value:
-            from .provider_policy import require_generation_provider
+            from persona_runtime.providers.provider_policy import require_generation_provider
             target = value['lookup_target_model']
             if not isinstance(target,dict) or set(target)!=set(DEFAULTS['model']):
                 raise RuntimeErrorBase('invalid_lookup_target_model')
@@ -221,7 +221,7 @@ class ConfigStore:
                 if type(target[field]) is not int or not low<=target[field]<=high:
                     raise RuntimeErrorBase('invalid_lookup_target_model')
         if research_account == 'native_web' or 'native_web_model' in value:
-            from .deepseek_native_contract import official_endpoint
+            from persona_runtime.providers.deepseek_native_contract import official_endpoint
             native = value.get('native_web_model')
             try:
                 if not isinstance(native, dict) or set(native) != set(DEFAULTS['model']):

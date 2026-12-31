@@ -5,7 +5,7 @@ import sqlite3
 from datetime import date, timedelta
 
 from persona_runtime.persistence.archive import fingerprint
-from .local_relay import require
+from persona_runtime.channels.local.local_relay import require
 from .owner_timeline import PAGE_BYTES, _cursor, _read_cursor, read_pair
 from .unified import original
 

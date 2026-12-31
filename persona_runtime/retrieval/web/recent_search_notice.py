@@ -10,7 +10,7 @@ MAX_TOKENS=96
 
 
 def packet(db, turn, base, constraints):
-    from persona_runtime.desktop_messages import MAX_POSITION,POSITION_STRIDE,is_desktop_session,recent
+    from persona_runtime.channels.desktop.desktop_messages import MAX_POSITION,POSITION_STRIDE,is_desktop_session,recent
     from persona_runtime.ordinary_materials import history_access
     from persona_runtime.turn_input import speaking_members
     from persona_runtime.message_origin import attach,spoken

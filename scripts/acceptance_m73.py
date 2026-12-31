@@ -5,7 +5,7 @@ import re
 import time
 from pathlib import Path
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService

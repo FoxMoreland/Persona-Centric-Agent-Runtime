@@ -18,7 +18,7 @@ def overview(service,persona_id):
                 model_calls+=1;known=value.get('total_tokens');tokens+=known if type(known) is int else 0;unknown+=int(type(known) is not int)
                 if row[1]=='conversation_web_decision':jev_calls+=1;jev_tokens+=known if type(known) is int else 0
                 if row[1]=='conversation_native':
-                    from persona_runtime.deepseek_native_contract import tool_accounting
+                    from persona_runtime.providers.deepseek_native_contract import tool_accounting
                     saved=read(db,'native.receipt.'+row[2],{})['data'].get('packet',{})
                     account=tool_accounting(value,terminal=saved.get('outcome') in ('completed','failed'))
                     for name,count in account['billable'].items():

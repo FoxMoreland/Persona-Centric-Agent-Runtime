@@ -11,8 +11,8 @@ from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.instance import InstanceLock
-from persona_runtime.provider_compat import build_request
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import SCHEMA, TrialLedger, parse_receipt
 

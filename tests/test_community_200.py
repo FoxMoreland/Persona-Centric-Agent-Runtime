@@ -9,7 +9,7 @@ from persona_runtime.community_launch import (
     initialize,
     open_work,
 )
-from persona_runtime.conversation_host import Desktop
+from persona_runtime.channels.desktop.conversation_host import Desktop
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
 
@@ -76,7 +76,7 @@ class Community(unittest.IsolatedAsyncioTestCase):
     async def test_scope_and_reconfiguration(self):
         from unittest.mock import patch
 
-        from persona_runtime.community_models import change_settings, describe
+        from persona_runtime.providers.community_models import change_settings, describe
 
         initialize(self.paths, "700", "701", "7100", True)
         work = open_work(self.paths, None)
@@ -97,7 +97,7 @@ class Community(unittest.IsolatedAsyncioTestCase):
             await change_settings(work, **(base | {"consent": False, "key": "3100"}))
         with self.assertRaises(RuntimeErrorBase):
             await change_settings(work, **(base | {"base_url": "http://example.org", "key": "3100"}))
-        with patch("persona_runtime.community_models.Transport", side_effect=ValueError):
+        with patch("persona_runtime.providers.community_models.Transport", side_effect=ValueError):
             with self.assertRaises(ValueError):
                 await change_settings(work, **(base | {"key": "3100"}))
         self.assertEqual(describe(work), old)
@@ -117,7 +117,7 @@ class Community(unittest.IsolatedAsyncioTestCase):
 
         from aiohttp import web
 
-        from persona_runtime.community_models import change_settings, describe
+        from persona_runtime.providers.community_models import change_settings, describe
 
         calls = []
 

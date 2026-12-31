@@ -157,20 +157,20 @@ class PersonaUITests(unittest.TestCase):
         w=self.window();w.show_page('persona');w.update()
         self.assertTrue({'复制选中人格','删除到回收站','恢复选中人格'}<={b.cget('text') for b,_ in w.buttons})
         w.persona_list.insert('end','人工');w.persona_rows=[{'id':'source'}];w.persona_list.selection_set(0);pending=[]
-        with patch.object(w,'run_task',side_effect=lambda *a,**k:pending.append(a)),patch('persona_runtime.desktop.messagebox.askyesno',return_value=False):
+        with patch.object(w,'run_task',side_effect=lambda *a,**k:pending.append(a)),patch('persona_runtime.channels.desktop.desktop.messagebox.askyesno',return_value=False):
             w.manage_selected_persona('clone');pending[0][3]({'id':'source','name':'人工','deleted':False})
         self.assertEqual(len(pending),1)
 
     def test_late_selection_does_not_open_confirmation_or_write(self):
         w=self.window();w.persona_list.insert('end','A','B');w.persona_rows=[{'id':'a'},{'id':'b'}];w.persona_list.selection_set(0);pending=[]
-        with patch.object(w,'run_task',side_effect=lambda *a,**k:pending.append(a)),patch('persona_runtime.desktop.messagebox.askyesno') as confirm:
+        with patch.object(w,'run_task',side_effect=lambda *a,**k:pending.append(a)),patch('persona_runtime.channels.desktop.desktop.messagebox.askyesno') as confirm:
             w.manage_selected_persona('trash');w.persona_list.selection_clear(0,'end');w.persona_list.selection_set(1)
             pending[0][3]({'id':'a'});confirm.assert_not_called();self.assertEqual(len(pending),1)
 
     def test_confirmed_clone_sends_frozen_versions_and_operation(self):
         w=self.window();w.persona_list.insert('end','人工');w.persona_rows=[{'id':'source'}];w.persona_list.selection_set(0);pending=[]
         value={'id':'source','name':'人工','deleted':False,'versions':{'core':'c','expression':'e','character':'v'},'current_persona_id':'current'}
-        with patch.object(w,'run_task',side_effect=lambda *a,**k:pending.append(a)),patch('persona_runtime.desktop.messagebox.askyesno',return_value=True),patch.object(w.client,'manage',return_value={}) as manage:
+        with patch.object(w,'run_task',side_effect=lambda *a,**k:pending.append(a)),patch('persona_runtime.channels.desktop.desktop.messagebox.askyesno',return_value=True),patch.object(w.client,'manage',return_value={}) as manage:
             w.manage_selected_persona('clone');pending[0][3](value);pending[1][2](None)
         args=manage.call_args.kwargs
         self.assertEqual(args['expected_versions'],value['versions']);self.assertEqual(args['expected_selected'],'current')

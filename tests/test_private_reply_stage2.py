@@ -116,8 +116,8 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         from persona_runtime.persistence.archive import resolve, scope
         from persona_runtime.persistence.archive_corpus import capture_connection
         from persona_runtime.persistence.archive_query import Budget
-        from persona_runtime.qq_bridge import QQBridge
-        from persona_runtime.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_bridge import QQBridge
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         sid = self.configure_native_qq()
         self.providers.body = '801。'
         tid = await self.submit_native_qq(sid)
@@ -159,7 +159,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('801。',[row['text'] for row in self.providers.bodies[-1][1]['dialogue']])
 
     async def test_native_qq_lost_offer_is_never_replayed(self):
-        from persona_runtime.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         sid = self.configure_native_qq()
         self.providers.body = '801。'
         tid = await self.submit_native_qq(sid)
@@ -178,8 +178,8 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(queue.next('302'), {'state':'unsettled'})
 
     async def test_native_qq_ack_response_loss_replays_only_the_local_receipt(self):
-        from persona_runtime.qq_native_reply import QQNativeDelivery
-        from persona_runtime.qq_bridge import QQBridge
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_bridge import QQBridge
         sid = self.configure_native_qq()
         self.providers.body = '801。'
         tid = await self.submit_native_qq(sid)
@@ -214,7 +214,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.get(tid)['status'], 'completed')
 
     async def test_native_qq_without_session_consent_never_calls_provider(self):
-        from persona_runtime.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         sid = self.configure_native_qq(consent=False)
         tid = await self.submit_native_qq(sid)
         self.assertEqual(self.chat.get(tid)['error_code'],'private_cloud_provider_not_authorized')
@@ -224,7 +224,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_full_local_qq_runs_reviewed_route_and_keeps_knowledge_disabled(self):
         from persona_runtime.config import atomic_json
         from persona_runtime.memory.organization import OrganizationEngine
-        from persona_runtime.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
+        from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
         from persona_runtime.private_reply_entry import RESEARCH
         from persona_runtime.retrieval import private_lookup
         from tests.test_m8d import Model
@@ -281,7 +281,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(task['automatic_memory']['session_privacy_revision'],state['revision'])
 
     async def test_native_qq_confirmed_opening_is_only_assistant_history_for_next_input(self):
-        from persona_runtime.qq_opening_archive import record_confirmed
+        from persona_runtime.channels.qq.qq_opening_archive import record_confirmed
         sid = self.configure_native_qq()
         eid = record_confirmed(self.store,self.config,self.pid,sid,'711','901')
         self.assertEqual(record_confirmed(self.store,self.config,self.pid,sid,'711','901'),eid)
@@ -294,7 +294,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_qq_fixed_window_does_not_slide_after_the_second_message(self):
         from persona_runtime.persistence.archive import encoded
-        from persona_runtime.qq_native_reply import FIXED_WINDOW_PREFIX
+        from persona_runtime.channels.qq.qq_native_reply import FIXED_WINDOW_PREFIX
         sid = self.configure_native_qq()
         with self.store.connection(write=True) as db:
             db.execute('INSERT INTO knowledge_control VALUES (?,?)',(FIXED_WINDOW_PREFIX+sid,encoded(8000)))
@@ -320,7 +320,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import AsyncMock
         from persona_runtime.persistence.archive import fingerprint
         from persona_runtime.config import atomic_json
-        from persona_runtime.qq_opening_archive import record_confirmed
+        from persona_runtime.channels.qq.qq_opening_archive import record_confirmed
 
         sid = self.configure_native_qq(consent=False)
         cfg = self.config.load()
@@ -341,8 +341,8 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn({'role':'assistant','content':'711'},messages)
 
     async def test_native_qq_explicit_memory_sharing_is_bidirectional_and_revocable(self):
-        from persona_runtime.qq_native_reply import QQNativeDelivery
-        from persona_runtime.qq_shared_memory import update
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_shared_memory import update
         qq = self.configure_native_qq()
         desktop = session_privacy.status(self.store,self.config,self.pid,self.sid)
         session_privacy.update(self.store,self.config,self.pid,self.sid,True,desktop['revision'],
@@ -379,8 +379,8 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_qq_recall_only_withdraws_own_confirmed_output_and_derivatives(self):
         from persona_runtime.persistence.archive import resolve, scope
-        from persona_runtime.qq_native_reply import QQNativeDelivery
-        from persona_runtime.qq_recall_notice import apply
+        from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
+        from persona_runtime.channels.qq.qq_recall_notice import apply
         qq = self.configure_native_qq()
         self.providers.body = '801。'
         tid = await self.submit_native_qq(qq)
@@ -450,7 +450,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_delivery_times_follow_each_confirmed_fragment_after_reopen(self):
         from persona_runtime import message_time
         from persona_runtime.ingress import IngressService
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         ingress = IngressService(self.chat)
         policy = ingress.current_policy(self.pid, 'desktop')
         ingress.update_policy(self.pid,'desktop',policy['mode'],policy['id'],identifier(),
@@ -599,7 +599,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_imported_explicit_reference_under_session_consent(self):
         from persona_runtime.imports.import_history import restore
         from persona_runtime.ingress import IngressService
-        from persona_runtime.desktop_recovery import intent_binding
+        from persona_runtime.channels.desktop.desktop_recovery import intent_binding
         self.consent(True)
         with self.store.connection(write=True) as db:
             restore(db,self.pid,'801','A',[{'id':'81','role':'B','text':'811','original':'811','date':'2025-01-01',

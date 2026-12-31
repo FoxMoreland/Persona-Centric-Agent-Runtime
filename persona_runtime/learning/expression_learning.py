@@ -8,8 +8,8 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError, authority, normalized_scope, policy, source, persona
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.provider_compat import build_request, usage_fields
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request, usage_fields
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.vendor.maibot_expression_learning_prompt import PROMPT
 from persona_runtime.vendor.maibot_expression_style import normalize_expression_style_for_learning, is_prompt_example_expression_style
 

@@ -34,7 +34,7 @@ class Consumption(unittest.TestCase):
         self.assertEqual(consumer.consume([])[1]['status'],'no_consumption_difference')
 
     def test_profile_diagnostic_bounds_and_desktop_identification(self):
-        from persona_runtime.desktop_context import companion_candidate, companion_description, companion_activation_allowed
+        from persona_runtime.channels.desktop.desktop_context import companion_candidate, companion_description, companion_activation_allowed
         profile=choose('minimal_context_rules_off')
         self.assertEqual(profile['version'],'companion-runtime-v5')
         with self.assertRaises(RuntimeErrorBase):checked(profile|{'character_consumer':'unknown'})

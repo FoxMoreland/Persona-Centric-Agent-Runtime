@@ -24,10 +24,10 @@ from persona_runtime.characters.character_embedding import CharacterEmbeddingPro
 from persona_runtime.characters.character_retrieval import load_config
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
@@ -604,7 +604,7 @@ def supplementary_check(root):
                 rendered.append((messages, build_request(model, messages)[0]))
             compiler_files = ('persona_runtime/context_m4.py', 'persona_runtime/context_builders.py',
                               'persona_runtime/prompt_assembly.py', 'persona_runtime/companion_contract.py',
-                              'persona_runtime/provider_compat.py', 'persona_runtime/characters/character_runtime.py',
+                              'persona_runtime/providers/provider_compat.py', 'persona_runtime/characters/character_runtime.py',
                               'persona_runtime/cognitive.py')
             source_root = Path(__file__).resolve().parents[1]
             opening = json.loads((BASE.parent / 'opening.json').read_text(encoding='utf-8'))
@@ -635,7 +635,7 @@ def supplementary_check(root):
 
 
 def open_window(root):
-    from persona_runtime.desktop import Workbench
+    from persona_runtime.channels.desktop.desktop import Workbench
     with OfflineRuntime(root) as runtime:
         window = None
         try:

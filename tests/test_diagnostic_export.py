@@ -10,7 +10,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.workbench_import import WorkbenchData
+from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 
 
 class DiagnosticExportTests(unittest.TestCase):

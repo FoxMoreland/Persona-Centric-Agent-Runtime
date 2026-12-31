@@ -10,10 +10,10 @@ from persona_runtime.security import unprotect
 
 async def official_json_post(stage,args,model,*,external=False):
     """One attempt, no redirects or replay. The target is never a Fetch URL."""
-    from persona_runtime.desktop_activation import admit, unauthorized
+    from persona_runtime.channels.desktop.desktop_activation import admit, unauthorized
     admit()
     if external:
-        from persona_runtime.deepseek_native_contract import official_endpoint
+        from persona_runtime.providers.deepseek_native_contract import official_endpoint
         try:
             completion_endpoint=official_endpoint(model)
         except ValueError:
@@ -24,7 +24,7 @@ async def official_json_post(stage,args,model,*,external=False):
         endpoint=completion_endpoint
     else:
         raise ModelError('web_tool_stage_invalid',diagnostics={'request_headers_sent':False})
-    from persona_runtime.network_proxy import outbound_proxy
+    from persona_runtime.providers.network_proxy import outbound_proxy
     proxy=outbound_proxy(endpoint)
     sent=False;status=None;started=time.monotonic()
     if stage=='fetch':

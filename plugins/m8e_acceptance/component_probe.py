@@ -99,7 +99,7 @@ def window():
     if (Path(os.environ.get('NAPCAT_QQ_DATA_DIR','')).resolve()!=(HOME/'data/qq').resolve()
             or Path(os.environ.get('NAPCAT_WORKDIR','')).resolve()!=(HOME/'components/napcat').resolve()):
         raise RuntimeError('Independent QQ data/work roots required')
-    from persona_runtime import desktop
+    from persona_runtime.channels.desktop import desktop
     base=desktop.Workbench
     class ProbeWindow(base):
         def __init__(self,*args,**kwargs):
@@ -149,7 +149,7 @@ def observe():
     identity=lease['process'];initial=controller.health('napcat')
     if not initial.get('account_logged_in') or not initial.get('account_matches'):
         raise RuntimeError('Dedicated test Bot login not confirmed; no retry')
-    from persona_runtime.qq_session import session_request
+    from persona_runtime.channels.qq.qq_session import session_request
     capability=session_request(paths,controller.record('napcat'),'capability')
     if not (capability.get('offline') or (capability.get('sessionOffline') and capability.get('capturedSessionConfig'))):
         raise RuntimeError('Scoped logout unavailable; stop for review')

@@ -16,8 +16,8 @@ from persona_runtime.context_m4 import build_context
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.characters.profile import encode
-from persona_runtime.provider_compat import build_request
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.learning.style_study import ARMS, FIELD, KEY, VERSION, require
 from persona_runtime.turn_input import load_turn_input
 
@@ -37,7 +37,7 @@ def implementation():
            'persona_runtime/context_builders.py','persona_runtime/persistence/archive.py','persona_runtime/persistence/archive_query.py',
            'persona_runtime/chat.py','persona_runtime/characters/profile.py','persona_runtime/turn_input.py',
            'persona_runtime/retrieval/references.py','persona_runtime/companion_im.py',
-           'persona_runtime/companion_native.py','persona_runtime/characters/character_context.py','persona_runtime/provider_compat.py',
+           'persona_runtime/companion_native.py','persona_runtime/characters/character_context.py','persona_runtime/providers/provider_compat.py',
            'experiments/en5_style_packet.py')
     return {n:digest((repo/n).read_bytes().replace(b'\r\n',b'\n')) for n in names}
 

@@ -101,7 +101,7 @@ class KnowledgeProcessing:
                 if source_states(db,turn['persona_id'])['revision']!=inputs.get('source_state_revision',0):
                     raise RuntimeErrorBase('native_readable_source_changed')
         if stage=='conversation_native':
-            from persona_runtime.tk_notice import authorize_search
+            from persona_runtime.channels.desktop.tk_notice import authorize_search
             authorize_search(db,self.store,turn)
 
     def _call(self,turn,stage,inputs):
@@ -127,7 +127,7 @@ class KnowledgeProcessing:
             # already dispatched retrieval work for the same frozen question.
             context_guard=fingerprint(self.context(db,turn))
             previous=[]
-            from persona_runtime.desktop_recovery import contract
+            from persona_runtime.channels.desktop.desktop_recovery import contract
             recovery = contract(db, turn) if turn['channel']=='desktop' else None
             for row in db.execute("SELECT * FROM organization_tasks WHERE persona_id=? AND json_extract(payload_json,'$.knowledge_processing.root_turn_id')=? AND json_extract(payload_json,'$.knowledge_processing.stage')=? ORDER BY rowid",(turn['persona_id'],turn['id'],stage)):
                 payload=json.loads(row['payload_json']);data=payload['knowledge_processing']
@@ -196,7 +196,7 @@ class KnowledgeProcessing:
                 row=db.execute('SELECT status,error_code FROM organization_tasks WHERE id=?',(task['id'],)).fetchone()
                 if row['status']=='completed':return copy.deepcopy(read(db,'processing.result.'+task['id'],{})['data']),task['id']
                 if stage == 'conversation_search_notice':
-                    from persona_runtime.desktop_presentation import pending_speech, PresentationPending
+                    from persona_runtime.channels.desktop.desktop_presentation import pending_speech, PresentationPending
                     speech = pending_speech(db,task['id'])
                     if speech and not speech['closed_at']:
                         raise PresentationPending(turn['id'], task['id'])

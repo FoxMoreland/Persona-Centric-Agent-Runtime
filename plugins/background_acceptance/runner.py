@@ -22,11 +22,11 @@ from experiments.companion_workbench_trial import OwnedController
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
@@ -215,7 +215,7 @@ def worker(out, opening, *, verifier=None, client_factory=None, observer_factory
         try:
             port = asyncio.run_coroutine_threadsafe(start(), loop).result(120)
             require(snapshot(paths) == before, 'startup_generated_or_changed_history')
-            from persona_runtime.desktop import Workbench
+            from persona_runtime.channels.desktop.desktop import Workbench
             from types import SimpleNamespace
             runtime = SimpleNamespace(running=True)
             window = Workbench(paths, managed_lifecycle=False, controller=OwnedController(runtime))

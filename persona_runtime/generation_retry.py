@@ -53,7 +53,7 @@ def safe_diagnostics(value):
     for key in ('request_headers_sent','response_headers_received','reasoning_present','stream','stream_complete','effect_unknown','provider_terminal_error'):
         if type(value.get(key)) is bool:result[key]=value[key]
     from .main_reply import CONTRACTS
-    from .provider_compat import response_metadata,unexpected_model_metadata
+    from persona_runtime.providers.provider_compat import response_metadata,unexpected_model_metadata
     if value.get('transport_profile') in CONTRACTS.values() and 'observed_model_digest' in value:
         digest=value['observed_model_digest']
         if isinstance(digest,str) and re.fullmatch('[a-f0-9]{64}',digest):
@@ -127,13 +127,13 @@ async def _one(client, model, messages, timeout_code, *, paths=None, received=No
         from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(paths)
         require_writable_storage(paths)
-        from .local_repair import require_open
+        from persona_runtime.channels.local.local_repair import require_open
         require_open(paths)
     except (OSError,RuntimeErrorBase) as error:
         from .chat import ModelError
         raise ModelError(str(error) if isinstance(error,RuntimeErrorBase) else 'storage_unavailable',
             diagnostics={'request_headers_sent':False,'dispatch_phase':'preflight'}) from None
-    from .provider_compat import request_timeout
+    from persona_runtime.providers.provider_compat import request_timeout
     budget=request_timeout(model)
     request=model|{'_request_deadline':time.monotonic()+budget} if budget is not None else {k:v for k,v in model.items() if k!='_request_deadline'}
     async def receive():
@@ -192,7 +192,7 @@ async def audited_complete(client, model, messages, *, validate, save, before_at
                            prior_failures=0, timeout_code='provider_timeout', sleep=None, paths=None, save_completion=None,
                            save_valid_completion=None, resume_audit=None, meter_first=False, park_offline=False, first_meter=None):
     from persona_runtime.persistence.archive import fingerprint
-    from .provider_compat import build_request,usage_fields,request_timeout
+    from persona_runtime.providers.provider_compat import build_request,usage_fields,request_timeout
     from .chat import ModelCompletion
     sleep=sleep or retry_delay
     if type(prior_failures) is not int or not 0<=prior_failures<=MAX_RETRIES:
@@ -211,7 +211,7 @@ async def audited_complete(client, model, messages, *, validate, save, before_at
         prior_failures = previous[-1]["index"] + 1 if previous else prior_failures
     for index in range(prior_failures,MAX_RETRIES+1):
         from .call_limits import CallLimitPending,wait_for_budget
-        from .local_repair import RepairInProgress,wait_until_open
+        from persona_runtime.channels.local.local_repair import RepairInProgress,wait_until_open
         from persona_runtime.persistence.storage import Store
         metered=paths is not None and (meter_first or index!=prior_failures)
         meter=first_meter if index==prior_failures else None
@@ -298,7 +298,7 @@ async def audited_complete(client, model, messages, *, validate, save, before_at
                 wait.audit=aggregate(state);wait.meter=meter
                 raise wait from None
             save(aggregate(state))
-            from .desktop_turn_retry import manual_terminal
+            from persona_runtime.channels.desktop.desktop_turn_retry import manual_terminal
             if interrupted or not isinstance(error,Exception) or not retryable(error) or manual_terminal(error):
                 if isinstance(error,Exception):
                     error.usage=aggregate(state);error.diagnostics=row['diagnostics']

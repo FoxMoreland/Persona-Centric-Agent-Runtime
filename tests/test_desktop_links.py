@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.desktop_links import normal_user_environment,open_browser
+from persona_runtime.channels.desktop.desktop_links import normal_user_environment,open_browser
 from persona_runtime.models import RuntimeErrorBase
 
 
@@ -21,8 +21,8 @@ class BrowserEnvironmentTests(unittest.TestCase):
 
     def test_browser_helper_receives_normal_environment_and_literal_url_argument(self):
         env=normal_user_environment();url='http://127.0.0.1:36399/webui/?token=artificial'
-        with patch('persona_runtime.desktop_links.normal_user_environment',return_value=env), \
-                patch('persona_runtime.desktop_links.subprocess.run',return_value=SimpleNamespace(returncode=0)) as run:
+        with patch('persona_runtime.channels.desktop.desktop_links.normal_user_environment',return_value=env), \
+                patch('persona_runtime.channels.desktop.desktop_links.subprocess.run',return_value=SimpleNamespace(returncode=0)) as run:
             self.assertTrue(open_browser(url))
         args,kwargs=run.call_args
         self.assertEqual(args[0][-1],url);self.assertNotIn(url,args[0][-2])
@@ -30,17 +30,17 @@ class BrowserEnvironmentTests(unittest.TestCase):
         self.assertNotIn('shell',kwargs)
 
     def test_environment_failure_does_not_fall_back_to_polluted_process_environment(self):
-        with patch('persona_runtime.desktop_links.normal_user_environment',side_effect=RuntimeErrorBase('unavailable')), \
-                patch('persona_runtime.desktop_links.subprocess.run') as run:
+        with patch('persona_runtime.channels.desktop.desktop_links.normal_user_environment',side_effect=RuntimeErrorBase('unavailable')), \
+                patch('persona_runtime.channels.desktop.desktop_links.subprocess.run') as run:
             with self.assertRaises(RuntimeErrorBase):open_browser('http://127.0.0.1:36399')
         run.assert_not_called()
 
     def test_failed_browser_association_is_reported(self):
-        with patch('persona_runtime.desktop_links.subprocess.run',return_value=SimpleNamespace(returncode=1)):
+        with patch('persona_runtime.channels.desktop.desktop_links.subprocess.run',return_value=SimpleNamespace(returncode=1)):
             self.assertFalse(open_browser('http://127.0.0.1:36399'))
 
     def test_external_or_non_web_url_never_starts_helper(self):
-        with patch('persona_runtime.desktop_links.subprocess.run') as run:
+        with patch('persona_runtime.channels.desktop.desktop_links.subprocess.run') as run:
             for url in ('file:///D:/private','https://external.invalid','javascript:alert(1)'):
                 with self.subTest(url=url),self.assertRaises(RuntimeErrorBase):open_browser(url)
         run.assert_not_called()

@@ -11,8 +11,8 @@ from persona_runtime.imports.import_admission_v2 import InvalidObservation, admi
 from persona_runtime.imports.import_library import FIELDS, encode, require
 from persona_runtime.imports.import_prompts import contract_source, has_release_permission, release_model
 from persona_runtime.models import timestamp
-from persona_runtime.provider_compat import build_request, describe_request, usage_fields
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request, describe_request, usage_fields
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 VERSION = "pcar-dyadic-import-v2"
 

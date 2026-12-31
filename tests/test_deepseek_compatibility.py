@@ -9,7 +9,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient,ModelError,model_tls_context
-from persona_runtime.provider_compat import build_request,describe_request,endpoint,is_deepseek,usage_fields
+from persona_runtime.providers.provider_compat import build_request,describe_request,endpoint,is_deepseek,usage_fields
 from persona_runtime.reply_batch import expression_snapshot,prompt_contract,validate_reply
 
 

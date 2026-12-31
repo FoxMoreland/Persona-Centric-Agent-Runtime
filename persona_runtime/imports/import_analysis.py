@@ -8,8 +8,8 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure, CorpusLearningHTTPClient
 from persona_runtime.imports.import_library import CONTRACT, FIELDS, ImportLibrary, encode, require
 from persona_runtime.models import RuntimeErrorBase, timestamp
-from persona_runtime.provider_compat import build_request, usage_fields
-from persona_runtime.provider_policy import require_generation_provider
+from persona_runtime.providers.provider_compat import build_request, usage_fields
+from persona_runtime.providers.provider_policy import require_generation_provider
 
 ACTS = {"share", "request", "question", "comfort", "close", "other"}
 POLARITIES = {"positive","negative","neutral"}

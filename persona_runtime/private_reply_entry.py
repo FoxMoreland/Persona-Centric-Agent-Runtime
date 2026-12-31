@@ -4,7 +4,8 @@ import json
 import math
 import time
 
-from . import desktop_recovery, session_privacy
+from persona_runtime.channels.desktop import desktop_recovery
+from persona_runtime import session_privacy
 from persona_runtime.persistence.archive import encoded, fingerprint
 from .call_limits import gate, resume_on_limit, turn_scope
 from persona_runtime.characters.character import head as character_head
@@ -99,8 +100,8 @@ class PrivateReplyEntry:
         if turn['channel'] not in ('desktop','qq') or turn['cancelled_at'] or turn['status']=='completed':
             raise RuntimeErrorBase('private_reply_turn_inactive')
         origin = None
-        from .qq_native_reply import full_local_ready,full_local_required
-        from . import local_relay
+        from persona_runtime.channels.qq.qq_native_reply import full_local_ready,full_local_required
+        from persona_runtime.channels.local import local_relay
         local=local_relay.installed(db)
         if local:
             from .owner_dialogue import _record
@@ -110,7 +111,7 @@ class PrivateReplyEntry:
             local_relay.require(turn["channel"]=="desktop" and phase=="main")
         knowledge_disabled = local or turn['channel']=='qq' or full_local_required(self.store.paths)
         if turn['channel'] == 'qq':
-            from .qq_native_reply import assert_bound,public_lookup_enabled
+            from persona_runtime.channels.qq.qq_native_reply import assert_bound,public_lookup_enabled
             full_local = full_local_ready(self.store.paths,cfg,turn['persona_id'],turn['session_id'])
             lookup=bool(json.loads(turn['context_policy_snapshot'] or '{}').get('qq_public_lookup'))
             if lookup and not public_lookup_enabled(self.store.paths,cfg,turn['persona_id'],turn['session_id']):
@@ -281,7 +282,7 @@ class PrivateReplyEntry:
                     return
             meter=gate(db,self.store,'private_reply',turn_scope(turn))
             attempt = identifier()
-            from . import desktop_turn_retry as turn_retry
+            from persona_runtime.channels.desktop import desktop_turn_retry as turn_retry
             turn_retry.start(db,turn_id,attempt,'writer',fingerprint(contract))
             db.execute("""INSERT INTO private_reply_attempts
                 (id,decision_id,turn_id,phase,draft,state,started_at) VALUES(?,?,?,?,?,'sending',?)""",
@@ -313,7 +314,7 @@ class PrivateReplyEntry:
                     stop(db,turn_id,'reply_review_pending')
         except (OSError,RuntimeErrorBase) as error:
             from .chat import ModelError
-            from .private_transport_recovery import PrivateTransportParked,park
+            from persona_runtime.providers.private_transport_recovery import PrivateTransportParked,park
             with self.store.connection(write=True) as db:
                 parked=park(db,turn,attempt,'writer',fingerprint(contract),meter,error)
                 turn_retry.mark_error(db,attempt,error,parked)

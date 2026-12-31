@@ -11,7 +11,7 @@ from persona_runtime.learning.expression_runtime import enabled as expression_en
 from persona_runtime.retrieval.knowledge_routing import binding as provider_binding, configured_model
 from persona_runtime.private_personas import guard_cloud_dispatch
 from persona_runtime.characters.profile import snapshot
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en5_d3_live import Admission, MainTransport, replay_workbench, setup_branch, source_inputs

@@ -14,7 +14,7 @@ from persona_runtime.characters import role_authority
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase
-from persona_runtime.qq_handoff import Ledger
+from persona_runtime.channels.qq.qq_handoff import Ledger
 from tests.owner_platform import Event, Loopback
 from tests.test_owner_dialogue import PairFixture
 
@@ -376,7 +376,7 @@ class Handoff(PairFixture):
 
     async def test_bridge_preflight_never_reaches_the_mock_platform(self):
         await self.offer_ready(self.a, "601", "88111")
-        with patch("persona_runtime.qq_bridge.assert_transport", side_effect=RuntimeErrorBase("88112")):
+        with patch("persona_runtime.channels.qq.qq_bridge.assert_transport", side_effect=RuntimeErrorBase("88112")):
             self.assertFalse(await self.a.deliver("602"))
         self.assertFalse(self.sent)
         self.assertEqual(self.ledger.report()["dispatch"], {"before_transport": 1})
@@ -434,7 +434,7 @@ class Handoff(PairFixture):
         self.assertFalse(self.providers.packets)
 
     async def test_restart_between_reservation_and_admission_fences_old_call(self):
-        from persona_runtime.qq_bridge import allowed_message
+        from persona_runtime.channels.qq.qq_bridge import allowed_message
 
         a = self.a
         created = a.created("631", "88141")

@@ -107,12 +107,12 @@ class ExperienceHome(unittest.IsolatedAsyncioTestCase):
                          app['organization'].foreground_only,app.get('session_worker')))
             return 'ID-READY'
         import asyncio
-        from persona_runtime.desktop import Workbench
+        from persona_runtime.channels.desktop.desktop import Workbench
         class OffscreenWorkbench(Workbench):
             def __init__(self,*args,**kwargs):
                 super().__init__(*args,**kwargs)
                 self.geometry('900x680+20000+20000')
-        with patch('persona_runtime.desktop.Workbench',OffscreenWorkbench):
+        with patch('persona_runtime.channels.desktop.desktop.Workbench',OffscreenWorkbench):
             result=await asyncio.wait_for(setup.run_desktop(self.root,1,arrived,material_sha256=self.mhash),14)
         self.assertEqual(result,'ID-READY')
         self.assertEqual(seen,[(self.b['sessions'][0],self.b['persona_id'],0,1,True,None)])

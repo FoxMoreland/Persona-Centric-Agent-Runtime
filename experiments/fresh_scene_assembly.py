@@ -13,7 +13,7 @@ from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .body_repair_material import repair_messages

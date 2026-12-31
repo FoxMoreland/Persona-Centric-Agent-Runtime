@@ -108,7 +108,7 @@ class Limits(unittest.IsolatedAsyncioTestCase):
 
     def test_tk_dialog_submits_only_the_displayed_waits(self):
         from types import SimpleNamespace
-        from persona_runtime.desktop_quotas import QuotaUI
+        from persona_runtime.channels.desktop.desktop_quotas import QuotaUI
         with self.store.connection(write=True) as db:call_limits.park(db,'935','hourly',1)
         def manage(action,*,ids,allow):
             self.assertEqual(action,'quota.workflow.decide')

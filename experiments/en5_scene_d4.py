@@ -10,7 +10,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.deepseek_native_transport import DeepSeekNativeClient
+from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient
 from persona_runtime.dialogue_receipt import parse_receipt
 from persona_runtime.retrieval.web.knowledge_native import public_task
 from persona_runtime.retrieval.web.knowledge_native_route import flash_model
@@ -19,7 +19,7 @@ from persona_runtime.retrieval.web.knowledge_web_decision import request as web_
 from persona_runtime.retrieval.web.knowledge_web_transport import request as web_tool
 from persona_runtime.models import identifier
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en5_d3_live import Admission, MainTransport, replay_workbench, setup_branch

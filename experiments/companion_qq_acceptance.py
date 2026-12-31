@@ -35,8 +35,8 @@ from persona_runtime.lifecycle import ServiceController, port_open
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, provider_identity, safe
-from persona_runtime.provider_compat import build_request
-from persona_runtime.qq_bridge import QQBridge, allowed_message
+from persona_runtime.providers.provider_compat import build_request
+from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message
 from persona_runtime.qq_testing import QQTesting
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store
@@ -411,7 +411,7 @@ class Recorder:
         ok = cancelled if case['kind'] == 'cancel' else (turn['status'] == 'completed' and bool(parts)
                     and all(p['state'] == 'sent' and p['platform_message_id'] for p in parts))
         if case['kind'] == 'long':
-            from persona_runtime.qq_text import plain_qq_text
+            from persona_runtime.channels.qq.qq_text import plain_qq_text
             ok = ok and len(parts) > 1 and ''.join(p['text'] for p in parts) == plain_qq_text(case['expected_visible'])
         row = {'id': case['id'], 'turn_id': turn['id'], 'status': turn['status'], 'coverage_passed': bool(ok),
                'cancelled': cancelled, 'error_code': turn.get('error_code'),

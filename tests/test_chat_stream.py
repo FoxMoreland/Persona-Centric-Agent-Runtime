@@ -11,9 +11,9 @@ from aiohttp.test_utils import TestServer
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ModelError
-from persona_runtime.chat_stream import ChatStream
+from persona_runtime.providers.chat_stream import ChatStream
 from persona_runtime.generation_retry import audited_complete, GenerationRetriesExhausted
-from persona_runtime.provider_compat import build_request, describe_request
+from persona_runtime.providers.provider_compat import build_request, describe_request
 
 
 PROFILE={'version':'chat-stream-unlimited-v1'}

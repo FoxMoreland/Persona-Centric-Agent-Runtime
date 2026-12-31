@@ -131,10 +131,10 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([m['text'] for m in self.batch(first)['members']], ['8101','8102'])
 
     async def test_manual_confirmation_survives_restart_and_is_idempotent(self):
-        from persona_runtime.desktop_recovery import lookup_intent
+        from persona_runtime.channels.desktop.desktop_recovery import lookup_intent
         from persona_runtime.ingress import IngressService
         from persona_runtime.memory.recall_sources import material
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
 
         policy = self.set_buffer(12000, True)
         first = self.accept('8201', rid='8201', expected_input_policy=policy['id'])
@@ -308,7 +308,7 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(c.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
 
     async def test_bridge_receipt_returns_before_generation(self):
-        from persona_runtime.qq_bridge import QQBridge
+        from persona_runtime.channels.qq.qq_bridge import QQBridge
         from unittest.mock import AsyncMock
         bridge=QQBridge(self.paths); gate=asyncio.Event()
         payload={'channel':'qq','text':'a','request_id':'test-only','sender':'10002','bot':'10001','platform_message_id':'m'}
@@ -316,7 +316,7 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
             {'receipt_id':'r','batch_id':'b','turn_id':None}])
         async def follow(turn,send):await gate.wait()
         bridge._follow_submission=follow
-        with patch('persona_runtime.qq_bridge.allowed_message',return_value=payload),patch.dict('os.environ',{'PCAR_QQ_PERSONA_ID':self.pid}):
+        with patch('persona_runtime.channels.qq.qq_bridge.allowed_message',return_value=payload),patch.dict('os.environ',{'PCAR_QQ_PERSONA_ID':self.pid}):
             self.assertTrue(await asyncio.wait_for(bridge.handle(object(),AsyncMock(),background=True),.5))
         self.assertEqual(len(bridge._followers),1)
         await bridge.close();self.assertEqual(bridge._followers,{})

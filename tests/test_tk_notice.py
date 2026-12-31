@@ -3,7 +3,7 @@ import asyncio
 import json
 import unittest
 
-from persona_runtime import tk_notice
+from persona_runtime.channels.desktop import tk_notice
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import RuntimeErrorBase, identifier
 from tests import test_m9r_native_retrieval as fixture

@@ -194,7 +194,7 @@ class SituationObservationService:
         model=json.loads(turn.get('observation_model_snapshot') or '{}')
         if not model.get('enabled') or not model.get('base_url') or not model.get('name'):return {'status':'model_unavailable'}
         timeout=timeout_for(model,policy)
-        from .provider_compat import generation_profile
+        from persona_runtime.providers.provider_compat import generation_profile
         effective_timeout=None if generation_profile(model) else timeout
         payload=[{'role':'system','content':prompt_for(policy)},{'role':'user','content':encoded({'sources':sources})}]
         if sum(len(m['content']) for m in payload)>model['max_input_chars']:return {'status':'input_budget_unavailable'}
@@ -229,7 +229,7 @@ class SituationObservationService:
             manifest={'context_id':identifier(),'task_type':'situation_observation','turn_id':turn_id,'observation_attempt_id':aid,
                 'scope':turn_scope(conn,turn),'contract':policy['version'],'timeout_seconds':effective_timeout,'input_snapshot_hash':fingerprint(payload),
                 'evidence':evidence,'model_snapshot_hash':fingerprint({k:v for k,v in model.items() if k!='encrypted_key'}),'persisted':True}
-            from .provider_compat import describe_request
+            from persona_runtime.providers.provider_compat import describe_request
             manifest['provider_request_contract']=describe_request(model|{'_disposition_compile':True})
             conn.execute("INSERT INTO context_manifests(id,persona_id,user_id,task_type,turn_id,observation_attempt_id,manifest_json,created_at) VALUES(?,?,?,'situation_observation',?,?,?,?)",
                 (manifest['context_id'],turn['persona_id'],LOCAL_USER_ID,turn_id,aid,encoded(manifest),timestamp()))

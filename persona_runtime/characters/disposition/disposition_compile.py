@@ -123,7 +123,7 @@ class DispositionCompiler:
                 'input_snapshot_hash':fingerprint(payload),'source_refs':refs,
                 'model_snapshot_hash':fingerprint({k:v for k,v in model.items() if k!='encrypted_key'}),
                 'persisted':True,'created_at':timestamp()}
-            from persona_runtime.provider_compat import describe_request
+            from persona_runtime.providers.provider_compat import describe_request
             manifest['provider_request_contract']=describe_request(model|{'_disposition_compile':True})
             raw=encoded(manifest)
             if len(raw.encode())>128*1024:fail('context_manifest_too_large')

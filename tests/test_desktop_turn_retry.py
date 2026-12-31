@@ -4,10 +4,10 @@ import random
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import desktop_turn_retry as retry
+from persona_runtime.channels.desktop import desktop_turn_retry as retry
 from persona_runtime.chat import ModelError
 from persona_runtime.models import identifier
-from persona_runtime.workbench_timeline import page
+from persona_runtime.channels.desktop.workbench_timeline import page
 from tests import test_private_reply_stage2 as ordinary
 from tests import test_single_retrieval as retrieval
 from tests import test_desktop_recovery as recovery

@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from scripts import dialogue_messages_analysis as analysis
 from scripts.dialogue_anthropic_transport import build_messages_request, transport_contract
 from tests.test_dialogue_communication_continuation_analysis import bundle as old_bundle, result, protocol

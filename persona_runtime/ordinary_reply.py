@@ -3,7 +3,7 @@ import asyncio
 import json
 import time
 
-from . import desktop_turn_retry as turn_retry
+from persona_runtime.channels.desktop import desktop_turn_retry as turn_retry
 from persona_runtime.retrieval import three_way_route
 from persona_runtime.persistence.archive import encoded, fingerprint
 from .call_limits import gate, turn_scope
@@ -12,7 +12,7 @@ from .models import RuntimeErrorBase, identifier, timestamp
 from .ordinary_materials import collect, selected_proof
 from .private_reply_entry import ACTIONS, RESEARCH, stop
 from .private_reply_output import ADVISORY_VERSIONS, limits
-from .private_transport_recovery import PrivateTransportParked, park
+from persona_runtime.providers.private_transport_recovery import PrivateTransportParked, park
 
 SOURCE = 'maibot_private_reply'
 # Historic output formats can request one local format repair.
@@ -44,7 +44,7 @@ def unconfirmed_dispatch(db, tid):
 
 def recover_turn(db, turn):
     tid = turn['id']
-    from .desktop_recovery import contract, release_for_continuation
+    from persona_runtime.channels.desktop.desktop_recovery import contract, release_for_continuation
     ownership = contract(db, turn)
     if ownership:
         release_for_continuation(db, turn, ownership.get('owner'))
@@ -774,7 +774,7 @@ class OrdinaryReply:
         if phase!='main':
             raise RuntimeErrorBase('private_reply_phase_unavailable')
         async with engine.locks[('private_reply',tid)]:
-            from . import desktop_recovery
+            from persona_runtime.channels.desktop import desktop_recovery
             with self.store.connection(write=True) as db:
                 turn=dict(db.execute("SELECT * FROM turns WHERE id=?",(tid,)).fetchone())
                 if turn['cancelled_at'] or turn['status']=='completed' or publication(db,tid):
@@ -788,7 +788,7 @@ class OrdinaryReply:
                 return
             except (RuntimeErrorBase,OSError,ValueError) as exc:
                 from .call_limits import CallLimitPending
-                from .local_repair import RepairInProgress
+                from persona_runtime.channels.local.local_repair import RepairInProgress
                 if isinstance(exc,(CallLimitPending,RepairInProgress)):
                     raise
                 if str(exc) in ('local_knowledge_storage_wait','local_knowledge_index_corrupt'):
@@ -821,7 +821,7 @@ class OrdinaryReply:
             older=db.execute("""SELECT id FROM turns WHERE session_id=? AND rowid<(SELECT rowid FROM turns WHERE id=?)
                     AND status IN ('queued','running') AND cancelled_at IS NULL""",(turn['session_id'],tid)).fetchall()
             for pending in older:
-                from .local_relay import installed
+                from persona_runtime.channels.local.local_relay import installed
                 if not installed(db) or not db.execute("""SELECT 1 FROM expression_speech_units u
                         JOIN expression_speech_publications p ON p.utterance_id=u.id
                         JOIN expression_speech_items i ON i.publication_id=p.id AND i.revision=p.revision

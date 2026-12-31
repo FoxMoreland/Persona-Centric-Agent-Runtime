@@ -57,7 +57,7 @@ def recipients(config, cfg):
     if 'lookup_target' in result:
         result['lookup_target']['model'] = cfg['lookup_target_model']['name']
     if (config.paths.home/'private/winefox-provider-pair.json').is_file():
-        from .winefox_models import check_profile
+        from persona_runtime.providers.winefox_models import check_profile
         check_profile(config,cfg,json.loads((config.paths.home/'private/winefox-provider-pair.json').read_bytes()))
     else:
         _search_destinations(result, cfg.get('private_research_account','main'))
@@ -72,7 +72,7 @@ def writer_consent(db, config, cfg, pid, sid, accepted=None):
     from . import main_reply
     session=_owned_session(db,cfg,pid,sid)
     if session['channel']=='qq':
-        from .qq_native_reply import full_local_ready
+        from persona_runtime.channels.qq.qq_native_reply import full_local_ready
         if not full_local_ready(config.paths,cfg,pid,sid):
             raise RuntimeErrorBase('qq_session_privacy_binding_required')
     path = _witness(config,cfg,sid).with_suffix('.openrouter.json')
@@ -122,13 +122,13 @@ def _owned_session(db, cfg, pid, sid):
 
 
 def _destinations_for_session(config, cfg, pid, session, destinations):
-    from .qq_native_reply import full_local_required,public_lookup_enabled
+    from persona_runtime.channels.qq.qq_native_reply import full_local_required,public_lookup_enabled
     if full_local_required(config.paths):
         if session['channel']=='qq' and public_lookup_enabled(config.paths,cfg,pid,session['session_id']):
             return destinations
         return {role:target for role,target in destinations.items() if role in ('main','jev','organization')}
     if session['channel']=='qq':
-        from .qq_native_reply import pro_test
+        from persona_runtime.channels.qq.qq_native_reply import pro_test
         if pro_test(config.paths,cfg,pid,session['session_id']):
             return {'main':destination(config,cfg['model'])}
     return destinations
@@ -204,7 +204,7 @@ def public_scope(db, config, instance, pid, sid, full, *, protocol=None, histori
 
 
 def _update_public(db, config, cfg, pid, sid, full, enabled, revision, scope_hash, op, protocol):
-    from .qq_native_reply import full_local_required,public_lookup_enabled
+    from persona_runtime.channels.qq.qq_native_reply import full_local_required,public_lookup_enabled
     if enabled and full_local_required(config.paths) and not public_lookup_enabled(config.paths,cfg,pid,sid):
         raise RuntimeErrorBase('qq_full_local_knowledge_disabled')
     instance = cfg['instance_id']
@@ -299,7 +299,7 @@ def _change(db, config, role, base_url, name, key):
     binding = {'endpoint': base_url.rstrip('/'), 'account': account(config, key) if key
                else previous.get('account')}
     if role == 'lookup_target':
-        from .provider_policy import require_generation_provider
+        from persona_runtime.providers.provider_policy import require_generation_provider
         require_generation_provider({'base_url':base_url,'name':name})
         binding['model'] = name
     if not binding['account']:

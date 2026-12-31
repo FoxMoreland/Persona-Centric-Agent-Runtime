@@ -365,7 +365,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                 return Response()
 
         with patch('persona_runtime.retrieval.web.knowledge_web_transport.unprotect', return_value=BEARER), \
-             patch('persona_runtime.network_proxy.configured_proxy', return_value='http://127.0.0.1:7890'), \
+             patch('persona_runtime.providers.network_proxy.configured_proxy', return_value='http://127.0.0.1:7890'), \
              patch('persona_runtime.retrieval.web.knowledge_web_transport.aiohttp.ClientSession', Session):
             data = flash_request(MODEL, [{'role': 'user', 'content': '701'}])
             await official_json_post('flash', data, MODEL, external=True)

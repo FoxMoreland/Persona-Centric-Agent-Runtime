@@ -215,7 +215,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.resolve.side_effect=resolve
 
     async def test_uncertain_main_is_inline_and_one_new_render_restores_history(self):
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         from persona_runtime.ordinary_materials import _confirmed
         self.providers.route='none'
         self.consent(True)
@@ -244,7 +244,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(db.execute("SELECT count(*) FROM private_reply_attempts WHERE turn_id=?",(tid,)).fetchone()[0],1)
 
     async def test_inline_recovery_rechecks_privacy_after_the_page_read(self):
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         self.providers.route='none'
         self.consent(True)
         tid=await self.submit('702')
@@ -261,7 +261,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(db.execute('SELECT reply_event_id FROM turns WHERE id=?',(tid,)).fetchone()[0])
 
     async def test_unknown_notice_cannot_be_reconciled_as_a_main_reply(self):
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         self.consent(True)
         tid=await self.send_span('701 709','701')
         uid=self.out.list(self.pid,self.sid,tid)[0]['id']
@@ -512,7 +512,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
     async def test_unresolved_lookup_shows_no_search_status_after_rejected_drafts(self):
         from persona_runtime.retrieval import lookup_target
         from persona_runtime import reply_provenance
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         self.providers.lookup_target_version=lookup_target.QUOTED_TARGET_VERSION
         self.providers.provenance_version=reply_provenance.VERSION
         self.consent(True)
@@ -916,7 +916,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_reply_format_failure_keeps_verified_lookup_material_readable(self):
         from persona_runtime import reply_provenance
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         clock='701 778 2026-12-24 08:15'
         await self.seed_research_contract(clock)
         async def assess(aid,state):
@@ -997,7 +997,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_readback_continues_under_new_main_grant_without_another_search(self):
         from persona_runtime import reply_provenance
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         source,clock=await self.switched_main_with_readback()
         calls=len(self.providers.lookups)
         self.providers.route='none'
@@ -1341,7 +1341,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_workbench_card_exposes_counts_and_visible_receipt(self):
         from persona_runtime.ingress import IngressService
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
         from scripts.pcar_desktop_turn_evidence import collect
         ingress=IngressService(self.chat)
         rid=identifier()
@@ -1371,7 +1371,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         from persona_runtime import message_time
         from persona_runtime.ingress import IngressService
         from persona_runtime.memory.recall_runtime import render
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
 
         ingress=IngressService(self.chat)
         policy=ingress.current_policy(self.pid,'desktop')
@@ -1453,7 +1453,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_unknown_compact_reference_requires_explicit_query_or_skip(self):
         from persona_runtime.retrieval import lookup_target
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
 
         self.providers.lookup_target_version=lookup_target.SHORT_REFS_VERSION
         self.consent(True)
@@ -1520,7 +1520,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_recent_context_exhaustion_completes_without_a_manual_lookup(self):
         from persona_runtime.retrieval import lookup_target
-        from persona_runtime.workbench_timeline import page
+        from persona_runtime.channels.desktop.workbench_timeline import page
 
         self.providers.lookup_target_version=lookup_target.RECENT_CONTEXT_VERSION
         self.consent(True)

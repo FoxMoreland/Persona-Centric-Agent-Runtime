@@ -18,7 +18,7 @@ from persona_runtime.characters.disposition.decision_capsule import capsule
 from persona_runtime.models import generic_persona, LOCAL_USER_ID
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.characters.profile import snapshot, append_version
-from persona_runtime.provider_compat import build_request
+from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.reply_batch import expression_snapshot
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store

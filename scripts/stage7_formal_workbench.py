@@ -8,7 +8,7 @@ import shutil
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.desktop import Workbench
+from persona_runtime.channels.desktop.desktop import Workbench
 from persona_runtime.instance import InstanceLock
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import timestamp

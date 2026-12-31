@@ -139,7 +139,8 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, wi
     from .chat import terms
     from persona_runtime.retrieval.references import prepare, ReferenceError
     from persona_runtime.characters.profile import model_persona_data, source_blocked
-    from . import desktop_messages, quote_context
+    from persona_runtime.channels.desktop import desktop_messages
+    from persona_runtime import quote_context
     pid,sid = turn['persona_id'],turn['session_id']
     full = contract['consent']['enabled']
     local = window and window.pair.get('mode')
@@ -241,7 +242,7 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, wi
             memory_query+=" ORDER BY m.rowid DESC LIMIT 128"
         for row in (() if transcript_only else db.execute(memory_query,parameters)):
             item = dict(row)
-            from .qq_shared_memory import readable
+            from persona_runtime.channels.qq.qq_shared_memory import readable
             if window:
                 if not full or not window.memory_allowed(item):
                     continue

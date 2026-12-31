@@ -3,7 +3,7 @@ import hashlib
 import json
 import re
 
-from .qq_text import plain_qq_text, is_code_line
+from persona_runtime.channels.qq.qq_text import plain_qq_text, is_code_line
 from .reply_batch import ReplySchemaError
 
 VERSION = 'plain-dialogue-v1'

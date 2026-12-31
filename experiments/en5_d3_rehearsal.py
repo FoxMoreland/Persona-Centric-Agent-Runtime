@@ -204,7 +204,7 @@ async def run(root,show=False):
         return
     repo=Path(__file__).resolve().parents[1]
     inputs=('experiments/en5_d3_rehearsal.py','experiments/en5_d3_desktop.py','experiments/en5_d3_presentation.py',
-            'experiments/en5_decision_contract.py','persona_runtime/chat.py','persona_runtime/desktop.py','persona_runtime/server.py')
+            'experiments/en5_decision_contract.py','persona_runtime/chat.py','persona_runtime/channels/desktop/desktop.py','persona_runtime/server.py')
     versions={name:digest((repo/name).read_bytes().replace(b'\r\n',b'\n')) for name in inputs}
     folder=root/'d3/workbench'/fingerprint(versions)[:12]
     with closing(InstanceLock(folder/'run.lock')):

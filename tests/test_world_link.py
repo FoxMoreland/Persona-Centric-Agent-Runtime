@@ -5,11 +5,11 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from persona_runtime.local_service import Loopback
-from persona_runtime.local_workbench import Workbench, create
+from persona_runtime.channels.local.local_service import Loopback
+from persona_runtime.channels.desktop.local_workbench import Workbench, create
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.world_link import ACTIONS, WorldLink
+from persona_runtime.channels.minecraft.world_link import ACTIONS, WorldLink
 
 
 class TestWorld(unittest.IsolatedAsyncioTestCase):

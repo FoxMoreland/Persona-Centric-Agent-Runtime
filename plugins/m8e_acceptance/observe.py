@@ -10,7 +10,7 @@ import psutil
 from .runtime import EVIDENCE,owner,read
 from .processes import owned_processes
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.instance import process_identity_alive
 
 

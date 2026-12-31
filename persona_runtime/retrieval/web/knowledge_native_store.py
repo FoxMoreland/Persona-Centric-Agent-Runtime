@@ -4,7 +4,7 @@ import hashlib
 import json
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.deepseek_native_contract import VERSION, ReplayScope
+from persona_runtime.providers.deepseek_native_contract import VERSION, ReplayScope
 from persona_runtime.models import RuntimeErrorBase
 
 

@@ -16,7 +16,7 @@ from persona_runtime.generation_retry import (
     safe_diagnostics,
 )
 from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.provider_compat import usage_fields
+from persona_runtime.providers.provider_compat import usage_fields
 
 VERSION = 'generation-retry-messages-unlimited-v1'
 

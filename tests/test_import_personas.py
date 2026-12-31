@@ -144,7 +144,7 @@ class ImportCases(unittest.IsolatedAsyncioTestCase):
                 preview=self.imp.history.preview(self.ident,d["revision"],"A",d["mapping"],persona_id=pid,session_id=sid)
                 self.imp.history.commit(preview,"302",True)
                 from persona_runtime.ingress import IngressService
-                from persona_runtime.tk_notice import CONTRACT as VISIBLE
+                from persona_runtime.channels.desktop.tk_notice import CONTRACT as VISIBLE
                 ingress=IngressService(engine)
                 with self.store.connection() as db:
                     policy=ingress.policy(db,pid,"desktop")

@@ -12,14 +12,14 @@ from aiohttp.test_utils import TestServer
 
 from persona_runtime.chat import ChatEngine, ModelError
 from persona_runtime.config import ConfigStore
-from persona_runtime.desktop_client import LocalClient, LocalAPIError, TransportUnknown
+from persona_runtime.channels.desktop.desktop_client import LocalClient, LocalAPIError, TransportUnknown
 from persona_runtime.models import RuntimeErrorBase, generic_persona, LOCAL_USER_ID
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
 from persona_runtime.persistence.storage import Store, SCHEMA, SCHEMA2, SCHEMA3, execute_schema
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
-from persona_runtime.qq_bridge import QQBridge
+from persona_runtime.channels.qq.qq_bridge import QQBridge
 from concurrent.futures import ThreadPoolExecutor
 
 

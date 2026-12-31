@@ -28,7 +28,7 @@ def recency(conn, memory, now):
 def quote_priorities(conn,turn,window):
     if not window:
         return {}
-    from .desktop_messages import POSITION_STRIDE, _whole_event, segments
+    from persona_runtime.channels.desktop.desktop_messages import POSITION_STRIDE, _whole_event, segments
     from persona_runtime.imports.import_memory_scope import memory_source_ids
     anchor=window["anchor"]
     parts={p["session_id"]:p["end"] for p in segments(conn,turn["persona_id"],turn["session_id"])}

@@ -6,10 +6,10 @@ import json
 
 from experiments import companion_c2_chat as trial
 from persona_runtime.config import ConfigStore
-from persona_runtime.desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request, request_timeout
+from persona_runtime.providers.provider_compat import build_request, request_timeout
 from persona_runtime.companion import checked, choose
 from persona_runtime.reply_batch import expression_snapshot
 from persona_runtime.companion_native import consume, FORMAT_VERSION

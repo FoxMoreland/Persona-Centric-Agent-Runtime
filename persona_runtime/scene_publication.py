@@ -76,7 +76,7 @@ class ScenePublication:
 
     @staticmethod
     def desktop_plans(db, turn):
-        from .local_relay import target
+        from persona_runtime.channels.local.local_relay import target
         if target(db,turn['id'])!='desktop':
             return []
         plans = []

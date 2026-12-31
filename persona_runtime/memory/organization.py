@@ -539,7 +539,7 @@ class OrganizationEngine:
         from persona_runtime.retrieval.answer_knowledge import tick as answer_tick
         from persona_runtime.retrieval.web.temporary_search import sweep
         from persona_runtime.memory.recall_runtime import RecallRuntime
-        from persona_runtime.desktop_activation import locked
+        from persona_runtime.channels.desktop.desktop_activation import locked
         import logging
         if self.maintenance_stop.is_set() and not self.draining:self.maintenance_stop=asyncio.Event()
         stop=self.maintenance_stop

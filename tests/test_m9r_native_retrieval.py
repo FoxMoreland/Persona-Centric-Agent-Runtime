@@ -4,7 +4,7 @@ import json
 import unittest
 
 from persona_runtime.chat import ModelError
-from persona_runtime.deepseek_native_response import NativeResponse
+from persona_runtime.providers.deepseek_native_response import NativeResponse
 from persona_runtime.models import identifier
 from tests import test_general_retrieval as general_fixture
 from tests.test_m9r0_native_contract import response

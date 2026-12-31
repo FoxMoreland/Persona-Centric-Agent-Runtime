@@ -12,7 +12,7 @@ from typing import Protocol
 
 from .config import ConfigStore, atomic_json
 from .deployment import NO_WINDOW, REPO, child_environment, render_components, component_python
-from .desktop_client import LocalClient
+from persona_runtime.channels.desktop.desktop_client import LocalClient
 from .models import RuntimeErrorBase, identifier, timestamp
 from .instance import InstanceLock, current_process_identity, process_identity_alive
 
@@ -340,7 +340,7 @@ class ServiceController:
                     detail=self.login_health[2]
                 else:
                     try:
-                        from .qq_session import login_status_verified
+                        from persona_runtime.channels.qq.qq_session import login_status_verified
                         detail=login_status_verified(self.paths,saved)
                     except Exception:pass
                     self.login_health=cache_key,now,detail
@@ -420,7 +420,7 @@ class ServiceController:
             return False
 
     def start(self, role, *, automatic=False):
-        from .local_relay import MARKER
+        from persona_runtime.channels.local.local_relay import MARKER
         if (self.paths.home/MARKER).exists():
             raise RuntimeErrorBase("local_workbench_launch_only")
         with self.lifecycle_lock:
@@ -466,7 +466,7 @@ class ServiceController:
         finally:lock.close()
 
     def _start(self, role):
-        from .local_relay import MARKER
+        from persona_runtime.channels.local.local_relay import MARKER
         if (self.paths.home/MARKER).exists():
             raise RuntimeErrorBase("local_workbench_launch_only")
         if self.force_stopping.is_set() or self.closing.is_set():
@@ -554,7 +554,7 @@ class ServiceController:
             if role=='napcat':
                 result={'logout_confirmed':False,'logout_reason':'remote_logout_unconfirmed'}
                 try:
-                    from .qq_session import logout_verified
+                    from persona_runtime.channels.qq.qq_session import logout_verified
                     result.update(logout_verified(self.paths,self.record(role),timeout=10))
                 except Exception as error:result['logout_reason']=type(error).__name__
                 atomic_json(self.paths.home/'runtime/last-qq-logout.json',result|{
@@ -709,7 +709,7 @@ class ServiceController:
         self._exit_phase(report,'logout')
         if report['qq_was_running']:
             try:
-                from .qq_session import logout_verified
+                from persona_runtime.channels.qq.qq_session import logout_verified
                 report.update(logout_verified(self.paths,self.record('napcat'),timeout=10))
             except Exception as exc:report['logout_reason']=type(exc).__name__
 

@@ -7,12 +7,12 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.chat import ChatCompletionsClient, ModelCompletion, ModelError
-from persona_runtime.deepseek_native_contract import (
+from persona_runtime.providers.deepseek_native_contract import (
     VERSION, ReplayScope, branch, official_endpoint, protocol_packet, replay,
     supplement, tool_accounting)
 from persona_runtime.generation_retry import audited_complete
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.provider_compat import build_request, usage_fields
+from persona_runtime.providers.provider_compat import build_request, usage_fields
 from experiments import m9r_native_probe as probe
 
 
@@ -222,7 +222,7 @@ class AuditBoundary(unittest.IsolatedAsyncioTestCase):
         # M9R.1 now supplies the dedicated transport; retain M9R.0's isolation
         # invariant without requiring the historical temporary rejection.
         with patch('persona_runtime.chat.unprotect', side_effect=AssertionError('old credential path')), \
-                patch('persona_runtime.deepseek_native_transport.DeepSeekNativeClient.complete',
+                patch('persona_runtime.providers.deepseek_native_transport.DeepSeekNativeClient.complete',
                       new_callable=AsyncMock, return_value=ModelCompletion('public', None, {}, native={'test': True})) as dispatch:
             value = await ChatCompletionsClient(allow_loopback_fixture=True, ).complete(model(), [{'role': 'user', 'content': 'public'}])
         dispatch.assert_awaited_once()

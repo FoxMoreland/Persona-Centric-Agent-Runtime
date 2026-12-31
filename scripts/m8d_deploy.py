@@ -136,7 +136,7 @@ def host(out):
         window=None
         try:
             controller.start_console();asyncio.run_coroutine_threadsafe(start(),loop).result(120)
-            from persona_runtime.desktop import Workbench
+            from persona_runtime.channels.desktop.desktop import Workbench
             window=Workbench(paths,managed_lifecycle=False,controller=FormalController());window.persona_id=p['persona_id'];window.show_page('chat');window.refresh_organization()
             def control():
                 atomic_json(out/'formal-live.json',{'at':timestamp(),'pid':os.getpid(),'coverage':state['app']['organization'].automatic.coverage(),'workbench_policy_text':window.org_state_text.get()})

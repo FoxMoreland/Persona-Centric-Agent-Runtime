@@ -240,7 +240,7 @@ def edit_source(service,pid,source_id,state,expected_revision,operation_id,repla
 
 
 def confirm(store,pid,sid,tid,expected,op,text=None):
-    from persona_runtime.workbench_timeline import require_session
+    from persona_runtime.channels.desktop.workbench_timeline import require_session
     if not isinstance(op,str) or not 1<=len(op)<=200:
         raise RuntimeErrorBase('private_lookup_confirmation_invalid')
     with store.connection(write=True) as db:
@@ -272,7 +272,7 @@ def confirm(store,pid,sid,tid,expected,op,text=None):
             return True
         if t['cancelled_at'] or it['state']!='waiting' or t['status']=='completed':
             raise RuntimeErrorBase('private_lookup_confirmation_closed')
-        from persona_runtime.desktop_recovery import validate_turn
+        from persona_runtime.channels.desktop.desktop_recovery import validate_turn
         validate_turn(db,t)
         db.execute("UPDATE private_lookup_intents SET state=?,origin=?,query_json=?,confirmation_id=? WHERE turn_id=?",
                    ('ready' if task else 'skipped','confirmed' if task else 'skipped',raw,op,tid))
@@ -310,7 +310,7 @@ def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
             config=ConfigStore(paths)
             owner=report['owner']
             if qq:
-                from persona_runtime.qq_native_reply import public_lookup_enabled
+                from persona_runtime.channels.qq.qq_native_reply import public_lookup_enabled
                 if ((owner['turn'],owner['persona'],owner['session'])!=(origin,pid,sid)
                         or not public_lookup_enabled(paths,config.load(),pid,sid)):
                     return None
@@ -465,7 +465,7 @@ def saved_failed_research(db,turn):
 
 
 def details(store,pid,sid,tid,kind):
-    from persona_runtime.workbench_timeline import require_session
+    from persona_runtime.channels.desktop.workbench_timeline import require_session
     with store.connection() as db:
         require_session(db,pid,sid)
         turn=db.execute("SELECT * FROM turns WHERE id=? AND persona_id=? AND session_id=? AND channel='desktop'",(tid,pid,sid)).fetchone()
@@ -782,7 +782,7 @@ def _tool_scope(flow,db,turn,base):
         choice='retrieve'
     if it['choice']!=choice or not three_way_route.allows_web(db,turn,base,choice):
         raise RuntimeErrorBase('private_lookup_scope_changed')
-    from persona_runtime.deepseek_native_contract import official_endpoint,private_research_model
+    from persona_runtime.providers.deepseek_native_contract import official_endpoint,private_research_model
     from persona_runtime.private_personas import guard_cloud_dispatch
     search_model=getattr(flow.providers,'search_model',None)
     model=search_model() if search_model else private_research_model(flow.entry.config)

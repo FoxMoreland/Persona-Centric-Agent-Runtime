@@ -7,12 +7,12 @@ import aiohttp
 
 from persona_runtime.persistence.archive import encoded, fingerprint
 from .chat import model_tls_context
-from .community_models import service
-from .local_relay import require
+from persona_runtime.providers.community_models import service
+from persona_runtime.channels.local.local_relay import require
 from .models import RuntimeErrorBase
-from .network_proxy import outbound_proxy
+from persona_runtime.providers.network_proxy import outbound_proxy
 from .security import unprotect
-from .winefox_models import DS_URL, parse_object
+from persona_runtime.providers.winefox_models import DS_URL, parse_object
 
 MATERIAL = json.loads(Path(__file__).with_name("community_card.json").read_bytes())
 LIMIT = 24000
