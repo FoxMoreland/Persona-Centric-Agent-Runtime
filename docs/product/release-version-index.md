@@ -32,7 +32,7 @@ GitHub Latest 提供 Windows 2.2.0 和配套联动附属 2.2.0。[图文指南](
 
 | 路线 | 版本和状态 | 对应源码 |
 | --- | --- | --- |
-| Windows 社区 | 2.2.0 正式版，旧版安装器曾共用 2.0 资料目录，运行库 42、聊天库 7，伴侣扩展 1 | [源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.2.0) |
+| Windows 社区 | 2.2.0 正式版，旧安装器曾共用 2.0 资料目录，运行库 42、聊天库 7，伴侣扩展 1 | [源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.2.0) |
 | Windows 旧版 | 1.6.0 正式版，运行库结构 41、聊天库结构 6 | [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [a4198d3](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/a4198d356b07a4f7b14d046ae47e2a0c27a459c6) |
 | Android 社区 | 1.6.0，versionCode 14，运行库结构 41、聊天库结构 6。已使用原发行签名并通过模拟器覆盖安装。联网检索关闭，判定需要联网时直接显示拒绝 | [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [c307480](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/c3074800e33a8dca57da22cf030e8943b6fa015f) |
 | 内部核心 | 0.7.0.dev1，配置 4、运行库 42、聊天库 7 | [内部开发](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.7) |

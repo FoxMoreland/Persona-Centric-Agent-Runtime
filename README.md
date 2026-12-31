@@ -7,6 +7,8 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 **[下载 Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0)
 
 > **升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要聊天记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。
+>
+> 早期发布的 Windows 安装器可能直接打开旧资料目录。若最后使用的是 2.0、2.1.x 或不确定版本，请先[备份并确认版本](docs/user/minecraft.md#已有-pcar-角色)，不要直接覆盖安装。
 
 > **PCAR 2.2 更新 · 用自然语言指挥车万女仆**
 >
