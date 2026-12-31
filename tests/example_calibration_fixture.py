@@ -1,7 +1,7 @@
 """R2 authored development material. No private or independent review corpus."""
 from copy import deepcopy
 import hashlib
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 
 VERSION='r2-calibration-v1'
 ROLES=('detail','stance')

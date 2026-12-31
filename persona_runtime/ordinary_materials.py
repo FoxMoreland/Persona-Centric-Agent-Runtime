@@ -3,14 +3,14 @@ import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-from .archive import fingerprint, read_exact, turn_scope
+from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
 from .config import ConfigStore
 from .context_builders import memory_usable, portable_memory_sessions
 from persona_runtime.imports.import_history import chronological, history_allowed
 from persona_runtime.retrieval.knowledge_routing import configured_model
 from .models import RuntimeErrorBase
 from .session_privacy import current, destination, recipients
-from .transcript import intake_boundary, message_position, read_messages
+from persona_runtime.persistence.transcript import intake_boundary, message_position, read_messages
 from .turn_input import speaking_members
 
 _access = ContextVar('private_history_access', default=None)
@@ -138,7 +138,7 @@ def _confirmed(db,tid,event):
 def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, window=None):
     from .chat import terms
     from persona_runtime.retrieval.references import prepare, ReferenceError
-    from .profile import model_persona_data, source_blocked
+    from persona_runtime.characters.profile import model_persona_data, source_blocked
     from . import desktop_messages, quote_context
     pid,sid = turn['persona_id'],turn['session_id']
     full = contract['consent']['enabled']
@@ -284,7 +284,7 @@ def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, wi
             writer_history = [row['id'] for row in prefix] + recent_ids
             if not recent_ids:
                 recent_ids = writer_history[-10:]
-    from .character_context import select_context, unset_fact
+    from persona_runtime.characters.character_context import select_context, unset_fact
     from persona_runtime.imports.import_card_publish import uses_sparse_card
     chosen=select_context(json.loads(turn['character_snapshot']), ' '.join(row['text'] for row in current_rows),
                           example_limit=0)

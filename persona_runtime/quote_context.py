@@ -3,7 +3,7 @@
 import json
 
 from . import desktop_messages as messages
-from .archive import encoded, fingerprint, serialize_reference_block
+from persona_runtime.persistence.archive import encoded, fingerprint, serialize_reference_block
 from .models import RuntimeErrorBase
 
 
@@ -30,7 +30,7 @@ def freeze(db, pid, sid, accepted_event, target, *, max_input_chars=None):
                  and anchor['position'] <= p['end']), None) if anchor else None
     if not part:
         raise RuntimeErrorBase('reference_unavailable')
-    from .chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     accepted = db.execute('SELECT seq,length(text) FROM temp.chat_history_events WHERE id=?', (accepted_event,)).fetchone()
     if not accepted:
@@ -47,7 +47,7 @@ def freeze(db, pid, sid, accepted_event, target, *, max_input_chars=None):
     def pin(row):
         return {'target': row['target'], 'hash': fingerprint(row),'whole':True}
 
-    from .chat_record_links import id_of
+    from persona_runtime.persistence.chat_record_links import id_of
     return {'status': 'found', 'archive_id':id_of(db), 'target': target, 'session': sid, 'anchor': pin(anchor),
             'before': [pin(m) for m in reversed(before)], 'after': [pin(m) for m in after],
             'latest': [pin(m) for m in latest if m['id'] not in seen]}
@@ -78,7 +78,7 @@ def _read(db, turn):
     if rows[0]['parser_version']==QQ_VERSION:
         from . import message_window
         return message_window.restore(db,turn,rows[0]['event_id'],binding)
-    from .chat_record_links import id_of
+    from persona_runtime.persistence.chat_record_links import id_of
     if binding.get('archive_id') != id_of(db) or binding['session'] != turn['session_id']:
         raise RuntimeErrorBase('reference_source_changed')
     parts = messages.segments(db, owner, turn['session_id'])
@@ -107,7 +107,7 @@ def source_digest(window):
     """Retain the existing accepted-window signature; live sender and clock are resolved from its bound events."""
     def prior(row):
         return {k:v for k,v in row.items() if k!='message_origin'}
-    from .archive import fingerprint
+    from persona_runtime.persistence.archive import fingerprint
     return fingerprint({**window,'anchor':prior(window['anchor']),
                         **{k:[prior(r) for r in window[k]] for k in ('before','after','latest')}})
 

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.verify_m761_migration import snapshot
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.companion import choose
 from persona_runtime.config import ConfigStore
 from persona_runtime.context_policy import values
@@ -17,7 +17,7 @@ from persona_runtime.models import identifier
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.qq_testing import QQTesting
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def switch(ingress,pid,heads,*,record=lambda value:None):

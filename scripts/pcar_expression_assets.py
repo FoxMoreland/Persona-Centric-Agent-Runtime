@@ -9,7 +9,7 @@ from persona_runtime.learning.expression_assets import ExpressionAssets
 from persona_runtime.learning.expression_candidates import ExpressionCandidates
 from persona_runtime.learning.expression_learning import ExpressionLearning
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.memory.recall_rollback import prepare_snapshot
 
 

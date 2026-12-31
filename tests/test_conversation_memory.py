@@ -35,7 +35,7 @@ class Memory(GameCase):
         self.addAsyncCleanup(self.w.close)
 
     def integrity(self):
-        from persona_runtime.chat_record_store import integrity
+        from persona_runtime.persistence.chat_record_store import integrity
 
         with self.w.store.connection() as db:
             self.assertEqual(integrity(db)["unresolved"], 0)

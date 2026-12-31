@@ -1,6 +1,6 @@
 """New H-series material: direct default-v2 / retained-v4 comparison."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 from tests.r4_liveliness_fixture import rubric as previous_rules
 
 SPEC={'format_version':1,'name':'岑序','introduction':'人工开发角色，共享活动室的器材登记员。',

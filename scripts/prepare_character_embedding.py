@@ -11,7 +11,7 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from persona_runtime.network_proxy import system_urlopen
-from persona_runtime.character_embedding import (MODEL_ID, ENCODING, DIMENSION, digest,
+from persona_runtime.characters.character_embedding import (MODEL_ID, ENCODING, DIMENSION, digest,
     file_hash, safe_path, private_directory)
 from persona_runtime.paths import RuntimePaths
 

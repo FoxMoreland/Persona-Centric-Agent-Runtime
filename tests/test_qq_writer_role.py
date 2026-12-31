@@ -8,8 +8,9 @@ from functools import partial
 from types import SimpleNamespace
 from unittest.mock import AsyncMock,Mock,patch
 
-from persona_runtime import main_reply,role_authority
-from persona_runtime.archive import fingerprint
+from persona_runtime import main_reply
+from persona_runtime.characters import role_authority
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient,ModelError
 from persona_runtime.chat_stream import ChatStream
 from persona_runtime.config import atomic_json

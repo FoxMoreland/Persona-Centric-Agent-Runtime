@@ -5,8 +5,8 @@ import json
 import sqlite3
 import time
 
-from persona_runtime.archive import encoded, fingerprint
-from persona_runtime.character_embedding import private_directory, safe_path
+from persona_runtime.persistence.archive import encoded, fingerprint
+from persona_runtime.characters.character_embedding import private_directory, safe_path
 
 TTL = 86400
 

@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import read_exact, scope
+from persona_runtime.persistence.archive import read_exact, scope
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.learning.corpus_files import digest
@@ -19,7 +19,7 @@ from persona_runtime.imports.import_style import attach_references, compatible_s
 from persona_runtime.models import identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class MarkerTransport:

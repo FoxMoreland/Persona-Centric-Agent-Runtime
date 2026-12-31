@@ -10,8 +10,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 from aiohttp import web
-from persona_runtime.archive import scope
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import scope
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
@@ -23,7 +23,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, guard_cloud_dispatch, provider_identity, safe
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import SessionService, register, select
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 
 

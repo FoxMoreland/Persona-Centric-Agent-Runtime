@@ -11,7 +11,7 @@ from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.deployment import child_environment
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import timestamp
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def run(out):

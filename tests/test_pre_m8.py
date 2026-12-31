@@ -5,14 +5,14 @@ import subprocess
 import tempfile
 import unittest
 
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.presentation import render,violations,CONTRACT,batch_view,assert_transport
 from persona_runtime.private_personas import PrivatePersonas,publication_scan,install_hook
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 CASES=[
@@ -41,12 +41,12 @@ class PlainTests(unittest.TestCase):
     def test_colloquial_age_uses_calendar_fact_in_both_selectors(self):
         from datetime import date
         from unittest.mock import patch
-        from persona_runtime.character_context import select_context
-        from persona_runtime.character_retrieval import assemble
+        from persona_runtime.characters.character_context import select_context
+        from persona_runtime.characters.character_retrieval import assemble
         data=empty_character()
         data['age'].update(policy='calendar',birth_date='2000-06-02',birthday='06-02')
         version={'id':'artificial-version','revision':1,'data':data}
-        with patch('persona_runtime.character.today_shanghai',return_value=date(2025,6,2)):
+        with patch('persona_runtime.characters.character.today_shanghai',return_value=date(2025,6,2)):
             for question in ('你多大呀？','你今年多大啦？','你现在多大了？'):
                 for result in (select_context(version,question),assemble(version,[question],{'lore':[],'example':[]},2)):
                     self.assertIn('age.years',result['fact_paths'])
@@ -171,7 +171,7 @@ class PrivateTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'private_registry_unavailable'):publication_scan(RuntimePaths(Path(self.temp.name)/'missing'),repo)
 
     def test_scoped_main_grant_does_not_spread_to_root_sibling_or_auxiliary(self):
-        from persona_runtime.persona_management import PersonaManagement
+        from persona_runtime.characters.persona_management import PersonaManagement
         from persona_runtime.private_personas import guard_cloud_dispatch,provider_identity
         from persona_runtime.models import identifier
         root=self.private.import_original(self.store,self.rec['id'])['persona_id']

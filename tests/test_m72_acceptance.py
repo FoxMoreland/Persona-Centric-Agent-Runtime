@@ -11,7 +11,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.models import generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_turn
 from tests.test_m4 import OrganizerModel
 from scripts.acceptance_m72 import Acceptance

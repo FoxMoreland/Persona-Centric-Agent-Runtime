@@ -3,7 +3,7 @@ from copy import deepcopy
 from dataclasses import replace
 import unittest
 
-from persona_runtime.archive import encoded
+from persona_runtime.persistence.archive import encoded
 from persona_runtime.dialogue_frame import Statement
 from scripts import dialogue_diagnosis as cr1
 from tests.dialogue_diagnosis_fixture import fixture

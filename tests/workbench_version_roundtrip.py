@@ -21,7 +21,7 @@ async def worker(home, phase):
     from persona_runtime.models import PersonaSpec
     from persona_runtime.paths import RuntimePaths
     from persona_runtime.service import RuntimeService
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.storage import Store
 
     assert Path(persona_runtime.__file__).resolve().parents[1]==Path.cwd().resolve()
     paths = RuntimePaths(home)
@@ -37,7 +37,7 @@ async def worker(home, phase):
         cfg.update({"model": {"name": "900", "base_url": "http://127.0.0.1:9"}})
         pid = service.create_persona(PersonaSpec(1,"901","901",["901"],"901",["901"],"901"))["id"]
         service.use_persona(pid)
-        from persona_runtime.migration import activate_instance, migration_pending
+        from persona_runtime.persistence.migration import activate_instance, migration_pending
         if migration_pending(paths):
             activate_instance(paths,apply=True,resume_background=False)
 

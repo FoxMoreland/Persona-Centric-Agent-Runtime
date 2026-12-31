@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import LOCAL_USER_ID, generic_persona
 from persona_runtime.service import RuntimeService
 

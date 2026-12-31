@@ -9,14 +9,14 @@ import sqlite3
 import threading
 import tracemalloc
 
-from persona_runtime.archive import ArchiveService
-from persona_runtime.archive_search import ArchiveSearchService
-from persona_runtime.archive_query import Budget, normal, lexical, encoded_terms, matches, validate
-from persona_runtime.archive_corpus import capture
-from persona_runtime.archive_index import ArchiveIndex
+from persona_runtime.persistence.archive import ArchiveService
+from persona_runtime.persistence.archive_search import ArchiveSearchService
+from persona_runtime.persistence.archive_query import Budget, normal, lexical, encoded_terms, matches, validate
+from persona_runtime.persistence.archive_corpus import capture
+from persona_runtime.persistence.archive_index import ArchiveIndex
 from persona_runtime.chat import terms as rule_terms
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.models import generic_persona
 from persona_runtime.service import RuntimeService
 from tests.m71_fixtures import seed_fixture, seed_turn

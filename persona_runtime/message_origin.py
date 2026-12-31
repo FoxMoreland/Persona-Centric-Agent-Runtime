@@ -66,7 +66,7 @@ def binding(scope, role, *clocks):
 
 def event_origins(db, event_ids):
     """A model-facing binding is always read from the same store as the original conversation."""
-    from . import chat_record_store
+    from persona_runtime.persistence import chat_record_store
     return chat_record_store.origins(db,list(event_ids))
 
 
@@ -100,7 +100,7 @@ def receipt_origins(db,event_ids,*,output_source=None):
         channel,bot,peer = next(iter(known),lifecycle)
         scope = {'persona_id':row['persona_id'],'user_id':row['user_id'],'channel':channel,'bot':bot,'peer':peer}
         if not known:
-            from .archive import find_turn,turn_scope
+            from persona_runtime.persistence.archive import find_turn,turn_scope
             turn=find_turn(db,'event',eid)
             if turn and (turn['session_id'],turn['persona_id'])==(row['session_id'],row['persona_id']):
                 scope=turn_scope(db,dict(turn))
@@ -132,7 +132,7 @@ def attach(db, rows):
     """Load the body and its actor from the transcript, including when a caller holds an older projection."""
     rows=list(rows)
     ids = [(r.get('event_id') or r['id']).removeprefix('event:') for r in rows]
-    from .chat_record_store import originals,labels
+    from persona_runtime.persistence.chat_record_store import originals,labels
     found=originals(db,ids)
     prefixes=labels(db,ids)
     output = []

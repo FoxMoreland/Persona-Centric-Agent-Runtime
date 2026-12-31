@@ -2,11 +2,11 @@
 import argparse,hashlib,json,time
 from pathlib import Path
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.service import RuntimeService
 from persona_runtime.models import PersonaSpec,identifier
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.memory.recall_support import RecallSupport
 
 SPEC={'format_version':1,'name':'溪禾','introduction':'公开人工连续体验人物。',

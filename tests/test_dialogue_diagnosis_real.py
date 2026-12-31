@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.chat import ModelError
 from persona_runtime.config import atomic_json
 from persona_runtime.generation_retry import audited_complete, GenerationRetriesExhausted

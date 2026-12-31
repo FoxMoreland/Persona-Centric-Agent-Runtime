@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from experiments import companion_block_order as order
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
 from persona_runtime.config import atomic_json
 from persona_runtime.paths import DEFAULT_HOME

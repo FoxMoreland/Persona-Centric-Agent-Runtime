@@ -7,15 +7,15 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.dialogue_context import (SharedEvidence,EVIDENCE_VERSION,route,parse_joint,projection,decision_input,FIELDS)
 from persona_runtime.dialogue_pipeline import DialoguePipeline,collect,FROZEN,VERSION
 from persona_runtime.config import ConfigStore,DEFAULTS,atomic_json
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
 from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
-from persona_runtime.character import CharacterService,empty_character
+from persona_runtime.characters.character import CharacterService,empty_character
 from persona_runtime.chat import ChatEngine
 from scripts import dialogue_context as tool
 from scripts.dialogue_refactor import close,NoDispatch,offline
@@ -263,7 +263,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
     async def test_actual_state_expiry_invalidates_derived_objects(self):
         e,a,p,c,l=await self.make()
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         with e.store.connection(write=True) as db:
             append_version(db,a['persona_id'],'state',{'text':'临时专注中','expires_at':'2099-01-01T00:00:00+00:00'})
         gathered=collect(e,a['turn_id'],a)
@@ -306,8 +306,8 @@ class LedgerFailures(unittest.TestCase):
             self.assertEqual(ledger.rows[0]['status'],'failed');self.assertTrue(ledger.broken)
 
     def test_duplicate_and_cross_category_selection_and_budget_pruning(self):
-        from persona_runtime.character_selector_protocol import parse_output,apply_selection
-        from persona_runtime.character import empty_character
+        from persona_runtime.characters.character_selector_protocol import parse_output,apply_selection
+        from persona_runtime.characters.character import empty_character
         data=empty_character();data['examples']=[{'id':key,'scenario':'人工','keywords':[],'text':'样'*300,'enabled':True} for key in ('e1','e2')]
         version={'data':data,'id':'version','persona_id':'artificial','revision':1}
         pool=deepcopy(POOL);pool['payload']['roots']['example']=['e1','e2'];pool['ranked']['example']=[{'item_id':key} for key in ('e1','e2')]

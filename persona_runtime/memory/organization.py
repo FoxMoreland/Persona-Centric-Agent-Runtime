@@ -202,7 +202,7 @@ class OrganizationEngine:
         self.schedule.initialize()
         from persona_runtime.memory.managed_organization import ManagedOrganization
         self.managed = ManagedOrganization(self)
-        from persona_runtime.proactive import ProactiveService
+        from persona_runtime.characters.proactive import ProactiveService
         self.proactive=ProactiveService(self)
         from persona_runtime.memory.automatic_memory import AutomaticMemory,available
         with self.store.connection() as db:self.automatic=AutomaticMemory(self) if available(db) else None
@@ -275,7 +275,7 @@ class OrganizationEngine:
             for turn in batch:
                 if history_scope.imported(turn):
                     from persona_runtime.imports.import_history import chronological
-                    from persona_runtime.archive import turn_scope
+                    from persona_runtime.persistence.archive import turn_scope
                     source=history_scope.source_group(conn,turn_scope(conn,turn),turn,model=model)
                     if source['status']!='found':raise RuntimeErrorBase('source_expired')
                     events.extend({"id":e["id"],"role":e["role"],"text":e["text"],"turn":turn["ordinal"]}
@@ -535,7 +535,7 @@ class OrganizationEngine:
         return {"skipped": task_id}
 
     async def worker(self):
-        from persona_runtime.migration import migration_pending,background_allowed
+        from persona_runtime.persistence.migration import migration_pending,background_allowed
         from persona_runtime.retrieval.answer_knowledge import tick as answer_tick
         from persona_runtime.retrieval.web.temporary_search import sweep
         from persona_runtime.memory.recall_runtime import RecallRuntime

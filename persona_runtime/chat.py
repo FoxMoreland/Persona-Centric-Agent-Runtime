@@ -100,7 +100,7 @@ class ChatCompletionsClient:
         except ValueError as error:
             raise ModelError(str(error)) from None
         if '_qq_writer_system_sha256' in model:
-            from .role_authority import check_system
+            from persona_runtime.characters.role_authority import check_system
             check_system(payload.get('messages'),model['_qq_writer_system_sha256'])
         # One configured end-to-end budget. A hidden shorter connection cap
         # used to fail 60-second requests after five seconds of DNS/TLS work.
@@ -261,7 +261,7 @@ class ChatEngine:
         self.generation_executor = generation_executor
         self.dialogue_pipeline = dialogue_pipeline
         self.assist_admission = assist_admission
-        from .decision_capsule import load_live_release
+        from persona_runtime.characters.disposition.decision_capsule import load_live_release
         self.live_admission = live_admission if live_admission is not None else load_live_release(store,config)
         def new_identity_mode(persona_id):
             live_admission=self.live_admission
@@ -274,7 +274,7 @@ class ChatEngine:
         from .cognitive import CognitiveService
         self.cognitive=CognitiveService(store,self)
         self.client = client or ChatCompletionsClient()
-        from .character_selector import SelectorService
+        from persona_runtime.characters.character_selector import SelectorService
         self.selector=SelectorService(store,config,self.client,self.cognitive.characters)
         from .situation_observation import SituationObservationService
         self.observer=SituationObservationService(self)
@@ -454,7 +454,7 @@ class ChatEngine:
             provider.check_channel(channel)
         from .local_repair import require_open
         require_open(self.store.paths)
-        from .migration import ensure_cloud_ready
+        from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
         if (self.store.paths.home/'runtime/en5-experience.json').is_file():
             raise RuntimeErrorBase('en5_desktop_ingress_required')
@@ -510,7 +510,7 @@ class ChatEngine:
             person = None if test else self.service._persona(conn, persona_id)
             persona_id = person["id"] if person else None
             from .models import ROLEPLAY
-            from .roleplay import TURN_MODE, admit as admit_roleplay
+            from persona_runtime.characters.disposition.roleplay import TURN_MODE, admit as admit_roleplay
             roleplay = bool(person and person["spec"].get("chat_mode") == ROLEPLAY)
             if not test:
                 self.require_direct_persona(channel,person['id'],roleplay)
@@ -557,9 +557,9 @@ class ChatEngine:
             if test_reply_mode:
                 conn.execute('UPDATE turns SET reply_mode_snapshot=? WHERE id=?',(test_reply_mode,turn_id))
             if not test:
-                from .profile import snapshot
+                from persona_runtime.characters.profile import snapshot
                 conn.execute('UPDATE turns SET profile_snapshot=? WHERE id=?',(json.dumps(snapshot(conn,persona_id),ensure_ascii=False),turn_id))
-                from .character import head as character_head
+                from persona_runtime.characters.character import head as character_head
                 conn.execute('UPDATE turns SET character_snapshot=? WHERE id=?',(json.dumps(character_head(conn,persona_id),ensure_ascii=False),turn_id))
                 from .context_policy import current as context_policy
                 accepted_context=dict(TURN_MODE) if roleplay else context_policy(conn,persona_id,channel,self.store)
@@ -637,7 +637,7 @@ class ChatEngine:
         value.pop('character_snapshot',None)
         value["origin"] = json.loads(value.pop("origin_json"))
         value["usage"] = json.loads(value.pop("usage_json")) if row["usage_json"] else None
-        from .chat_record_store import ready
+        from persona_runtime.persistence.chat_record_store import ready
         ready(conn)
         for field, output in (("user_event_id", "text"), ("reply_event_id", "reply")):
             event = conn.execute("SELECT text FROM temp.chat_history_events WHERE id=?", (value[field],)).fetchone()
@@ -903,7 +903,7 @@ class ChatEngine:
                 with self.store.connection() as conn:
                     accepted_turn=dict(conn.execute('SELECT * FROM turns WHERE id=?',(turn_id,)).fetchone())
                 from .models import ROLEPLAY, persona_chat_mode
-                from .roleplay import is_turn, prepare as prepare_story
+                from persona_runtime.characters.disposition.roleplay import is_turn, prepare as prepare_story
                 with self.store.connection() as conn:
                     roleplay = persona_chat_mode(conn, accepted_turn["persona_id"]) == ROLEPLAY
                 if roleplay and not is_turn(accepted_turn):
@@ -985,7 +985,7 @@ class ChatEngine:
                     meter=None if direct_on else gate(conn,self.store,'main','turn/'+turn_id+'/'+str(turn['execution_revision']))
                     conn.execute("UPDATE quota_reservations SET state='consumed' WHERE turn_id=? AND execution_revision=? AND state='active'",(turn_id,turn['execution_revision']))
                     attempt_id = identifier()
-                    from .archive import fingerprint
+                    from persona_runtime.persistence.archive import fingerprint
                     wire_hash = fingerprint([model, messages])
                     state = desktop_recovery.contract(conn, turn) if turn["channel"]=="desktop" else None
                     resume_audit = None
@@ -1252,7 +1252,7 @@ class ChatEngine:
         reply=reply_batch.text
         from dataclasses import asdict
         from .presentation import batch_view
-        from .roleplay import is_turn
+        from persona_runtime.characters.disposition.roleplay import is_turn
         roleplay = is_turn(turn)
         visible_text, presentation=batch_view(reply,[asdict(s) for s in reply_batch.segments], preserve=roleplay)
         from .chat_display import enabled, plan as display_plan, persist as persist_display
@@ -1308,7 +1308,7 @@ class ChatEngine:
             queue_feedback(conn,turn,attempt_id,'main',details.get('recall_support'))
 
     async def retry(self, turn_id):
-        from .migration import ensure_cloud_ready
+        from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
         if self.draining:
             raise RuntimeErrorBase("service_draining")
@@ -1332,7 +1332,7 @@ class ChatEngine:
             turn = self._view(conn, turn_id)
             if turn.get('error_code')=='migration_requires_review':
                 raise RuntimeErrorBase('迁移前未完成的请求保持暂停，请检查记录后发起新的消息。')
-            from .persona_management import active
+            from persona_runtime.characters.persona_management import active
             if turn['persona_id']:active(conn,turn['persona_id'])
             if turn["status"] not in ("failed", "interrupted"):
                 return turn
@@ -1358,9 +1358,9 @@ class ChatEngine:
                 conn.execute("UPDATE turns SET status='queued',cancelled_at=NULL,error_code=NULL,model_snapshot=?,updated_at=? WHERE id=?",
                              (json.dumps(self.config.load()["model"]), timestamp(), turn_id))
             if turn['persona_id'] and study is None:
-                from .profile import snapshot
+                from persona_runtime.characters.profile import snapshot
                 conn.execute('UPDATE turns SET profile_snapshot=? WHERE id=?',(json.dumps(snapshot(conn,turn['persona_id']),ensure_ascii=False),turn_id))
-                from .character import head as character_head
+                from persona_runtime.characters.character import head as character_head
                 conn.execute('UPDATE turns SET character_snapshot=? WHERE id=?',(json.dumps(character_head(conn,turn['persona_id']),ensure_ascii=False),turn_id))
                 reply_policy=conn.execute('SELECT p.reply_mode,p.data_json,p.id FROM interaction_policies p JOIN interaction_heads h ON h.version_id=p.id WHERE h.persona_id=? AND h.channel=?',(turn['persona_id'],turn['channel'])).fetchone()
                 reply_mode=reply_policy[0] if reply_policy else 'legacy_full'
@@ -1419,7 +1419,7 @@ class ChatEngine:
         with self.store.connection() as db:
             if candidate(db,turn_id):
                 raise RuntimeErrorBase('private_reply_route_required')
-        from .migration import ensure_cloud_ready
+        from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
         if self.draining:raise RuntimeErrorBase('service_draining')
         with self.store.connection() as db:

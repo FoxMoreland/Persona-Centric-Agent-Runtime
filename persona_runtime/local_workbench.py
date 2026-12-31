@@ -7,7 +7,7 @@ from .config import ConfigStore
 from .ingress import IngressService
 from .models import PersonaSpec, RuntimeErrorBase, identifier
 from .service import RuntimeService
-from .storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class NoTransport:

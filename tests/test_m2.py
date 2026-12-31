@@ -21,7 +21,7 @@ from persona_runtime.qq_bridge import QQBridge, allowed_message
 from persona_runtime.security import protect, unprotect
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import SCHEMA, M1_TABLES, Store, execute_schema
+from persona_runtime.persistence.storage import SCHEMA, M1_TABLES, Store, execute_schema
 
 
 class FakeModel:

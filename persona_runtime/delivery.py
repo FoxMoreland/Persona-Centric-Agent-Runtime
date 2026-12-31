@@ -316,7 +316,7 @@ class DeliveryService:
             if not part:
                 raise RuntimeErrorBase("Delivery part not found")
             if part['turn_id'] is None:
-                from .proactive import ProactiveService
+                from persona_runtime.characters.proactive import ProactiveService
                 try:ProactiveService.check_delivery(conn,part['reply_batch_id'],time.time(),self.store)
                 except RuntimeErrorBase as error:
                     conn.execute("UPDATE reply_delivery_parts SET state='skipped',error=?,revision=revision+1,updated_at=? WHERE reply_batch_id=? AND state='pending'",(str(error),timestamp(),part['reply_batch_id']))

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.communication_spec import CommunicativeSpec
 from persona_runtime.config import atomic_json
 from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Statement, consumer_input
@@ -92,7 +92,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
             Statement('把未说明的细节写成明确事实')
 
     async def test_creator_only_catalog_is_not_in_shared_input(self):
-        from persona_runtime.character import CharacterService
+        from persona_runtime.characters.character import CharacterService
         original = CharacterService.update
         canary = '人工隐藏正典CANARY-不应进入共享输入'
         def update(service, pid, data, expected, operation):
@@ -126,7 +126,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
             self.frame.validate(fresh)
 
     def test_expired_state_and_execution_revision_invalidate(self):
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         with self.engine.store.connection(write=True) as db:
             append_version(db, json.loads(self.ev.scope_json)['persona_id'], 'state',
                            {'text': '人工已过期', 'expires_at': '2000-01-01T00:00:00+00:00'})
@@ -281,7 +281,7 @@ class OfflineAndPrivacy(unittest.TestCase):
 
     def test_synthetic_private_lifecycle_lock_boundary_and_complete_cleanup(self):
         from persona_runtime.private_personas import PrivatePersonas
-        from persona_runtime.character import empty_character
+        from persona_runtime.characters.character import empty_character
         from persona_runtime.config import ConfigStore
         from persona_runtime.paths import RuntimePaths
         from persona_runtime.models import generic_persona

@@ -1,7 +1,7 @@
 """Check post-search assembly order, provenance and old/cached turn compatibility."""
 import json
 import unittest
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.knowledge_general import attach
 from persona_runtime.retrieval.knowledge_handoff import VERSION
 from persona_runtime.prompt_assembly import PromptBlock,assemble

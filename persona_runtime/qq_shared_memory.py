@@ -2,7 +2,7 @@
 import json
 
 from . import session_privacy
-from .archive import encoded, find_turn
+from persona_runtime.persistence.archive import encoded, find_turn
 from .context_builders import memory_usable
 from .models import LOCAL_USER_ID, RuntimeErrorBase
 from .qq_native_reply import assert_bound

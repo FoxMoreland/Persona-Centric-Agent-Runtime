@@ -47,7 +47,7 @@ def event_times(db, event_ids, turn_id=None):
     if not event_ids:
         return {}
     event_ids = list(event_ids)
-    from .chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     result = {}
     for row in db.execute("""SELECT c.event_id,c.recorded_at,c.source,c.precision,c.receipt_id

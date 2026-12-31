@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.verify_m761_migration import snapshot
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
 
 
@@ -24,10 +24,10 @@ def run(home,out):
         with closing(sqlite3.connect(backup)) as dest:source.backup(dest)
     with closing(sqlite3.connect(backup)) as db:columns,before=snapshot(db)
     paths=RuntimePaths(out/'copy');paths.initialize();store=Store(paths);shutil.copy2(backup,store.path)
-    from persona_runtime.schema_observation import migrate
+    from persona_runtime.persistence.schema.schema_observation import migrate
     def fail(conn):migrate(conn);raise OSError('injected migration fault')
     try:
-        with patch('persona_runtime.schema_observation.migrate',side_effect=fail):store.initialize()
+        with patch('persona_runtime.persistence.schema.schema_observation.migrate',side_effect=fail):store.initialize()
     except OSError:pass
     else:raise AssertionError('Fault did not run')
     with closing(sqlite3.connect(store.path)) as db:

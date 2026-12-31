@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import choose, checked, read, freeze_model
 from persona_runtime.companion_contract import VERSION, REMOVALS, structural_contract
 from persona_runtime.models import RuntimeErrorBase

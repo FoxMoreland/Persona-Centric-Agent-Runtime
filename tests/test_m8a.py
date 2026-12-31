@@ -272,7 +272,7 @@ class MigrationTests(unittest.TestCase):
         from pathlib import Path
         import tempfile
         from persona_runtime.paths import RuntimePaths
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         from persona_runtime.service import RuntimeService
         from persona_runtime.models import generic_persona
         from scripts.verify_m8a_migration import verify
@@ -280,9 +280,9 @@ class MigrationTests(unittest.TestCase):
         root.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='m8a-migration-test-',dir=root) as temp:
             paths=RuntimePaths(Path(temp)/'source');store=Store(paths)
-            with patch('persona_runtime.storage.SCHEMA_VERSION',21):
+            with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',21):
                 store.initialize();service=RuntimeService(store);p=service.create_persona(generic_persona());service.use_persona(p['id'])
-            with patch('persona_runtime.storage.SCHEMA_VERSION',22):
+            with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',22):
                 self.assertTrue(verify(store.path,Path(temp)/'proof')['source_unchanged'])
 
 

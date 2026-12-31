@@ -8,15 +8,15 @@ from unittest.mock import patch
 from experiments.en5_d3_desktop import DesktopLedger
 from experiments.en5_decision_tool import MODE
 from experiments.reply_quality_rehearsal import PlannerRequiredEngine
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import snapshot
+from persona_runtime.characters.profile import snapshot
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import select
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.test_en5_d3_desktop import LocalDecision, LocalMain
 
 

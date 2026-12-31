@@ -1,7 +1,7 @@
 """Canonical source adapters for recall. Every selected unit is revalidated."""
 from datetime import datetime,timezone
 import json
-from persona_runtime.archive import fingerprint,scope as make_scope,turn_scope,find_turn,read_exact
+from persona_runtime.persistence.archive import fingerprint,scope as make_scope,turn_scope,find_turn,read_exact
 from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase
 
 CHUNK_CHARS=4096
@@ -66,7 +66,7 @@ def unavailable_reason(db,kind,ref,now):
 
 def material(db,kind,ref,*,now):
     """Return a live source, including scope; no index text is authoritative."""
-    from persona_runtime.chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     if kind=='memory':
         row=db.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?',(ref['id'],)).fetchone()

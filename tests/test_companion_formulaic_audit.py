@@ -7,21 +7,21 @@ import tempfile
 import unittest
 
 from experiments.companion_formulaic_audit import audit_reachability, private_prompt_sources
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService, empty_character
-from persona_runtime.character_context import manifest, select_context
-from persona_runtime.character_embedding import digest
-from persona_runtime.character_policy import choose
-from persona_runtime.character_retrieval import CharacterCandidateRetriever
-from persona_runtime.character_runtime import audit
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService, empty_character
+from persona_runtime.characters.character_context import manifest, select_context
+from persona_runtime.characters.character_embedding import digest
+from persona_runtime.characters.character_policy import choose
+from persona_runtime.characters.character_retrieval import CharacterCandidateRetriever
+from persona_runtime.characters.character_runtime import audit
 from persona_runtime.companion import MINIMAL_INSTRUCTION
 from persona_runtime.companion_contract import structural_contract
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.profile import snapshot
+from persona_runtime.characters.profile import snapshot
 from persona_runtime.prompt_assembly import PromptBlock, assemble
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def example(item, text='这是人工表达资料', enabled=True):

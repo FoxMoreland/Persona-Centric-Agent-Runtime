@@ -20,7 +20,7 @@ from persona_runtime.provider_compat import build_request
 from persona_runtime.config import atomic_json
 from persona_runtime.chat import ModelError
 from persona_runtime.reply_batch import validate_reply
-from persona_runtime.character_selector_protocol import parse_output
+from persona_runtime.characters.character_selector_protocol import parse_output
 
 SUPPLEMENT=EVIDENCE/'retry-three'
 PARENT=EVIDENCE/'cohort'

@@ -10,18 +10,18 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import UUID
 
-from persona_runtime.archive import fingerprint, scope
-from persona_runtime.character import empty_character
+from persona_runtime.persistence.archive import fingerprint, scope
+from persona_runtime.characters.character import empty_character
 from persona_runtime.context_m4 import build_context
 from persona_runtime.dialogue_voice import freeze
-from persona_runtime.decision_capsule import capsule
+from persona_runtime.characters.disposition.decision_capsule import capsule
 from persona_runtime.models import generic_persona, LOCAL_USER_ID
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import snapshot, append_version
+from persona_runtime.characters.profile import snapshot, append_version
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import expression_snapshot
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_turn, insert
 
 DAY = '2026-11-01T00:00:00.000000+00:00'
@@ -70,7 +70,7 @@ def capture(case, builder=build_context):
     with ExitStack() as stack:
         stack.enter_context(patch('persona_runtime.models.uuid4', side_effect=lambda: UUID(int=next(ids))))
         stack.enter_context(patch('persona_runtime.models.datetime', FixedTime))
-        stack.enter_context(patch('persona_runtime.profile.datetime', FixedTime))
+        stack.enter_context(patch('persona_runtime.characters.profile.datetime', FixedTime))
         root = stack.enter_context(tempfile.TemporaryDirectory(prefix='r0-artificial-'))
         store = Store(RuntimePaths(Path(root))); store.initialize()
         service = RuntimeService(store)
@@ -111,7 +111,7 @@ def capture(case, builder=build_context):
         data['appearance']['height_cm'] = 170
         data['examples'] = [dict(id=f'ex{i}', enabled=True, scenario='explain', keywords=['青禾'], text='人工样例 '+str(i)+' 啊，五百元那就够啦。') for i in range(4)]
         version = {'id': 'fixed-character', 'revision': 1, 'data': data}
-        from persona_runtime.character_context import select_context
+        from persona_runtime.characters.character_context import select_context
         character = select_context(version, '青禾 你多高？', example_limit=4)
         if case.get('large_anchor'):
             character['parts'] = [{'kind': 'anchor', 'id': 'world.name', 'required': True, 'text': '人工必需资料' * 600}]

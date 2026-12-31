@@ -90,7 +90,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
                                       s['recipient_hash'],op or identifier(),s['protocol'])
 
     async def test_world_backfill_and_publication_scope(self):
-        from persona_runtime import persona_world as world
+        from persona_runtime.characters import persona_world as world
         instance=self.config.load()['instance_id']
         self.sources[0]['kind']='search_content'
         self.consent(True)
@@ -112,7 +112,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(world.attestations(db,instance,self.pid),entries)
 
     async def test_world_rechecks_origin_correction_and_recipient(self):
-        from persona_runtime import persona_world as world
+        from persona_runtime.characters import persona_world as world
         from persona_runtime.retrieval.knowledge_service import KnowledgeService
         instance=self.config.load()['instance_id']
         self.enable_world()
@@ -141,7 +141,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(world.eligible_fact_ids(db,turn,base,list(expected)))
 
     def test_world_public_grant_requires_matching_witness(self):
-        from persona_runtime import persona_world as world
+        from persona_runtime.characters import persona_world as world
         self.consent(True)
         self.grant()
         cfg=self.config.load()
@@ -156,7 +156,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(world._live_grant(*args))
 
     async def test_new_recipient_approval_in_b_cannot_use_a_previous_account(self):
-        from persona_runtime import persona_world as world
+        from persona_runtime.characters import persona_world as world
         from persona_runtime.config import atomic_json
         self.enable_world()
         await self.check_local_clock(new_window=True)
@@ -174,7 +174,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(world.eligible_fact_ids(db,turn,{'instance':instance,'consent':consent}))
 
     async def test_world_origin_consent_revocation_preserves_other_acquisitions(self):
-        from persona_runtime import persona_world as world
+        from persona_runtime.characters import persona_world as world
         instance=self.config.load()['instance_id']
         self.enable_world()
         self.consent(True)
@@ -429,7 +429,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
     def test_literal_quote_uses_unique_coverage_witness_without_inventing_claims(self):
         from persona_runtime import reply_provenance
         from persona_runtime.retrieval import research_contract
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         fact={'id':'701','text':'702 703 702','title':'704','url':'https://example.org/704'}
         alternate=dict(fact,id='705')
         with self.store.connection(write=True) as db:
@@ -560,13 +560,13 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.show(tid,'main')
 
     def enable_world(self):
-        from persona_runtime import persona_world
+        from persona_runtime.characters import persona_world
         self.sources[0]['kind']='search_content'
         with self.store.connection(write=True) as db:
             persona_world.set_enabled(db,self.config.load()['instance_id'],self.pid,True)
 
     async def test_original_local_first_route_shares_a_public_acquisition(self):
-        from persona_runtime import persona_world
+        from persona_runtime.characters import persona_world
 
         self.enable_world()
         self.providers.target_resolution=False
@@ -599,7 +599,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         await self.check_missing_clock(new_window=True)
 
     async def test_world_does_not_share_passages_rejected_on_readback(self):
-        from persona_runtime import persona_world
+        from persona_runtime.characters import persona_world
         from persona_runtime.retrieval import research_contract
         self.enable_world()
         judge=AsyncMock(return_value=({'outcome':'insufficient','gap':'information','witnesses':[]},{}))
@@ -733,7 +733,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         await self.check_local_clock(new_window=True)
 
     async def test_persona_world_rechecks_cross_window_revision_for_pinned_read(self):
-        from persona_runtime import persona_world
+        from persona_runtime.characters import persona_world
         self.enable_world()
         await self.seed_research_contract('701 702')
         self.sid=self.chat.session(fresh=True)['session_id']
@@ -784,7 +784,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(private_lookup.details(self.store,self.pid,self.sid,tid,'research')['sources'][0]['content'],text)
 
     async def test_persona_world_uses_public_title_for_a_missing_attribute(self):
-        from persona_runtime import persona_world
+        from persona_runtime.characters import persona_world
         self.enable_world()
         await self.seed_research_contract('701 702 703')
         self.sid=self.chat.session(fresh=True)['session_id']
@@ -941,7 +941,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     def test_frozen_coverage_offer_can_resume_with_exact_revisions(self):
         from persona_runtime.retrieval import research_contract
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         fact={'id':'701','text':'702'}
         need={'precision':'clock_time'}
         prefix=research_contract.PREFIX+'703.local.offer'
@@ -986,7 +986,7 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
 
     async def test_persona_withdrawal_applies_to_legacy_retained_readback(self):
         from persona_runtime.retrieval import lookup_continuation
-        from persona_runtime import persona_world
+        from persona_runtime.characters import persona_world
         source,_=await self.switched_main_with_readback()
         instance=self.config.load()['instance_id']
         with self.store.connection(write=True) as db:
@@ -1726,9 +1726,9 @@ class PublicLookup(unittest.IsolatedAsyncioTestCase):
         self.resolve.assert_not_awaited()
 
     async def test_reviewed_notice_receives_bounded_current_context_before_dispatch(self):
-        from persona_runtime.profile import snapshot
+        from persona_runtime.characters.profile import snapshot
         from persona_runtime.retrieval.search_notice_context import SITUATION, valid_packet
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
 
         self.providers.phase_scoped_search=True
         with self.store.connection() as db:

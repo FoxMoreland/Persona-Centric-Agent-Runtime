@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from experiments import companion_comparison as comparison
 from experiments import companion_private_reference as reference
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import generic_persona
@@ -20,7 +20,7 @@ from persona_runtime.private_personas import provider_identity
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import expression_snapshot, prompt_contract
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def artificial_request(base_model=None):

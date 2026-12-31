@@ -2,17 +2,13 @@
 
 from dataclasses import dataclass
 
-from . import (
-    main_reply,
-    owner_dialogue,
-    private_reply_entry,
-    profile,
-    qq_native_reply,
-    role_authority,
-    session_privacy,
-)
-from .archive import encoded, fingerprint, scope
-from .chat_record_links import id_of
+from persona_runtime import main_reply, owner_dialogue, private_reply_entry
+from persona_runtime.characters import profile
+from persona_runtime import qq_native_reply
+from persona_runtime.characters import role_authority
+from persona_runtime import session_privacy
+from persona_runtime.persistence.archive import encoded, fingerprint, scope
+from persona_runtime.persistence.chat_record_links import id_of
 from .models import PRIVATE_CHAT, RuntimeErrorBase, persona_chat_mode
 from .owner_timeline import read_pair
 

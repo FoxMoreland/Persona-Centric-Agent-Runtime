@@ -2,11 +2,11 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, timestamp
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
 VERSION = 'companion-c2-integration-v1'

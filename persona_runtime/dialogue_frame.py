@@ -2,7 +2,7 @@
 from dataclasses import asdict, dataclass
 import json
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 
 EVIDENCE_VERSION = 'dialogue-evidence-v1'
 FRAME_VERSION = 'dialogue-frame-v1'

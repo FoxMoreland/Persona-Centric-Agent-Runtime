@@ -1,7 +1,7 @@
 """Backend binding for the approved contextual search notice."""
 from hashlib import sha256
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 ROLE='search_notice_context'

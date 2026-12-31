@@ -12,7 +12,7 @@ from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 CASES = [
     ('greeting','早呀，今天阳光不错，随便跟我打个招呼吧'),

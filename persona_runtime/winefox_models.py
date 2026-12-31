@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 import aiohttp
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .local_relay import require
 from .models import RuntimeErrorBase, timestamp
 from .network_proxy import outbound_proxy
@@ -271,7 +271,7 @@ class Transport:
                 {k: v for k, v in metrics.items() if type(v) is int} if isinstance(metrics, dict) else {}
             )
             if is_jev:
-                from .decision_sources import parse_choices
+                from persona_runtime.characters.disposition.decision_sources import parse_choices
 
                 require(obj.get("model") == model, "winefox_provider_mismatch")
                 result = parse_choices(raw, payload)

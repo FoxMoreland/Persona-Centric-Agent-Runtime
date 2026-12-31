@@ -15,7 +15,7 @@ import time
 
 import aiohttp
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion, ModelError, model_tls_context
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.deepseek_native_contract import (

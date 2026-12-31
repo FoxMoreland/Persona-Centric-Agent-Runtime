@@ -3,8 +3,8 @@ import json
 import math
 import re
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import SemanticFailure, provider_for
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import SemanticFailure, provider_for
 from persona_runtime.imports.import_library import ImportLibrary, encode, require
 from persona_runtime.scene_policy import read, save
 

@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from plugins.m8d_acceptance.runner import read,write_new,require,fingerprint
 from persona_runtime.models import timestamp
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.memory.automatic_memory import validate_sources,usable_fact
 
 

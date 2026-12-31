@@ -4,11 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .dialogue_context import require, route
 from .dialogue_pipeline import DialoguePipeline, collect, current, _retry_sources
-from .character_selector_protocol import apply_selection
-from .character_context import render_parts
+from persona_runtime.characters.character_selector_protocol import apply_selection
+from persona_runtime.characters.character_context import render_parts
 from .context_m4 import build_context
 from .generation_retry import audited_complete
 from .prompt_assembly import PromptBlock

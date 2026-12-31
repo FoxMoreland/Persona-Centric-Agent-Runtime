@@ -6,7 +6,7 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 
-from persona_runtime.character import CharacterService
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_files import CorpusError
@@ -15,7 +15,7 @@ from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .body_repair_material import repair_messages
 from .body_repair_run import read_contract
 from .corpus_reply_study import read_private

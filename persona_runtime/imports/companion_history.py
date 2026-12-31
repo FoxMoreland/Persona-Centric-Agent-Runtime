@@ -4,9 +4,9 @@ import json
 from dataclasses import dataclass, field
 
 from persona_runtime import unified
-from persona_runtime.archive import encoded, fingerprint
-from persona_runtime.chat_record_ingest import MESSAGE_FIELDS
-from persona_runtime.chat_record_metadata import decorate
+from persona_runtime.persistence.archive import encoded, fingerprint
+from persona_runtime.persistence.chat_record_ingest import MESSAGE_FIELDS
+from persona_runtime.persistence.chat_record_metadata import decorate
 from persona_runtime.local_relay import require
 from persona_runtime.message_origin import binding, source_time
 from persona_runtime.models import LOCAL_USER_ID, identifier, timestamp
@@ -349,7 +349,7 @@ def commit(db, pid, cid, source, windows, decisions, expected, *, card_lines=())
     for win, entry in plan.rows:
         plan.events.append(_append(db, pid, win, entry, *ports[win.ident], batch, now))
     if card_lines:
-        from persona_runtime.profile import head
+        from persona_runtime.characters.profile import head
 
         version = head(db, pid, "core")["id"]
         db.executemany(

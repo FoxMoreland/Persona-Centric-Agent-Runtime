@@ -5,8 +5,8 @@ import json
 import time
 import sqlite3
 from .models import LOCAL_USER_ID, RuntimeErrorBase, identifier, require_text, timestamp
-from .profile import snapshot
-from .character import head as character_head
+from persona_runtime.characters.profile import snapshot
+from persona_runtime.characters.character import head as character_head
 from .progress import record
 from .context_policy import DEFAULT_CONTEXT, values as context_values, snapshot as context_snapshot
 
@@ -128,12 +128,12 @@ class IngressService:
             self.engine.service._persona(conn,persona_id)
             admitted=False
             if getattr(self.engine,'assist_admission',None):
-                from .decision_capsule import require_admission
+                from persona_runtime.characters.disposition.decision_capsule import require_admission
                 try:require_admission(self.engine,persona_id)
                 except RuntimeErrorBase:pass
                 else:admitted=True
             try:
-                from .decision_capsule import require_admission
+                from persona_runtime.characters.disposition.decision_capsule import require_admission
                 require_admission(self.engine,persona_id,'live');live=True
             except RuntimeErrorBase:live=False
             return self.policy(conn,persona_id,channel)|{'assist_admitted':admitted,'live_admitted':live}
@@ -176,7 +176,7 @@ class IngressService:
         if reply_mode is not None and reply_mode not in REPLY_MODES:raise RuntimeErrorBase('invalid_reply_mode')
         if context_mode is not None and context_mode not in ('working_set','legacy_recent'):raise RuntimeErrorBase('invalid_context_mode')
         if cross_session is not None and type(cross_session) is not bool:raise RuntimeErrorBase('invalid_cross_session')
-        from .character_policy import choose
+        from persona_runtime.characters.character_policy import choose
         if situation_observation_mode is not None and situation_observation_mode not in ('disabled','on_demand'):raise RuntimeErrorBase('invalid_observation_mode')
         requested_observation_mode=situation_observation_mode
         requested_disposition_mode=disposition_mode
@@ -201,7 +201,7 @@ class IngressService:
                 observation_changed=situation_observation_mode!=current.get('situation_observation_mode','disabled')
                 selected_character=choose('hybrid')
             if disposition_mode in ('assist','live'):
-                from .decision_capsule import require_admission
+                from persona_runtime.characters.disposition.decision_capsule import require_admission
                 require_admission(self.engine,persona_id,disposition_mode)
             value={'channel':channel,'mode':mode,'reply_mode':reply_mode,'context_mode':context_mode,'cross_session':cross_session,'expected_version':expected_version,'pending_action':pending_action}
             if message_time_version is not None:
@@ -311,7 +311,7 @@ class IngressService:
             data['delivery']=delivery_metadata('user','disabled')
             disposition=data.get('context',{}).get('disposition_mode','baseline')
             if disposition in ('assist','live'):
-                from .decision_capsule import require_admission
+                from persona_runtime.characters.disposition.decision_capsule import require_admission
                 require_admission(self.engine,persona_id,disposition)
             pending=conn.execute("SELECT * FROM input_batches WHERE persona_id=? AND channel=? AND state='collecting' ORDER BY first_seq",(persona_id,channel)).fetchall()
             if pending and pending_action not in ('seal','cancel'):
@@ -378,7 +378,7 @@ class IngressService:
         row['policy']=json.loads(row.pop('policy_json'))
         row['policy'].pop('_main_reply',None)
         row['origin']={'bot':row['bot'],'sender':row['peer']} if row['channel']=='qq' else None
-        from .chat_record_store import ready
+        from persona_runtime.persistence.chat_record_store import ready
         ready(conn)
         row['members']=[dict(r) for r in conn.execute('SELECT r.id AS receipt_id,r.accepted_seq,e.id AS event_id,e.text,e.created_at,e.origin_json FROM input_batch_members m JOIN ingress_receipts r ON r.id=m.receipt_id JOIN temp.chat_history_events e ON e.id=m.event_id WHERE m.batch_id=? ORDER BY m.member_order',(batch_id,))]
         for member in row['members']:
@@ -436,7 +436,7 @@ class IngressService:
             raise RuntimeErrorBase('invalid_ingress_input')
         if channel not in ('desktop','qq') or len(text)>24000 or len(rid)>200:raise RuntimeErrorBase('invalid_ingress_input')
         if self.engine.draining:raise RuntimeErrorBase('service_draining')
-        from .archive import target_spec
+        from persona_runtime.persistence.archive import target_spec
         if 'reference' in value:value={**value,'reference':target_spec(value['reference'],channel)}
         from .quote_context import in_batch as has_quote, is_quote
         quote = is_quote(value.get('reference')) or channel=='qq' and bool(value.get('reference'))
@@ -481,7 +481,7 @@ class IngressService:
             person=self.engine.service._persona(conn,value.get('persona_id'))
             pid=person['id']
             from .models import ROLEPLAY
-            from .roleplay import TURN_MODE, admit as admit_roleplay
+            from persona_runtime.characters.disposition.roleplay import TURN_MODE, admit as admit_roleplay
             roleplay = person['spec'].get("chat_mode") == ROLEPLAY
             if channel!='qq':
                 self.engine.require_direct_persona(channel,pid,roleplay)
@@ -648,7 +648,7 @@ class IngressService:
             conn.execute('INSERT INTO raw_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(rawid,pid,LOCAL_USER_ID,eid,channel,bot,peer,value.get('platform_message_id'),value.get('platform_time'),timestamp(),'normalized_payload',2 if 'reference' in value else 1,encoded(payload),fp))
             conn.execute('INSERT INTO ingress_receipts(id,source_key,request_id,persona_id,user_id,channel,bot,peer,session_id,fingerprint,raw_event_id,event_id,batch_id,received_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(receipt,source,rid,pid,LOCAL_USER_ID,channel,bot,peer,sid,fp,rawid,eid,bid,timestamp()))
             if 'reference' in value:
-                from .archive import scope as archive_scope
+                from persona_runtime.persistence.archive import scope as archive_scope
                 from persona_runtime.retrieval.references import capture
                 from .ordinary_materials import full_revision,history_access
                 full=channel=='desktop' and full_revision(self.store,conn,pid,sid,cfg['model'],'main')

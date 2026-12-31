@@ -2,7 +2,7 @@
 from dataclasses import asdict, dataclass
 import json
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .dialogue_frame import Statement, require
 
 VERSION = 'communication-spec-v1'

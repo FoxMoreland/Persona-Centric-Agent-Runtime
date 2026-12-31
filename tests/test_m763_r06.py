@@ -78,7 +78,7 @@ class EvidenceAudit(unittest.TestCase):
           CREATE TABLE situation_observation_attempts(id,turn_id,execution_revision,started_epoch,status,usage_json,model_snapshot);
           CREATE TABLE context_manifests(id,turn_id,persona_id,attempt_id,observation_attempt_id,manifest_json);
         ''')
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         self.model={'name':'synthetic-primary'};self.model_snapshot=json.dumps(self.model)
         self.manifest={'input_snapshot_hash':'input-hash','task_type':'dialogue','model_snapshot_hash':fingerprint(self.model)}
         self.db.execute('INSERT INTO attempts VALUES(?,?,?,?,?,?)',('attempt','turn',self.model_snapshot,100,'completed','{"total_tokens":5}'))

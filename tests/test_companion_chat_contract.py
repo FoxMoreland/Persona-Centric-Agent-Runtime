@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import choose, checked, read
 from persona_runtime.companion_contract import structural_contract
 from persona_runtime.companion_chat_contract import REPLACEMENTS, RENDERER, chat_contract

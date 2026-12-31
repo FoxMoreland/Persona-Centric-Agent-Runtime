@@ -2,7 +2,7 @@
 from datetime import datetime,timedelta,timezone
 
 from persona_runtime.retrieval import source_plan, three_way_route
-from .archive import encoded
+from persona_runtime.persistence.archive import encoded
 from .models import RuntimeErrorBase
 
 CURRENT_USER_LAYOUTS={'current_last','conversation_history'}
@@ -23,7 +23,7 @@ def local_clock(value):
 
 def capture(db,turn,base,material):
     ids=material['current']
-    from .chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     from .owner_window import for_turn
     window=for_turn(db,turn)

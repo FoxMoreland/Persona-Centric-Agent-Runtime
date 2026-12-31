@@ -13,11 +13,11 @@ from aiohttp.test_utils import TestServer
 from persona_runtime.chat import ChatEngine,ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona,RuntimeErrorBase,LOCAL_USER_ID
-from persona_runtime.profile import ProfileService,active_state
+from persona_runtime.characters.profile import ProfileService,active_state
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.server import create_app
-from persona_runtime.storage import Store,SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,execute_schema
+from persona_runtime.persistence.storage import Store,SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,execute_schema
 
 
 class Model:
@@ -105,7 +105,7 @@ class M5Tests(unittest.IsolatedAsyncioTestCase):
         state=self.edit('state',{'text':'今天希望语气简短','expires_at':expiry.isoformat()})
         self.assertTrue(active_state(state));self.assertFalse(active_state(state,now=expiry+timedelta(seconds=1)))
         first=await self.send();self.assertEqual(first['context']['state_version'],state['id'])
-        with patch('persona_runtime.profile.datetime',wraps=datetime) as clock:
+        with patch('persona_runtime.characters.profile.datetime',wraps=datetime) as clock:
             clock.now.return_value=expiry+timedelta(seconds=1)
             second=await self.send(key='expired')
             self.assertIsNone(second['context']['state_version'])
@@ -139,7 +139,7 @@ class M5Tests(unittest.IsolatedAsyncioTestCase):
         state=self.edit('state',{'text':'即将过期的虚构状态','expires_at':expiry.isoformat()})
         self.model.gate=asyncio.Event();await self.chat.submit('desktop','先生成','one');await asyncio.sleep(.01)
         queued=await self.chat.submit('desktop','后生成','two')
-        with patch('persona_runtime.profile.datetime',wraps=datetime) as clock:
+        with patch('persona_runtime.characters.profile.datetime',wraps=datetime) as clock:
             clock.now.return_value=expiry+timedelta(seconds=1)
             self.model.gate.set();await self.chat.wait()
         self.assertIsNone(self.chat.get(queued['id'])['context']['state_version'])
@@ -212,7 +212,7 @@ class M5Tests(unittest.IsolatedAsyncioTestCase):
         db.execute('INSERT INTO personas VALUES (?,?,?,?,?)',('old','旧人格',1,json.dumps(generic_persona().to_dict()),'old-time'))
         db.execute('INSERT INTO relationships VALUES (?,?,?,?)',('old',LOCAL_USER_ID,'旧关系','old-time'))
         db.execute('PRAGMA user_version=5');db.close()
-        with patch('persona_runtime.storage.SCHEMA6','CREATE TABLE partial(id TEXT);\nCREATE TABLE personas(id TEXT);\n'):
+        with patch('persona_runtime.persistence.storage.SCHEMA6','CREATE TABLE partial(id TEXT);\nCREATE TABLE personas(id TEXT);\n'):
             with self.assertRaises(sqlite3.Error):legacy.initialize()
         db=sqlite3.connect(legacy.path)
         try:

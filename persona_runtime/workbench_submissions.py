@@ -8,7 +8,7 @@ from .desktop_recovery import issue_intent, lookup_intent
 from .config import atomic_json
 from .security import protect, unprotect
 from .models import RuntimeErrorBase
-from .storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
 

@@ -5,7 +5,7 @@ from persona_runtime.retrieval import lookup_target
 from persona_runtime.retrieval.web import public_lookup
 from persona_runtime.retrieval import research_contract, semantic_knowledge
 from persona_runtime import session_privacy
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 MODEL_STOP = 'private_reply_model_changed'

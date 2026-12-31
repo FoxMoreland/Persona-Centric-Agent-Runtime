@@ -7,14 +7,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
 from persona_runtime.learning.expression_candidates import ExpressionCandidates
 from persona_runtime.learning.expression_learning import ExpressionLearning, filter_candidates
 from persona_runtime.models import generic_persona, identifier, LOCAL_USER_ID, timestamp, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_m4 as fixture
 from tests import test_expression_e1 as e1_transport_fixture
 

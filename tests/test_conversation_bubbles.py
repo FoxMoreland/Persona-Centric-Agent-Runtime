@@ -46,7 +46,7 @@ class ConversationBubbles(unittest.TestCase):
     def test_explanation_in_chat_and_explicit_long_requests(self):
         import sqlite3
         from persona_runtime.retrieval.private_lookup import explicit_long
-        from persona_runtime.archive import fingerprint,encoded
+        from persona_runtime.persistence.archive import fingerprint,encoded
         db=sqlite3.connect(':memory:')
         try:
             db.execute('CREATE TABLE knowledge_control(key TEXT PRIMARY KEY,value TEXT)')

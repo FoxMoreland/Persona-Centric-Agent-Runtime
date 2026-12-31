@@ -1,6 +1,6 @@
 """New social cases: cooperation expressed by participating in the topic."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 from tests.r4_liveliness_fixture import rubric as previous_rules
 
 SPEC={'format_version':1,'name':'程岚','introduction':'人工开发角色，社区剧场资料员。',

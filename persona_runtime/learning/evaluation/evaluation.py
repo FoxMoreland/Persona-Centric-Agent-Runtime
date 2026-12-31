@@ -8,7 +8,7 @@ import json
 import re
 import sqlite3
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 

@@ -13,7 +13,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import select
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.workbench_webview import DesktopControls,workbench_html
 from tests.test_desktop_recovery import Completion
 from tests.workbench_import_v2_smoke import Screen

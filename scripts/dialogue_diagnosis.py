@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.communication_spec import CommunicativeSpec
 from persona_runtime.config import atomic_json
 from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Source, Statement, require

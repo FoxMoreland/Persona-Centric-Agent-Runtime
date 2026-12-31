@@ -22,7 +22,7 @@ from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.security import protect,unprotect
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from experiments.expression_e3_review.common import read,sha,digest,write_once
 from experiments.expression_e3_review.runner import credentials,error_code
 from .fixtures import GROUPS

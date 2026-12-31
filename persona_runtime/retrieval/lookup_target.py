@@ -3,7 +3,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 
-from persona_runtime.archive import encoded, find_turn, fingerprint
+from persona_runtime.persistence.archive import encoded, find_turn, fingerprint
 from persona_runtime.retrieval.web.knowledge_native import NO_QUERY, SENSITIVE_QUERY
 from persona_runtime.retrieval.web.knowledge_native_memory import eligible
 from persona_runtime.retrieval.knowledge_service import read, public_turn_usable as turn_usable
@@ -85,7 +85,7 @@ def excluded_sources(db, origin):
 
 
 def visible_sources(db,turn,sources):
-    from persona_runtime import persona_world
+    from persona_runtime.characters import persona_world
     from hashlib import sha256
     owner=db.execute('SELECT instance_id FROM private_reply_turns WHERE turn_id=?',(turn['id'],)).fetchone()
     if not owner or not persona_world.has_withdrawals(db,owner[0],turn['persona_id']):
@@ -216,7 +216,7 @@ def packet(db, turn, material, target, consent, *, compact=False, recent_window=
             if topics == 4:
                 break
     if recent_window and complete_batch:
-        from persona_runtime.persona_world_topics import fields as world_fields
+        from persona_runtime.characters.persona_world_topics import fields as world_fields
         fields.extend(world_fields(db,turn,consent))
     return {'fields':fields}
 
@@ -399,7 +399,7 @@ async def resolve(flow, turn, base, material, target, catalogue):
         return {'status':'needs_consent'}
     version = getattr(flow.providers,'lookup_target_version',VERSION)
     if version==QUOTED_TARGET_VERSION:
-        from persona_runtime.persona_world_topics import prepare
+        from persona_runtime.characters.persona_world_topics import prepare
         await prepare(flow,turn,base,material,target)
     proof = await _resolve_once(flow,turn,base,material,target,catalogue,version)
     needs_binding=proof.get('unbound_subject') is True
@@ -617,7 +617,7 @@ def validate(db, turn, consent, proof):
         aliases=catalogue['refs']
     for ref in dict.fromkeys(pin['ref'] for pin in proof['pins']):
         if is_world_title(ref):
-            from persona_runtime.persona_world_topics import fields as world_fields
+            from persona_runtime.characters.persona_world_topics import fields as world_fields
             matched=next((f for f in world_fields(db,turn,consent) if f['ref']==ref),None)
             if matched:
                 fields.append(matched)

@@ -6,10 +6,10 @@ import unittest
 from unittest.mock import patch
 
 import test_m751 as prior
-from persona_runtime.character import empty_character
-from persona_runtime.character_context import select_context, render_parts
-from persona_runtime.character_embedding import SemanticFailure, digest, file_hash
-from persona_runtime.character_retrieval import (CharacterCandidateRetriever, rank_candidates,
+from persona_runtime.characters.character import empty_character
+from persona_runtime.characters.character_context import select_context, render_parts
+from persona_runtime.characters.character_embedding import SemanticFailure, digest, file_hash
+from persona_runtime.characters.character_retrieval import (CharacterCandidateRetriever, rank_candidates,
     assemble, literal_match, dependency_group, config_checked, ALGORITHM)
 from persona_runtime.models import RuntimeErrorBase, generic_persona
 
@@ -155,7 +155,7 @@ class RetrievalTests(unittest.TestCase):
                 rank_candidates(self.version,['书店'],{'lore':[candidate(row,score=.99)]},config())
 
     def test_each_soft_failure_falls_back_once(self):
-        from persona_runtime.character_retrieval import FALLBACK_CODES
+        from persona_runtime.characters.character_retrieval import FALLBACK_CODES
         original=select_context(self.version,'书店')
         for reason in FALLBACK_CODES:
             with self.subTest(reason=reason),patch.object(self.index,'query',side_effect=SemanticFailure(reason)) as query:

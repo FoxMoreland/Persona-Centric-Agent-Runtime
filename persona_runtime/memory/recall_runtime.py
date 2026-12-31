@@ -1,6 +1,6 @@
 """Recall integration: frozen role policy, canonical source guards and local work."""
 import json,time
-from persona_runtime.archive import fingerprint,turn_scope
+from persona_runtime.persistence.archive import fingerprint,turn_scope
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.memory.recall_support import RecallSupport,encoded,tokens
 from persona_runtime.memory.recall_sources import scan,epoch
@@ -148,7 +148,7 @@ class RecallRuntime:
                 value=json.loads(old[0])
                 if value['hash']!=token:raise RuntimeErrorBase('operation_id_conflict')
                 return value['result']
-            from persona_runtime.persona_management import active
+            from persona_runtime.characters.persona_management import active
             active(db,persona_id)
             current=policy(db,persona_id)
             if current['revision']!=expected_revision:raise RuntimeErrorBase('version_conflict')
@@ -217,7 +217,7 @@ class RecallRuntime:
             if any(cue in question for cue in ('刚才','那页','那份','这份','就用','接着','这件事','那件事','回到','前面说','查到的','之前那','前面那')):
                 for prior in recent[:2]:
                     if prior["source_key"].startswith("imported."):
-                        from persona_runtime.archive import read_exact
+                        from persona_runtime.persistence.archive import read_exact
                         from persona_runtime.imports.import_history import chronological
                         group = read_exact(db,selected,{"kind":"turn","id":prior["id"]})
                         if group.get("usable"):

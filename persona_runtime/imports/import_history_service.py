@@ -2,14 +2,14 @@
 import json
 from collections import Counter
 
-from persona_runtime.archive import fingerprint, scope
+from persona_runtime.persistence.archive import fingerprint, scope
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_history import META, configured_providers, history_allowed, restore, source_detail
 from persona_runtime.imports.import_library import require
 from persona_runtime.imports.import_markdown import SYSTEM, assign
 from persona_runtime.imports.import_plan import parse_source
 from persona_runtime.models import LOCAL_USER_ID, ROLEPLAY, persona_chat_mode, timestamp
-from persona_runtime.persona_management import active
+from persona_runtime.characters.persona_management import active
 from persona_runtime.private_personas import guard_acceptance_write
 from persona_runtime.scene_policy import read, save
 from persona_runtime.service import RuntimeService
@@ -309,7 +309,7 @@ class HistoryService:
                 model=cfg["model"] if org["reuse_chat"] else org["model"]
                 ready=True
                 if meta.get("chat_mode")==ROLEPLAY:
-                    from persona_runtime.roleplay_prompts import approved, official
+                    from persona_runtime.characters.disposition.roleplay_prompts import approved, official
                     ready=bool(official(model) and approved(self.store.paths,"memory_extract"))
                 if not (ready and model.get("encrypted_key") and history_allowed(db,session_id,"memory",model) and data.get("enabled")
                         and data.get("memory_automation") and data.get("memory_backfill",True) and "desktop" in data.get("channels",[])):

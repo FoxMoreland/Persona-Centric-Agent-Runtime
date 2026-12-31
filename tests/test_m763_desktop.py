@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 from tests import test_m761_desktop as base
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 
 
 def descendants(widget):

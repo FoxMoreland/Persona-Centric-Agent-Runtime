@@ -2,7 +2,7 @@
 import json
 import re
 from datetime import datetime
-from persona_runtime.archive import binding,turn_scope
+from persona_runtime.persistence.archive import binding,turn_scope
 from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,timestamp
 from persona_runtime.memory.organization import encoded
 from persona_runtime.imports import import_memory_scope as history_scope
@@ -27,7 +27,7 @@ def page(db,key,query,args,limit):
 def scan_sessions(db,pid,settings,model,store=None):
     from persona_runtime.imports.import_history import META, history_allowed
     from persona_runtime.scene_policy import read
-    from persona_runtime.character_pack_format import FINISHED, UNKNOWN
+    from persona_runtime.characters.character_pack_format import FINISHED, UNKNOWN
     sessions=page(db,'sessions/'+pid,"SELECT rowid,id FROM sessions WHERE persona_id=? AND rowid>? ORDER BY rowid LIMIT ?",(pid,),2)
     result=[]
     for ordinal,sid in sessions:
@@ -98,7 +98,7 @@ def schedule(coordinator,db,pid,settings,enabled_at,pages,force=False):
                     continue
                 c=db.execute('SELECT * FROM memory_coverage WHERE turn_id=?',(t['id'],)).fetchone();sha=binding(r)['hash']
                 if c and history_scope.imported(t) and json.loads(t['origin_json']).get('portable_package'):
-                    from persona_runtime.character_pack_format import FINISHED, UNKNOWN
+                    from persona_runtime.characters.character_pack_format import FINISHED, UNKNOWN
                     if c['disposition'] in FINISHED | UNKNOWN:
                         continue
                     if c['batch_id'] is None:

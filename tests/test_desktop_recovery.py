@@ -16,7 +16,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.workbench_submissions import WorkbenchSubmissions
 
 
@@ -127,7 +127,7 @@ from pathlib import Path
 from unittest.mock import patch
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.config import ConfigStore
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.ingress import IngressService
 

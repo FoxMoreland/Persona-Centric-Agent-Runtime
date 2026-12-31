@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 
 from persona_runtime.imports import deepseek_export as ds
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_moect import MAX_RECORDS
 from persona_runtime.local_relay import require
 from persona_runtime.message_origin import source_time

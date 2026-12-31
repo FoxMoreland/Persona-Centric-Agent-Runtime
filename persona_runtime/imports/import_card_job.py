@@ -5,8 +5,8 @@ import json
 from contextlib import nullcontext
 from copy import deepcopy
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import safe_path
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure, CorpusLearningHTTPClient
 from persona_runtime.imports.import_analysis_v2 import VERSION as PROFILE_VERSION, _unique_keys

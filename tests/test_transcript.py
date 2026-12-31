@@ -10,8 +10,8 @@ from persona_runtime.models import generic_persona, identifier, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import select, SessionService
-from persona_runtime.storage import Store
-from persona_runtime.transcript import TranscriptService
+from persona_runtime.persistence.storage import Store
+from persona_runtime.persistence.transcript import TranscriptService
 from tests.m71_fixtures import seed_turn
 
 
@@ -160,7 +160,8 @@ class TranscriptTests(unittest.TestCase):
         asyncio.run(exercise())
 
     def test_legacy_epoch_is_left_untouched(self):
-        from persona_runtime import chat_record_admin as admin,chat_record_store as chat
+        from persona_runtime import chat_record_admin as admin
+        from persona_runtime.persistence import chat_record_store as chat
         self.add(self.sid,'a')
         iid=ConfigStore(self.paths).load()['instance_id']
         with closing(sqlite3.connect(self.store.path)) as db:

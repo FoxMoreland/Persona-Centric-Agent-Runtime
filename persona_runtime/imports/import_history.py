@@ -4,7 +4,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-from persona_runtime.archive import encoded
+from persona_runtime.persistence.archive import encoded
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import LOCAL_USER_ID, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
@@ -164,7 +164,7 @@ def imported_time(origin, event_id, stored):
 
 
 def source_time(db, event_id):
-    from persona_runtime.chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     row=db.execute("""SELECT c.recorded_at,c.source FROM chatlog.message_clocks c JOIN temp.chat_history_events e
         ON e.id=c.event_id WHERE c.event_id=?""",(event_id,)).fetchone()

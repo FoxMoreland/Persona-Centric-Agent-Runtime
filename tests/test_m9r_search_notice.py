@@ -198,7 +198,7 @@ class SearchNoticeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_notice_is_part_of_the_same_archive_and_next_turn_context(self):
         self.enable();first=await self.ask(public={'question':'公开查询'})
-        from persona_runtime.archive import read_exact,scope
+        from persona_runtime.persistence.archive import read_exact,scope
         selected=scope(self.persona['id'],'desktop')
         with self.store.connection() as db:
             group=read_exact(db,selected,{'kind':'turn','id':first['id']})

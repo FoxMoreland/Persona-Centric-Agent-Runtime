@@ -18,15 +18,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments import companion_trial as trial
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService, head as character_head
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService, head as character_head
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import safe
-from persona_runtime.profile import ProfileService, head as profile_head
-from persona_runtime.storage import Store
+from persona_runtime.characters.profile import ProfileService, head as profile_head
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-expression-candidate-v1'
 DRAFT_VERSION = 'companion-expression-guidance-draft-v1'
@@ -180,7 +180,7 @@ def apply_to_fresh_copy(root, raw, approved, source_marker):
             final = _versions(conn, pid)
             if final != after:
                 raise RuntimeErrorBase('expression_versions_changed_during_preparation')
-        from persona_runtime.character_retrieval import assemble
+        from persona_runtime.characters.character_retrieval import assemble
         anchors = assemble(final['character'], [], {'lore': [], 'example': []}, 0)
         anchor_present = any(p['id'] == 'social.public_image' for p in anchors['parts'])
         receipt = {'version': VERSION, 'status': 'applied', 'applied_at': timestamp(),

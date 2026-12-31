@@ -1,7 +1,7 @@
 """Durable ownership and restart evidence for local desktop turns."""
 import json
 
-from .archive import binding, fingerprint, resolve, scope
+from persona_runtime.persistence.archive import binding, fingerprint, resolve, scope
 from .config import atomic_json
 from .models import RuntimeErrorBase, identifier
 from .scene_policy import read, save
@@ -62,7 +62,7 @@ def claim(db, turn, config, owner):
 
 
 def validate_turn(db, turn):
-    from .persona_management import active
+    from persona_runtime.characters.persona_management import active
     from .sessions import assert_writable
     active(db, turn["persona_id"])
     assert_writable(db, turn["session_id"])
@@ -161,10 +161,10 @@ def continuity(db, paths, *, initialize=False):
 
 def intent_binding(db, store, config, payload):
     from .context_policy import current
-    from .profile import snapshot
-    from .character import head
+    from persona_runtime.characters.profile import snapshot
+    from persona_runtime.characters.character import head
     from .sessions import owned, assert_writable
-    from .persona_management import active
+    from persona_runtime.characters.persona_management import active
     from persona_runtime.retrieval.knowledge_routing import configured_model
     pid, sid = payload["persona_id"], payload["session_id"]
     selected = scope(pid, "desktop")
@@ -203,7 +203,7 @@ def intent_binding(db, store, config, payload):
 
 
 def issue_intent(store, config, payload, *, activate=False):
-    from .migration import ensure_cloud_ready
+    from persona_runtime.persistence.migration import ensure_cloud_ready
     ensure_cloud_ready(store.paths)
     with store.connection(write=True) as db:
         from .local_repair import require_open

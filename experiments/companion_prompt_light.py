@@ -10,9 +10,9 @@ import random
 from experiments import companion_c2 as replay
 from experiments import companion_author_comparison as author
 from experiments import companion_prompt_light_materials as fixture
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatEngine
 from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
 from persona_runtime.companion_chat_contract import chat_contract
@@ -22,10 +22,10 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity, safe
-from persona_runtime.profile import ProfileService
+from persona_runtime.characters.profile import ProfileService
 from persona_runtime.prompt_assembly import PromptBlock
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-prompt-light-v1'
 NAMESPACE = 'companion-prompt-light'

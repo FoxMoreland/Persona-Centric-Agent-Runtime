@@ -11,7 +11,7 @@ from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from . import __version__
-from .character_embedding import safe_path
+from persona_runtime.characters.character_embedding import safe_path
 from .models import RuntimeErrorBase, timestamp
 
 _LOG_SOURCES = ("service", "astrbot", "napcat")

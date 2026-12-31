@@ -1,5 +1,5 @@
 """Reviewed, turn-local context for the short speech before public lookup."""
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 VERSION = 'search-notice-context-v1'

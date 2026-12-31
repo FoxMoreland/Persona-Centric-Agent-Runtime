@@ -59,7 +59,7 @@ class LocalKnowledge(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(self.find('测试甲的属性乙',now='2026-05-01')[0],'hit')
 
     def test_persona_source_withdrawal_applies_to_legacy_search(self):
-        from persona_runtime import persona_world
+        from persona_runtime.characters import persona_world
         instance=self.config.load()['instance_id']
         with self.store.connection(write=True) as db:
             self.add(db)

@@ -8,7 +8,7 @@ from unittest.mock import patch
 from aiohttp.payload import JsonPayload
 
 from experiments.import_profile_request_review import export_review
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_admission_v2 import admit_extraction

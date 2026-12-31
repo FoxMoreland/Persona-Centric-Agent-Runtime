@@ -4,7 +4,7 @@ import contextvars
 import json
 import time
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .models import RuntimeErrorBase, timestamp
 from .progress import record
 
@@ -197,7 +197,7 @@ def retry(store, pid, sid, tid, expected, op):
     if not isinstance(op,str) or not op or len(op)>128:
         raise RuntimeErrorBase('operation_id_required')
     from .local_repair import require_open
-    from .migration import ensure_cloud_ready
+    from persona_runtime.persistence.migration import ensure_cloud_ready
     require_open(store.paths)
     ensure_cloud_ready(store.paths)
     with store.connection(write=True) as db:

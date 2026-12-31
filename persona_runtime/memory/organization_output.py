@@ -90,7 +90,7 @@ def migrate(conn):
 
 def pending_conflicts(conn, turn, memory_ids):
     """Read only validated, still-live user evidence in the current scope."""
-    from persona_runtime.archive import read_exact, turn_scope
+    from persona_runtime.persistence.archive import read_exact, turn_scope
     selected = turn_scope(conn, turn)
     result = []
     for row in conn.execute("SELECT * FROM candidates WHERE persona_id=? AND user_id=? AND status='pending' ORDER BY rowid DESC",

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.dialogue_receipt import parse_receipt

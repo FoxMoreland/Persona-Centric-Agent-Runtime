@@ -14,7 +14,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.provider_compat import build_request as build_legacy_request
 from scripts.dialogue_responses_transport import build_responses_request

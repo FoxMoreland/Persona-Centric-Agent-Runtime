@@ -19,7 +19,7 @@ from .models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from .paths import RuntimePaths
 from .qq_client import send_private_text
 from .service import RuntimeService
-from .storage import Store
+from persona_runtime.persistence.storage import Store
 
 SEND_TIMEOUT = 30
 APP_NAME = "SnowLuma"

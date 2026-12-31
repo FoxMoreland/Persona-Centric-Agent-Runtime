@@ -7,7 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import ConfigStore
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe,provider_identity

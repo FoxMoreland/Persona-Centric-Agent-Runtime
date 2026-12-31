@@ -57,7 +57,7 @@ class RuntimePaths:
         import json
         import sqlite3
         from .models import RuntimeErrorBase
-        from .storage import SCHEMA_VERSION
+        from persona_runtime.persistence.storage import SCHEMA_VERSION
 
         if any((self.home / path).exists() for path in (
                 "private/ordinary-reply/registration.json","private/ordinary-reply/retired.json",

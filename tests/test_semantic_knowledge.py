@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import character_embedding
+from persona_runtime.characters import character_embedding
 from persona_runtime.retrieval import knowledge_study, local_knowledge, semantic_knowledge
 from persona_runtime.models import RuntimeErrorBase
 from tests import test_knowledge_study as study_tests, test_knowledge_revisions as revision_tests
@@ -178,7 +178,7 @@ class SemanticEligibility(unittest.TestCase):
         from pathlib import Path
         from persona_runtime.paths import RuntimePaths
         from persona_runtime.config import ConfigStore
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         from persona_runtime.service import RuntimeService
         from persona_runtime.models import PersonaSpec
         directory=TemporaryDirectory();self.addCleanup(directory.cleanup)

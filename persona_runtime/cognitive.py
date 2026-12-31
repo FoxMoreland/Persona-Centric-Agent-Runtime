@@ -3,21 +3,21 @@ import json
 import sqlite3
 import time
 
-from .archive import binding,encoded,fingerprint,read_exact,scope,turn_scope
+from persona_runtime.persistence.archive import binding,encoded,fingerprint,read_exact,scope,turn_scope
 from .context_builders import (BUILDER_VERSION,TASK_TYPES,DialogueBuilder,ReflectionBuilder,
                                AffectBuilder,DirectorBuilder,PlanningBuilder,policy_for,pool)
-from .archive_query import Budget,SearchFailure
+from persona_runtime.persistence.archive_query import Budget,SearchFailure
 from .models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
-from .profile import head,active_state,snapshot,source_blocked
+from persona_runtime.characters.profile import head,active_state,snapshot,source_blocked
 from .turn_input import load_turn_input
 
 
 class CognitiveService:
     def __init__(self,store,engine):
-        from .disposition_shadow import ShadowService
+        from persona_runtime.characters.disposition.disposition_shadow import ShadowService
         self.shadow=ShadowService(store,engine)
         self.store=store;self.engine=engine;self.dialogue=DialogueBuilder(store,engine)
-        from .character_runtime import CharacterRuntime
+        from persona_runtime.characters.character_runtime import CharacterRuntime
         self.characters=CharacterRuntime(store)
         store.character_committed=self.characters.notify
 
@@ -149,7 +149,7 @@ class CognitiveService:
         from .dialogue_voice import read as read_voice
         voice=read_voice(turn)
         if decision is not None and voice:decision={**decision,'_voice_version':voice['version']}
-        from .decision_capsule import capsule
+        from persona_runtime.characters.disposition.decision_capsule import capsule
         if quoted:
             evidence=None
         elif recall is not None:
@@ -178,7 +178,7 @@ class CognitiveService:
     @staticmethod
     def bind_decision(decision,details):
         if decision is None or decision.get('mode') not in ('assist','live'):return decision
-        from .decision_capsule import capsule,metadata
+        from persona_runtime.characters.disposition.decision_capsule import capsule,metadata
         budget=details.get('capsule_budget') or {}
         text=capsule(decision) if budget.get('applied') else ''
         meta=metadata(decision,text,budget.get('removed',[]),budget.get('reason'))
@@ -218,7 +218,7 @@ class CognitiveService:
             from .chat import ModelError
             raise ModelError(str(exc)) from None
         decision=None if is_minimal or quoted else self.shadow.recheck(conn,turn,prepared['manifest'].get('_shadow_prepared'))
-        from .decision_capsule import capsule
+        from persona_runtime.characters.disposition.decision_capsule import capsule
         knowledge=self.engine.knowledge.recheck(conn,turn,prepared.get('knowledge_prepared'))
         if knowledge!=prepared.get('knowledge_prepared') or decision!=prepared['manifest'].get('_shadow_prepared') or character!=prepared.get('character_prepared') or prepared['guard']!=self._guard(conn,turn,prepared['details']):
             evidence=None if quoted else self.dialogue.basic_evidence(conn,turn)
@@ -250,7 +250,7 @@ class CognitiveService:
     def persist(conn,manifest,*,turn=None,task=None,attempt_id=None):
         manifest={**manifest,'persisted':True}
         if turn is not None:
-            from .disposition_shadow import persist_shadow
+            from persona_runtime.characters.disposition.disposition_shadow import persist_shadow
             persist_shadow(conn,turn,manifest,attempt_id)
         else:manifest.pop('_shadow_prepared',None)
         from .prompt_assembly import fit_manifest

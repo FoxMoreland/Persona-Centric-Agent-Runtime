@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import time
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_store import outside_repository
@@ -20,7 +20,7 @@ from persona_runtime.retrieval.web.knowledge_web_transport import request as web
 from persona_runtime.models import identifier
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
 from persona_runtime.provider_compat import build_request
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en5_d3_live import Admission, MainTransport, replay_workbench, setup_branch
 from .en5_decision_packet import file_hash

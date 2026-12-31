@@ -15,11 +15,11 @@ import zipfile
 
 from persona_runtime.config import ConfigStore
 from persona_runtime.installation import resolve_home,runtime_python,validate_home,atomic_json,child_environment,register_existing
-from persona_runtime.migration import export_instance,import_instance,activate_instance,rollback_instance,migration_pending,background_allowed
+from persona_runtime.persistence.migration import export_instance,import_instance,activate_instance,rollback_instance,migration_pending,background_allowed
 from persona_runtime.models import RuntimeErrorBase,generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class InstallationTests(unittest.TestCase):
@@ -236,7 +236,7 @@ class MigrationTests(unittest.TestCase):
         def fail_database(src,dst):
             if Path(dst)==Store(self.target).path:raise OSError('artificial install failure')
             return real_replace(src,dst)
-        with patch('persona_runtime.migration.os.replace',side_effect=fail_database),self.assertRaises(OSError):import_instance(self.target,package,apply=True)
+        with patch('persona_runtime.persistence.migration.os.replace',side_effect=fail_database),self.assertRaises(OSError):import_instance(self.target,package,apply=True)
         self.assertEqual(target_cfg.file.read_bytes(),previous)
         with Store(self.target).connection() as db:self.assertEqual(db.execute('SELECT count(*) FROM personas').fetchone()[0],0)
         rollback_instance(self.target,apply=True);import_instance(self.target,package,apply=True)

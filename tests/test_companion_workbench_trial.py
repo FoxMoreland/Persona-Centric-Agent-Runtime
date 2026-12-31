@@ -12,14 +12,14 @@ from experiments import companion_expression_adoption as adoption
 from experiments import companion_workbench_trial as trial
 from experiments.companion_trial import configure, configure_policy
 from experiments.companion_workbench_check import NetworkFence
-from persona_runtime.character_embedding import SemanticFailure
-from persona_runtime.character_runtime import CharacterRuntime
+from persona_runtime.characters.character_embedding import SemanticFailure
+from persona_runtime.characters.character_runtime import CharacterRuntime
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.desktop_client import LocalClient
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
 from persona_runtime.private_personas import provider_identity
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_companion_expression_adoption as adoption_fixture
 
 

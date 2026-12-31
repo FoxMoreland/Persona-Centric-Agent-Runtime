@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import persona_world
+from persona_runtime.characters import persona_world
 from persona_runtime.retrieval import private_lookup, semantic_knowledge
 from persona_runtime import session_privacy
 from persona_runtime.retrieval.web import temporary_search
@@ -165,7 +165,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         self.show(tid,'main')
 
     async def test_translation_failure_continues_without_resending_translation(self):
-        from persona_runtime.archive import encoded
+        from persona_runtime.persistence.archive import encoded
         from persona_runtime.retrieval import single_retrieval as retrieval
         from persona_runtime.ordinary_reply import unconfirmed_dispatch
         self.providers.external_search_candidate=None
@@ -278,7 +278,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         self.assertIn('translation_protocol',damaged['issues'])
 
     async def test_formal_backend_is_frozen_and_meters_each_physical_request(self):
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         synthesis=self.providers.context_search['synthesis']
 
         self.providers.external_search_candidate = None
@@ -388,7 +388,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
     async def test_transcript_partial_qq_delivery_and_repeated_ack(self):
         from persona_runtime.qq_native_reply import QQNativeDelivery
         from persona_runtime.qq_recall_notice import apply
-        from persona_runtime.transcript import TranscriptService
+        from persona_runtime.persistence.transcript import TranscriptService
         sid=self.configure_native_qq()
         self.providers.body='801。\n\n802。'
         tid=await self.submit_native_qq(sid)
@@ -399,7 +399,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         initial=api.read(*args)['messages']
         self.assertEqual([m['role'] for m in initial],['user','persona'])
         self.assertEqual(initial[1]['text'],self.providers.body)
-        from persona_runtime.archive import read_exact,scope
+        from persona_runtime.persistence.archive import read_exact,scope
         def delivery():
             with self.store.connection() as db:
                 return read_exact(db,scope(self.pid,'qq','456','123'),{'kind':'turn','id':tid})['delivery']
@@ -449,7 +449,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         await qq_fixture.OrdinaryTests.test_native_qq_without_session_consent_never_calls_provider(self)
 
     async def test_qq_does_not_project_temporary_search_pages(self):
-        from persona_runtime.archive import encoded
+        from persona_runtime.persistence.archive import encoded
         from persona_runtime.models import identifier
 
         with patch("persona_runtime.retrieval.web.search_v2.official_json_post", side_effect=self.wire):

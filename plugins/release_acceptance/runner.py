@@ -7,9 +7,9 @@ import json
 from pathlib import Path
 
 from plugins.background_acceptance import runner as host
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatCompletionsClient
 from persona_runtime.companion import choose
 from persona_runtime.config import ConfigStore, atomic_json
@@ -17,10 +17,10 @@ from persona_runtime.desktop_client import LocalClient
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import generic_persona, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.persona_management import PersonaManagement
+from persona_runtime.characters.persona_management import PersonaManagement
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION='stage7-release-acceptance-v1'
 ROOT=host.ROOT

@@ -24,7 +24,7 @@ from scripts.verify_prompt_assembly_r0 import formal_hashes
 from persona_runtime.config import atomic_json
 from persona_runtime.chat import ChatCompletionsClient,ModelCompletion
 from persona_runtime.provider_compat import build_request
-from persona_runtime.character_selector_protocol import parse_output
+from persona_runtime.characters.character_selector_protocol import parse_output
 from persona_runtime.reply_batch import validate_reply
 from tests.example_calibration_fixture import VERSION,fixture,labels,rubric
 from tests.example_calibration_responses import response_plan,reply

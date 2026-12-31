@@ -5,10 +5,10 @@ import subprocess
 import time
 from itertools import zip_longest
 
-from .archive import scope,turn_scope,read_exact,binding,fingerprint
-from .archive_corpus import capture_connection
-from .archive_index import ArchiveIndex
-from .archive_query import Budget,SearchFailure,lexical,normal
+from persona_runtime.persistence.archive import scope,turn_scope,read_exact,binding,fingerprint
+from persona_runtime.persistence.archive_corpus import capture_connection
+from persona_runtime.persistence.archive_index import ArchiveIndex
+from persona_runtime.persistence.archive_query import Budget,SearchFailure,lexical,normal
 from .models import RuntimeErrorBase
 from .turn_input import load_turn_input
 
@@ -22,7 +22,7 @@ def policy_for(turn):
     value=json.loads(turn['context_policy_snapshot'])
     if (not isinstance(value,dict) or value.get('schema_version')!=1 or value.get('context_mode') not in ('working_set','legacy_recent')
             or type(value.get('cross_session')) is not bool):raise RuntimeErrorBase('invalid_context_policy_snapshot')
-    from .character_policy import read
+    from persona_runtime.characters.character_policy import read
     read(value)
     return value|{'origin':'accepted'}
 
@@ -56,7 +56,7 @@ def summary_usable(conn,turn,summary):
         fragment_items={}
         for ref in refs:
             if ref.get('transcript_id'):
-                from .transcript import read_messages
+                from persona_runtime.persistence.transcript import read_messages
                 sid=turn.get('session_id') or summary['session_id']
                 rows=read_messages(conn,selected['persona_id'],sid,selected['channel'],selected['bot'],selected['peer'],
                                    message_id=ref['transcript_id'])['messages']
@@ -81,7 +81,7 @@ def summary_usable(conn,turn,summary):
 
 def memory_usable(conn,turn,memory,*,for_review=False,purpose='dialogue',providers=None):
     """Human corrections remain authoritative; withdrawn evidence does not."""
-    from .archive import find_turn
+    from persona_runtime.persistence.archive import find_turn
     from .turn_input import load_turn_sources
     from persona_runtime.memory.automatic_memory import usable_fact
     if not for_review and not usable_fact(conn,memory):return False

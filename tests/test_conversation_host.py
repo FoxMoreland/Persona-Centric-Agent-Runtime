@@ -1,7 +1,7 @@
 """Host and durable transcript tests. No HTTP listener, external adapter or account."""
 
-from persona_runtime import chat_record_store
-from persona_runtime.conversation_backup import backup, restore
+from persona_runtime.persistence import chat_record_store
+from persona_runtime.persistence.conversation_backup import backup, restore
 from persona_runtime.conversation_host import Desktop
 from persona_runtime.retrieval.conversation_search import ConversationIndex
 from persona_runtime.local_workbench import Workbench, create

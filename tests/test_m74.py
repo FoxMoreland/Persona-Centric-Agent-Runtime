@@ -19,7 +19,7 @@ from persona_runtime.reply_batch import validate_reply, ReplySchemaError
 from persona_runtime.reply_transport import render_parts, preview
 from persona_runtime.reply_service import ReplyService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 CAPS=['reply_batch_v2','reply_rhythm_v1']
 
@@ -276,7 +276,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(t['expression_snapshot'])['mode'],'natural_structured')
 
     async def test_cancelled_text_excluded_from_archive_and_sealing_sources(self):
-        from persona_runtime.archive import read_exact,scope
+        from persona_runtime.persistence.archive import read_exact,scope
         from persona_runtime.sessions import blockers,SessionService
         t,s=await self.make();self.sent(s,0,self.claim(s))
         with self.store.connection() as c:self.assertTrue(blockers(c,t['session_id']))
@@ -330,15 +330,15 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     def test_migration_atomic_and_preserves_original_columns(self):
         # Construct a real v13 database by stopping immediately before v14 migration.
         paths=RuntimePaths(Path(self.temp.name)/'v13');legacy=Store(paths)
-        import persona_runtime.storage as storage
-        with patch.object(storage,'SCHEMA_VERSION',13),patch('persona_runtime.schema_m74.migrate'):
+        import persona_runtime.persistence.storage as storage
+        with patch.object(storage,'SCHEMA_VERSION',13),patch('persona_runtime.persistence.schema.v14_presentation.migrate'):
             legacy.initialize()
         connection=sqlite3.connect(legacy.path)
         before={r[0]:list(connection.execute('SELECT * FROM '+r[0])) for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         connection.close()
-        from persona_runtime.schema_m74 import migrate
+        from persona_runtime.persistence.schema.v14_presentation import migrate
         def fail(c):migrate(c);raise OSError('injected disk failure')
-        with patch('persona_runtime.schema_m74.migrate',side_effect=fail),self.assertRaises(OSError):legacy.initialize()
+        with patch('persona_runtime.persistence.schema.v14_presentation.migrate',side_effect=fail),self.assertRaises(OSError):legacy.initialize()
         with closing(sqlite3.connect(legacy.path)) as c:
             self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],13)
             self.assertFalse(any(r[1]=='expression_snapshot' for r in c.execute('PRAGMA table_info(turns)')))

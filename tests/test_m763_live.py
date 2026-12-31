@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from tests import test_m762 as prior
-from persona_runtime.decision_capsule import AssistAdmission,LiveAdmission,VERSION
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission,LiveAdmission,VERSION
 from persona_runtime.models import identifier
 
 
@@ -58,11 +58,11 @@ class Live(unittest.IsolatedAsyncioTestCase):
 
     async def test_release_evidence_and_new_identity_defaults(self):
         from persona_runtime.learning.evaluation.evaluation import EvaluationStore
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         from persona_runtime.config import atomic_json
         from persona_runtime.models import generic_persona
-        from hashlib import sha256
-        import persona_runtime.decision_capsule as module
+        import persona_runtime.characters.disposition.decision_capsule as module
+        from persona_runtime.foundation.source_manifest import code_hashes
         self.admit();store=EvaluationStore(self.paths)
         # Synthetic contract evidence; no human preference or independent result claim.
         store.create('release-contract',[{'id':str(i),'scenario':'工具合同','author_summary':'人工'} for i in range(100)],{},simulated=True)
@@ -73,7 +73,7 @@ class Live(unittest.IsolatedAsyncioTestCase):
             rows=[dict(r) for r in db.execute('SELECT * FROM reviews ORDER BY case_id')]
         report={'package_id':'release-contract','instance_id':self.config.load()['instance_id'],'home':str(self.paths.home.resolve()),
             'target_persona_ids':[self.pid],'initialize_new':True,
-            'review_hash':fingerprint(rows),'code_hashes':{p.name:sha256(p.read_bytes()).hexdigest() for p in Path(module.__file__).parent.glob('*.py')},
+            'review_hash':fingerprint(rows),'code_hashes':code_hashes(),
             'gates':{k:True for k in ('quality','human_review','platform','privacy','rollback')},'author_configuration_confirmed':True,
             'counts':{'situation_top1':34,'situation_top2':38,'implicit_gain':6,'reasonable_pairs':16,'unnecessary_cases':2,
                 'action_implementation':95,'natural_wins':60,'b_task_success':100,'c_task_success':100,'critical_errors':0}}
@@ -90,14 +90,14 @@ class Live(unittest.IsolatedAsyncioTestCase):
             report['review_hash']=fingerprint([dict(r) for r in db.execute('SELECT * FROM reviews ORDER BY case_id')])
         atomic_json(path,report);grant.check(self.store,self.config,self.pid)
         official=self.paths.home/'exports/acceptance/disposition-live-release.json';atomic_json(official,report)
-        from persona_runtime.decision_capsule import load_live_release,new_identity_mode
+        from persona_runtime.characters.disposition.decision_capsule import load_live_release,new_identity_mode
         self.assertIsNotNone(load_live_release(self.store,self.config))
         # Exercise an offline CLI-style service without the engine callback too.
         callback=self.store.new_identity_mode;del self.store.new_identity_mode
         offline=self.service.create_persona(generic_persona())['id'];self.store.new_identity_mode=callback
         fresh=self.service.create_persona(generic_persona())['id']
-        from persona_runtime.persona_management import PersonaManagement
-        from persona_runtime.character import CharacterService
+        from persona_runtime.characters.persona_management import PersonaManagement
+        from persona_runtime.characters.character import CharacterService
         management=PersonaManagement(self.store);view=management.inspect(self.pid)
         copied=management.clone(self.pid,view['versions'],self.pid,identifier())['id']
         characters=CharacterService(self.store)
@@ -123,7 +123,7 @@ class Arms(unittest.IsolatedAsyncioTestCase):
 
     async def matrix(self,members=None):
         from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
-        from persona_runtime.character import CharacterService,empty_character
+        from persona_runtime.characters.character import CharacterService,empty_character
         from tests.test_m753 import lore
         self.publish();self.admit()
         data=empty_character();data['lorebook']=[lore('book','人工书店有阅读角',keywords=['倾诉'])]
@@ -147,8 +147,8 @@ class Arms(unittest.IsolatedAsyncioTestCase):
         return session,turns
 
     async def prepare_matrix(self,members=None,selection_output=None):
-        from persona_runtime.character_selector_protocol import candidates
-        from persona_runtime.character_retrieval import load_config
+        from persona_runtime.characters.character_selector_protocol import candidates
+        from persona_runtime.characters.character_retrieval import load_config
         session,turns=await self.matrix(members)
         self.fake.output=selection_output if selection_output is not None else '{"schema_version":1,"lore_ids":["book"],"example_ids":[]}'
         async def complete(model,messages):
@@ -227,15 +227,15 @@ class Arms(unittest.IsolatedAsyncioTestCase):
 
     async def test_independent_instances_sessions_and_shared_selection(self):
         from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
-        from persona_runtime.character import CharacterService,empty_character
-        from persona_runtime.character_retrieval import load_config
-        from persona_runtime.character_selector_protocol import candidates
-        from persona_runtime.storage import Store
+        from persona_runtime.characters.character import CharacterService,empty_character
+        from persona_runtime.characters.character_retrieval import load_config
+        from persona_runtime.characters.character_selector_protocol import candidates
+        from persona_runtime.persistence.storage import Store
         from persona_runtime.paths import RuntimePaths
         from persona_runtime.config import ConfigStore,atomic_json
         from persona_runtime.chat import ChatEngine
         from persona_runtime.ingress import IngressService
-        from persona_runtime.decision_capsule import AssistAdmission
+        from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
         from tests.test_m753 import lore
         from contextlib import closing
         import sqlite3

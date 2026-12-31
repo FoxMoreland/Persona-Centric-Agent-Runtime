@@ -10,7 +10,7 @@ from persona_runtime.instance import InstanceLock
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class Acceptance:

@@ -1,7 +1,7 @@
 """Purpose-labelled rendering of already selected companion material. No IO."""
 import json
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .models import RuntimeErrorBase
 
 VERSION = 'companion-persona-v2'

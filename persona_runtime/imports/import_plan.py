@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.imports.import_library import encode, require
 from persona_runtime.imports.import_markdown import FENCE, PLACEHOLDER, SYSTEM, assign, learning_view, parse, partition_rows

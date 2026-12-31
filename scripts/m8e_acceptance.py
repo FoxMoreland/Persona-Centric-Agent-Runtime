@@ -13,7 +13,7 @@ from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.models import identifier
 from persona_runtime.deployment import onebot_config
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 
 
 EVIDENCE = DEFAULT_HOME/'exports/acceptance/M8.E-20261108'

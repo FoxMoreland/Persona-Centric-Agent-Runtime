@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from persona_runtime.chat_record_store import integrity
+from persona_runtime.persistence.chat_record_store import integrity
 from persona_runtime.community_launch import (
     initialize,
     open_work,

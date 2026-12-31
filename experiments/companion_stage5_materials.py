@@ -1,5 +1,5 @@
 """New authored stage-5 material. Evaluation labels never enter model inputs."""
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 
 VERSION = 'companion-stage5-materials-v1'
 

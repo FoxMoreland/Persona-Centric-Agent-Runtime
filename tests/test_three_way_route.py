@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from persona_runtime import session_privacy
 from persona_runtime.retrieval import single_retrieval, three_way_route as route
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, identifier
 from tests import test_search_v2_knowledge as fixture
@@ -86,14 +86,14 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         ref=self.saved(tid,'memory')[0]
         from persona_runtime.memory.memory_recall import MemoryRecall
         with self.store.connection() as db:
-            from persona_runtime.archive import scope
+            from persona_runtime.persistence.archive import scope
             binding=MemoryRecall._binding(db,ref['receipt'],scope(self.pid,'desktop'),self.sid)
             question=MemoryRecall._packet(db,binding)['question']
             self.assertEqual(question['text'],'789-789-789')
             self.assertEqual(question['memory_focus'],{'id':'s1','start':0,'end':11,'text':'789-789-789'})
 
     async def test_multiple_focus_spans_preserve_one_question_and_receipt(self):
-        from persona_runtime.archive import scope
+        from persona_runtime.persistence.archive import scope
         from persona_runtime.memory.memory_recall import MemoryRecall
         self.routes=['none','memory','none','memory']
         text='900，901，902，903'
@@ -252,7 +252,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.decisions),1)
 
     async def test_resolved_excerpt_reaches_writer_with_speaker(self):
-        from persona_runtime.archive import scope
+        from persona_runtime.persistence.archive import scope
         from persona_runtime.memory.memory_recall import MemoryRecall
         self.show(await self.submit('770-771'),'main')
         self.routes=['memory']
@@ -278,7 +278,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         import asyncio
         from persona_runtime import quote_context
         from persona_runtime.qq_native_reply import QQNativeDelivery
-        from persona_runtime.transcript import TranscriptService
+        from persona_runtime.persistence.transcript import TranscriptService
         sid=self.qq_window()
         self.providers.body='730。\n\n731。'
         first=await self.submit_native_qq(sid)
@@ -318,9 +318,9 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([r['text'] for r in w['after']],['733',self.providers.body],self.chat.get(tid).get('error_code'))
 
     async def test_unknown_delivery_cannot_change_the_admitted_message(self):
-        from persona_runtime.archive import read_exact,scope
+        from persona_runtime.persistence.archive import read_exact,scope
         from persona_runtime.qq_native_reply import QQNativeDelivery
-        from persona_runtime.transcript import TranscriptService
+        from persona_runtime.persistence.transcript import TranscriptService
         sid=self.qq_window()
         self.providers.body='710。\r\n\r\n711。'
         tid=await self.submit_native_qq(sid)

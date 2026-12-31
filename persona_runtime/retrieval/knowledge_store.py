@@ -1,7 +1,7 @@
 """Historical public-record codec. It does not decide whether a person may answer."""
 from datetime import datetime
 import unicodedata
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.knowledge_service import read
 SOURCE_POLICY={'enabled':True,'freshness_seconds':86400,'min_interval_seconds':1,'store_body':True}
 def key(subject,predicate):

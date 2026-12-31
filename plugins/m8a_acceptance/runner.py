@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 from aiohttp import web
 from plugins.background_acceptance import runner as host
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatCompletionsClient,ChatEngine
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.desktop_client import LocalClient
@@ -23,7 +23,7 @@ from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import DEFAULT_HOME,RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION='m8a-acceptance-v1'
 TEMP=DEFAULT_HOME/'tmp/pcar-m8a-acceptance'

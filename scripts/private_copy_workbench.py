@@ -13,11 +13,11 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from aiohttp import web
 from persona_runtime.chat import ChatCompletionsClient
-from persona_runtime.character import CharacterService
-from persona_runtime.character_embedding import CharacterEmbeddingProvider
-from persona_runtime.character_retrieval import load_config
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.character_selector_protocol import PROMPTS
+from persona_runtime.characters.character import CharacterService
+from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
+from persona_runtime.characters.character_retrieval import load_config
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.characters.character_selector_protocol import PROMPTS
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.desktop import Workbench
 from persona_runtime.ingress import IngressService
@@ -27,7 +27,7 @@ from persona_runtime.presentation import violations
 from persona_runtime.private_personas import PrivatePersonas
 from persona_runtime.quotas import QuotaService
 from persona_runtime.server import create_app
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class BoundedClient:

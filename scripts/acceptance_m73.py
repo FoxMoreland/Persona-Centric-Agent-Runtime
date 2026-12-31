@@ -9,7 +9,7 @@ from persona_runtime.desktop_client import LocalClient
 from persona_runtime.lifecycle import ServiceController
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class Acceptance:

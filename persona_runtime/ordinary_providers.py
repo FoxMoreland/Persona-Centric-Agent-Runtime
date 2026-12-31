@@ -9,7 +9,7 @@ from functools import partial
 from pathlib import Path
 import re
 
-from .archive import encoded
+from persona_runtime.persistence.archive import encoded
 from .chat import ChatCompletionsClient
 from persona_runtime.retrieval.knowledge_routing import configured_model, binding as jev_binding
 from persona_runtime.retrieval.web.knowledge_web_decision import usage
@@ -47,7 +47,7 @@ class ReviewedPrivateChatProviders:
     notice_context_profiles = None
 
     def __init__(self,config,path,reviewed_sha256,*,writer=None,jev_factory=JevTransport,organizer=None,target_client=None):
-        from .archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         from . import session_privacy
         raw=Path(path).read_bytes()
         self.version=sha256(raw).hexdigest()
@@ -144,7 +144,7 @@ class ReviewedPrivateChatProviders:
     def check_scope(self,base):
         if base['instance']!=self.bundle['scope']['instance'] or base['persona'] not in self.bundle['scope']['personas']:
             raise RuntimeErrorBase('private_chat_review_scope_changed')
-        from .archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         from .session_privacy import recipients
         if fingerprint(recipients(self.config,self.config.load()))!=self.retrieval_spec['recipient']['recipient_set_at_review']:
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
@@ -187,7 +187,7 @@ class ReviewedPrivateChatProviders:
         # Only this signed role expands to the size of a complete conversation packet.
         model['max_input_chars']=max(self.context_search['translate_chars'],len(encoded(messages)))
         packet,_=build_request(model,messages)
-        from .archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         if packet.get('tools') or packet.get('tool_choice') or packet.get('response_format')!={'type':'json_object'}:
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
         return partial(self._structured_reply,self.organizer,model,messages),{
@@ -318,7 +318,7 @@ class ReviewedPrivateChatProviders:
             raise RuntimeErrorBase('private_reply_input_budget_exceeded')
         request,_=build_request(model,messages)
         raw,usage=await self.writer.complete(model,messages)
-        from .archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         return raw,dict(usage or {},requested_model=model['name'],request_sha256=fingerprint(request))
 
     def bind_phase_reply(self,phase,*,reviewed_role=None):
@@ -387,7 +387,7 @@ class ReviewedPrivateChatProviders:
             packet=packet|{'output_constraints':{key:value for key,value in packet['output_constraints'].items()
                                                 if key!='output_fields'}}
         if role is not None:
-            from .role_authority import Projection
+            from persona_runtime.characters.role_authority import Projection
             if not isinstance(role,Projection):
                 raise RuntimeErrorBase('private_writer_role_review_required')
             system=role.system
@@ -422,7 +422,7 @@ class ReviewedPrivateChatProviders:
         if request.get('tools') or request.get('tool_choice'):
             raise RuntimeErrorBase('private_reply_tools_forbidden')
         if role is not None:
-            from .role_authority import check_system,digest
+            from persona_runtime.characters.role_authority import check_system,digest
             check_system(request.get('messages'),digest(role.system))
         return model, packet, messages, request, long, quote_receipt, bounded_dialogue
 
@@ -452,7 +452,7 @@ class ReviewedPrivateChatProviders:
         if identity is not None:
             usage['writer_identity']=identity
         if identity is not None or len(messages)>2 or self.notice_context_profiles and packet.get('phase')=='search_notice':
-            from .archive import fingerprint
+            from persona_runtime.persistence.archive import fingerprint
             usage['request_sha256']=fingerprint(request)
         echoed=(getattr(response,'diagnostics',None) or {}).get('requested_model_echoed')
         if self.compatible_writer and type(echoed) is bool:
@@ -490,13 +490,13 @@ def _registration_lock(config):
 
 
 def retire(config):
-    from .migration import _offline
+    from persona_runtime.persistence.migration import _offline
     with _registration_lock(config),_offline(config.paths):
         (config.paths.home/'private/direct-reply-06/registration.json').unlink(missing_ok=True)
 
 
 def register(config,path,reviewed_sha256):
-    from .character_embedding import private_directory
+    from persona_runtime.characters.character_embedding import private_directory
     from .config import atomic_json
     with _registration_lock(config):
         raw=Path(path).read_bytes()
@@ -514,8 +514,8 @@ def register(config,path,reviewed_sha256):
             os.replace(output.name,target)
         provider=ReviewedPrivateChatProviders(config,target,reviewed_sha256)
         from contextlib import nullcontext
-        from .migration import _offline
-        from .storage import Store
+        from persona_runtime.persistence.migration import _offline
+        from persona_runtime.persistence.storage import Store
         with _offline(config.paths) if provider.context_search else nullcontext():
             store=Store(config.paths)
             if provider.context_search and store.path.is_file():

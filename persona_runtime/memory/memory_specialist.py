@@ -1,6 +1,6 @@
 """Offline wire contract for the separately reviewed Flash memory roles."""
 import json
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 
@@ -14,7 +14,7 @@ EXTRACTION_LIMITS = (('facts',10),('moments',30))
 
 def registered(config, pid, sid, role):
     """Read an explicitly installed, session/recipient-bound role; review drafts live elsewhere."""
-    from persona_runtime.character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     if role not in ROLES:
         raise RuntimeErrorBase('memory_specialist_role_invalid')
     home=config.paths.home

@@ -33,10 +33,10 @@ from scripts.dialogue_communication_real_audit import verify as audit_original
 from scripts.dialogue_anthropic_transport import (build_messages_request, AnthropicMessagesClient,
     stream_transport_contract, messages_endpoint, STREAM_VERSION)
 from scripts.dialogue_messages_retry import audited_messages_complete
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.config import atomic_json,ConfigStore
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.private_personas import guard_cloud_dispatch
 from persona_runtime.generation_retry import safe_diagnostics
 

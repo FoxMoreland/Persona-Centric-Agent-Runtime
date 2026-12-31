@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime import scene_policy, tk_notice
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import atomic_json
 from persona_runtime.ingress import IngressService

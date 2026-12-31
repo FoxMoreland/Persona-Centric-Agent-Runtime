@@ -13,16 +13,16 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
-from persona_runtime.character import CharacterService, empty_character
-from persona_runtime.character_context import select_context
-from persona_runtime.character_embedding import (CharacterEmbeddingProvider, SemanticFailure,
+from persona_runtime.characters.character import CharacterService, empty_character
+from persona_runtime.characters.character_context import select_context
+from persona_runtime.characters.character_embedding import (CharacterEmbeddingProvider, SemanticFailure,
     checked_vectors, digest, file_hash, safe_path, MODEL_ID, ENCODING, _gate)
-from persona_runtime.character_semantic_index import CharacterSemanticIndex, sources
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex, sources
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import generic_persona, identifier, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def lore(item='book', **values):
@@ -122,7 +122,7 @@ class SemanticTests(unittest.TestCase):
         self.provider.fingerprint='test-space-v2'
         with self.assertRaisesRegex(SemanticFailure,'cache_missing'):self.index.query(self.pid,self.version['id'],['书店'])
         self.index.build(self.pid,self.version['id'])
-        with patch('persona_runtime.character_semantic_index.TEMPLATE_VERSION','v2'):
+        with patch('persona_runtime.characters.character_semantic_index.TEMPLATE_VERSION','v2'):
             with self.assertRaisesRegex(SemanticFailure,'cache_missing'):self.index.query(self.pid,self.version['id'],['书店'])
 
     def test_corruption_explicit_rebuild(self):
@@ -273,7 +273,7 @@ class SemanticTests(unittest.TestCase):
 
     def test_optional_import_without_site_packages(self):
         result=subprocess.run([sys.executable,'-B','-S','-c',
-            'from persona_runtime.character_context import select_context; from persona_runtime.character_embedding import CharacterEmbeddingProvider; from persona_runtime.character_semantic_index import CharacterSemanticIndex; print("ok")'],
+            'from persona_runtime.characters.character_context import select_context; from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider; from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex; print("ok")'],
             capture_output=True,text=True,check=True)
         self.assertEqual(result.stdout.strip(),'ok')
 

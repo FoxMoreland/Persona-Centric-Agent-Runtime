@@ -4,10 +4,10 @@ import math
 import re
 from copy import deepcopy
 
-from persona_runtime.archive import fingerprint, scope as make_scope, find_turn, turn_scope
+from persona_runtime.persistence.archive import fingerprint, scope as make_scope, find_turn, turn_scope
 from persona_runtime.chat import terms
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.persona_management import active
+from persona_runtime.characters.persona_management import active
 from persona_runtime.vendor.maibot_expression_style import normalize_expression_style_for_learning, is_prompt_example_expression_style
 
 
@@ -61,8 +61,8 @@ def persona(db, pid):
 def authority(db, pid):
     row = persona(db, pid)
     life = db.execute('SELECT revision FROM persona_lifecycle WHERE persona_id=?', (pid,)).fetchone()
-    from persona_runtime.profile import head
-    from persona_runtime.character import head as character_head
+    from persona_runtime.characters.profile import head
+    from persona_runtime.characters.character import head as character_head
     return fingerprint([row['spec_json'], life[0] if life else 0,
                         head(db, pid, 'core')['id'], head(db, pid, 'expression')['id'], character_head(db, pid)['id']])
 

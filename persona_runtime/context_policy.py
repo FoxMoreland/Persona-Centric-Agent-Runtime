@@ -8,7 +8,7 @@ DEFAULT_CONTEXT={'context_mode':'working_set','cross_session':False}
 def compatibility_defaults():
     """The pre-v8 released default remains the restore target for new identities."""
     from .ingress import ROLLING_PARAMS
-    from .character_policy import choose
+    from persona_runtime.characters.character_policy import choose
     return {'mode':'natural_batch','reply_mode':'natural_structured',
             'data':{**ROLLING_PARAMS,'context':{**DEFAULT_CONTEXT,
                 'character_retrieval':choose('hybrid_llm')}}}
@@ -23,7 +23,7 @@ def delivery_metadata(source, state):
 def new_persona_defaults():
     """Released v8; retain an independent, validated compatibility restore point."""
     from .companion import choose, capture_restore, RESTORE_KEY
-    from .character_policy import choose as character_choice
+    from persona_runtime.characters.character_policy import choose as character_choice
     from .reply_batch import expression_snapshot
     old=compatibility_defaults()
     old['data']['expression']=expression_snapshot(old['reply_mode'],None,version=3)
@@ -38,7 +38,7 @@ def new_persona_defaults():
 
 def values(policy):
     data=json.loads(policy['data_json']).get('context',{})
-    from .character_policy import read
+    from persona_runtime.characters.character_policy import read
     companion=json.loads(policy['data_json']).get('companion')
     extra={}
     from .message_time import KEY as TIME_KEY, VERSION as TIME_VERSION
@@ -75,22 +75,22 @@ def snapshot(policy,conn=None,store=None):
                 from persona_runtime.imports.import_style import KEY as IMPORT_KEY, snapshot as import_snapshot
                 imported=import_snapshot(conn,policy['persona_id'])
                 if imported:result[IMPORT_KEY]=imported
-        from .disposition import CONTEXT_ADAPTER
+        from persona_runtime.characters.disposition.disposition import CONTEXT_ADAPTER
         from .situation_observation import VERSION as OBSERVATION_VERSION
         observed_mode=result['situation_observation_mode']
         if result['disposition_mode'] in ('assist','live'):observed_mode='on_demand'
         if result['disposition_mode']=='baseline':observed_mode='disabled'
         result['situation_observation']={'version':OBSERVATION_VERSION,'mode':observed_mode,'adapter':CONTEXT_ADAPTER}
-        from .disposition import accepted_snapshot, SHADOW_VERSION, COMPILER_VERSION
+        from persona_runtime.characters.disposition.disposition import accepted_snapshot, SHADOW_VERSION, COMPILER_VERSION
         from .disposition_core.contracts import VERSION
         try:
             result['disposition']=accepted_snapshot(conn,policy['persona_id'],result['disposition_mode'])
             if result['disposition_mode'] in ('assist','live'):
-                from .decision_capsule import VERSION
+                from persona_runtime.characters.disposition.decision_capsule import VERSION
                 result['disposition']['renderer']=VERSION
         except Exception:
             if result['disposition_mode'] in ('assist','live'):raise
-            from .disposition_shadow import gap
+            from persona_runtime.characters.disposition.disposition_shadow import gap
             gap('shadow_snapshot_failed')
             result['disposition']={'mode':'shadow','policy':SHADOW_VERSION,'kernel':VERSION,'compiler':COMPILER_VERSION,
                 'version_id':None,'document_hash':None,'status':'snapshot_invalid'}

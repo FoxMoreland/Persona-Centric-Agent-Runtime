@@ -9,15 +9,15 @@ from unittest.mock import patch
 
 from experiments import companion_native_reference as native
 from experiments.companion_reference import _setup
-from persona_runtime.character import CharacterService, empty_character
+from persona_runtime.characters.character import CharacterService, empty_character
 from persona_runtime.chat import ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity
-from persona_runtime.profile import ProfileService
+from persona_runtime.characters.profile import ProfileService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class NativeFlow(unittest.IsolatedAsyncioTestCase):

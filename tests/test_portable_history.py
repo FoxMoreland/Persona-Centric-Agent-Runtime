@@ -5,14 +5,14 @@ import time
 import unittest
 from pathlib import Path
 
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.models import LOCAL_USER_ID, generic_persona, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.memory.portable_memory import HISTORY_REVIEW, REVIEW_MARK, import_export
 from persona_runtime.memory.recall_sources import material
 from persona_runtime.memory.recall_support import RecallSupport
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class PortableHistoryTests(unittest.TestCase):

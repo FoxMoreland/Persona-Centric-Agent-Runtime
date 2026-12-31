@@ -15,7 +15,7 @@ from pathlib import Path
 from aiohttp import web
 
 from . import session_privacy
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .chat import ChatEngine
 from .community_models import models, recover_settings, save_services
 from .config import ConfigStore, atomic_json
@@ -29,7 +29,7 @@ from .models import PersonaSpec, RuntimeErrorBase, identifier
 from .paths import RuntimePaths
 from .security import protect, unprotect
 from .service import RuntimeService
-from .storage import Store
+from persona_runtime.persistence.storage import Store
 from .winefox_decisions import EmbodiedDecisions
 from .winefox_models import DS_NAME, DS_URL, Texts
 
@@ -144,7 +144,7 @@ def initialize(
             pid, "desktop", "natural_batch", policy["id"], identifier(), buffer_quiet_ms=1000
         )
         enable(store, cfg, pid, sid, live=auth, unified=True)
-        from .companion_schema import install
+        from persona_runtime.persistence.schema.companion_schema import install
         with store.connection(write=True) as db:
             install(db)
         if _history is not None:

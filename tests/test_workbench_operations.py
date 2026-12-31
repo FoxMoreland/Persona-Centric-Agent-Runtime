@@ -21,7 +21,7 @@ from persona_runtime.local_repair import LocalRepair,RepairInProgress,require_op
 from persona_runtime.models import PersonaSpec,RuntimeErrorBase,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_desktop_recovery as desktop
 
 
@@ -106,7 +106,7 @@ class BackupTests(InstanceTest):
             self.assertEqual(restored['counts']['events'],2)
             with closing(sqlite3.connect(Path(restored['directory'])/'runtime.sqlite3')) as db:
                 self.assertEqual(db.execute("SELECT text FROM events WHERE id=?",(self.first,)).fetchone()[0],'642')
-        from persona_runtime.chat_record_backup import validate_pair
+        from persona_runtime.persistence.chat_record_backup import validate_pair
         primaries=[p for p in backups.root.glob('*.sqlite3') if not p.name.endswith('.chat-transcript.sqlite3')]
         self.assertEqual(len(primaries),7)
         self.assertEqual(len(list(backups.root.glob('*.chat-transcript.sqlite3'))),7)
@@ -180,7 +180,7 @@ class BackupTests(InstanceTest):
         atomic_json(backups.root/'index.json',unsigned)
         orphan=backups.root/'.building-manual';orphan.mkdir();(orphan/'note').write_bytes(b'648')
         (backups.root/'pending.json').write_bytes(b'647')
-        from persona_runtime.chat_record_store import companion
+        from persona_runtime.persistence.chat_record_store import companion
         transcript=companion(backups.root/old)
         preserved=transcript.with_suffix('.held')
         transcript.rename(preserved)
@@ -231,7 +231,7 @@ class BackupTests(InstanceTest):
         service=RuntimeService(restored_store)
         with self.assertRaisesRegex(RuntimeErrorBase,'chat_record_database_missing'):
             service.show_session(self.sid)
-        from persona_runtime.chat_record_store import companion
+        from persona_runtime.persistence.chat_record_store import companion
         shutil.copyfile(companion(target/'runtime.sqlite3'),companion(restored_store.path))
         self.assertEqual(service.show_session(self.sid)['events'][0]['id'],self.first)
         self.assertEqual(service.show_persona()['spec']['name'],'641')

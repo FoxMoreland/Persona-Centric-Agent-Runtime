@@ -1,5 +1,5 @@
 """One explicit companion consumer, applied after the existing material budgets."""
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 
 VERSION = 'companion-context-rules-off-v1'
 FIELD = 'social.context_rules'

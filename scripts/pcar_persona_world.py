@@ -9,10 +9,10 @@ import sqlite3
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime import persona_world
-from persona_runtime.archive import fingerprint
+from persona_runtime.characters import persona_world
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.knowledge_revisions import canonical_url
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def committed_turns(db, instance, persona, after='', limit=None):

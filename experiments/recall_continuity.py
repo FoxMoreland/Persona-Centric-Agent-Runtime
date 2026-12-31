@@ -3,7 +3,7 @@ import argparse,asyncio,hashlib,json,time
 from pathlib import Path
 from . import m9r_comparison as comparison
 from .recall_preparation import MEMORIES,CONVERSATION
-from persona_runtime.archive import scope,fingerprint
+from persona_runtime.persistence.archive import scope,fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import identifier
 from persona_runtime.memory.recall_runtime import RecallRuntime

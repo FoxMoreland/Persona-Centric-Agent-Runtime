@@ -6,7 +6,7 @@ from pathlib import Path
 from persona_runtime.memory import recall_policy as p
 from persona_runtime.memory.recall_support import RecallSupport
 from persona_runtime.memory.recall_sources import epoch
-from persona_runtime.archive import scope,fingerprint
+from persona_runtime.persistence.archive import scope,fingerprint
 from persona_runtime.models import identifier,LOCAL_USER_ID
 from tests import test_m4 as fixture
 
@@ -367,7 +367,7 @@ class Recall(unittest.IsolatedAsyncioTestCase):
 
     async def test_declared_upgrade_checker_keeps_other_schema_and_row_guards(self):
         from scripts.pcar_upgrade_check import compare,FORMAT
-        from persona_runtime.schema_recall_support import TABLES
+        from persona_runtime.persistence.schema.schema_recall_support import TABLES
         before={'format':FORMAT,'schema_version':27,'tables':{'events':{'original':'hash'}},'readable_records':{},'attempts_by_root':{}}
         after=dict(before,schema_version=28,tables=dict(before['tables'],**{t:{} for t in TABLES}))
         self.assertFalse(compare(before,after)['passed'])
@@ -422,7 +422,7 @@ class Recall(unittest.IsolatedAsyncioTestCase):
 
     async def test_27_upgrade_backup_and_old_business_unchanged(self):
         self.setup_recall();_,turn=await self.memory()
-        from persona_runtime.schema_recall_support import TABLES
+        from persona_runtime.persistence.schema.schema_recall_support import TABLES
         with closing(sqlite3.connect(self.store.path)) as db,db:
             before=db.execute('SELECT * FROM memories').fetchall()
             for trigger in ('recall_support_memory_delete','recall_support_event_delete','recall_support_native_delete'):db.execute('DROP TRIGGER '+trigger)
@@ -431,7 +431,7 @@ class Recall(unittest.IsolatedAsyncioTestCase):
         self.store.initialize()
         with self.store.connection() as db:
             self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM memories')],before)
-            from persona_runtime.storage import SCHEMA_VERSION
+            from persona_runtime.persistence.storage import SCHEMA_VERSION
             self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],SCHEMA_VERSION)
         self.assertTrue(list((self.paths.home/'backups').glob('before-recall-support-*.sqlite3')))
 

@@ -4,7 +4,7 @@ import json,sqlite3,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from tests.test_m72 import old_database
-from persona_runtime import storage
+from persona_runtime.persistence import storage
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.config import ConfigStore,atomic_json
 
@@ -17,7 +17,7 @@ class StorageTests(unittest.TestCase):
                     if version>=12:storage.execute_schema(db,storage.SCHEMA12)
                     if version>=13:storage.execute_schema(db,storage.SCHEMA13)
                     if version>=14:
-                        from persona_runtime.schema_m74 import migrate
+                        from persona_runtime.persistence.schema.v14_presentation import migrate
                         migrate(db)
                     db.execute(f'PRAGMA user_version={version}')
                 store.initialize();store.initialize()

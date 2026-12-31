@@ -24,7 +24,7 @@ from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import SCHEMA_VERSION, Store
+from persona_runtime.persistence.storage import SCHEMA_VERSION, Store
 from persona_runtime.workbench_webview import DesktopControls, workbench_html
 
 
@@ -631,14 +631,14 @@ sys.path.insert(0, sys.argv[1])
 from persona_runtime.imports.import_history import page
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 store = Store(RuntimePaths(Path(sys.argv[2])))
 people = RuntimeService(store).list_personas()
 assert len(people) == int(sys.argv[3])
 with store.connection() as db:
     assert db.execute("PRAGMA user_version").fetchone()[0] == 33
     assert db.execute("SELECT count(*) FROM events WHERE id LIKE 'imported.%'").fetchone()[0] == 0
-    from persona_runtime.character import head
+    from persona_runtime.characters.character import head
     heights = [head(db,p["id"])["data"]["appearance"]["height_cm"] for p in people]
     assert heights.count(177) == int(sys.argv[4]) and heights.count(None) == len(people)-int(sys.argv[4])
 """

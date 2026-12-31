@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository

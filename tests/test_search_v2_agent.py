@@ -78,7 +78,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
     async def test_expanded_prefix_survives_planner_seed_and_continuation(self):
         context={'current':[{'ref':1,'text':'701'}], 'history':[{'messages':[{'ref':i+2,'text':'7'*8900}]} for i in range(25)],
                  'references':[],'as_of':'2026-11-29'}
-        from persona_runtime.archive import encoded
+        from persona_runtime.persistence.archive import encoded
         task=PublicTask('701',context=encoded(context))
         actual=[]
         async def wire(stage,packet,*args,**kwargs):

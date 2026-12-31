@@ -8,15 +8,15 @@ import sqlite3
 import tempfile
 import time
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import RuntimeErrorBase,generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import SessionService
-from persona_runtime.storage import Store
-from persona_runtime.topics import TopicService
+from persona_runtime.persistence.storage import Store
+from persona_runtime.characters.topics import TopicService
 from persona_runtime.memory.memory_policy import exclude_sources
 from tests.m71_fixtures import seed_turn
 

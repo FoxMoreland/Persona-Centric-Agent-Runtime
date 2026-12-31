@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from secrets import SystemRandom
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import digest
@@ -19,7 +19,7 @@ from persona_runtime.instance import InstanceLock
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
 from persona_runtime.reply_batch import ReplySchemaError, validate_reply
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once

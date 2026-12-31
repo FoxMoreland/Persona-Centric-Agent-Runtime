@@ -23,7 +23,7 @@ def pause(db):
             '$.revision',json_extract(value,'$.revision')+1) WHERE key GLOB 'persona.import_style.*'
             AND json_valid(value) AND json_type(value,'$.enabled')='true'""")
     if 'dialogue_generation_policies' in tables:
-        from persona_runtime.schema_dialogue import pause as pause_dialogue
+        from persona_runtime.persistence.schema.schema_dialogue import pause as pause_dialogue
         result.update(pause_dialogue(db))
     return result
 

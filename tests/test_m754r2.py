@@ -8,9 +8,9 @@ import unittest
 from unittest.mock import patch
 from tests import test_m753 as prior
 lore=prior.lore
-from persona_runtime.character_embedding import SemanticFailure
-from persona_runtime.character_retrieval import load_config
-from persona_runtime.character_selector_protocol import candidates,parse_output,messages,PROMPT_VERSION
+from persona_runtime.characters.character_embedding import SemanticFailure
+from persona_runtime.characters.character_retrieval import load_config
+from persona_runtime.characters.character_selector_protocol import candidates,parse_output,messages,PROMPT_VERSION
 from persona_runtime.models import identifier
 from persona_runtime.quotas import QuotaService
 
@@ -117,7 +117,7 @@ class SelectorTests(prior.IntegrationTests):
         with self.store.connection(write=True) as db:
             aid=self.engine.selector._start(db,self.pid,self.raw(t['id']),model,messages(pool,['书店'],'',2,48000,prompt_version=PROMPT_VERSION),pool)
         with self.store.connection(write=True) as db:
-            from persona_runtime.character_selector import probe_material
+            from persona_runtime.characters.character_selector import probe_material
             probe_pool,probe_payload=probe_material(model)
             self.engine.selector._start(db,self.pid,None,model,probe_payload,probe_pool,identifier())
         with self.store.connection(write=True) as db:self.engine.selector.recover(db)

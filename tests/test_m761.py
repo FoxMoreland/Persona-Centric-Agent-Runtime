@@ -7,19 +7,19 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
-from persona_runtime.disposition import DispositionService,accepted_snapshot,source_catalog,status_for,version,projection_head
-from persona_runtime.disposition_compile import DispositionCompiler,parse_output
-from persona_runtime.disposition_shadow import persist_shadow
+from persona_runtime.characters.disposition.disposition import DispositionService,accepted_snapshot,source_catalog,status_for,version,projection_head
+from persona_runtime.characters.disposition.disposition_compile import DispositionCompiler,parse_output
+from persona_runtime.characters.disposition.disposition_shadow import persist_shadow
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import RuntimeErrorBase,generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import ProfileService
+from persona_runtime.characters.profile import ProfileService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class Fake:
@@ -78,7 +78,7 @@ class M761(unittest.IsolatedAsyncioTestCase):
         rows=self.dispositions.sources(self.pid)['sources']
         self.assertFalse(any(r['entry_id'] in ('off','private') or r['path'].startswith('appearance') for r in rows))
         self.assertTrue(any(r['path']=='social.humor' for r in rows))
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         with self.store.connection(write=True) as db:append_version(db,self.pid,'relationship',{'description':'经历'},source_ids=('fiction-event',))
         self.assertFalse(any(r['kind']=='relationship' for r in self.dispositions.sources(self.pid)['sources']))
 
@@ -101,7 +101,7 @@ class M761(unittest.IsolatedAsyncioTestCase):
         p=ProfileService(self.store);old=p.current('expression')
         if p.current('expression')['id']==old['id']:
             with self.store.connection(write=True) as db:
-                from persona_runtime.profile import append_version
+                from persona_runtime.characters.profile import append_version
                 append_version(db,self.pid,'expression',{'style':'更新后的表达'})
         with self.store.connection() as db:
             self.assertEqual(status_for(db,self.pid,h['active_id']),'needs_review')
@@ -241,7 +241,7 @@ class M761(unittest.IsolatedAsyncioTestCase):
         self.fake.complete=delayed
         receipt=await self.compiler.compile(self.pid,[r['source_id']],0,identifier())
         with self.store.connection(write=True) as db:
-            from persona_runtime.profile import append_version
+            from persona_runtime.characters.profile import append_version
             append_version(db,self.pid,'expression',{'style':'改变后'})
         event.set();await self.compiler.task
         self.assertEqual(self.compiler.status(self.pid,receipt['attempt_id'])[0]['error_code'],'disposition_source_changed')
@@ -249,7 +249,7 @@ class M761(unittest.IsolatedAsyncioTestCase):
 
     async def test_copy_only_confirmed_sources_not_runtime_records(self):
         self.publish()
-        from persona_runtime.persona_management import PersonaManagement
+        from persona_runtime.characters.persona_management import PersonaManagement
         manager=PersonaManagement(self.store);view=manager.inspect(self.pid)
         result=manager.clone(self.pid,view['versions'],self.pid,identifier())
         copied=self.dispositions.current(result['id']);self.assertEqual(copied['status'],'ready')

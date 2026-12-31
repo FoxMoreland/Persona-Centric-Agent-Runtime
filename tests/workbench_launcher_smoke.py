@@ -16,7 +16,7 @@ from persona_runtime.lifecycle import ServiceController,read_console,require_con
 from persona_runtime.models import PersonaSpec,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def wait(predicate,seconds=45):

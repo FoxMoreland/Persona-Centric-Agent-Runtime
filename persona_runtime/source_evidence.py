@@ -2,12 +2,12 @@
 import json
 from hashlib import sha256
 
-from persona_runtime import decision_sources as sources
+from persona_runtime.characters.disposition import decision_sources as sources
 from persona_runtime.retrieval import single_retrieval as storage, three_way_route as routing
-from .archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.memory.memory_specialist import MAX_ITEMS,MAX_SOURCE_CHARS
 from .models import RuntimeErrorBase
-from .transcript import read_messages
+from persona_runtime.persistence.transcript import read_messages
 
 
 def publication_decision(db,turn,exchange,output):
@@ -30,7 +30,7 @@ def publication_decision(db,turn,exchange,output):
 
 
 def _origins(db,turn,exchange,output):
-    from .chat_record_links import carried
+    from persona_runtime.persistence.chat_record_links import carried
     from .owner_window import for_turn
     return carried(db,output['event_id'],window=for_turn(db,turn))
 

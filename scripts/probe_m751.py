@@ -12,13 +12,13 @@ import time
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.character import CharacterService, empty_character
-from persona_runtime.character_embedding import CharacterEmbeddingProvider, safe_path, file_hash
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.characters.character import CharacterService, empty_character
+from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider, safe_path, file_hash
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def peak_memory():
@@ -106,7 +106,7 @@ def worker(paths, model, evidence, mode):
     assert covered == len(long_text) and len(chunks)>1
     embed_times, cache_times = [], []
     spec=index._spec(index._snapshot(state['persona_id'],state['version_id']))
-    from persona_runtime.character_semantic_index import sources
+    from persona_runtime.characters.character_semantic_index import sources
     source=sources(index._snapshot(state['persona_id'],state['version_id']))
     for _ in range(5):
         start=time.perf_counter(); provider.embed_query(['安静地喝热茶看书']); embed_times.append(time.perf_counter()-start)

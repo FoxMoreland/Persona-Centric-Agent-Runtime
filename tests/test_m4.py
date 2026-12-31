@@ -18,7 +18,7 @@ from persona_runtime.memory.organization import OrganizationEngine, encoded
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store, execute_schema, SCHEMA, SCHEMA2, SCHEMA3, SCHEMA4, SCHEMA_VERSION
+from persona_runtime.persistence.storage import Store, execute_schema, SCHEMA, SCHEMA2, SCHEMA3, SCHEMA4, SCHEMA_VERSION
 
 
 class ChatModel:
@@ -323,7 +323,7 @@ class M4Tests(unittest.IsolatedAsyncioTestCase):
             execute_schema(db, schema)
         db.execute('PRAGMA user_version=4')
         db.close()
-        with patch('persona_runtime.storage.SCHEMA5', 'CREATE TABLE partially_created (id TEXT);\nCREATE TABLE turns(id TEXT);\n'):
+        with patch('persona_runtime.persistence.storage.SCHEMA5', 'CREATE TABLE partially_created (id TEXT);\nCREATE TABLE turns(id TEXT);\n'):
             with self.assertRaises(sqlite3.Error):
                 legacy.initialize()
         db = sqlite3.connect(legacy.path)

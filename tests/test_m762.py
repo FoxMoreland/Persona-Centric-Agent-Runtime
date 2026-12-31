@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import patch
 
 from tests import test_m761 as fixtures
-from persona_runtime.archive import fingerprint
-from persona_runtime.decision_capsule import AssistAdmission, capsule, VERSION
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission, capsule, VERSION
 from persona_runtime.models import identifier, RuntimeErrorBase
 
 
@@ -110,7 +110,7 @@ class M762(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
 
     def test_fixed_templates_all_actions_and_limits(self):
-        from persona_runtime.decision_capsule import TEMPLATES
+        from persona_runtime.characters.disposition.decision_capsule import TEMPLATES
         for action in TEMPLATES:
             value=capsule({'mode':'assist','status':'observed','record':{'activated':['a'],'chosen_action':action,'status':'selected'}})
             self.assertLessEqual(len(value),600)
@@ -154,11 +154,11 @@ class M762(unittest.IsolatedAsyncioTestCase):
 
     async def test_slow_admission_counts_in_deadline_and_late_result_unused(self):
         import time
-        from persona_runtime.decision_capsule import require_admission
+        from persona_runtime.characters.disposition.decision_capsule import require_admission
         self.publish();self.admit();self.mode('assist');tid=await self.queued()
         def delayed(engine,pid):
             time.sleep(.16);require_admission(engine,pid)
-        with patch('persona_runtime.decision_capsule.require_admission',side_effect=delayed):
+        with patch('persona_runtime.characters.disposition.decision_capsule.require_admission',side_effect=delayed):
             prepared=self.engine.cognitive.prepare(tid)
         self.assertEqual(prepared['manifest']['decision_capsule']['degrade_reason'],'timeout')
         self.assertNotIn(VERSION,prepared['messages'][0]['content'])
@@ -188,7 +188,7 @@ class M762(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('support',json.dumps(value['manifest'].get('decision_capsule',{})))
 
     async def test_character_envelope_trims_example_preserves_whole_dependency_and_anchor(self):
-        from persona_runtime.character_context import select_context,render_parts
+        from persona_runtime.characters.character_context import select_context,render_parts
         self.publish();self.admit();self.mode('assist');tid=await self.queued()
         with self.store.connection() as db:
             turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(tid,)).fetchone())

@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments.companion_reference import run_reference, source_status
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ModelCompletion
 from persona_runtime.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
 from persona_runtime.config import ConfigStore, atomic_json
@@ -32,7 +32,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, safe
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import prompt_contract, validate_reply
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-private-reference-v1'
 

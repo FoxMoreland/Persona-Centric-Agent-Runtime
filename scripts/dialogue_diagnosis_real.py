@@ -15,7 +15,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from persona_runtime.archive import encoded, fingerprint, read_exact, turn_scope
+from persona_runtime.persistence.archive import encoded, fingerprint, read_exact, turn_scope
 from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
 from persona_runtime.communication_spec import CommunicativeSpec
 from persona_runtime.config import ConfigStore, atomic_json
@@ -25,7 +25,7 @@ from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input
 from scripts import dialogue_diagnosis_runtime as base
 from scripts.dialogue_diagnosis import bind_annotations
@@ -142,7 +142,7 @@ async def prepare(root, *, real):
             turn = dict(db.execute('SELECT * FROM turns WHERE id=?', (item['turn_id'],)).fetchone())
             from persona_runtime.retrieval.references import prepare as references
             refs, _ = references(db, turn)
-        from persona_runtime.character_selector_protocol import messages
+        from persona_runtime.characters.character_selector_protocol import messages
         selector_messages = messages(original['pool'], cases[item['case_id']]['members'], refs, 4,
                                      old['models']['character_selector']['max_input_chars'], prompt_version='character-selector-v2')
         require(selector_material_control(selector_messages) == selector_material_control(original['selector_messages']),

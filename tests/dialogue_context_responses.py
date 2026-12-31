@@ -1,5 +1,5 @@
 """Independently authored protocol fixtures, never derived from evaluation labels."""
-from persona_runtime.archive import encoded
+from persona_runtime.persistence.archive import encoded
 from persona_runtime.dialogue_context import FIELDS
 
 def selection(case_id):

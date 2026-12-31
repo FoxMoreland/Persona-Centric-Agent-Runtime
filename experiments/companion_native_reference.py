@@ -23,8 +23,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments.companion_reference import run_reference, source_status
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import FIELDS, head as character_head
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import FIELDS, head as character_head
 from persona_runtime.chat import ChatCompletionsClient, ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.generation_retry import audited_complete
@@ -32,9 +32,9 @@ from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, safe
-from persona_runtime.profile import snapshot, source_blocked
+from persona_runtime.characters.profile import snapshot, source_blocked
 from persona_runtime.provider_compat import build_request
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'native-reference-trial-v1'
 TURN_VERSION = 'native-reference-turn-v1'

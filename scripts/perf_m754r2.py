@@ -3,14 +3,14 @@ import argparse,json,sys,time,statistics,subprocess,os
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
-from persona_runtime.character import CharacterService,empty_character,validate_character
-from persona_runtime.character_embedding import CharacterEmbeddingProvider
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.character_retrieval import load_config
-from persona_runtime.character_policy import choose
-from persona_runtime.character_runtime import CharacterRuntime
+from persona_runtime.characters.character import CharacterService,empty_character,validate_character
+from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.characters.character_retrieval import load_config
+from persona_runtime.characters.character_policy import choose
+from persona_runtime.characters.character_runtime import CharacterRuntime
 from persona_runtime.models import generic_persona,identifier
 from probe_m751 import peak_memory
 

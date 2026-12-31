@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from scripts import dialogue_context_real_analysis as analysis
 
 

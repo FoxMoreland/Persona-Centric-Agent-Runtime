@@ -7,15 +7,15 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.chat import ChatEngine
-from persona_runtime.character import CharacterService,read_fact
-from persona_runtime.character_embedding import CharacterEmbeddingProvider,digest,file_hash
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.character_retrieval import load_config,rank_candidates
-from persona_runtime.character_selector_protocol import SYSTEM,apply_selection,candidates
-from persona_runtime.character_context import select_context
+from persona_runtime.characters.character import CharacterService,read_fact
+from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider,digest,file_hash
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.characters.character_retrieval import load_config,rank_candidates
+from persona_runtime.characters.character_selector_protocol import SYSTEM,apply_selection,candidates
+from persona_runtime.characters.character_context import select_context
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import identifier,generic_persona,RuntimeErrorBase
 from persona_runtime.quotas import QuotaService

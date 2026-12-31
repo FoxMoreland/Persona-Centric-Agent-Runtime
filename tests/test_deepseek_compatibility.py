@@ -7,7 +7,7 @@ import unittest
 
 from aiohttp import web
 from aiohttp.test_utils import TestServer
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient,ModelError,model_tls_context
 from persona_runtime.provider_compat import build_request,describe_request,endpoint,is_deepseek,usage_fields
 from persona_runtime.reply_batch import expression_snapshot,prompt_contract,validate_reply
@@ -93,9 +93,9 @@ class HTTP(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fingerprint(self.messages),before);self.assertEqual(len(self.requests),1)
 
     async def test_pasted_endpoint_and_auxiliary_markers(self):
-        from persona_runtime.disposition_compile import PROMPT
+        from persona_runtime.characters.disposition.disposition_compile import PROMPT
         from persona_runtime.situation_observation import PROMPT as OBSERVATION
-        from persona_runtime.character_selector_protocol import SYSTEM_V2
+        from persona_runtime.characters.character_selector_protocol import SYSTEM_V2
         for flags,prompt in (({'_json_output':True},SYSTEM_V2),({'_disposition_compile':True},PROMPT),({'_disposition_compile':True,'_situation_observation':True},OBSERVATION)):
             model=self.model|{'base_url':str(self.server.make_url('/v1/chat/completions')),'_reply_mode':None}|flags
             await ChatCompletionsClient(allow_loopback_fixture=True, ).complete(model,[{'role':'system','content':prompt},{'role':'user','content':'人工资料'}])

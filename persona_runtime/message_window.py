@@ -1,7 +1,7 @@
 """Freeze a QQ reply reference as its parent message and same-window message neighbors."""
 from bisect import insort
 from .models import RuntimeErrorBase
-from .transcript import read_messages,_instant
+from persona_runtime.persistence.transcript import read_messages,_instant
 
 
 def quoted_parents(rows,visible):
@@ -44,7 +44,7 @@ def window(db,key,sid,target,*,before,after,cutoff=None,exclude=None):
             raise RuntimeErrorBase('reference_unavailable')
         ident='event:'+message['event_id']
     else:
-        from .chat_record_store import target_event
+        from persona_runtime.persistence.chat_record_store import target_event
         ident='event:'+target_event(db,key,sid,target)
     args=(key['persona_id'],sid,key['channel'],key['bot'],key['peer'])
     exact=read_messages(db,*args,message_id=ident,as_of=cutoff)['messages']
@@ -77,7 +77,7 @@ def window(db,key,sid,target,*,before,after,cutoff=None,exclude=None):
 
 def freeze(db,key,sid,accepted,target,limit):
     from .quote_context import NEIGHBORS
-    from .chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     stamp=db.execute('SELECT created_at,length(text) FROM temp.chat_history_events WHERE id=? AND session_id=?',(accepted,sid)).fetchone()
     if not stamp:
@@ -93,9 +93,9 @@ def freeze(db,key,sid,accepted,target,limit):
 
 
 def restore(db,turn,accepted,binding):
-    from .archive import turn_scope
-    from .chat_record_store import ready
-    from .chat_record_links import id_of
+    from persona_runtime.persistence.archive import turn_scope
+    from persona_runtime.persistence.chat_record_store import ready
+    from persona_runtime.persistence.chat_record_links import id_of
     ready(db)
     key=turn_scope(db,turn)
     if binding.get('archive_id')!=id_of(db) or key!=binding['scope'] or turn['session_id']!=binding['session']:

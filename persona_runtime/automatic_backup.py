@@ -11,7 +11,7 @@ import sqlite3
 import tempfile
 from uuid import UUID
 
-from .character_embedding import private_directory, safe_path
+from persona_runtime.characters.character_embedding import private_directory, safe_path
 from .config import ConfigStore, atomic_json
 from .instance import InstanceLock
 from persona_runtime.retrieval.knowledge_transfer import backup_dependencies, backup_manifest
@@ -60,7 +60,7 @@ def _inspect(path):
         db.execute("PRAGMA trusted_schema=OFF")
         if db.execute("PRAGMA integrity_check").fetchall()!=[("ok",)] or db.execute("PRAGMA foreign_key_check").fetchone():
             raise RuntimeErrorBase("backup_integrity_failed")
-        from .storage import SCHEMA_VERSION,Store
+        from persona_runtime.persistence.storage import SCHEMA_VERSION,Store
         schema=db.execute("PRAGMA user_version").fetchone()[0]
         if schema==SCHEMA_VERSION:Store._check(db)
         elif not 24<=schema<SCHEMA_VERSION:raise RuntimeErrorBase("backup_schema_unsupported")
@@ -150,15 +150,15 @@ class Backups:
         name=_filename(entry["file"])
         files=[safe_path(self.root,folder/name),safe_path(self.root,folder/(name+".knowledge.json"))]
         if entry.get('chat_archive'):
-            from .chat_record_store import companion
+            from persona_runtime.persistence.chat_record_store import companion
             files.append(safe_path(self.root,companion(files[0])))
         return files
 
     def _verify(self,db_path,manifest_path,entry):
         info=_inspect(db_path)
         if info['schema']>=41:
-            from .chat_record_backup import validate_pair
-            from .chat_record_store import companion
+            from persona_runtime.persistence.chat_record_backup import validate_pair
+            from persona_runtime.persistence.chat_record_store import companion
             if not entry.get('chat_archive') or not validate_pair(db_path):
                 raise RuntimeErrorBase('chat_record_backup_invalid')
             info['chat_sha256']=_digest(companion(db_path))
@@ -265,7 +265,7 @@ class Backups:
             private_directory(self.paths.home,self.root)
             entry={"file":identifier()+".sqlite3","at":now}
             with closing(sqlite3.connect(source.as_uri()+'?mode=ro',uri=True)) as state:
-                from .chat_record_store import active as paired
+                from persona_runtime.persistence.chat_record_store import active as paired
                 if paired(state):entry['chat_archive']=True
             work={"instance":self.instance,"phase":"copying","entry":entry}
             journal=self.root/"pending.json"
@@ -279,7 +279,7 @@ class Backups:
             database,manifest=members[:2]
             def check(*_):
                 if stopping():raise RuntimeErrorBase("backup_paused_on_exit")
-            from .chat_record_backup import snapshot
+            from persona_runtime.persistence.chat_record_backup import snapshot
             snapshot(source,database,pages=128,progress=check)
             check()
             backup_manifest(database,include_empty=True)
@@ -333,7 +333,7 @@ class Backups:
                             if entry not in index["legacy"] or _inspect(database)["required_packages"]:raise
                             # Early snapshots of databases without a knowledge registry omitted this sidecar.
                             backup_manifest(database,include_empty=True)
-                    from .chat_record_store import companion
+                    from persona_runtime.persistence.chat_record_store import companion
                     chat=companion(database)
                     verify_entry=entry
                     if entry in index['legacy'] and _inspect(database)['schema']>=41:
@@ -369,7 +369,7 @@ class Backups:
             return result|{"directory":str(target)}
         finally:
             if stage is not None and stage.exists():
-                from .chat_record_store import FILE
+                from persona_runtime.persistence.chat_record_store import FILE
                 for member in ("runtime.sqlite3","runtime.sqlite3.knowledge.json","restore.json",FILE):
                     safe_path(stage,stage/member).unlink(missing_ok=True)
                 if not any(stage.iterdir()):stage.rmdir()

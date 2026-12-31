@@ -7,7 +7,7 @@ import hashlib
 import json
 import time
 
-from persona_runtime.archive import fingerprint, read_exact, turn_scope
+from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError, revision_checked
 from persona_runtime.learning.expression_candidates import ExpressionCandidates
 from persona_runtime.learning.expression_contract import text_hash
@@ -435,7 +435,7 @@ class ExpressionRuntime:
 
     def recover(self):
         """只恢复本地回执／状态；准备中表达由显式resume继续，不重跑主模型。"""
-        from persona_runtime.migration import migration_pending
+        from persona_runtime.persistence.migration import migration_pending
         if migration_pending(self.store.paths):return {'paused':True}
         self.outlet.recover()
         with self.store.connection(write=True) as db:

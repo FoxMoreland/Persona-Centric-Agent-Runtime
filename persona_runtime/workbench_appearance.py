@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
-from .character_embedding import private_directory, safe_path
+from persona_runtime.characters.character_embedding import private_directory, safe_path
 from .config import replace_closed
 from .models import RuntimeErrorBase
 
@@ -36,8 +36,8 @@ def appearance_settings(paths):
 
 
 def image_path(paths, pid, kind):
-    from .persona_management import active
-    from .storage import Store
+    from persona_runtime.characters.persona_management import active
+    from persona_runtime.persistence.storage import Store
 
     if not isinstance(kind, str) or kind not in IMAGE_TYPES or not isinstance(pid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", pid):
         raise RuntimeErrorBase("人物外观参数无效。")

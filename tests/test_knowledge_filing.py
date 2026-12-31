@@ -500,7 +500,7 @@ class TimeProjection(unittest.TestCase):
         from pathlib import Path
 
         from persona_runtime.retrieval import semantic_knowledge as semantic
-        from persona_runtime.character_embedding import DIMENSION, numpy_module
+        from persona_runtime.characters.character_embedding import DIMENSION, numpy_module
         from persona_runtime.paths import RuntimePaths
 
         np = numpy_module()

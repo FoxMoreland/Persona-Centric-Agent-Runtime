@@ -13,15 +13,15 @@ import sqlite3
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
-from persona_runtime.decision_capsule import AssistAdmission
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
 from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from scripts.m763_r04 import execution_hashes
 from scripts.m763_r06 import PACKAGE
 from scripts.m763_retries import effective_case

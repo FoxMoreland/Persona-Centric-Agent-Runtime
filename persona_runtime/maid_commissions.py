@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .local_relay import require
 from .maid_catalog import COMBAT, HUNT, MAX_COUNT, VERSION, WORK, observation
 from .world_link import check_id

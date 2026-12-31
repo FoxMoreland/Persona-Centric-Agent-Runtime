@@ -2,7 +2,7 @@
 import json
 import re
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.web.public_lookup import saved
 
 

@@ -21,8 +21,8 @@ from experiments import companion_formulaic as base
 from experiments.companion_c2_materials import CASES, positions
 from experiments.companion_trial import configure, configure_policy, copy_weights
 from experiments.companion_comparison import local_retrieval_ready
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient
 from persona_runtime.companion import choose
 from persona_runtime.companion_contract import structural_contract
@@ -33,10 +33,10 @@ from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity, safe
-from persona_runtime.profile import ProfileService
+from persona_runtime.characters.profile import ProfileService
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-c2-replay-v1'
 NAMESPACE = 'companion-c2'

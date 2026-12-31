@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.memory import memory_specialist as specialist
-from persona_runtime.archive import fingerprint,scope
+from persona_runtime.persistence.archive import fingerprint,scope
 from persona_runtime.memory.memory_evidence import source_link
 from persona_runtime.memory.memory_recall import MemoryRecall
 from persona_runtime.models import RuntimeErrorBase

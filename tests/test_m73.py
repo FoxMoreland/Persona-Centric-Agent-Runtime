@@ -8,8 +8,8 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from persona_runtime import storage
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence import storage
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.ingress import IngressService
@@ -17,7 +17,7 @@ from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,generic_person
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import SessionService,OrganizationDecisionProvider
-from persona_runtime.topics import TopicService
+from persona_runtime.characters.topics import TopicService
 from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.memory.session_organization import SessionOrganization
 from persona_runtime.memory.memory_policy import exclude_sources
@@ -354,7 +354,7 @@ class MigrationTests(unittest.TestCase):
             def fail(conn,schema):
                 real(conn,schema)
                 if schema==storage.SCHEMA13:raise sqlite3.OperationalError('transaction fault')
-            with patch('persona_runtime.storage.execute_schema',side_effect=fail),self.assertRaises(sqlite3.Error):store.initialize()
+            with patch('persona_runtime.persistence.storage.execute_schema',side_effect=fail),self.assertRaises(sqlite3.Error):store.initialize()
             with closing(sqlite3.connect(store.path)) as db:
                 self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],12)
                 self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='session_lifecycle'").fetchone())

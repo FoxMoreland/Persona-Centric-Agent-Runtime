@@ -6,7 +6,7 @@ for a reply must be read back from the paired transcript in the same snapshot.
 
 import json
 
-from .archive import encoded, fingerprint, scope
+from persona_runtime.persistence.archive import encoded, fingerprint, scope
 from .models import (
     PRIVATE_CHAT,
     RuntimeErrorBase,
@@ -88,7 +88,7 @@ def keeps_desktop_open(db, row):
 
 
 def _identity(db, cfg, pid, desktop, qq):
-    from .chat_record_links import id_of
+    from persona_runtime.persistence.chat_record_links import id_of
 
     return {
         "instance": cfg["instance_id"],
@@ -112,10 +112,11 @@ def endpoints(record):
 
 
 def authority(db, config, cfg, record, *, destinations=None):
-    from . import main_reply, session_privacy, transcript
+    from persona_runtime import main_reply, session_privacy
+    from persona_runtime.persistence import transcript
     from .private_reply_entry import RESEARCH, retired, selected
     from .qq_native_reply import full_local_audience
-    from .storage import Store
+    from persona_runtime.persistence.storage import Store
 
     pid = record["persona"]
     from . import local_relay
@@ -170,7 +171,7 @@ def authority(db, config, cfg, record, *, destinations=None):
 
 def configure(store, config, persona_id, desktop, qq, enabled, expected_revision, operation_id):
     """One explicit pair per persona. No historic import and no per-message grants."""
-    from . import chat_record_store
+    from persona_runtime.persistence import chat_record_store
     from .models import require_text
     from .private_personas import guard_acceptance_write
 
@@ -382,7 +383,7 @@ def intake(
     local_route=None,
 ):
     """Atomically accept an address, move unanswered inputs and retire their former owner."""
-    from .chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
 
     ready(db)
     binding = _record(db, pid)

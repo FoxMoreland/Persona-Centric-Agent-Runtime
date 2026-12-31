@@ -40,7 +40,7 @@ WHERE b.outbound_id IS NULL AND json_extract(c.details_json,'$.reply_output_fing
 
 
 def source_sql(db):
-    from . import chat_record_store
+    from persona_runtime.persistence import chat_record_store
     chat_record_store.ready(db)
     return 'temp.chat_history_outputs'
 
@@ -67,7 +67,7 @@ def ensure_event(db,publication_id):
 
 def install_view(db):
     # Only the offline 39/40 converter calls this legacy installation method.
-    from .chat_record_store import active
+    from persona_runtime.persistence.chat_record_store import active
     if active(db):
         from .models import RuntimeErrorBase
         raise RuntimeErrorBase('legacy_transcript_frozen')
@@ -105,7 +105,7 @@ def admitted_outputs(db,turn_ids):
 def archive_replies(group,outputs,db):
     if group.get('status')!='found':
         return group
-    from .archive import bind_reference_origins
+    from persona_runtime.persistence.archive import bind_reference_origins
     if group.get('coverage')=='imported_transcript':
         members={r['id'] for r in group['members']}
         group=dict(group,replies=[],delivery=[],source_order=[i for i in group.get('source_order',()) if i in members])

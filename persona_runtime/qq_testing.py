@@ -123,7 +123,7 @@ class QQTesting:
     def enter(self, persona_id):
         from .private_personas import PrivatePersonas
         from .service import RuntimeService
-        from .storage import Store
+        from persona_runtime.persistence.storage import Store
         with ExitStack() as stack:
             self._stopped(stack);store=Store(self.paths);self._idle(store)
             private=PrivatePersonas(self.paths);private.assert_acceptance(persona_id)
@@ -155,7 +155,7 @@ class QQTesting:
 
     def restore(self):
         from .service import RuntimeService
-        from .storage import Store
+        from persona_runtime.persistence.storage import Store
         from .quotas import QuotaService
         with ExitStack() as stack:
             self._stopped(stack);store=Store(self.paths);self._idle(store)

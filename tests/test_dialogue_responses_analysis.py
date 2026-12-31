@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.provider_compat import build_request
 from scripts import dialogue_responses_analysis as analysis
 from scripts.dialogue_responses_transport import build_responses_request, transport_contract

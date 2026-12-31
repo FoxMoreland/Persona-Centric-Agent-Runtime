@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import ttk,messagebox,scrolledtext
 
 from .models import identifier
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .disposition_core.contracts import ACTIONS,CATEGORIES
 from .desktop_context import companion_candidate
 

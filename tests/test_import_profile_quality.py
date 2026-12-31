@@ -8,7 +8,7 @@ import unittest
 from experiments.import_profile_quality import (
     blind_pack, compare_scope, review_html, score, verified_study,
 )
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_admission_v2 import admit_extraction

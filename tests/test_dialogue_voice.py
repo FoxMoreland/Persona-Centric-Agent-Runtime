@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.dialogue_voice import freeze,read,render,bubble_contract,VERSION
-from persona_runtime.decision_capsule import capsule
+from persona_runtime.characters.disposition.decision_capsule import capsule
 from persona_runtime.provider_compat import build_request
 from tests import test_m762 as fixture
 
@@ -71,8 +71,8 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
         from persona_runtime.chat import ChatEngine
         from persona_runtime.config import ConfigStore,atomic_json
         from persona_runtime.paths import RuntimePaths
-        from persona_runtime.storage import Store
-        from persona_runtime.decision_capsule import AssistAdmission
+        from persona_runtime.persistence.storage import Store
+        from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
         from persona_runtime.ingress import IngressService
         from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
         from persona_runtime.models import identifier

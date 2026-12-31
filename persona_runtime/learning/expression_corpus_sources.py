@@ -2,7 +2,7 @@
 from contextlib import contextmanager, nullcontext
 import json
 
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_learning import CorpusLearning

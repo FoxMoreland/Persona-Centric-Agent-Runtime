@@ -1,10 +1,10 @@
 """Bind the writer's conversation material to archived messages, senders, clocks and citation ranges."""
-from persona_runtime import decision_sources
+from persona_runtime.characters.disposition import decision_sources
 from persona_runtime.retrieval import three_way_route
-from .archive import encoded
+from persona_runtime.persistence.archive import encoded
 from .message_origin import ROLES
 from .models import RuntimeErrorBase
-from .transcript import read_messages
+from persona_runtime.persistence.transcript import read_messages
 
 MESSAGE_FIELDS=frozenset(('id','role','text','time','message_origin','literal_line_labels','message_times'))
 CITATION_FIELDS=frozenset(('message_id','role','start','end','digest','quote','message_origin'))

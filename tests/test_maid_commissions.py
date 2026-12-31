@@ -11,7 +11,7 @@ from persona_runtime import maid_catalog as mc
 from persona_runtime.maid_commissions import Commissions
 from persona_runtime.winefox_models import Transport
 from persona_runtime.winefox_decisions import EmbodiedDecisions, Plans, decision_context
-from persona_runtime.decision_sources import parse_choices
+from persona_runtime.characters.disposition.decision_sources import parse_choices
 from persona_runtime.community_action_tool import choices, wire
 from persona_runtime.community_launch import own_texts
 from persona_runtime.models import RuntimeErrorBase

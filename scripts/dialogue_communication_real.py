@@ -13,23 +13,23 @@ import uuid
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelCompletion
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.dialogue_pipeline import DialoguePipeline,collect,current,source_guard,FROZEN
 from persona_runtime.dialogue_context import require,route
 from persona_runtime.communication_consumption import joint_messages_v2,parse_joint_v2,projection_v2,RENDERER_VERSION
-from persona_runtime.character_selector_protocol import apply_selection
-from persona_runtime.character_context import render_parts
+from persona_runtime.characters.character_selector_protocol import apply_selection
+from persona_runtime.characters.character_context import render_parts
 from persona_runtime.context_m4 import build_context
 from persona_runtime.prompt_assembly import PromptBlock
 from persona_runtime.generation_retry import audited_complete,safe_diagnostics
 from persona_runtime.provider_compat import build_request
 from persona_runtime.private_personas import safe,guard_cloud_dispatch
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 from scripts import dialogue_communication as base
 from scripts.dialogue_context_real import Ledger,public
 from scripts.dialogue_refactor import offline,close,NoDispatch

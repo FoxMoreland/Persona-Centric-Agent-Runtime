@@ -21,7 +21,7 @@ from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
 from persona_runtime.reply_batch import expression_version
 from persona_runtime.server import create_app
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 TITLE = 'PCAR · 正常工作台短聊（私人副本）'
 
@@ -75,9 +75,9 @@ def check_start(paths, persona_id, binding_path):
 
 
 def configure_local(engine, paths, persona_id):
-    from persona_runtime.character_embedding import CharacterEmbeddingProvider
-    from persona_runtime.character_retrieval import load_config
-    from persona_runtime.character_semantic_index import CharacterSemanticIndex
+    from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
+    from persona_runtime.characters.character_retrieval import load_config
+    from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
     from experiments.companion_trial import candidate_retrieval_ready
     identity = load_config()['model_fingerprint']
     provider = CharacterEmbeddingProvider(paths, paths.home / 'models/character-embedding' / identity)

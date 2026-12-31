@@ -12,7 +12,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.deepseek_native_contract import PRICE_VERSION, tool_accounting
 from persona_runtime.retrieval.web.knowledge_native_store import load_receipt

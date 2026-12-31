@@ -8,9 +8,9 @@ import sys
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
 
 
@@ -29,10 +29,10 @@ def run(home,evidence):
         with closing(sqlite3.connect(backup)) as dest:source.backup(dest)
     with closing(sqlite3.connect(backup)) as db:columns,before=snapshot(db)
     paths=RuntimePaths(evidence/'copy');paths.initialize();store=Store(paths);shutil.copy2(backup,store.path)
-    from persona_runtime.schema_disposition import migrate
+    from persona_runtime.persistence.schema.schema_disposition import migrate
     def fault(conn):migrate(conn);raise OSError('injected disposition migration failure')
     try:
-        with patch('persona_runtime.schema_disposition.migrate',side_effect=fault):store.initialize()
+        with patch('persona_runtime.persistence.schema.schema_disposition.migrate',side_effect=fault):store.initialize()
     except OSError:pass
     else:raise AssertionError('Fault not injected')
     with closing(sqlite3.connect(store.path)) as db:
@@ -43,7 +43,7 @@ def run(home,evidence):
     for source_version in (17,18):
         shutil.copy2(backup,store.path)
         if source_version==18:
-            with patch('persona_runtime.storage.SCHEMA_VERSION',18):store.initialize()
+            with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',18):store.initialize()
         with closing(sqlite3.connect(store.path)) as db:cols,old=snapshot(db)
         store.initialize();store.initialize()
         with store.connection() as db:

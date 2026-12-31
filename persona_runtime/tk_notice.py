@@ -1,7 +1,7 @@
 """Durable first-display acknowledgement for an opted-in desktop search preface."""
 import json
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .models import RuntimeErrorBase, identifier, timestamp
 from .progress import record
 

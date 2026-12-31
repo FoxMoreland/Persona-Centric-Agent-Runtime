@@ -14,7 +14,7 @@ from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.reply_protocol import descriptor,response_format,validation_failure
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def natural():

@@ -5,7 +5,7 @@ from threading import RLock
 from .config import ConfigStore
 from persona_runtime.learning.corpus_files import read_supplied
 from .desktop_client import LocalClient
-from .storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.imports.import_library import ImportLibrary, require
 from .tk_notice import CONTRACT
 from .models import PersonaSpec, RuntimeErrorBase
@@ -534,8 +534,8 @@ class WorkbenchData:
 
     def read_character_file(self, path):
         from pathlib import Path
-        from .character_pack import stage_input, stage_path
-        from .character_pack_format import FORMAT, SUFFIX
+        from persona_runtime.characters.character_pack import stage_input, stage_path
+        from persona_runtime.characters.character_pack_format import FORMAT, SUFFIX
         from .desktop_character import read_package
         self._require_open()
         if Path(path).suffix.lower() == SUFFIX:
@@ -548,7 +548,7 @@ class WorkbenchData:
             return value | {'handle': handle, 'format': FORMAT}
         data=read_package(path)
         if isinstance(data,dict) and "persona_spec" in data:
-            from .character import validate_character
+            from persona_runtime.characters.character import validate_character
             require(data.get("format")=="pcar_character_06","角色包格式无效。")
             validate_character(data["character"])
             PersonaSpec.from_dict(data["persona_spec"])
@@ -557,7 +557,7 @@ class WorkbenchData:
         return {"persona_spec":data}
 
     def live_save_package(self,package,operation_id):
-        from .character_pack_format import FORMAT
+        from persona_runtime.characters.character_pack_format import FORMAT
         if package.get('format') == FORMAT:
             self._require_open()
             edited = {'card': package['card']} if 'card' in package else {}
@@ -576,7 +576,7 @@ class WorkbenchData:
                                  {'action': 'character.pack.' + operation, 'args': args}, timeout=180)
 
     def live_discard_package(self, handle):
-        from .character_pack import stage_path
+        from persona_runtime.characters.character_pack import stage_path
         stage_path(self._config.paths, handle).unlink(missing_ok=True)
         return True
 
@@ -591,8 +591,8 @@ class WorkbenchData:
     def live_export_package(self, pid, selection=None):
         from pathlib import Path
         from webview import FileDialog
-        from .character_pack import save_selected, stage_path
-        from .character_pack_format import SUFFIX
+        from persona_runtime.characters.character_pack import save_selected, stage_path
+        from persona_runtime.characters.character_pack_format import SUFFIX
         self._require_open()
         suffix = SUFFIX if selection else '.json'
         label = "完整角色包" if selection else "纯角色包"
@@ -612,7 +612,7 @@ class WorkbenchData:
 
     def _stage_package_export(self, pid, selection):
         from pathlib import Path
-        from .character_pack import stage_path
+        from persona_runtime.characters.character_pack import stage_path
         from .models import identifier
         if selection is None:
             return Path(self._client.manage('character.export', persona_id=pid, name=identifier() + '.json')['path'])

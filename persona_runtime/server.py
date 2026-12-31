@@ -13,21 +13,21 @@ from .instance import InstanceLock
 from .logging_safe import setup
 from .models import PersonaSpec, RuntimeErrorBase, generic_persona, identifier
 from .paths import RuntimePaths
-from .storage import SCHEMA_VERSION, Store
+from persona_runtime.persistence.storage import SCHEMA_VERSION, Store
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 from persona_runtime.memory.organization import OrganizationEngine
-from .profile import ProfileService
-from .character import CharacterService
+from persona_runtime.characters.profile import ProfileService
+from persona_runtime.characters.character import CharacterService
 from .ingress import IngressService
 from .delivery import DeliveryService
 from .reply_service import ReplyService
 from .quotas import QuotaService
-from .persona_management import PersonaManagement
+from persona_runtime.characters.persona_management import PersonaManagement
 
 
 def health_status(config, engine, organization, ingress):
     """Read-only payload shared by HTTP and stopped-instance deployment checks."""
-    from .disposition_shadow import HEALTH
+    from persona_runtime.characters.disposition.disposition_shadow import HEALTH
     from . import __version__
     sending=0
     if getattr(engine,'store',None):
@@ -49,7 +49,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
         private_chat_providers = registered(config)
     ordinary = {'private_chat_providers':private_chat_providers} if private_chat_providers is not None else {}
     engine = (engine_factory or ChatEngine)(store, config, client, assist_admission=assist_admission,live_admission=live_admission,**ordinary)
-    from .migration import migration_pending
+    from persona_runtime.persistence.migration import migration_pending
     pending_migration=migration_pending(paths)
     if not pending_migration:engine.recover()
     ingress=IngressService(engine)
@@ -58,13 +58,13 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     organization = OrganizationEngine(store, config, engine.client, engine, foreground_only=foreground_only)
     if not pending_migration:organization.recover()
     from .sessions import SessionService
-    from .topics import TopicService
+    from persona_runtime.characters.topics import TopicService
     from persona_runtime.memory.session_organization import SessionOrganization
     sessions=SessionService(store)
     if not pending_migration:sessions.restart_observation()
     topics=TopicService(store);session_organization=SessionOrganization(organization)
-    from .disposition import DispositionService
-    from .disposition_compile import DispositionCompiler
+    from persona_runtime.characters.disposition.disposition import DispositionService
+    from persona_runtime.characters.disposition.disposition_compile import DispositionCompiler
     dispositions=DispositionService(store,ingress)
     compiler=DispositionCompiler(dispositions,config,engine.client)
     if not pending_migration:compiler.recover()
@@ -73,11 +73,11 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
     imports=PersonaImports(store,config)
     profiles=ProfileService(store)
     characters=CharacterService(store)
-    from .archive import ArchiveService
+    from persona_runtime.persistence.archive import ArchiveService
     archive=ArchiveService(store)
-    from .archive_search import ArchiveSearchService
+    from persona_runtime.persistence.archive_search import ArchiveSearchService
     archive_search=ArchiveSearchService(store)
-    from .transcript import TranscriptService
+    from persona_runtime.persistence.transcript import TranscriptService
     transcript=TranscriptService(store)
     from persona_runtime.memory.memory_recall import MemoryRecall
     memory_recall=MemoryRecall(store)
@@ -412,7 +412,7 @@ def create_app(paths, client=None, *, assist_admission=None, live_admission=None
             return web.json_response(journal.recent(**args))
         if action in ('character.pack.sessions', 'character.pack.preview_export', 'character.pack.export',
                       'character.pack.preview_import', 'character.pack.import'):
-            from .character_pack import CharacterPacks
+            from persona_runtime.characters.character_pack import CharacterPacks
             from persona_runtime.memory.organization import local_maintenance
             packs = CharacterPacks(store)
             if action in ('character.pack.preview_export', 'character.pack.export'):

@@ -8,7 +8,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas,guard_cloud_dispatch,provider_identity
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_pre_m8 as fixtures
 
 class PrivateCopyAuthorizationTests(unittest.TestCase):
@@ -66,8 +66,8 @@ class PrivateCopyAuthorizationTests(unittest.TestCase):
         self.source.write_text(json.dumps(self.package,ensure_ascii=False),encoding='utf-8')
         self.rec=self.private.register(self.source,self.archive,'人工初始关系，不是实际经历。')
         copied,paths,store,_,_=self.copy()
-        from persona_runtime.character import CharacterService
-        from persona_runtime.profile import head
+        from persona_runtime.characters.character import CharacterService
+        from persona_runtime.characters.profile import head
         self.assertTrue(all(r['visibility']=='conversation' for r in CharacterService(store).current(copied['persona_id'])['data']['lorebook']))
         with store.connection() as db:
             self.assertNotEqual(head(db,copied['persona_id'],'relationship')['data']['description'],'人工初始关系，不是实际经历。')

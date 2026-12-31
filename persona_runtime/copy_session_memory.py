@@ -154,7 +154,7 @@ def check_task(store, db, task, payload, model):
 def main():
     import argparse
     from .paths import RuntimePaths
-    from .storage import Store
+    from persona_runtime.persistence.storage import Store
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('authorize','revoke'))
     parser.add_argument('--home',required=True)

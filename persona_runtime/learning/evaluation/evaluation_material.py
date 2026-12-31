@@ -1,7 +1,7 @@
 """Explicit process-admitted evaluation variants; never selected by HTTP payloads."""
 from copy import deepcopy
 import json
-from persona_runtime.archive import fingerprint,turn_scope
+from persona_runtime.persistence.archive import fingerprint,turn_scope
 from persona_runtime.turn_input import load_turn_input
 from persona_runtime.models import RuntimeErrorBase
 
@@ -99,7 +99,7 @@ class EvaluationSession:
         return row['group'] in self.shared
 
     def normalized(self,engine,turn_id,prepared):
-        from persona_runtime.decision_capsule import capsule
+        from persona_runtime.characters.disposition.decision_capsule import capsule
         messages=deepcopy(prepared['messages'])
         decision=prepared['manifest'].get('_shadow_prepared')
         text=capsule(decision) if decision and decision.get('applied_to_prompt') else ''
@@ -160,7 +160,7 @@ class EvaluationSession:
 
     def binding(self,engine,db,turn):
         self.admission.check(engine.store,engine.config,turn['persona_id'])
-        from persona_runtime.character_runtime import validate_snapshot
+        from persona_runtime.characters.character_runtime import validate_snapshot
         validate_snapshot(db,turn)
         from persona_runtime.retrieval.references import prepare
         references,_=prepare(db,turn)

@@ -17,8 +17,8 @@ from scripts.dialogue_communication_real_audit import batch as audit_parent_batc
 from scripts.dialogue_communication_real_audit import verify as audit_parent
 from persona_runtime.config import atomic_json,ConfigStore
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.character_embedding import private_directory
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.characters.character_embedding import private_directory
+from persona_runtime.persistence.archive import encoded,fingerprint
 
 HOME=old.HOME
 OUT=HOME/'exports/acceptance/PCAR-dialogue-refactor/CR3-A.1-real-consumption-ablation-continuation'

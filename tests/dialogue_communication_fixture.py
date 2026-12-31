@@ -5,7 +5,7 @@ hashes are retained so equal material IDs cannot silently share different labels
 """
 from copy import deepcopy
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 
 
 def materials():

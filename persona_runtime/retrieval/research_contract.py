@@ -3,7 +3,7 @@ import json
 import re
 import unicodedata
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.retrieval.web.public_lookup import freeze, key, saved
 

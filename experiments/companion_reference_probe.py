@@ -21,16 +21,16 @@ if str(ROOT) not in sys.path:
 from experiments.companion_probe import CASES
 from experiments.companion_reference import run_reference, source_status
 from experiments.companion_trial import load_trial
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.generation_retry import audited_complete
 from persona_runtime.models import RuntimeErrorBase, timestamp
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import snapshot, source_blocked
+from persona_runtime.characters.profile import snapshot, source_blocked
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import expression_snapshot, prompt_contract, validate_reply
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def public_model(value):

@@ -319,7 +319,7 @@ def main(argv=None):
     parser.add_argument('--model-home', type=Path, required=True)
     parser.add_argument('--model-directory', type=Path, required=True)
     args = parser.parse_args(argv)
-    from persona_runtime.character_embedding import CharacterEmbeddingProvider
+    from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
     from persona_runtime.paths import RuntimePaths
     provider = CharacterEmbeddingProvider(RuntimePaths(args.model_home.resolve()), args.model_directory.resolve())
     result = run_local(args.study_root, args.output, provider)

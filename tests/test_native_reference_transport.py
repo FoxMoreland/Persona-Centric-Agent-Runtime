@@ -4,7 +4,7 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ModelCompletion, ModelError
 from persona_runtime.generation_retry import audited_complete
 from persona_runtime.provider_compat import build_request, describe_request, request_timeout

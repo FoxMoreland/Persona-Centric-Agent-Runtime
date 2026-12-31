@@ -9,7 +9,7 @@ from persona_runtime import session_privacy
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def main():

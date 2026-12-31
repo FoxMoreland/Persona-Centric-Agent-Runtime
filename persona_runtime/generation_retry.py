@@ -124,7 +124,7 @@ async def _one(client, model, messages, timeout_code, *, paths=None, received=No
     from .paths import RuntimePaths
     try:
         paths=paths or RuntimePaths.from_environment()
-        from .migration import ensure_cloud_ready
+        from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(paths)
         require_writable_storage(paths)
         from .local_repair import require_open
@@ -191,7 +191,7 @@ async def _one(client, model, messages, timeout_code, *, paths=None, received=No
 async def audited_complete(client, model, messages, *, validate, save, before_attempt,
                            prior_failures=0, timeout_code='provider_timeout', sleep=None, paths=None, save_completion=None,
                            save_valid_completion=None, resume_audit=None, meter_first=False, park_offline=False, first_meter=None):
-    from .archive import fingerprint
+    from persona_runtime.persistence.archive import fingerprint
     from .provider_compat import build_request,usage_fields,request_timeout
     from .chat import ModelCompletion
     sleep=sleep or retry_delay
@@ -212,7 +212,7 @@ async def audited_complete(client, model, messages, *, validate, save, before_at
     for index in range(prior_failures,MAX_RETRIES+1):
         from .call_limits import CallLimitPending,wait_for_budget
         from .local_repair import RepairInProgress,wait_until_open
-        from .storage import Store
+        from persona_runtime.persistence.storage import Store
         metered=paths is not None and (meter_first or index!=prior_failures)
         meter=first_meter if index==prior_failures else None
         while True:

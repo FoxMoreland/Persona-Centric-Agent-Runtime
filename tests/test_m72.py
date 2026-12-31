@@ -8,8 +8,8 @@ from pathlib import Path
 from unittest.mock import patch
 from contextlib import closing
 
-from persona_runtime import storage
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence import storage
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.ingress import IngressService,PARAMS
@@ -60,7 +60,7 @@ class MigrationTests(unittest.TestCase):
             def broken(conn,schema):
                 real(conn,schema)
                 if schema==storage.SCHEMA12:raise sqlite3.OperationalError('injected migration failure')
-            with patch('persona_runtime.storage.execute_schema',side_effect=broken),self.assertRaises(sqlite3.Error):store.initialize()
+            with patch('persona_runtime.persistence.storage.execute_schema',side_effect=broken),self.assertRaises(sqlite3.Error):store.initialize()
             with closing(sqlite3.connect(store.path)) as db,db:
                 self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],11)
                 self.assertFalse(db.execute("SELECT 1 FROM sqlite_master WHERE name='context_manifests'").fetchone())
@@ -236,12 +236,12 @@ class ContextTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_state_expires_between_render_and_final_verification(self):
         from datetime import datetime,timedelta,timezone
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         expiry=datetime.now(timezone.utc)+timedelta(minutes=1)
         with self.store.connection(write=True) as db:append_version(db,self.pid,'state',{'text':'临时状态仅用于过期检查','expires_at':expiry.isoformat()})
         t=await self.turn();p=self.engine.cognitive.prepare(t['id'])
         self.assertIn('临时状态仅用于过期检查',p['messages'][0]['content'])
-        with patch('persona_runtime.profile.datetime',wraps=datetime) as clock:
+        with patch('persona_runtime.characters.profile.datetime',wraps=datetime) as clock:
             clock.now.return_value=expiry+timedelta(seconds=1)
             with self.store.connection(write=True) as db:p=self.engine.cognitive.finalize(db,self.raw(t['id']),p)
         self.assertNotIn('临时状态仅用于过期检查',p['messages'][0]['content']);self.assertIsNone(p['details']['state_version'])
@@ -310,7 +310,7 @@ class ContextTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(terms),32);self.assertIn('uniquelastmember',terms);self.assertGreater(info['omitted_terms'],0)
         self.seed();t=await self.turn('青禾书店 impossible_nohit');p=self.engine.cognitive.prepare(t['id'])
         self.assertIn('book',[g['turn_id'] for g in p['details']['history_groups']])
-        from persona_runtime.archive_search import ArchiveSearchService
+        from persona_runtime.persistence.archive_search import ArchiveSearchService
         public=ArchiveSearchService(self.store).search(persona_id=self.pid,channel='desktop',query='青禾书店 impossible_nohit')
         self.assertFalse(public.get('groups'))
 

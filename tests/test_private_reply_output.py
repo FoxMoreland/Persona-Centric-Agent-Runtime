@@ -363,7 +363,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         from persona_runtime import knowledge_coverage
         from persona_runtime.retrieval.web import public_lookup
         from persona_runtime.chat import ModelCompletion
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         bundle['public_lookup_version']=public_lookup.VERSION
         path.write_text(json.dumps(bundle),encoding='utf-8')
         with self.assertRaisesRegex(RuntimeErrorBase,'review_incomplete'):

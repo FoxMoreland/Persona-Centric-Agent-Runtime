@@ -2,7 +2,7 @@
 import json
 
 def load_turn_input(conn, turn):
-    from . import chat_record_store
+    from persona_runtime.persistence import chat_record_store
     return chat_record_store.turn_inputs(conn,turn)
 
 def input_text(conn, turn):
@@ -35,7 +35,7 @@ def render_input(members,batched=True):
 def load_turn_sources(conn,turn):
     if turn.get('source_key','').startswith('imported.'):
         origin=json.loads(turn['origin_json'])
-        from .chat_record_store import ready
+        from persona_runtime.persistence.chat_record_store import ready
         ready(conn)
         return [r[0] for r in conn.execute("""SELECT id FROM temp.chat_history_events WHERE session_id=? AND persona_id=?
             AND seq BETWEEN ? AND ? AND role IN ('user','persona') ORDER BY seq""",

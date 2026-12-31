@@ -16,8 +16,8 @@ from experiments import companion_expression_adoption as adoption
 from experiments import companion_c2_lifecycle as lifecycle
 from experiments.companion_trial import configure, configure_policy, copy_weights
 from experiments.companion_comparison import local_retrieval_ready
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient
 from persona_runtime.companion import choose
 from persona_runtime.config import ConfigStore, atomic_json
@@ -26,7 +26,7 @@ from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity, safe
 from persona_runtime.provider_compat import build_request
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-c2-workbench-v1'
 NAMESPACE = 'companion-c2-chat'

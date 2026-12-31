@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion, ModelError
 from persona_runtime.generation_retry import GenerationRetriesExhausted
 from persona_runtime.models import RuntimeErrorBase

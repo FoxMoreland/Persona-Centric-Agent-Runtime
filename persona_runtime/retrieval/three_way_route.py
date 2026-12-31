@@ -4,7 +4,7 @@ import json
 import math
 import re
 
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 VERSION='jev-source-route-v3'
@@ -243,7 +243,7 @@ async def prepare_memory(flow,turn,base,tasks):
 def memory_material(db,config,turn,base,refs):
     from persona_runtime.memory import memory_specialist
     from persona_runtime.retrieval import single_retrieval
-    from persona_runtime.archive import scope
+    from persona_runtime.persistence.archive import scope
     from persona_runtime.memory.memory_recall import MemoryRecall
     key=scope(**memory_scope(turn,base))
     sid=turn['session_id']
@@ -300,13 +300,13 @@ def memory_material(db,config,turn,base,refs):
 
 
 def registration_path(config,base):
-    from persona_runtime.character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     home=config.paths.home
     return safe_path(home,home/'private/jev-route-v3'/fingerprint([base['persona'],base['session']])/'registration.json')
 
 
 def focus_enabled(config,base):
-    from persona_runtime.character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     registration=registration_path(config,base)
     marker=safe_path(config.paths.home,registration.with_name('memory-focus.json'))
     if not marker.is_file():

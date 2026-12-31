@@ -9,7 +9,7 @@ def public_url(value,domains=None):
     return normalize(value)
 def search_result_url(value,domains=None):return public_url(value)
 def document_identity(row):
-    from persona_runtime.archive import fingerprint
+    from persona_runtime.persistence.archive import fingerprint
     return fingerprint([row['owner_persona'],row['url'],row['sha256'],row.get('published_at')])
 def source_allowed(*args,**kwargs):return True
 def document(db,pid,channel,item):

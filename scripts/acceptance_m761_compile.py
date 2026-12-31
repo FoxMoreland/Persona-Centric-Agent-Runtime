@@ -4,17 +4,17 @@ from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.disposition import DispositionService
-from persona_runtime.disposition_compile import DispositionCompiler
+from persona_runtime.characters.disposition.disposition import DispositionService
+from persona_runtime.characters.disposition.disposition_compile import DispositionCompiler
 from persona_runtime.models import generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import append_version
+from persona_runtime.characters.profile import append_version
 from persona_runtime.quotas import QuotaService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 CASES=(
  ('clear','introduction','与人交流时偏好先倾听，再给建议。遇到明确倾诉时，会先表达支持。',False),

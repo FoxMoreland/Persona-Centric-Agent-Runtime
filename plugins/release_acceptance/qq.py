@@ -9,8 +9,8 @@ import socket
 import time
 
 from experiments import companion_qq_acceptance as transport
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.deployment import prepare as components
 from persona_runtime.lifecycle import ServiceController
@@ -19,7 +19,7 @@ from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.qq_testing import QQTesting
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .runner import code_hashes, read, write_new, require, sha
 
 VERSION='stage7-artificial-qq-v1'

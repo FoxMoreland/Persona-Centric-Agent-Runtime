@@ -1,6 +1,6 @@
 """Explicit package consolidation through the existing M4 queue and budgets."""
 import json
-from persona_runtime.archive import scope, encoded, fingerprint, read_exact, binding
+from persona_runtime.persistence.archive import scope, encoded, fingerprint, read_exact, binding
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.sessions import owned, operation, record_operation, check_revision
 from persona_runtime.memory.organization_output import OutputError

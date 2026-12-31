@@ -7,9 +7,9 @@ import sqlite3
 from threading import Lock
 
 from persona_runtime.retrieval import local_knowledge as library
-from persona_runtime import persona_world
-from persona_runtime.archive import encoded, fingerprint
-from persona_runtime.character_embedding import SemanticFailure, private_directory, provider_for, safe_path
+from persona_runtime.characters import persona_world
+from persona_runtime.persistence.archive import encoded, fingerprint
+from persona_runtime.characters.character_embedding import SemanticFailure, private_directory, provider_for, safe_path
 from persona_runtime.retrieval.knowledge_store import SOURCE_POLICY
 from persona_runtime.models import RuntimeErrorBase, timestamp
 
@@ -199,7 +199,7 @@ def require_encoder(paths):
 
 def related_questions(paths, current, preceding):
     """Use the local encoder to decide whether the preceding topic helps interpret this question."""
-    from persona_runtime.character_retrieval import load_config
+    from persona_runtime.characters.character_retrieval import load_config
     if current==preceding or not current.strip() or not preceding.strip():
         return False
     with _encoder_lock:
@@ -233,8 +233,8 @@ def rank(paths, question, rows, *, encoder=None, limit=PASSAGE_LIMIT, minimum_sc
 
 
 def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_document=False, checkpoint=None, query_messages=None):
-    from persona_runtime.character_embedding import DIMENSION,numpy_module
-    from persona_runtime.character_retrieval import load_config
+    from persona_runtime.characters.character_embedding import DIMENSION,numpy_module
+    from persona_runtime.characters.character_retrieval import load_config
     np=numpy_module()
     if checkpoint:
         checkpoint()

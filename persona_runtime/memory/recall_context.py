@@ -4,7 +4,7 @@ Caller appends the returned block to its real model input and binds the returned
 metadata to that same attempt's context_uses. Merely previewing never reinforces.
 """
 import json
-from persona_runtime.archive import fingerprint,turn_scope
+from persona_runtime.persistence.archive import fingerprint,turn_scope
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.memory.recall_support import RecallSupport
 from persona_runtime.memory.recall_sources import epoch

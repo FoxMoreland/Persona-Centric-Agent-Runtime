@@ -17,7 +17,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
 from persona_runtime.models import generic_persona,identifier,timestamp
 from persona_runtime.security import protect,unprotect
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 
 HOME=DEFAULT_HOME/'tmp/pcar-m8e-acceptance/real-1/中文 空格运行'
 SDK=DEFAULT_HOME/'components/astrbot/.venv/Scripts/python.exe'
@@ -42,7 +42,7 @@ def prepare(resume=False):
         bot_qq=test['test_bot'],owner_qq=test['test_peer'])
     cfg['runtime']['components']={'service':True,'astrbot':False,'napcat':False}
     atomic_json(config.file,cfg)
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.storage import Store
     from persona_runtime.service import RuntimeService
     from persona_runtime.chat import ChatEngine
     from persona_runtime.memory.organization import OrganizationEngine

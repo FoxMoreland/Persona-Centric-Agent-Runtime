@@ -2,7 +2,7 @@
 import json
 import re
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .models import RuntimeErrorBase
 from .security import protect
 
@@ -186,7 +186,7 @@ def cli():
     public = config.update({'main_reply':changes})['main_reply'] if changes else status(config,config.load())
     if args.authorize_persona:
         from .private_personas import PrivatePersonas, OPENROUTER_WRITER_PERMISSION, provider_identity
-        from .storage import Store
+        from persona_runtime.persistence.storage import Store
         from .models import identifier
         cfg=config.load()
         binding(config,cfg)

@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments.companion_trial import load_trial, configure, configure_policy, copy_weights
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.ingress import IngressService
@@ -33,7 +33,7 @@ from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.provider_compat import build_request
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-six-pair-v1'
 CONTINUATIONS = (
@@ -218,7 +218,7 @@ def prepare(trial_path, *, expected_source_turns=13, development_material=False)
             configure(paths, source_config, source_arm['persona_id'])
             configure_policy(Store(paths), ConfigStore(paths), source_arm['persona_id'],
                              mode if mode != 'reference' else 'minimal', background_prepare=False)
-            from persona_runtime.character_runtime import CharacterRuntime
+            from persona_runtime.characters.character_runtime import CharacterRuntime
             runtime = CharacterRuntime(Store(paths))
             try:
                 copy_weights(source_paths, paths)

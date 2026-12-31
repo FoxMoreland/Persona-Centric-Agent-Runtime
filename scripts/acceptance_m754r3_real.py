@@ -10,7 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.desktop_client import LocalClient
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.models import generic_persona
 from persona_runtime.quotas import QuotaService
 
@@ -115,9 +115,9 @@ class Acceptance:
         return state
 
     def final_desktop(self):
-        from persona_runtime.character_embedding import CharacterEmbeddingProvider
-        from persona_runtime.character_retrieval import load_config
-        from persona_runtime.character_semantic_index import CharacterSemanticIndex
+        from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
+        from persona_runtime.characters.character_retrieval import load_config
+        from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
         original=self.client.manage('persona.show')['id'];quota=QuotaService(self.store,self.cfg)
         try:
             with quota.acceptance():

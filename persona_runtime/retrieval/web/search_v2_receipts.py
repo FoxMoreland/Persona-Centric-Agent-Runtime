@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.character_embedding import private_directory, safe_path
+from persona_runtime.characters.character_embedding import private_directory, safe_path
 from persona_runtime.installation import validate_home
 from persona_runtime.models import timestamp
 from persona_runtime.retrieval.web import temporary_search

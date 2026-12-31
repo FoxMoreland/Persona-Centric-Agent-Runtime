@@ -13,8 +13,8 @@ import time
 
 from aiohttp import web
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
@@ -22,10 +22,10 @@ from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import generic_persona
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import snapshot
+from persona_runtime.characters.profile import snapshot
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import select
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private,save_once
 from .corpus_reply_trial_report import save_text_once
 from .en5_decision_contract import require

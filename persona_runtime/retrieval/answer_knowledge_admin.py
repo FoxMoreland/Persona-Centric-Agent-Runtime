@@ -8,13 +8,13 @@ import sqlite3
 from uuid import uuid4
 
 from persona_runtime.retrieval.answer_knowledge import SCHEMA
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory, safe_path
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory, safe_path
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.migration import _offline, _snapshot
+from persona_runtime.persistence.migration import _offline, _snapshot
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store, execute_schema
+from persona_runtime.persistence.storage import Store, execute_schema
 
 
 def _edit_sealed(db, table, statement):

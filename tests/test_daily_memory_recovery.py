@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.memory.automatic_memory import AutomaticMemory
-from persona_runtime.character_runtime import PreparationCoordinator
+from persona_runtime.characters.character_runtime import PreparationCoordinator
 from persona_runtime.chat import ModelError
 from persona_runtime.imports.import_history_service import HistoryService
 from persona_runtime.models import identifier
@@ -75,7 +75,7 @@ class DailyMemory(unittest.IsolatedAsyncioTestCase):
             policy=self.org.managed.policy(db,self.persona['id'])['data']
             first=scan_sessions(db,self.persona['id'],policy,self.org.model())[0]
             for key,number in first[2].items():advance(db,key,number)
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         with Store(self.paths).connection() as db:following=scan_sessions(db,self.persona['id'],policy,self.org.model())[0]
         self.assertEqual(len(first[1]),16);self.assertEqual(len(following[1]),16)
         self.assertFalse(first[1] & following[1])

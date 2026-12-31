@@ -179,7 +179,7 @@ class CommunityWorld(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.host.minecraft.rpc("history", args)["messages"])
 
     async def test_isolated_restore_never_claims_original_game_or_changes_its_guard(self):
-        from persona_runtime.conversation_backup import backup, restore, verify
+        from persona_runtime.persistence.conversation_backup import backup, restore, verify
 
         self.connect()
         lock_file = self.world / GUARD

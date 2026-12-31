@@ -4,7 +4,7 @@ import json
 import time
 import threading
 
-from .archive import scope, turn_scope, read_exact, binding, fingerprint, encoded
+from persona_runtime.persistence.archive import scope, turn_scope, read_exact, binding, fingerprint, encoded
 from .models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from .turn_input import load_turn_input
 
@@ -410,7 +410,7 @@ class SessionService:
 
     async def worker(self):
         while True:
-            from .migration import background_allowed
+            from persona_runtime.persistence.migration import background_allowed
             if not background_allowed(self.store.paths):
                 await asyncio.sleep(5)
                 continue

@@ -12,7 +12,7 @@ from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import select
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.workbench_daily_cycle import wait
 from tests.workbench_private_daily_cycle import desktop, setup
 

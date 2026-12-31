@@ -260,7 +260,7 @@ class Workbench(KnowledgeUI, RuntimeUI, SelectorUI, SessionUI, ContextUI, Archiv
             from .app_runtime import AppRuntime
             self.runtime = AppRuntime(self.controller)
             self.runtime.start()
-            from .migration import migration_pending
+            from persona_runtime.persistence.migration import migration_pending
             if migration_pending(self.paths):self.notice.set('迁移资料已载入；请先在本机配置模型并确认使用范围，再开始对话。')
             try:
                 from .tray import Tray
@@ -735,7 +735,7 @@ class Workbench(KnowledgeUI, RuntimeUI, SelectorUI, SessionUI, ContextUI, Archiv
         if not row:return
         def read(_):
             from .private_personas import PrivatePersonas
-            from .storage import Store
+            from persona_runtime.persistence.storage import Store
             private=PrivatePersonas(self.paths)
             record=private.record_for_persona(row['id'])
             return private.check(Store(self.paths),record['id'],persona_id=row['id']) if record else {'private':False,'message':'本机未登记为受保护的个人角色。'}

@@ -9,9 +9,9 @@ from unittest.mock import patch
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.server import create_app
-from persona_runtime.archive_corpus import capture
+from persona_runtime.persistence.archive_corpus import capture
 from tests.m71_fixtures import seed_fixture
 
 
@@ -52,7 +52,7 @@ class SearchAPITests(unittest.IsolatedAsyncioTestCase):
                 return capture(*values)
             finally:
                 finished.set()
-        with patch('persona_runtime.archive_search.capture',side_effect=slow):
+        with patch('persona_runtime.persistence.archive_search.capture',side_effect=slow):
             task=asyncio.create_task(self.manage('archive.search',args))
             try:
                 self.assertTrue(await asyncio.to_thread(entered.wait, 5))

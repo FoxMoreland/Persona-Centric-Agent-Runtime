@@ -14,17 +14,17 @@ from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.chat import ChatEngine,ModelCompletion
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
 from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
 from persona_runtime.ingress import IngressService
-from persona_runtime.character import CharacterService,empty_character
-from persona_runtime.character_policy import choose
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.characters.character import CharacterService,empty_character
+from persona_runtime.characters.character_policy import choose
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.provider_compat import build_request
 from persona_runtime.dialogue_voice import freeze as freeze_voice
 from persona_runtime.dialogue_context import (SharedEvidence,route,ROUTING_RULES,SYSTEM,UNDERSTANDING_VERSION,require)
@@ -121,7 +121,7 @@ async def prepare(root):
             try:
                 engine.cognitive.characters.index_factory=lambda _:index
                 with store.connection() as db: turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(attachment['turn_id'],)).fetchone())
-                from persona_runtime.behavior import resolve_behavior
+                from persona_runtime.characters.behavior import resolve_behavior
                 scenarios=[s['act'] for s in resolve_behavior('\n\n'.join(case['members']))['signals']]
                 pool=engine.cognitive.characters.local_pool(json.loads(turn['character_snapshot']),policy,case['members'],scenarios)
                 attachment['pool_hash']=fingerprint(pool)

@@ -7,7 +7,7 @@ references and user-facing history segments are independent of that session.
 import json
 from dataclasses import dataclass
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .local_relay import Route, require
 from .message_origin import source_time
 from .models import LOCAL_USER_ID, identifier, timestamp

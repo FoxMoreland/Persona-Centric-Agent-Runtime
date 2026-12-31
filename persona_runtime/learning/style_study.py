@@ -2,11 +2,11 @@
 import json
 import re
 
-from persona_runtime.archive import fingerprint, read_exact, turn_scope
-from persona_runtime.archive_query import lexical, normal
+from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
+from persona_runtime.persistence.archive_query import lexical, normal
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.profile import encode
+from persona_runtime.characters.profile import encode
 from persona_runtime.turn_input import load_turn_input
 
 
@@ -116,11 +116,11 @@ def verify_dispatch(engine, db, turn, details, messages):
     cfg=policy_for(turn)
     if cfg is None:
         return
-    from persona_runtime.storage import Store
-    from persona_runtime.character import head
+    from persona_runtime.persistence.storage import Store
+    from persona_runtime.characters.character import head
     require(Store.current(db,required=False)==turn['persona_id'] and head(db,turn['persona_id'])['id']==cfg['character_version'],
             'authority_changed')
-    from persona_runtime.profile import source_blocked
+    from persona_runtime.characters.profile import source_blocked
     from persona_runtime.turn_input import render_input, input_text
     from persona_runtime.retrieval.references import prepare as verify_references
     from persona_runtime.context_policy import current

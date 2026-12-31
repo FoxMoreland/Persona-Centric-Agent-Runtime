@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments.companion_private_reference import split_minimal_request
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp

@@ -10,14 +10,14 @@ from unittest.mock import patch
 
 from experiments import companion_expression_candidate as candidate
 from experiments import companion_trial as trial
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import ProfileService
+from persona_runtime.characters.profile import ProfileService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class ExpressionCandidateTests(unittest.TestCase):

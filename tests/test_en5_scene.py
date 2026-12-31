@@ -9,7 +9,7 @@ from aiohttp.test_utils import TestServer
 from experiments.en5_scene_desktop import SceneDisplayLedger, SceneEngine, SceneWorkbench
 from experiments.en5_scene_route import SceneRouter, SceneSet
 from experiments.en5_scene_voice import SCENES, VERSION, context, decision
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
 from persona_runtime.memory.memory_policy import exclude_sources

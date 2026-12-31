@@ -3,7 +3,7 @@
 import asyncio
 import sqlite3
 
-from .archive import encoded
+from persona_runtime.persistence.archive import encoded
 from .conversation import memories
 from .models import RuntimeErrorBase
 from .owner_timeline import read_pair

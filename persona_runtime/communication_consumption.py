@@ -6,8 +6,8 @@ only a real response's protocol errors are eligible for native retries.
 from dataclasses import dataclass
 import json
 
-from .archive import encoded, fingerprint
-from .character_selector_protocol import SYSTEM_V2, parse_output
+from persona_runtime.persistence.archive import encoded, fingerprint
+from persona_runtime.characters.character_selector_protocol import SYSTEM_V2, parse_output
 from .dialogue_context import FIELDS, require, _authorities
 from .models import RuntimeErrorBase
 

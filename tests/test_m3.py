@@ -17,7 +17,7 @@ from persona_runtime.models import RuntimeErrorBase, generic_persona, LOCAL_USER
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store, SCHEMA, SCHEMA2, SCHEMA3, execute_schema
+from persona_runtime.persistence.storage import Store, SCHEMA, SCHEMA2, SCHEMA3, execute_schema
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 from persona_runtime.qq_bridge import QQBridge
 from concurrent.futures import ThreadPoolExecutor
@@ -267,7 +267,7 @@ class M3Tests(unittest.IsolatedAsyncioTestCase):
         conn.execute("INSERT INTO settings VALUES ('current_persona','legacy-persona')")
         conn.execute("PRAGMA user_version=3")
         conn.close()
-        with patch("persona_runtime.storage.SCHEMA4", "ALTER TABLE turns ADD COLUMN cancelled_at TEXT; CREATE TABLE personas (id TEXT);"):
+        with patch("persona_runtime.persistence.storage.SCHEMA4", "ALTER TABLE turns ADD COLUMN cancelled_at TEXT; CREATE TABLE personas (id TEXT);"):
             with self.assertRaises(sqlite3.Error):
                 legacy.initialize()
         with sqlite3.connect(legacy.path) as failed:
@@ -275,7 +275,7 @@ class M3Tests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("cancelled_at", [r[1] for r in failed.execute("PRAGMA table_info(turns)")])
         failed.close()
         legacy.initialize()
-        from persona_runtime.storage import SCHEMA_VERSION
+        from persona_runtime.persistence.storage import SCHEMA_VERSION
         self.assertEqual(legacy.status()["schema_version"],SCHEMA_VERSION)
         with legacy.connection() as migrated:
             self.assertEqual(migrated.execute("SELECT value FROM settings").fetchone()[0], "legacy-persona")

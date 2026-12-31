@@ -14,12 +14,12 @@ import unittest
 import zipfile
 
 from persona_runtime.config import ConfigStore
-from persona_runtime.migration import export_instance, import_instance, rollback_instance
+from persona_runtime.persistence.migration import export_instance, import_instance, rollback_instance
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.memory.recall_rollback import prepare_snapshot
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store, SCHEMA_VERSION
+from persona_runtime.persistence.storage import Store, SCHEMA_VERSION
 
 
 class DialogueMigration(unittest.TestCase):
@@ -113,7 +113,7 @@ from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store,SCHEMA_VERSION
+from persona_runtime.persistence.storage import Store,SCHEMA_VERSION
 p=RuntimePaths(Path(sys.argv[1]))
 s=Store(p)
 s.initialize()

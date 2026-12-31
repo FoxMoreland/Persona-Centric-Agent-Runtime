@@ -1,6 +1,6 @@
 """Fresh placement comparison material; both arms use the same v4 wording."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 from tests.r4_liveliness_fixture import rubric as previous_rules
 
 SPEC={'format_version':1,'name':'简槐','introduction':'人工开发角色，独立小刊的校对员。',

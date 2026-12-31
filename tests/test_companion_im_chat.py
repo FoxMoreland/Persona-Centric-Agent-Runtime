@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from experiments import companion_c2_chat as trial
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import choose, checked, freeze_model, read, GENERATION_PROFILE
 from persona_runtime.companion_im import GUIDANCE, INSTRUCTION, INSTRUCTION_VERSION, render_blocks
 from persona_runtime.companion_prompt_light import INSTRUCTION as PREVIOUS_INSTRUCTION

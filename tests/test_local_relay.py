@@ -9,18 +9,15 @@ from pathlib import Path
 from threading import Barrier
 from unittest.mock import patch
 
-from persona_runtime import (
-    chat_record_store,
-    owner_dialogue,
-    workbench_timeline,
-)
+from persona_runtime.persistence import chat_record_store
+from persona_runtime import owner_dialogue, workbench_timeline
 from persona_runtime.config import atomic_json
 from persona_runtime.local_relay import OfflineDecisions, Relay, Route
 from persona_runtime.local_service import Desktop, Loopback
 from persona_runtime.local_workbench import Workbench, create
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.transcript import TranscriptService
+from persona_runtime.persistence.transcript import TranscriptService
 
 
 class Recording(OfflineDecisions):

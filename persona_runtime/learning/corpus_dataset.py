@@ -9,8 +9,8 @@ from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import encoded, fingerprint, now
 from persona_runtime.learning.corpus_ingest import MoectCorpusStore
 from persona_runtime.learning.corpus_views import build_dataset, recipe_checked, validate_dataset
-from persona_runtime.schema_corpus import APPLICATION_ID
-from persona_runtime.schema_corpus_views import EXTENSION, SCHEMA_HASH_INPUT, SCHEMA_VERSION, TABLES
+from persona_runtime.persistence.schema.schema_corpus import APPLICATION_ID
+from persona_runtime.persistence.schema.schema_corpus_views import EXTENSION, SCHEMA_HASH_INPUT, SCHEMA_VERSION, TABLES
 
 
 def execute_statements(db, script):

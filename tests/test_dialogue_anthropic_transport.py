@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelError
 from scripts import dialogue_anthropic_transport as transport
 

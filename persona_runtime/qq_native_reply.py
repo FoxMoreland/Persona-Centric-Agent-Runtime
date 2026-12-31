@@ -2,7 +2,7 @@
 import json
 from datetime import datetime, timezone
 
-from .archive import fingerprint,scope
+from persona_runtime.persistence.archive import fingerprint,scope
 from .models import RuntimeErrorBase
 from .sessions import owned
 

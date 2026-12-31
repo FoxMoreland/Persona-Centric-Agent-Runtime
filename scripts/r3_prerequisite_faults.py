@@ -8,10 +8,10 @@ from scripts.r3_selector_prerequisites import (configure,collect,reconcile,close
     RuntimeService,CharacterService,PersonaSpec,identifier,ChatEngine,NoDispatch,write_once,read,
     encoded,fingerprint,build_request,RetryReceipts,StopRun,ModelCompletion,seed_turn,OUT,confined)
 from tests.r3_prerequisite_fixture import SPEC,character,fixture
-from persona_runtime.character_selector_protocol import candidates,parse_output
-from persona_runtime.character_semantic_index import sources
-from persona_runtime.character_retrieval import load_config
-from persona_runtime.character_runtime import validate_snapshot
+from persona_runtime.characters.character_selector_protocol import candidates,parse_output
+from persona_runtime.characters.character_semantic_index import sources
+from persona_runtime.characters.character_retrieval import load_config
+from persona_runtime.characters.character_runtime import validate_snapshot
 from persona_runtime.chat import ModelError
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.reply_batch import validate_reply
@@ -114,7 +114,7 @@ async def exercise(root,mutation):
             return result
         engine.client.complete=complete;engine.selector.client=engine.observer.client=engine.client
         with patch.object(engine.cognitive.characters,'local_pool',return_value=pool),patch.object(engine.cognitive,'prepare',side_effect=prepare),\
-             patch('persona_runtime.character_selector.validate_snapshot',side_effect=source_check),patch('persona_runtime.generation_retry.retry_delay',no_wait):
+             patch('persona_runtime.characters.character_selector.validate_snapshot',side_effect=source_check),patch('persona_runtime.generation_retry.retry_delay',no_wait):
             try:await engine._run(tid)
             except asyncio.CancelledError:
                 if mutation!='cancel':raise

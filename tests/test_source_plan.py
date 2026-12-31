@@ -3,9 +3,10 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import decision_sources, session_privacy
+from persona_runtime.characters.disposition import decision_sources
+from persona_runtime import session_privacy
 from persona_runtime.retrieval import source_plan, three_way_route as route, single_retrieval
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import RuntimeErrorBase
@@ -103,7 +104,7 @@ class SourcePlanFlow(unittest.IsolatedAsyncioTestCase):
     async def test_recent_history_uses_first_intake_even_after_a_previous_answer_arrives(self):
         from datetime import datetime, timedelta
         from persona_runtime import ordinary_materials, writer_history
-        from persona_runtime.transcript import intake_boundary, read_messages
+        from persona_runtime.persistence.transcript import intake_boundary, read_messages
         from persona_runtime.turn_input import speaking_members
         from tests.m71_fixtures import seed_turn
 
@@ -167,7 +168,7 @@ class SourcePlanFlow(unittest.IsolatedAsyncioTestCase):
                 source_plan.compose(db,turn,base,'919')
             with self.assertRaisesRegex(RuntimeErrorBase,'scope|binding'):
                 route.checked(db,turn,base|{'consent':dict(base['consent'],revision=999)})
-        from persona_runtime.transcript import TranscriptService
+        from persona_runtime.persistence.transcript import TranscriptService
         TranscriptService(self.store).clear(self.pid,self.sid,0)
         with self.store.connection() as db,self.assertRaisesRegex(RuntimeErrorBase,'generation_changed'):
             route.memory_material(db,self.config,turn,base,refs)

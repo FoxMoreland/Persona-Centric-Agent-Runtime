@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tests.prompt_baseline_fixture import capture_all
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 
 BASE = '89daca394f311123066f1c6fd555265843805ad7'
 FIXTURE = ROOT/'tests/fixtures/prompt-baseline-r0.json'

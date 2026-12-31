@@ -62,7 +62,7 @@ def challenges():
 
 def evidence_for(case):
     """Build an artificial source view, deliberately excluding labels and reasons."""
-    from persona_runtime.archive import encoded, fingerprint
+    from persona_runtime.persistence.archive import encoded, fingerprint
     from persona_runtime.dialogue_context import SharedEvidence, EVIDENCE_VERSION
     sources = []
     aliases = {}

@@ -9,8 +9,8 @@ from unittest.mock import patch
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.character_embedding import SemanticFailure
-from persona_runtime.character_runtime import CharacterRuntime
+from persona_runtime.characters.character_embedding import SemanticFailure
+from persona_runtime.characters.character_runtime import CharacterRuntime
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths

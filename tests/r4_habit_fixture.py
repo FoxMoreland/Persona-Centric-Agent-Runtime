@@ -1,6 +1,6 @@
 """Fresh development cases: turn a described habit into an actual response."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 from tests.r4_liveliness_fixture import rubric as previous_rules
 
 SPEC={'format_version':1,'name':'苏循','introduction':'人工开发角色，市民活动馆的排班记录员。',

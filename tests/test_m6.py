@@ -12,15 +12,15 @@ from unittest.mock import patch
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.character import CharacterService, empty_character, validate_character, read_fact
-from persona_runtime.character_context import select_context, render_parts
+from persona_runtime.characters.character import CharacterService, empty_character, validate_character, read_fact
+from persona_runtime.characters.character_context import select_context, render_parts
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store, SCHEMA, SCHEMA2, SCHEMA3, SCHEMA4, SCHEMA5, SCHEMA6, execute_schema
+from persona_runtime.persistence.storage import Store, SCHEMA, SCHEMA2, SCHEMA3, SCHEMA4, SCHEMA5, SCHEMA6, execute_schema
 
 
 def lore(entry='book', **values):
@@ -85,7 +85,7 @@ class CharacterTests(unittest.TestCase):
 
     def test_age_policies_and_leap_day(self):
         data=empty_character();data['age'].update(policy='calendar',birth_date='2000-02-29')
-        with patch('persona_runtime.character.today_shanghai',return_value=date(2026,10,27)):
+        with patch('persona_runtime.characters.character.today_shanghai',return_value=date(2026,10,27)):
             v=self.save(data)
         self.assertEqual(read_fact(v,'age.years',date(2025,2,27))['value'],24)
         self.assertEqual(read_fact(v,'age.years',date(2025,2,28))['value'],25)
@@ -172,7 +172,7 @@ class CharacterTests(unittest.TestCase):
                 conn.execute('INSERT INTO personas VALUES (?,?,?,?,?)',(pid,spec.name,1,json.dumps(spec.to_dict()),'old-time'))
                 if version==6:
                     conn.row_factory=sqlite3.Row
-                    from persona_runtime.profile import initialize_profiles
+                    from persona_runtime.characters.profile import initialize_profiles
                     initialize_profiles(conn)
                 conn.execute('PRAGMA user_version='+str(version));conn.commit()
                 before=conn.execute('SELECT * FROM personas').fetchall();conn.close()
@@ -193,7 +193,7 @@ class CharacterTests(unittest.TestCase):
         for schema in [SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6]:execute_schema(conn,schema)
         conn.execute('INSERT INTO users VALUES (?,?,?)',(LOCAL_USER_ID,'old','time'))
         conn.execute('PRAGMA user_version=6');conn.commit();conn.close()
-        with patch('persona_runtime.character.initialize_characters',side_effect=RuntimeError('injected')):
+        with patch('persona_runtime.characters.character.initialize_characters',side_effect=RuntimeError('injected')):
             with self.assertRaises(RuntimeError):store.initialize()
         conn=sqlite3.connect(store.path)
         self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0],6)

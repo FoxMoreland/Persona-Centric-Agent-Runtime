@@ -10,7 +10,7 @@ from unittest.mock import patch
 from aiohttp.payload import JsonPayload
 
 from experiments.import_card_request_review import export_review
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
@@ -222,7 +222,7 @@ class CardJobTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cancel_while_waiting_for_user_quota_never_sends(self):
         from persona_runtime import call_limits
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         store=Store(self.paths);store.initialize()
         self.config.update({'call_limits':{'enabled':True,'hourly':1,'daily':0}})
         with store.connection(write=True) as db:call_limits.take(db,self.config,'932','import')

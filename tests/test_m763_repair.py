@@ -6,9 +6,9 @@ import unittest
 from unittest.mock import patch
 
 from tests import test_m762 as fixtures
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import identifier,RuntimeErrorBase
-from persona_runtime.profile import append_version
+from persona_runtime.characters.profile import append_version
 from persona_runtime.situation_observation import parse_output,VERSION
 
 
@@ -80,7 +80,7 @@ class Repair(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.dispositions.current(self.pid)['status'],'not_configured')
 
     async def test_relationship_copy_and_cross_persona_rejection(self):
-        from persona_runtime.disposition import clone_projection,version,projection_head
+        from persona_runtime.characters.disposition.disposition import clone_projection,version,projection_head
         from persona_runtime.models import generic_persona
         doc=self.relation();self.publish_document(doc)
         other=self.service.create_persona(generic_persona())['id']

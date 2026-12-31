@@ -1,7 +1,7 @@
 """Historical source codecs and bounded independent tools; native retrieval owns orchestration."""
 import ipaddress,json,re
 from urllib.parse import urlsplit,urlunsplit
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 # Existing conversation records retain their format identifier.

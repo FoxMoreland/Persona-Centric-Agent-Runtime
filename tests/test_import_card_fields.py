@@ -3,7 +3,7 @@ import json
 import unittest
 from copy import deepcopy
 
-from persona_runtime.character import validate_character
+from persona_runtime.characters.character import validate_character
 from persona_runtime.imports.import_card_fields import admit_cards, blank_card, build_source, ordinary_preview, validate_edit
 from persona_runtime.imports.import_library import FIELDS
 

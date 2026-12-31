@@ -9,7 +9,7 @@ gateways keep the original protocol.
 import re
 from urllib.parse import urlsplit
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .reply_protocol import response_format
 
 VERSION='provider-wire-v1'

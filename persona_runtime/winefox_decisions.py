@@ -4,7 +4,7 @@ import asyncio
 import json
 import sqlite3
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .local_relay import authority, label, require
 from .models import RuntimeErrorBase
 from .owner_timeline import read_pair

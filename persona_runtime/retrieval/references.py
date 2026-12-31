@@ -1,6 +1,6 @@
 """Accepted reference bindings and per-execution metadata, never model retries."""
 import json
-from persona_runtime.archive import (binding, encoded, read_exact, resolve, scope,
+from persona_runtime.persistence.archive import (binding, encoded, read_exact, resolve, scope,
                       reference_group, reference_selection, serialize_reference_block)
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 
@@ -13,7 +13,7 @@ class ReferenceError(ValueError):
 
 def capture(conn, event_id, selected_scope, target, *, max_input_chars=None):
     from persona_runtime import quote_context
-    from persona_runtime.chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(conn)
     original=conn.execute('SELECT session_id FROM temp.chat_history_events WHERE id=?',(event_id,)).fetchone()
     if not original:
@@ -90,7 +90,7 @@ def prepare(conn, turn):
             message_time.annotate_events(events, times)
             proof.update(times)
         manifest['message_time_bindings'] = proof
-    from persona_runtime.archive import bind_reference_origins
+    from persona_runtime.persistence.archive import bind_reference_origins
     for group in groups:
         bind_reference_origins(conn,group)
     block = serialize_reference_block(groups,selections)

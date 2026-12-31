@@ -2,7 +2,7 @@
 import re
 from urllib.parse import urlsplit
 
-from persona_runtime.archive_query import lexical, normal
+from persona_runtime.persistence.archive_query import lexical, normal
 from persona_runtime.memory.recall_runtime import FUNCTION_CHARS
 
 

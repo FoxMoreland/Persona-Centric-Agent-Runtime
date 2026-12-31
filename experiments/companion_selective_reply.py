@@ -13,8 +13,8 @@ from experiments.companion_comparison import public_model, local_retrieval_ready
 from experiments.companion_formulaic import offline, close_engine
 from experiments.companion_trial import configure_policy, copy_weights
 from experiments.companion_workbench_check import configure_local
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient
 from persona_runtime.companion import choose
 from persona_runtime.companion_im import GUIDANCE as OLD_GUIDANCE
@@ -23,9 +23,9 @@ from persona_runtime.config import ConfigStore
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.profile import ProfileService
+from persona_runtime.characters.profile import ProfileService
 from persona_runtime.provider_compat import build_request
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-selective-reply-v1'
 OUT = shared.OUT.parent / 'stage-5B1-selective-reply'
@@ -108,7 +108,7 @@ async def prepare(out=OUT, source_home=DEFAULT_HOME, *, fixture=False):
     root = TEMP / identifier()
     root.mkdir(parents=True)
     if not fixture:
-        from persona_runtime.character_embedding import private_directory
+        from persona_runtime.characters.character_embedding import private_directory
         private_directory(DEFAULT_HOME, root)
     write(root / 'ownership.json', {'version': VERSION, 'out': str(out), 'artificial_only': True})
     frozen_scenes = scenes()

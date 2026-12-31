@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.archive import encoded
+from persona_runtime.persistence.archive import encoded
 from persona_runtime.chat import ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.generation_retry import audited_complete, GenerationRetriesExhausted
@@ -16,7 +16,7 @@ from persona_runtime.models import generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.reply_batch import validate_reply, expression_snapshot
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from scripts import dialogue_diagnosis_runtime as runtime
 from scripts.dialogue_refactor import offline, NoDispatch, close
 from tests.dialogue_diagnosis_fixture import fixture
@@ -138,10 +138,10 @@ class Admission(unittest.IsolatedAsyncioTestCase):
 
     async def test_full_cohort_through_real_admission_and_selector_with_fake_recall(self):
         """Actual recall gets its separate local-model run; this test isolates wiring."""
-        from persona_runtime.character import CharacterService
-        from persona_runtime.character_semantic_index import sources
-        from persona_runtime.character_policy import choose
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.characters.character import CharacterService
+        from persona_runtime.characters.character_semantic_index import sources
+        from persona_runtime.characters.character_policy import choose
+        from persona_runtime.persistence.archive import fingerprint
         class Provider:
             def __init__(self, *args): pass
             def diagnose(self): return {'status': 'ready', 'test_only_fake_recall': True}

@@ -8,18 +8,18 @@ from pathlib import Path
 import time
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.decision_capsule import AssistAdmission
-from persona_runtime.disposition import DispositionService
-from persona_runtime.disposition_compile import parse_output
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
+from persona_runtime.characters.disposition.disposition import DispositionService
+from persona_runtime.characters.disposition.disposition_compile import parse_output
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 REPO=Path(__file__).resolve().parents[1]
 CONTRACT='m763-r04-execution-v1'
@@ -163,7 +163,7 @@ class OnlyObservation:
         except BaseException as exc:
             trace.update(state='response_unknown',failure_type=type(exc).__name__)
             from persona_runtime.situation_observation import provider_error_code
-            from persona_runtime.disposition_compile import safe_diagnostics
+            from persona_runtime.characters.disposition.disposition_compile import safe_diagnostics
             trace.update(error_code=provider_error_code(exc),transport=safe_diagnostics(getattr(exc,'diagnostics',None)))
             raise
         finally:

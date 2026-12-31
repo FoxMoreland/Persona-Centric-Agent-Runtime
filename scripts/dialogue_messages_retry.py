@@ -9,7 +9,7 @@ import hashlib
 import re
 import time
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.generation_retry import (
     MAX_RETRIES, GenerationRetriesExhausted, aggregate, retry_delay, retryable,

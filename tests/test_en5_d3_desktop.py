@@ -11,16 +11,16 @@ from aiohttp.test_utils import TestServer
 from experiments.en5_d3_desktop import local_app
 from experiments.en5_d3_presentation import D3Workbench, close_local_window, frames
 from experiments.en5_decision_tool import MODE
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import snapshot
+from persona_runtime.characters.profile import snapshot
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import select
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_en4_workbench_loopback as workbench
 from tests.test_en5_decision_repair import encoded_response
 

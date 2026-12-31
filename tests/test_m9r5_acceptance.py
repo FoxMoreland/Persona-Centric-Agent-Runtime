@@ -65,7 +65,7 @@ class LocalRelease(unittest.IsolatedAsyncioTestCase):
     async def test_same_root_legacy_unknown_is_held_before_new_native_dispatch(self):
         self.enable();turn=await self.chat.submit('desktop','公开旧请求',identifier())
         with self.store.connection(write=True) as db:
-            from persona_runtime.archive import turn_scope
+            from persona_runtime.persistence.archive import turn_scope
             root=dict(db.execute('SELECT * FROM turns WHERE id=?',(turn['id'],)).fetchone())
             payload={'scope':turn_scope(db,root),'knowledge_processing':{'root_turn_id':turn['id'],'stage':'conversation_search_plan'}}
             # A frozen old task with no reusable result is sufficient to require

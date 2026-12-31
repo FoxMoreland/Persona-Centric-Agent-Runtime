@@ -65,7 +65,7 @@ def allowed_message(event, cfg):
         data = replies[0].get("data")
         if not isinstance(data,dict) or type(data.get("id")) not in (str,int):return None
         reference={"kind":"platform_message","message_id":str(data["id"])}
-        from .archive import target_spec
+        from persona_runtime.persistence.archive import target_spec
         try:target_spec(reference,"qq")
         except ValueError:return None
     texts = [p.get("data", {}).get("text") for p in parts if p["type"]=="text"]

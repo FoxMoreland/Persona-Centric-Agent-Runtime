@@ -48,7 +48,7 @@ class ManagedOrganization:
     def current_policy(self,persona_id=None):
         with self.store.connection() as db:
             pid=persona_id or self.store.current(db)
-            from persona_runtime.persona_management import active
+            from persona_runtime.characters.persona_management import active
             active(db,pid)
             return self.policy(db,pid)
 
@@ -71,7 +71,7 @@ class ManagedOrganization:
                 return dict(old)|{'data':json.loads(old['data_json'])}
             if self.store.current(db)!=expected_selected or expected_selected!=persona_id:
                 raise RuntimeErrorBase('persona_selection_conflict')
-            from persona_runtime.persona_management import active
+            from persona_runtime.characters.persona_management import active
             active(db,persona_id)
             current=self.policy(db,persona_id)
             if current['id']!=expected_version:raise RuntimeErrorBase('version_conflict')
@@ -254,14 +254,14 @@ class ManagedOrganization:
         if contract['data']['cancel_requested']:raise RuntimeErrorBase('cancelled_by_user')
         from persona_runtime.models import ROLEPLAY, persona_chat_mode
         if persona_chat_mode(db, task['persona_id']) == ROLEPLAY and task['mode'] != 'test':
-            from persona_runtime.roleplay_prompts import story_memory_contract
+            from persona_runtime.characters.disposition.roleplay_prompts import story_memory_contract
             story = (payload.get('automatic_memory') or {}).get('story_prompts')
             if not story or story != story_memory_contract(self.store.paths, json.loads(task['model_snapshot'])):
                 raise RuntimeErrorBase('roleplay_story_memory_required')
         if payload.get('proactive'):
             self.engine.proactive.check(db,task,payload)
             return
-        from persona_runtime.persona_management import active
+        from persona_runtime.characters.persona_management import active
         from persona_runtime.memory.session_organization import valid
         active(db,task['persona_id'])
         policy=self.policy(db,task['persona_id']);p=policy['data']
@@ -479,7 +479,7 @@ class ManagedOrganization:
         return targets
 
     def retry(self,tid):
-        from persona_runtime.migration import ensure_cloud_ready
+        from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
         from persona_runtime.service import RuntimeService
         with self.store.connection(write=True) as db:
@@ -537,7 +537,7 @@ class ManagedOrganization:
 
     async def run_next(self,lane=None):
         e=self.engine
-        from persona_runtime.migration import migration_pending,background_allowed
+        from persona_runtime.persistence.migration import migration_pending,background_allowed
         if migration_pending(self.store.paths):return False
         if e.draining or e.chat.draining:return False
         from persona_runtime.local_repair import require_open,RepairInProgress

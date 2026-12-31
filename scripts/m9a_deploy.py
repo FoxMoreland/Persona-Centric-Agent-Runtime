@@ -3,13 +3,13 @@ from contextlib import ExitStack,closing,contextmanager
 import hashlib,json,shutil,sqlite3,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.instance import InstanceLock,process_identity_alive
 from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
 from persona_runtime.private_personas import PrivatePersonas,provider_identity,safe,guard_cloud_dispatch
 from persona_runtime.retrieval.knowledge_routing import configured_model
-from persona_runtime.storage import Store,SCHEMA_VERSION
+from persona_runtime.persistence.storage import Store,SCHEMA_VERSION
 from persona_runtime.models import RuntimeErrorBase,timestamp
 from scripts.stage7_deploy import idle
 from scripts.verify_m761_migration import snapshot

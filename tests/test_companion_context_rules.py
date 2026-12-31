@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime import companion_consumption as consumer
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import choose, checked, read
 from persona_runtime.companion_chat_contract import chat_contract
 from persona_runtime.models import RuntimeErrorBase
@@ -114,7 +114,7 @@ class NormalRuntime(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await legacy_requests(('minimal_persona',)),without_retracted_identity_notice(baseline))
 
     async def test_final_source_recheck_rebuilds_consumer_diagnostic(self):
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         from tests.m71_fixtures import seed_turn
         with self.store.connection(write=True) as db:
             sources=seed_turn(db,self.pid,self.sid,'rules-relationship-source',['人工确认关系'],reply='明白了')
@@ -133,14 +133,14 @@ class NormalRuntime(unittest.IsolatedAsyncioTestCase):
 
     async def test_expired_state_rebuilds_consumer_hash(self):
         from datetime import datetime, timedelta, timezone
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         expiry=datetime.now(timezone.utc)+timedelta(minutes=1)
         with self.store.connection(write=True) as db:
             append_version(db,self.pid,'state',{'text':'人工即将过期状态','expires_at':expiry.isoformat()})
         self.enable('minimal_context_rules_off');turn=await self.turn('书店')
         with patch.object(self.rt,'_hybrid',side_effect=self.hybrid):prepared=self.engine.cognitive.prepare(turn['id'])
         self.assertIn('人工即将过期状态',str(prepared['messages']))
-        with patch('persona_runtime.profile.datetime',wraps=datetime) as clock:
+        with patch('persona_runtime.characters.profile.datetime',wraps=datetime) as clock:
             clock.now.return_value=expiry+timedelta(seconds=1)
             with self.store.connection(write=True) as db:final=self.engine.cognitive.finalize(db,self.raw(turn['id']),prepared)
         self.assertNotIn('人工即将过期状态',str(final['messages']))

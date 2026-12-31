@@ -11,7 +11,7 @@ from persona_runtime.chat import ModelCompletion
 from persona_runtime.deepseek_native_response import NativeResponse
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.instance import InstanceLock
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.security import protect
 from tests.test_m9r0_native_contract import response
 

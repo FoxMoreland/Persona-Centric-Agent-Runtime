@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
 from persona_runtime.imports.import_admission_v2 import InvalidObservation, admit_extraction, admit_merge

@@ -10,9 +10,9 @@ import hashlib
 from tests import test_m754r2 as prior
 from tests.expression_selection_fixture import CASES, fixture, character
 from tests.m71_fixtures import seed_turn
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_selector_protocol import candidates, parse_output, prompt_for, PROMPT_VERSION
-from persona_runtime.character_retrieval import load_config
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_selector_protocol import candidates, parse_output, prompt_for, PROMPT_VERSION
+from persona_runtime.characters.character_retrieval import load_config
 from persona_runtime.models import identifier
 from persona_runtime.chat import ModelError
 from persona_runtime.prompt_assembly import material_selection, bounded, byte_size, fit_manifest
@@ -96,7 +96,7 @@ class Scenarios(prior.SelectorTests):
         with patch.object(self.engine,'_schedule'):
             receipt=self.ingress.accept({'text':'书店','request_id':identifier()})
             b=self.ingress.get(receipt['batch_id']);tid=self.ingress.action(b['id'],'seal',b['revision'],identifier(),self.pid)['turn_id']
-        from persona_runtime.character_selector_protocol import messages
+        from persona_runtime.characters.character_selector_protocol import messages
         pool=self.pool(self.version,{},['书店']);model=self.config.load()['character_selector']
         payload=messages(pool,['书店'],'',4,48000,prompt_version='character-selector-v2')
         with patch.object(self.model,'complete') as call:
@@ -124,7 +124,7 @@ class Scenarios(prior.SelectorTests):
                 if index==0 and case['reference']:payload['reference']={'kind':'turn','id':'r1-ref'}
                 rows.append(self.ingress.accept(payload))
             batch=self.ingress.get(rows[0]['batch_id']);tid=self.ingress.action(batch['id'],'seal',batch['revision'],identifier(),self.pid)['turn_id']
-        from persona_runtime.character_semantic_index import sources
+        from persona_runtime.characters.character_semantic_index import sources
         semantic={kind:[row|{'score':.8} for row in sources(self.version) if row['kind']==kind] for kind in ('lore','example')}
         pool=candidates(self.version,case['members'],semantic,load_config())
         if mutation=='hidden':self.assertNotIn('room',pool['payload']['roots']['lore'])

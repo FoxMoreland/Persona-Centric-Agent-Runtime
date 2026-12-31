@@ -8,19 +8,19 @@ import sys
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import CharacterEmbeddingProvider
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.character_policy import choose
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.characters.character_policy import choose
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.decision_capsule import AssistAdmission
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
 from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
 from persona_runtime.instance import InstanceLock
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from scripts.m763_r04 import model_identity,execution_hashes
 from scripts.m763_provider_gate import DirectoryGate
 from scripts.m763_retries import RetryQueue,effective_case
@@ -88,7 +88,7 @@ def validate_repair(old,identity,tests):
     if (not tests.get('passed') or tests.get('source_hashes')!=identity['source_hashes'] or
         tests.get('runner_hash')!=identity['runner_hash'] or tests.get('provider_gate_hash')!=identity['provider_gate_hash'] or
         tests.get('retry_tool_hash')!=identity.get('retry_tool_hash') or tests.get('retry_policy_hash')!=identity.get('retry_policy_hash') or
-        not changed<=set(('persona_runtime/character_selector.py','persona_runtime/learning/evaluation/evaluation_material.py')) or
+        not changed<=set(('persona_runtime/characters/character_selector.py','persona_runtime/learning/evaluation/evaluation_material.py')) or
         any(old[k]!=identity[k] for k in ('fixture_hash','prepared_hash','models'))):
         raise ValueError('Repair evidence does not cover frozen run')
 
@@ -132,7 +132,7 @@ class AuditedClient:
             answer=await self.client.complete(model,messages)
             trace.update(state='response_received',response_hash=fingerprint(answer[0]),usage=answer[1]);return answer
         except BaseException as exc:
-            from persona_runtime.disposition_compile import safe_diagnostics
+            from persona_runtime.characters.disposition.disposition_compile import safe_diagnostics
             trace.update(state='response_unknown',error_type=type(exc).__name__,error_code=str(exc) if str(exc).startswith('provider_') else 'model_call_failed',transport=safe_diagnostics(getattr(exc,'diagnostics',None)))
             raise
         finally:

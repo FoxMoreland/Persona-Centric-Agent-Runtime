@@ -167,7 +167,7 @@ class LocalRepair:
             if record and 'id' not in record:
                 # The OS lock excludes a live executor. Keep the unreadable receipt
                 # and assume the whole action budget was spent until its window expires.
-                from .character_embedding import safe_path
+                from persona_runtime.characters.character_embedding import safe_path
                 file=safe_path(self.paths.home,_file(self.paths,action))
                 try:
                     raw=file.read_bytes()

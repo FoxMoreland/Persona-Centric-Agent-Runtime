@@ -2,7 +2,7 @@
 import json
 import re
 
-from .archive import read_exact, turn_scope
+from persona_runtime.persistence.archive import read_exact, turn_scope
 from .dialogue_assembly import DialogueAssembly, fill, moment, wire
 from .dialogue_repair import projection_reason, repair_messages
 from persona_runtime.learning.expression_corpus_sources import require

@@ -1,6 +1,6 @@
 """Public retrieval settings and historical source records, without truth gates."""
 import copy,json,threading
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase,require_text
 
 POLICY={'enabled':False,'channels':['desktop']}
@@ -24,7 +24,7 @@ def validate_used(conn,paths,pid,channel,knowledge):
         record_used(conn,paths,pid,channel,meta)
     # Older conversations remain conversations; no retrospective source verdict.
 def turn_usable(conn,turn_id):
-    from persona_runtime.chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(conn)
     return conn.execute('SELECT 1 FROM temp.chat_history_events WHERE turn_id=? LIMIT 1',(turn_id,)).fetchone() is not None
 
@@ -73,7 +73,7 @@ class KnowledgeService:
         with self.store.connection() as db:row=db.execute('SELECT value FROM knowledge_control WHERE key=?',('knowledge.operation.'+operation_id,)).fetchone()
         return {'state':'completed','result':json.loads(row[0])['result']} if row else {'state':'not_found'}
     def current_policy(self,persona_id):
-        from persona_runtime.persona_management import active
+        from persona_runtime.characters.persona_management import active
         with self.store.connection() as db:active(db,persona_id);return read(db,'policy.'+persona_id,POLICY)
     def update_policy(self,persona_id,data,expected_revision,operation_id):
         from persona_runtime.private_personas import guard_acceptance_write

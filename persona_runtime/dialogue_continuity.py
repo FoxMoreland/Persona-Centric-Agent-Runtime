@@ -4,14 +4,15 @@ import json
 import re
 from datetime import datetime
 
-from persona_runtime import decision_sources as sources, dialogue_stance
+from persona_runtime.characters.disposition import decision_sources as sources
+from persona_runtime import dialogue_stance
 from persona_runtime.retrieval import single_retrieval as ledger
 from persona_runtime import source_evidence
 from persona_runtime.retrieval import source_plan, three_way_route as routing
-from .archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.memory.memory_specialist import MAX_ITEMS,MAX_SOURCE_CHARS
 from .models import RuntimeErrorBase
-from .transcript import read_messages
+from persona_runtime.persistence.transcript import read_messages
 
 QUOTATION=re.compile(r'“([^”\r\n]+)”|「([^」\r\n]+)」|『([^』\r\n]+)』|‘([^’\r\n]+)’|"([^"\r\n]+)"')
 PREFIX='continuity.'
@@ -32,7 +33,7 @@ def _at(db,turn,base,members):
     from .owner_window import for_turn
     window=for_turn(db,turn)
     if window:
-        from .transcript import TranscriptService
+        from persona_runtime.persistence.transcript import TranscriptService
         active={r['event_id']:r for r in window.current}
         if any(m['id'] not in active or active[m['id']]['text']!=m['text'] for m in members):
             raise RuntimeErrorBase('memory_recall_scope_changed')
@@ -126,7 +127,7 @@ def locate(flow,db,turn,base,material):
     elif (contract.get('qq_origin')!=base.get('qq_origin') or
           contract['consent']['revision']!=base['consent']['revision']):
         return None
-    from .chat_record_links import groups_for_output,id_of
+    from persona_runtime.persistence.chat_record_links import groups_for_output,id_of
     target=_reply(db,parent,'J1') if contract.get('ordinary',{}).get('chat_archive_id')==id_of(db) else (donor['user_event_id'] or 'batch')
     if not target or target=='wait':
         return None

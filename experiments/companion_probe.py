@@ -17,7 +17,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.chat import ChatEngine
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import identifier
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 CASES = (
     ('ordinary', '人工连通检查：今天在路边看见一只猫趴在自行车篮里，车主只好推着车慢慢走。随意接一句。'),

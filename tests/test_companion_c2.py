@@ -9,7 +9,7 @@ from experiments import companion_c2 as run
 from persona_runtime.chat import ModelError
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class Replay(unittest.IsolatedAsyncioTestCase):

@@ -13,7 +13,7 @@ from experiments.en5_decision_contract import (ACTIONS, DEADLINE_SECONDS, STATES
 from experiments.en5_decision_packet import FORM, build, import_selection, position_targets, review_page, reviewed_inputs
 from experiments.en5_decision_sources import COMMIT, material_text
 from experiments.corpus_reply_study import read_private, save_once
-from persona_runtime.archive import fingerprint, serialize_reference_block
+from persona_runtime.persistence.archive import fingerprint, serialize_reference_block
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.turn_input import render_input
 

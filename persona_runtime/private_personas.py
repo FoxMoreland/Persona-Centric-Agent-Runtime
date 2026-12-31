@@ -72,7 +72,7 @@ class PrivatePersonas:
         return json.loads(p.read_text(encoding='utf-8-sig'))
 
     def register(self,package_path,archive_path,relationship):
-        from .character import validate_character
+        from persona_runtime.characters.character import validate_character
         from .models import PersonaSpec
         raw=Path(package_path).read_bytes();archive=Path(archive_path).read_bytes()
         value=json.loads(raw.decode('utf-8-sig'))
@@ -140,7 +140,7 @@ class PrivatePersonas:
     def authorize_model(self,store,persona_id,kind,expected_provider,operation_id):
         """Record explicit per-persona consent, never inherited by copies or roots."""
         from .config import ConfigStore
-        from .persona_management import active
+        from persona_runtime.characters.persona_management import active
         if not operation_id:raise RuntimeErrorBase('operation_id_required')
         if kind not in ('main','organization','proactive','knowledge_router','selector','expression','expression_learning',
                         OPENROUTER_WRITER_PERMISSION) and kind not in FIXED_MODEL_PERMISSIONS:raise RuntimeErrorBase('private_permission_kind_invalid')
@@ -214,13 +214,13 @@ class PrivatePersonas:
     def record_for_persona(self,persona_id,*,db=None):
         def scoped(record):
             if record is None:return None
-            from .migration import privacy_binding
+            from persona_runtime.persistence.migration import privacy_binding
             binding=privacy_binding(self.paths)
             return dict(record,_copy_binding=binding,_migration_binding=True) if binding else record
         records=self.load()['records']
         direct=next((r for r in records if r.get('persona_id')==persona_id and persona_id),None)
         if direct:return scoped(direct)
-        from .storage import Store
+        from persona_runtime.persistence.storage import Store
         import sqlite3
         from contextlib import closing, nullcontext
         store=Store(self.paths)
@@ -239,9 +239,9 @@ class PrivatePersonas:
         if self.protected(persona_id):raise RuntimeErrorBase('private_persona_acceptance_forbidden')
 
     def import_original(self,store,private_id):
-        from .character import CharacterService
+        from persona_runtime.characters.character import CharacterService
         from .service import RuntimeService
-        from .profile import ProfileService,head
+        from persona_runtime.characters.profile import ProfileService,head
         from .context_policy import initialize
         record=self.record(private_id);package=self.package(record)
         relationship=(self.root/private_id/'initial-relationship.txt').read_text(encoding='utf-8')
@@ -268,8 +268,8 @@ class PrivatePersonas:
 
     def check(self,store,private_id,persona_id=None):
         from .service import RuntimeService
-        from .character import CharacterService
-        from .profile import head
+        from persona_runtime.characters.character import CharacterService
+        from persona_runtime.characters.profile import head
         record=self.record(private_id);package=self.package(record);pid=persona_id or record.get('persona_id')
         scoped=self.record_for_persona(persona_id) if persona_id else None
         if persona_id and (scoped is None or {k:v for k,v in scoped.items() if not k.startswith('_')}!=record):raise RuntimeErrorBase('private_scope_mismatch')
@@ -285,10 +285,10 @@ class PrivatePersonas:
 
     def create_sandbox(self,private_id,*,visible_only=False):
         from .paths import RuntimePaths
-        from .storage import Store
+        from persona_runtime.persistence.storage import Store
         from .service import RuntimeService
-        from .character import CharacterService
-        from .profile import ProfileService,head
+        from persona_runtime.characters.character import CharacterService
+        from persona_runtime.characters.profile import ProfileService,head
         record=self.record(private_id);package=self.package(record)
         if type(visible_only) is not bool:raise RuntimeErrorBase('private_copy_scope_invalid')
         if visible_only:
@@ -371,7 +371,7 @@ def _en5_grant(paths, policy, kind, model):
 
 def guard_cloud_dispatch(store,persona_id,kind,model,*,db=None,decision_use=None):
     from contextlib import nullcontext
-    from .migration import ensure_cloud_ready
+    from persona_runtime.persistence.migration import ensure_cloud_ready
     ensure_cloud_ready(store.paths)
     private=PrivatePersonas(store.paths)
     policy=private.record_for_persona(persona_id,db=db)
@@ -561,7 +561,7 @@ def install_hook(paths,repo):
 
 def main():
     from .paths import RuntimePaths
-    from .storage import Store
+    from persona_runtime.persistence.storage import Store
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--home',type=Path)
     parser.add_argument('action',choices=('register','status','check','import','clone','cleanup','scan','install-hook'))
     parser.add_argument('--id');parser.add_argument('--path',type=Path);parser.add_argument('--repo',type=Path);parser.add_argument('--base')

@@ -12,7 +12,7 @@ from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.provider_compat import build_request
 from persona_runtime.paths import RuntimePaths
 from pathlib import Path
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_companion_c2_chat as fixture
 
 FixtureClient=fixture.FixtureClient

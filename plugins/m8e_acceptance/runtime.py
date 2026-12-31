@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import time
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import identifier,timestamp
@@ -52,7 +52,7 @@ def fixed_text(position):
 
 
 def dispatch_identity(paths,messages):
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.storage import Store
     key=fingerprint(messages)
     with Store(paths).connection() as db:
         for kind,table,foreign in [('background','organization_attempts','organization_attempt_id'),('main','attempts','attempt_id')]:

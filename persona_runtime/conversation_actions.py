@@ -1,12 +1,12 @@
 """Bind requests for action to the effects this QQ reply can actually produce."""
 import json
 
-from .archive import fingerprint
-from .character_embedding import safe_path
-from .decision_sources import bounded
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import safe_path
+from persona_runtime.characters.disposition.decision_sources import bounded
 from .models import RuntimeErrorBase
 from persona_runtime.retrieval.three_way_route import memory_scope,registration_path
-from .transcript import read_messages
+from persona_runtime.persistence.transcript import read_messages
 
 
 NODE='J2.capability'

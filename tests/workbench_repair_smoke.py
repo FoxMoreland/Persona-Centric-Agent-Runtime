@@ -15,7 +15,7 @@ from persona_runtime.lifecycle import ServiceController,port_open
 from persona_runtime.local_repair import read
 from persona_runtime.maintenance import mark_write_fault
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.workbench_daily_cycle import Provider,setup,wait
 from tests.workbench_import_v2_smoke import Screen
 

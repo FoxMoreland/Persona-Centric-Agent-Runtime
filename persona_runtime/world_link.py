@@ -9,7 +9,7 @@ import time
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .local_relay import require
 from .models import RuntimeErrorBase, identifier
 

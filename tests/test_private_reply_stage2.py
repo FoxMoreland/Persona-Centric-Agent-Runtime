@@ -12,11 +12,11 @@ from persona_runtime.config import ConfigStore
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime import session_privacy
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from persona_runtime.imports.import_memory_scope import source_group
-from persona_runtime.archive import turn_scope
+from persona_runtime.persistence.archive import turn_scope
 
 
 class LocalProviders:
@@ -113,9 +113,9 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         return self.qq_ingress.lookup('qq',request_id)['turn_id']
 
     async def test_native_qq_delivery_projects_only_platform_receipts_and_reuses_history(self):
-        from persona_runtime.archive import resolve, scope
-        from persona_runtime.archive_corpus import capture_connection
-        from persona_runtime.archive_query import Budget
+        from persona_runtime.persistence.archive import resolve, scope
+        from persona_runtime.persistence.archive_corpus import capture_connection
+        from persona_runtime.persistence.archive_query import Budget
         from persona_runtime.qq_bridge import QQBridge
         from persona_runtime.qq_native_reply import QQNativeDelivery
         sid = self.configure_native_qq()
@@ -293,7 +293,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([row[0] for row in rows],['persona','user'])
 
     async def test_native_qq_fixed_window_does_not_slide_after_the_second_message(self):
-        from persona_runtime.archive import encoded
+        from persona_runtime.persistence.archive import encoded
         from persona_runtime.qq_native_reply import FIXED_WINDOW_PREFIX
         sid = self.configure_native_qq()
         with self.store.connection(write=True) as db:
@@ -318,7 +318,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_native_qq_pro_test_uses_the_main_provider_only_and_preserves_opening(self):
         from types import SimpleNamespace
         from unittest.mock import AsyncMock
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         from persona_runtime.config import atomic_json
         from persona_runtime.qq_opening_archive import record_confirmed
 
@@ -378,7 +378,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('942',[row['text'] for row in self.providers.bodies[-1][1]['evidence']])
 
     async def test_native_qq_recall_only_withdraws_own_confirmed_output_and_derivatives(self):
-        from persona_runtime.archive import resolve, scope
+        from persona_runtime.persistence.archive import resolve, scope
         from persona_runtime.qq_native_reply import QQNativeDelivery
         from persona_runtime.qq_recall_notice import apply
         qq = self.configure_native_qq()

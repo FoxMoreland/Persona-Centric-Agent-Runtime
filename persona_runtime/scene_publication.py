@@ -3,7 +3,7 @@ import json
 
 from persona_runtime import scene_policy
 from persona_runtime.imports import import_style
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.expression_contract import text_hash
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from .models import RuntimeErrorBase, timestamp
@@ -170,7 +170,7 @@ class ScenePublication:
                         self.publisher._close(db,dict(unit),current,'scene_presentation_unknown')
 
     def recover(self):
-        from .migration import migration_pending
+        from persona_runtime.persistence.migration import migration_pending
         if migration_pending(self.store.paths):
             return
         with self.store.connection(write=True) as db:

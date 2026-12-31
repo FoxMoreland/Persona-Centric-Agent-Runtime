@@ -14,7 +14,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import aiohttp
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion, ModelError, model_tls_context
 from persona_runtime.security import unprotect
 from scripts.dialogue_anthropic_transport import public_provider_error

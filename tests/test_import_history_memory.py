@@ -5,10 +5,10 @@ import unittest
 
 from persona_runtime.imports import import_history
 from persona_runtime import scene_policy
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.imports.import_markdown import assign
 from persona_runtime.imports.import_plan import parse_source
-from persona_runtime.migration import _sanitize_database
+from persona_runtime.persistence.migration import _sanitize_database
 from persona_runtime.models import LOCAL_USER_ID, identifier
 from persona_runtime.memory.session_organization import SessionOrganization
 from persona_runtime.sessions import SessionService
@@ -151,7 +151,7 @@ class HistoryMemoryTests(unittest.IsolatedAsyncioTestCase):
         sid=self.restore()
         old=self.service.add_memory("preference","345",current["user_event_id"])
         with self.store.connection(write=True) as db:
-            from persona_runtime.archive import encoded
+            from persona_runtime.persistence.archive import encoded
             db.execute("INSERT INTO memory_facts VALUES(?,?,?,?,?,?,NULL,NULL,NULL,?)",
                        (old['id'],self.pid,LOCAL_USER_ID,encoded(scope(self.pid,"desktop")),"1","2","{}"))
         def change_review(kind,item,decision,payload):

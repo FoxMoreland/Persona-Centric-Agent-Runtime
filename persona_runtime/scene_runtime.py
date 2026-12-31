@@ -6,7 +6,7 @@ import threading
 import time
 
 from . import scene_policy
-from .archive import fingerprint, read_exact, turn_scope
+from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
 from .context_builders import DialogueBuilder
 from .scene_jev import JevTransport
 from .scene_voice import VERSION, WAIT_SECONDS, context, decision, jev_request, project, require

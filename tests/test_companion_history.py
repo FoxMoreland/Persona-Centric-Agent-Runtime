@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from persona_runtime.imports import companion_history as history
 from persona_runtime import unified
-from persona_runtime.chat_record_store import integrity
+from persona_runtime.persistence.chat_record_store import integrity
 from persona_runtime.community_launch import initialize, open_work
 from persona_runtime.imports.companion_export import Export, transcribe
 from persona_runtime.retrieval.conversation_search import ConversationIndex

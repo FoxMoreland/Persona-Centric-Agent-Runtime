@@ -10,7 +10,7 @@ import io
 import unittest
 from unittest.mock import AsyncMock,MagicMock,patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.models import RuntimeErrorBase
 from scripts import dialogue_context_real as real
@@ -136,7 +136,7 @@ class OrderAndCandidates(unittest.TestCase):
             with self.assertRaises(RuntimeErrorBase):proxy.local_pool({'id':'wrong','persona_id':'pid'},{'mode':'lexical'},['hello'])
 
     def test_candidate_pool_copy_and_scope_policy_scenario_checks(self):
-        from persona_runtime.behavior import resolve_behavior
+        from persona_runtime.characters.behavior import resolve_behavior
         accepted={'id':'accepted','persona_id':'pid'};policy={'mode':'lexical'}
         pool={'version_id':'accepted','payload':{'roots':{'example':['e1']}}}
         item={'key':'case','pool':pool,'attachment':{'persona_id':'pid','pool_hash':fingerprint(pool)},

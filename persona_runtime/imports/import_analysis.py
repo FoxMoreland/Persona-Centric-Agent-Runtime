@@ -4,7 +4,7 @@ import asyncio
 import json
 from collections import defaultdict
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure, CorpusLearningHTTPClient
 from persona_runtime.imports.import_library import CONTRACT, FIELDS, ImportLibrary, encode, require
 from persona_runtime.models import RuntimeErrorBase, timestamp

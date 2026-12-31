@@ -4,7 +4,7 @@ import json
 import sys
 import unittest
 from unittest.mock import patch
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.dialogue_voice import freeze,render,read,placement,VERSION,DEMONSTRATION_VERSION,RESPONSE_DEMONSTRATIONS,bubble_contract
 from persona_runtime.provider_compat import build_request

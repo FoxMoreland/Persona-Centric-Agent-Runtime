@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.prompt_assembly import (PromptBlock, assemble, bounded, fit_manifest,
                                             byte_size, DIAGNOSTIC_BYTES, MANIFEST_BYTES)
 from tests.prompt_baseline_fixture import capture, capture_all
@@ -29,7 +29,7 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(fingerprint(saved['scenarios']),saved['scenarios_hash'])
         legacy=saved['scenarios']['context_full']['messages'][0]['content']
         header=next(line for line in legacy.splitlines() if line.startswith('角色创作者设定（'))
-        with patch('persona_runtime.character_context.HEADER','\n'+header+'\n'), \
+        with patch('persona_runtime.characters.character_context.HEADER','\n'+header+'\n'), \
                 patch('tests.prompt_baseline_fixture.generic_persona',side_effect=legacy_generic_persona), \
                 patch('persona_runtime.context_m4.model_persona_data',side_effect=lambda data: data):
             actual=capture_all()
@@ -182,7 +182,7 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
 
     async def test_expired_state_and_blocked_relationship_rebuild_final_diagnostic(self):
         from datetime import datetime,timedelta,timezone
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         from persona_runtime.models import LOCAL_USER_ID
         from tests.m71_fixtures import insert
         tid=await self.queued();event=self.raw(tid)['user_event_id'];expiry=datetime.now(timezone.utc)+timedelta(minutes=1)
@@ -194,7 +194,7 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
         prepared=self.engine.cognitive.prepare(tid);before=self.check(prepared)
         with self.store.connection(write=True) as db:
             insert(db,'source_exclusions',dict(event_id=event,persona_id=self.pid,user_id=LOCAL_USER_ID,reason='artificial',created_at=expiry.isoformat()))
-        with patch('persona_runtime.profile.datetime',wraps=datetime) as clock:
+        with patch('persona_runtime.characters.profile.datetime',wraps=datetime) as clock:
             clock.now.return_value=expiry+timedelta(seconds=1)
             final=self.finalize(tid,prepared)
         after=self.check(final)

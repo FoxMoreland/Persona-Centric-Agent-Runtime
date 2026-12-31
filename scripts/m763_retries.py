@@ -9,13 +9,13 @@ from pathlib import Path
 import time
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.decision_capsule import AssistAdmission
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
 from persona_runtime.ingress import IngressService
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input
 
 VERSION='failed-slot-retry-v1'

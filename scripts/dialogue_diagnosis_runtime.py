@@ -14,10 +14,10 @@ from pathlib import Path
 import sqlite3
 from unittest.mock import patch
 
-from persona_runtime.archive import encoded, fingerprint, read_exact, turn_scope
-from persona_runtime.character import CharacterService, empty_character
-from persona_runtime.character_policy import choose
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.persistence.archive import encoded, fingerprint, read_exact, turn_scope
+from persona_runtime.characters.character import CharacterService, empty_character
+from persona_runtime.characters.character_policy import choose
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Source, consumer_input, require
@@ -31,7 +31,7 @@ from persona_runtime.private_personas import safe
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input
 from scripts.dialogue_diagnosis import HOME, OUT, ROOT, CONDITIONS, bind_annotations, validate_materials
 from scripts.dialogue_refactor import NoDispatch, close
@@ -199,7 +199,7 @@ async def prepare(root):
                            initial_background='\n'.join(role['facts']))
         pid = service.create_persona(spec)['id']
         service.use_persona(pid)
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         with seed.connection(write=True) as db:
             append_version(db, pid, 'relationship', {'description': role['relationship']}, actor='test_author')
         character = empty_character()
@@ -223,7 +223,7 @@ async def prepare(root):
             try:
                 engine.cognitive.characters.index_factory = lambda _: index
                 turn = turn_for(engine, item)
-                from persona_runtime.behavior import resolve_behavior
+                from persona_runtime.characters.behavior import resolve_behavior
                 members = case['members']
                 scenarios = [s['act'] for s in resolve_behavior('\n\n'.join(members))['signals']]
                 character = json.loads(turn['character_snapshot'])
@@ -231,7 +231,7 @@ async def prepare(root):
                 from persona_runtime.retrieval.references import prepare as references
                 with store.connection() as db:
                     ref, _ = references(db, turn)
-                from persona_runtime.character_selector_protocol import messages
+                from persona_runtime.characters.character_selector_protocol import messages
                 payload = messages(pool, members, ref, 4, models['character_selector']['max_input_chars'],
                                    prompt_version='character-selector-v2')
                 item.update(pool=pool, pool_guard=fingerprint([character, policy, members, scenarios]),

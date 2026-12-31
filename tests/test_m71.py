@@ -6,13 +6,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import ArchiveService
-from persona_runtime.archive_corpus import capture
-from persona_runtime.archive_query import Budget, validate, source_epoch, normal
-from persona_runtime.archive_search import ArchiveSearchService
+from persona_runtime.persistence.archive import ArchiveService
+from persona_runtime.persistence.archive_corpus import capture
+from persona_runtime.persistence.archive_query import Budget, validate, source_epoch, normal
+from persona_runtime.persistence.archive_search import ArchiveSearchService
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
 from tests.m71_fixtures import seed_fixture,seed_turn,insert
 from scripts.evaluate_m71 import evaluate
@@ -120,7 +120,7 @@ class SearchTests(unittest.TestCase):
             if count==2:
                 with store.connection(write=True) as db:seed_turn(db,self.pid,self.sid,'new-race',['未来新增标识'])
             return real(store,spec,budget)
-        with patch('persona_runtime.archive_search.capture',side_effect=racing):
+        with patch('persona_runtime.persistence.archive_search.capture',side_effect=racing):
             self.assertEqual(self.search('未来新增标识')['status'],'index_stale')
         self.assertEqual(self.search('未来新增标识')['status'],'ok')
 
@@ -132,7 +132,7 @@ class SearchTests(unittest.TestCase):
         self.assertIsNone(source_epoch('NaN','platform'))
 
     def test_time_offsets_half_open_and_date_overflow(self):
-        from persona_runtime.archive_query import epoch
+        from persona_runtime.persistence.archive_query import epoch
         selected=validate(self.args|{'query':'书店','local_date':'2026-10-20'})
         self.assertEqual(epoch(selected['start']),epoch('2026-10-19T16:00:00Z'))
         self.assertEqual(epoch(selected['end']),epoch('2026-10-20T16:00:00Z'))
@@ -173,9 +173,9 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(self.search('巨大资料')['status'],'query_budget_exceeded')
         preview=self.api.preview(**self.args,window='all',targets=[{'kind':'turn','id':'large'}])
         self.assertEqual(preview['status'],'query_budget_exceeded');self.assertEqual(preview['groups'],[])
-        with patch('persona_runtime.archive_corpus.MAX_DOCUMENTS',2):
+        with patch('persona_runtime.persistence.archive_corpus.MAX_DOCUMENTS',2):
             self.assertEqual(self.search()['status'],'query_budget_exceeded')
-        with patch('persona_runtime.archive_query.MAX_SECONDS',0):
+        with patch('persona_runtime.persistence.archive_query.MAX_SECONDS',0):
             self.assertEqual(self.search()['status'],'query_budget_exceeded')
 
     def test_cache_generation_cas_operations_and_cache_deletion(self):
@@ -214,7 +214,7 @@ class SearchTests(unittest.TestCase):
         self.search();before=self.api.status(**self.args)
         with self.api.index.locked():self.assertEqual(self.search()['status'],'cache_busy')
         spec=validate(self.args|{'query':'青禾书店'});corpus=capture(self.store,spec,Budget())
-        with self.api.index.locked(),patch('persona_runtime.archive_index.encoded_terms',side_effect=RuntimeError('injected fault')):
+        with self.api.index.locked(),patch('persona_runtime.persistence.archive_index.encoded_terms',side_effect=RuntimeError('injected fault')):
             with self.assertRaises(RuntimeError):self.api.index.synchronize(corpus,spec,Budget(),force=True)
         self.assertEqual(self.api.status(**self.args),before)
         self.assertEqual(self.search()['status'],'ok')
@@ -254,12 +254,12 @@ class SearchTests(unittest.TestCase):
             for i in range(210):seed_turn(db,self.pid,self.sid,f'many-{i}',['大量共同命中'])
         result=self.search('大量共同命中')
         self.assertEqual(result['status'],'ok');self.assertTrue(result['coverage']['candidate_limit'])
-        with patch('persona_runtime.archive_corpus.MAX_SOURCE_CHARS',1):
+        with patch('persona_runtime.persistence.archive_corpus.MAX_SOURCE_CHARS',1):
             self.assertEqual(self.search()['status'],'query_budget_exceeded')
 
     def test_qq_actual_parts_time_and_old_reference_snapshot(self):
         from persona_runtime.delivery import DeliveryService
-        from persona_runtime.archive import scope
+        from persona_runtime.persistence.archive import scope
         from persona_runtime.retrieval.references import capture as bind_reference,prepare
         day='2026-10-20T04:00:00+00:00'
         with self.store.connection(write=True) as db:

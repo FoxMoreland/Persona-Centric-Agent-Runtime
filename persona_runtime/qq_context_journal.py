@@ -122,8 +122,8 @@ class QQContextJournal:
             added = db.execute('INSERT OR IGNORE INTO messages VALUES (?,?,?,?,?,?,?,?,?)',
                                (self.bot,kind,conversation,str(mid),author,direction,when,recorded,content)).rowcount
             if self.archive_persona and kind=='group' and incoming and texts and all(s=='text' for s in segment_types):
-                from .chat_record_ingest import receive_group
-                from .storage import Store
+                from persona_runtime.persistence.chat_record_ingest import receive_group
+                from persona_runtime.persistence.storage import Store
                 receive_group(Store(self.paths),self.archive_persona,self.bot,conversation,author,str(mid),when,recorded,''.join(texts))
             if limited and added:
                 db.execute('''INSERT INTO startup_quota VALUES (?,?,?,?,?)

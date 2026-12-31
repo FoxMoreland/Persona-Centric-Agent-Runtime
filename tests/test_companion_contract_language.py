@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from experiments import companion_block_order as order
 from experiments import companion_contract_language as language
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.dialogue_voice import bubble_contract, freeze as voice_profile
 from persona_runtime.paths import DEFAULT_HOME

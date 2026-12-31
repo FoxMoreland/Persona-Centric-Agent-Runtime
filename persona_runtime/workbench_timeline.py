@@ -4,7 +4,7 @@ from contextlib import nullcontext
 import re
 
 from .models import LOCAL_USER_ID, RuntimeErrorBase
-from .persona_management import active
+from persona_runtime.characters.persona_management import active
 from .service import RuntimeService
 
 
@@ -117,7 +117,7 @@ def visible_reference(db,pid,sid,event_id,store=None):
 
 def message_position(store, pid, sid, target):
     from . import desktop_messages as messages
-    from .archive import find_turn
+    from persona_runtime.persistence.archive import find_turn
 
     with store.connection() as db:
         require_session(db, pid, sid)
@@ -302,7 +302,7 @@ def retrieved_notes(store,pid,sid,tid):
     from persona_runtime.retrieval.knowledge_general import validate_record
     from persona_runtime.retrieval.web.knowledge_native_memory import source_states,state_for_source
     from persona_runtime.retrieval.knowledge_service import POLICY,read,public_turn_usable as turn_usable
-    from .archive import fingerprint
+    from persona_runtime.persistence.archive import fingerprint
     with store.connection() as db:
         require_session(db,pid,sid)
         row=db.execute("""SELECT c.details_json,t.user_event_id,t.input_batch_id FROM turns t

@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import persona_world
+from persona_runtime.characters import persona_world
 from persona_runtime.retrieval import private_lookup, semantic_knowledge, single_retrieval as retrieval
 from persona_runtime.config import atomic_json
 from tests import test_public_lookup as fixture
@@ -92,7 +92,7 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
 
     async def test_bound_qq_can_read_the_desktop_acquired_world_passages_locally(self):
         from persona_runtime import session_privacy
-        from persona_runtime.archive import encoded
+        from persona_runtime.persistence.archive import encoded
         from persona_runtime.ingress import IngressService
         from persona_runtime.models import identifier
         from persona_runtime.sessions import select

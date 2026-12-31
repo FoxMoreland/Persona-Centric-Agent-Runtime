@@ -17,7 +17,7 @@ from persona_runtime.models import PersonaSpec, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.workbench_webview import DesktopControls, workbench_html
 from tests.test_desktop_recovery import Completion
 from tests.test_import_history_memory import HistoryMemoryTests

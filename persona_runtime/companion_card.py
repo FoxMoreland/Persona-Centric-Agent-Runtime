@@ -5,7 +5,7 @@ from pathlib import Path
 
 import aiohttp
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .chat import model_tls_context
 from .community_models import service
 from .local_relay import require

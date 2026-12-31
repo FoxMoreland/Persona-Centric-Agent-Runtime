@@ -2,7 +2,7 @@
 from copy import deepcopy
 import json
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.knowledge_service import read
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.turn_input import load_turn_input

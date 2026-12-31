@@ -165,7 +165,7 @@ def build(destination,model=None,*,release_tag=None,source_revision=None,artific
     runtime_version=tomllib.loads((SOURCE/'pyproject.toml').read_text(encoding='utf-8'))['project']['version']
     if target_tag:
         from persona_runtime import __version__
-        from persona_runtime.storage import SCHEMA_VERSION
+        from persona_runtime.persistence.storage import SCHEMA_VERSION
         if (target_tag!=policy['release_tag'] or __version__!=runtime_version or runtime_version!=policy['release']
                 or policy['schema_version']!=SCHEMA_VERSION):
             raise ValueError('发行标签、运行版本或数据库结构与交付清单不符。')

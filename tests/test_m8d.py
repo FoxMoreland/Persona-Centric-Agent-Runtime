@@ -444,7 +444,7 @@ class MigrationTests(unittest.TestCase):
         from pathlib import Path
         from unittest.mock import patch
         from persona_runtime.paths import RuntimePaths
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         from persona_runtime.service import RuntimeService
         from persona_runtime.models import generic_persona
         from scripts.verify_m8d_migration import verify
@@ -452,7 +452,7 @@ class MigrationTests(unittest.TestCase):
         root.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='m8d-migration-',dir=root) as folder:
             paths=RuntimePaths(Path(folder)/'source');store=Store(paths)
-            with patch('persona_runtime.storage.SCHEMA_VERSION',22):
+            with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',22):
                 store.initialize();service=RuntimeService(store);p=service.create_persona(generic_persona());service.use_persona(p['id'])
-            with patch('persona_runtime.storage.SCHEMA_VERSION',23):
+            with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',23):
                 self.assertTrue(verify(store.path,Path(folder)/'proof')['source_unchanged'])

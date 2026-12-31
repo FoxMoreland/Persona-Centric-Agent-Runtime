@@ -1,7 +1,7 @@
 """Source coverage and staged memory coordination; never invokes a model."""
 import json
 from datetime import datetime,timezone
-from persona_runtime.archive import binding,read_exact,turn_scope
+from persona_runtime.persistence.archive import binding,read_exact,turn_scope
 from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
 from persona_runtime.memory.organization import digest,encoded,normalized
 from persona_runtime.memory.automatic_memory_output import messages,parse,VERSION
@@ -179,7 +179,7 @@ class AutomaticMemory:
             return False
         from persona_runtime.models import ROLEPLAY, persona_chat_mode
         if persona_chat_mode(db, pid) == ROLEPLAY:
-            from persona_runtime.roleplay_prompts import approved, official
+            from persona_runtime.characters.disposition.roleplay_prompts import approved, official
             return bool(official(self.engine.model()) and approved(self.store.paths, "memory_extract"))
         return True
 
@@ -205,7 +205,7 @@ class AutomaticMemory:
            'existing_memories':facts(db,pid,selected,model,native_session=sid if revision or ordinary else None,ordinary=ordinary),'outdated_claims':[],'recorded_times':{},
            'automatic_memory':{'version':VERSION,'stage':'extract','purpose':purpose,'previous_fragment':previous}}
         if roleplay:
-            from persona_runtime.roleplay_prompts import story_memory_contract
+            from persona_runtime.characters.disposition.roleplay_prompts import story_memory_contract
             p['automatic_memory']['story_prompts'] = story_memory_contract(self.store.paths, model)
         if revision:p['automatic_memory']['copy_session_revision']=revision
         if ordinary:p['automatic_memory']['ordinary_session']=True
@@ -527,7 +527,7 @@ class AutomaticMemory:
             pid=person['id']
             with self.store.connection(write=True) as db:
                 advance(db,'memory-personas-v2',person['ordinal'])
-                from persona_runtime.persona_management import active
+                from persona_runtime.characters.persona_management import active
                 try:active(db,pid)
                 except RuntimeErrorBase:continue
                 if not self.is_enabled(db,pid):continue
@@ -608,7 +608,7 @@ class AutomaticMemory:
     def coverage(self,persona_id=None):
         with self.store.connection() as db:
             pid=persona_id or self.store.current(db)
-            from persona_runtime.persona_management import active
+            from persona_runtime.characters.persona_management import active
             active(db,pid)
             processing=[dict(r) for r in db.execute('SELECT disposition,count(*) AS count FROM memory_coverage WHERE persona_id=? GROUP BY disposition',(pid,))]
             summary=[dict(r) for r in db.execute('SELECT summary_state,count(*) AS count FROM memory_coverage WHERE persona_id=? GROUP BY summary_state',(pid,))]

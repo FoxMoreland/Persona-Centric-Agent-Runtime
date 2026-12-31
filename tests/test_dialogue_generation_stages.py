@@ -14,7 +14,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, provider_identity
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 BUNDLE = 'a' * 64

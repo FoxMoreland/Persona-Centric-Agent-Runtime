@@ -5,7 +5,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
-from .character import FIELDS, MAX_BYTES, validate_character
+from persona_runtime.characters.character import FIELDS, MAX_BYTES, validate_character
 from .models import identifier
 
 LABELS = {

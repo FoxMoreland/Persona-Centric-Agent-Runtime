@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from experiments import companion_qq_acceptance as run
-from persona_runtime.character_embedding import SemanticFailure
+from persona_runtime.characters.character_embedding import SemanticFailure
 from persona_runtime.chat import ChatEngine, ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.delivery import DeliveryService
@@ -17,7 +17,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import identifier
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.qq_testing import QQTesting
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class Channel(unittest.IsolatedAsyncioTestCase):
@@ -103,7 +103,7 @@ class Channel(unittest.IsolatedAsyncioTestCase):
                 self.engine.cognitive.characters.close(); self.engine.cognitive.shadow.close()
                 self.engine = None
                 runtime = run.Runtime(self.out, target=SimpleNamespace(complete=self.recorder.target.complete))
-                with patch('persona_runtime.character_runtime.CharacterRuntime._hybrid', side_effect=SemanticFailure('embedding_unavailable')):
+                with patch('persona_runtime.characters.character_runtime.CharacterRuntime._hybrid', side_effect=SemanticFailure('embedding_unavailable')):
                     await runtime.start()
                     self.assertEqual(before, run.checkpoint(self.paths))
                     await runtime.stop()

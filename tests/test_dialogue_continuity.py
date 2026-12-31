@@ -4,8 +4,9 @@ import json
 import sqlite3
 import unittest
 
-from persona_runtime import dialogue_continuity as context,dialogue_stance as stance,role_authority
-from persona_runtime.archive import fingerprint
+from persona_runtime import dialogue_continuity as context, dialogue_stance as stance
+from persona_runtime.characters import role_authority
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase
 from tests import test_qq_writer_role as role_fixture

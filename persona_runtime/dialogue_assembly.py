@@ -5,7 +5,7 @@ import json
 import re
 import sqlite3
 
-from .archive import read_exact, turn_scope
+from persona_runtime.persistence.archive import read_exact, turn_scope
 from persona_runtime.learning.corpus_files import CorpusError
 from .dialogue_display import project_display
 from .dialogue_repair import repair_messages
@@ -167,7 +167,7 @@ class DialogueAssembly:
         stamp = moment(material['accepted_at'])
         time_block = variables['time_block']['prefix'] + stamp
         if 'current_message_origins' in material:
-            from .archive import encoded
+            from persona_runtime.persistence.archive import encoded
             time_block+='\n'+encoded({'current_message_origins':material['current_message_origins']})
         if stage == 'understanding':
             line = variables['dialogue_prompt']['line_format']

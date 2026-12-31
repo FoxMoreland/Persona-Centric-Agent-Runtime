@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.companion import choose, checked, read, freeze_model, GENERATION_PROFILE
 from persona_runtime.models import identifier, RuntimeErrorBase
 from tests import test_m753 as fixture
@@ -51,7 +51,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
              patch.object(self.engine.selector,'prepare',new=AsyncMock(side_effect=AssertionError('cloud selector'))), \
              patch.object(self.engine.observer,'prepare',new=AsyncMock(side_effect=AssertionError('observer'))), \
              patch.object(self.engine.cognitive.shadow,'prepare',side_effect=AssertionError('decision')), \
-             patch('persona_runtime.behavior.resolve_behavior',side_effect=AssertionError('lexical behavior')), \
+             patch('persona_runtime.characters.behavior.resolve_behavior',side_effect=AssertionError('lexical behavior')), \
              patch.object(self.model,'complete',new=AsyncMock(return_value=(REPLY,{'total_tokens':3}))) as main:
             await self.engine._run(t['id'])
         self.assertEqual(main.await_count,1)
@@ -97,7 +97,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
     async def test_current_cloud_selection_shares_actual_unlimited_wire(self):
         self.config.update({'character_selector':{'enabled':True,'base_url':'http://127.0.0.1:1/v1','name':'selector'}})
         self.policy(character_retrieval_mode='hybrid_llm');self.enable('current');t=await self.turn('书店')
-        from persona_runtime.character_selector_protocol import candidates
+        from persona_runtime.characters.character_selector_protocol import candidates
         from persona_runtime.provider_compat import build_request
         calls=[]
         def pool(version,policy,members,scenario):
@@ -162,7 +162,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.enable();t=await self.turn('书店')
         with patch.object(self.rt,'_hybrid',side_effect=self.hybrid):p=self.engine.cognitive.prepare(t['id'])
         p['guard']='rebuild required'
-        with self.store.connection(write=True) as db,patch('persona_runtime.behavior.resolve_behavior',side_effect=AssertionError('old cues')):
+        with self.store.connection(write=True) as db,patch('persona_runtime.characters.behavior.resolve_behavior',side_effect=AssertionError('old cues')):
             q=self.engine.cognitive.finalize(db,self.raw(t['id']),p)
         self.assertEqual(q['messages'],p['messages'])
         self.assertEqual(q['manifest']['input_snapshot_hash'],fingerprint(q['messages']))
@@ -305,7 +305,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
             self.engine.cognitive.finalize(db,row,q)
 
     async def test_structural_rebuild_drops_withdrawn_relationship_source(self):
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         from tests.m71_fixtures import seed_turn
         with self.store.connection(write=True) as db:
             sources=seed_turn(db,self.pid,self.sid,'relationship-source',['人工确认的关系依据'],reply='明白了')

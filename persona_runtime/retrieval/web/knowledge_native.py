@@ -2,7 +2,7 @@
 from copy import deepcopy
 import json,re
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.deepseek_native_contract import VERSION, OUTPUT_TOKENS, supplement, tool_accounting
 from persona_runtime.models import RuntimeErrorBase
 

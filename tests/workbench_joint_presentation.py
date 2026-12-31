@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from persona_runtime.config import ConfigStore
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.workbench_daily_cycle import port,wait
 from tests.workbench_import_v2_smoke import Screen
 

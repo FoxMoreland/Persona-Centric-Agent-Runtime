@@ -14,7 +14,7 @@ import sqlite3
 import time
 from decimal import Decimal
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient, ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.deepseek_native_contract import VERSION, CONFLICTS, official_endpoint
@@ -26,7 +26,7 @@ from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request, describe_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .m9r_comparison_materials import SPEC,SCENARIOS,VERSION as MATERIALS_VERSION
 
 REPO=Path(__file__).resolve().parents[1]

@@ -9,7 +9,7 @@ import sqlite3
 from uuid import uuid4
 
 from persona_runtime.learning.corpus_files import CorpusError, digest, inspect_bytes, read_supplied
-from persona_runtime.schema_corpus import APPLICATION_ID, SCHEMA, SCHEMA_VERSION, TABLES
+from persona_runtime.persistence.schema.schema_corpus import APPLICATION_ID, SCHEMA, SCHEMA_VERSION, TABLES
 
 
 def encoded(value):

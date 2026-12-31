@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments import companion_block_order as order
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.companion_contract import REMOVALS, structural_contract
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
@@ -36,7 +36,7 @@ SOURCE_FILES = (Path(__file__), ROOT / 'experiments/companion_block_order.py',
                 ROOT / 'persona_runtime/companion.py', ROOT / 'persona_runtime/companion_contract.py',
                 ROOT / 'persona_runtime/provider_compat.py',
                 ROOT / 'persona_runtime/reply_batch.py', ROOT / 'persona_runtime/bubble_contract.py',
-                ROOT / 'persona_runtime/archive.py')
+                ROOT / 'persona_runtime/persistence/archive.py')
 offline_guard = order.offline_guard
 
 

@@ -5,10 +5,11 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
-from persona_runtime import chat_record_backup,chat_record_store,message_time
-from persona_runtime.archive import scope
+from persona_runtime.persistence import chat_record_backup, chat_record_store
+from persona_runtime import message_time
+from persona_runtime.persistence.archive import scope
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.transcript import TranscriptService
+from persona_runtime.persistence.transcript import TranscriptService
 from tests import test_desktop_quote_branch as desktop_quote
 from tests import test_history_continuation as history
 from tests import test_import_history_memory as imported
@@ -81,7 +82,7 @@ class OfflineArchiveCopyTests(unittest.IsolatedAsyncioTestCase):
 
     def test_migration_requires_pair_and_pauses_imported_grants(self):
         from persona_runtime.imports import import_history
-        from persona_runtime.migration import _sanitize_database
+        from persona_runtime.persistence.migration import _sanitize_database
         sid=self.restore()
         missing=self.paths.home/'single.sqlite3'
         with self.store.connection() as db,closing(sqlite3.connect(missing)) as copy:db.backup(copy)

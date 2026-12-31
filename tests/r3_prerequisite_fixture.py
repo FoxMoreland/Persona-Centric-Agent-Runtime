@@ -1,6 +1,6 @@
 """New authored runtime material only; labels and scripted responses live separately."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 
 VERSION='r3-prerequisite-v1'
 ROLES=('detail','stance')

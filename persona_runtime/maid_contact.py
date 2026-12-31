@@ -6,9 +6,9 @@ import sqlite3
 import time
 
 from . import unified
-from .archive import encoded, fingerprint
-from .chat_record_ingest import MESSAGE_FIELDS
-from .chat_record_metadata import decorate
+from persona_runtime.persistence.archive import encoded, fingerprint
+from persona_runtime.persistence.chat_record_ingest import MESSAGE_FIELDS
+from persona_runtime.persistence.chat_record_metadata import decorate
 from .conversation_context import message
 from .local_relay import require
 from .maid_catalog import job_view

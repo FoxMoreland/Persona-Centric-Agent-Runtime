@@ -9,8 +9,8 @@ import secrets
 import sqlite3
 from types import SimpleNamespace
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.imports.import_admission_v2 import admit_extraction, admit_merge

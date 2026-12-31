@@ -2,10 +2,10 @@
 import json
 import re
 
-from persona_runtime.archive import fingerprint, turn_scope, read_exact
+from persona_runtime.persistence.archive import fingerprint, turn_scope, read_exact
 from persona_runtime.learning.expression_assets import authority, ExpressionAssetError
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
-from persona_runtime.profile import head, source_blocked
+from persona_runtime.characters.profile import head, source_blocked
 from persona_runtime.turn_input import load_turn_input
 
 

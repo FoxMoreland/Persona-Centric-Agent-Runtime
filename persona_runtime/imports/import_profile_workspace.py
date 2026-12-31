@@ -3,7 +3,7 @@ import asyncio
 from copy import deepcopy
 import json
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.imports.import_library import encode, require
 from persona_runtime.imports.import_analysis_v2 import ImportAnalysisV2, VERSION
 from persona_runtime.models import timestamp

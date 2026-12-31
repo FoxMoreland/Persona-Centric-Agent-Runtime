@@ -3,8 +3,8 @@ from persona_runtime.call_limits import resume_on_limit, external_gate, workflow
 import asyncio
 import json
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import safe_path
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure, CorpusLearningHTTPClient
 from persona_runtime.imports.import_admission_v2 import InvalidObservation, admit_extraction, admit_merge
@@ -107,7 +107,7 @@ class ImportAnalysisV2:
                 model = release_model(model)
             require_generation_provider(model)
         if mode == ROLEPLAY:
-            from persona_runtime.roleplay_prompts import official
+            from persona_runtime.characters.disposition.roleplay_prompts import official
             if not official(model):
                 contract, checksum, release = {}, None, None
         identity = {

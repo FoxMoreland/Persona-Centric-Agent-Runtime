@@ -3,9 +3,11 @@ import asyncio
 import hashlib
 import json
 
-from persona_runtime import conversation_actions as actions, decision_sources as sources, dialogue_stance
+from persona_runtime import conversation_actions as actions
+from persona_runtime.characters.disposition import decision_sources as sources
+from persona_runtime import dialogue_stance
 from persona_runtime.retrieval import single_retrieval as storage, three_way_route as routing
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 PRIOR='J4'
@@ -16,7 +18,7 @@ NODES=(PRIOR,OPERATION,MATCH,POINTER)
 
 
 def registration(config,base):
-    from persona_runtime.character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     from persona_runtime.retrieval.knowledge_routing import configured_model
     from persona_runtime.session_privacy import destination
     path=safe_path(config.paths.home,routing.registration_path(config,base).with_name('source-plan.json'))
@@ -155,10 +157,10 @@ def compose(db,turn,base,target):
         raise RuntimeErrorBase('jev_route_binding_changed')
     index=storage.saved(db,tid,'source_index')
     if index:
-        from persona_runtime.chat_record_links import id_of
+        from persona_runtime.persistence.chat_record_links import id_of
         if index.get('archive_id')!=id_of(db):raise RuntimeErrorBase('chat_record_old_decision')
-        from persona_runtime.transcript import TranscriptService
-        from persona_runtime.archive import scope
+        from persona_runtime.persistence.transcript import TranscriptService
+        from persona_runtime.persistence.archive import scope
         generation,_=TranscriptService._boundary(db,scope(**routing.memory_scope(turn,base)))
         if index['generation']!=generation:raise RuntimeErrorBase('transcript_generation_changed')
     members=routing.current_messages(db,turn,target)

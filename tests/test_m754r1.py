@@ -4,9 +4,9 @@ import unittest
 from unittest.mock import patch
 from scripts.character_evaluation import ranking_metrics, selection_check, choose_threshold, quality_gate, rejection_margins
 import test_m752 as previous
-from persona_runtime.character_retrieval import rank_candidates, assemble
-from persona_runtime.character_embedding import digest
-from persona_runtime.character_policy import checked
+from persona_runtime.characters.character_retrieval import rank_candidates, assemble
+from persona_runtime.characters.character_embedding import digest
+from persona_runtime.characters.character_policy import checked
 
 
 class EvaluationTests(unittest.TestCase):

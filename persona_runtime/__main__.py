@@ -121,7 +121,7 @@ def dispatch(args, paths: RuntimePaths):
             paths.initialize()
         return {key: str(value) for key, value in paths.directories().items()}
     if args.group=='data' and args.action.startswith('migration-'):
-        from .migration import export_instance,import_instance,activate_instance,rollback_instance
+        from persona_runtime.persistence.migration import export_instance,import_instance,activate_instance,rollback_instance
         if args.action=='migration-export':return export_instance(paths,args.name,include_corpora=args.include_corpus)
         if args.action=='migration-import':return import_instance(paths,args.file,apply=args.apply and not args.dry_run)
         if args.action=='migration-rollback':return rollback_instance(paths,apply=args.apply and not args.dry_run)
@@ -130,7 +130,7 @@ def dispatch(args, paths: RuntimePaths):
         from .automatic_backup import Backups
         backups=Backups(paths)
         return backups.status() if args.action=="backup-list" else backups.restore(args.destination,args.name)
-    from .storage import Store
+    from persona_runtime.persistence.storage import Store
     from .service import RuntimeService
     store = Store(paths)
     service = RuntimeService(store)

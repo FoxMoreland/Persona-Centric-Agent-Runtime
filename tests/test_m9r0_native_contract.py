@@ -262,7 +262,7 @@ class AuditBoundary(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError): probe.evidence_root(probe.REPO / 'tmp')
             plan = {'version': probe.PROBE_VERSION, 'positions': probe.POSITIONS, 'source_hashes': probe.source_hashes()}
             from persona_runtime.config import atomic_json
-            from persona_runtime.archive import fingerprint
+            from persona_runtime.persistence.archive import fingerprint
             atomic_json(root / 'plan.json', plan)
             atomic_json(root / 'plan-fingerprint.json', {'sha256': fingerprint(plan)})
             plan['positions'] = []

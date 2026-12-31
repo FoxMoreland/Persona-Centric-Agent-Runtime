@@ -14,7 +14,7 @@ from unittest.mock import patch
 from persona_runtime.config import ConfigStore
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.test_private_reply_stage3 import ResearchProviders
 from tests.workbench_daily_cycle import port, wait
 from tests.workbench_import_v2_smoke import Screen

@@ -1,6 +1,6 @@
 """Fresh artificial R4-A material. Evaluation notes are never model input."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 
 VERSION='r4-expression-material-v1'
 ROLES=('detail','stance')

@@ -1,6 +1,6 @@
 """Managed general retrieval plumbing. No source-authority or factual veto layer."""
 import copy,json
-from persona_runtime.archive import fingerprint,turn_scope
+from persona_runtime.persistence.archive import fingerprint,turn_scope
 from persona_runtime.models import RuntimeErrorBase,LOCAL_USER_ID
 from persona_runtime.private_personas import provider_identity
 from persona_runtime.retrieval.knowledge_general import PROFILE,STAGES,IndependentWebTools,OUTPUT_PROFILE
@@ -49,7 +49,7 @@ class KnowledgeProcessing:
         guard_acceptance_write(self.store,persona_id)
         if type(enabled) is not bool:raise RuntimeErrorBase('knowledge_policy_invalid')
         if enabled:
-            from persona_runtime.migration import ensure_cloud_ready
+            from persona_runtime.persistence.migration import ensure_cloud_ready
             ensure_cloud_ready(self.store.paths)
         def apply(db):
             if self.store.current(db)!=persona_id:raise RuntimeErrorBase('persona_selection_conflict')

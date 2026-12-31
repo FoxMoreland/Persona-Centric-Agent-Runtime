@@ -10,12 +10,12 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from experiments import companion_order_comparison as comparison
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class CountingClient:

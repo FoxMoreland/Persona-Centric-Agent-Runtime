@@ -1,6 +1,6 @@
 """New R1 development material, independent of private/frozen review corpora."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 
 SPEC = {
     'format_version': 1, 'name': '林禾',

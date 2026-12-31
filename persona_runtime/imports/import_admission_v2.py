@@ -1,7 +1,7 @@
 """Admission of v2 import observations against one frozen, role-scoped request."""
 from collections import defaultdict
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.imports.import_library import FIELDS
 
 KINDS = ("self_report", "pattern", "inference")

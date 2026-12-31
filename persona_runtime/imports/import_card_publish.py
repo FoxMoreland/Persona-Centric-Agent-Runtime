@@ -4,18 +4,18 @@ from hashlib import sha256
 import json
 import sqlite3
 
-from persona_runtime import character
+from persona_runtime.characters import character
 from persona_runtime.imports import import_style
 from persona_runtime import scene_policy
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory, safe_path
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory, safe_path
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.imports.import_library import FIELDS, require
 from persona_runtime.imports.import_card_fields import ordinary_preview, publication_card, unresolved_conflicts
 from persona_runtime.models import PERSONA_REQUIRED_FIELDS, PersonaSpec, RuntimeErrorBase, identifier
-from persona_runtime.persona_management import active as require_live_persona
+from persona_runtime.characters.persona_management import active as require_live_persona
 from persona_runtime.private_personas import provider_identity
-from persona_runtime.profile import append_version
+from persona_runtime.characters.profile import append_version
 from persona_runtime.provider_policy import require_generation_provider
 from persona_runtime.scene_voice import SCENES
 from persona_runtime.service import RuntimeService
@@ -200,8 +200,8 @@ class CardPublisher:
     def review(self, ident, revision, plan_id, card_revision):
         from persona_runtime.imports.import_library import document_mode
         from persona_runtime.models import ROLEPLAY
-        from persona_runtime.profile import head, persona_prompt_fields
-        from persona_runtime.roleplay_prompts import approved
+        from persona_runtime.characters.profile import head, persona_prompt_fields
+        from persona_runtime.characters.disposition.roleplay_prompts import approved
 
         with self.store.connection() as db, self.library.db() as private:
             require(not scene_policy.read(db, import_style.REVOKED + ident), "来源已撤回。")
@@ -224,7 +224,7 @@ class CardPublisher:
                     relation = head(db, saved, "relationship")["data"]["description"]
                     missing, omitted = [], []
                 if mode == ROLEPLAY:
-                    from persona_runtime.roleplay import encoded
+                    from persona_runtime.characters.disposition.roleplay import encoded
                     material = {"persona": persona_prompt_fields({k: v for k, v in spec.items() if k != "format_version"})}
                     if relation:
                         material["relationship"] = relation

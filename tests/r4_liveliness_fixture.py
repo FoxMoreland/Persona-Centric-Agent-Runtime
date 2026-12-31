@@ -1,6 +1,6 @@
 """Second independent R4 batch: fresh social material and explicit task controls."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 from tests.r4_expression_fixture import rubric as previous_rules
 
 SPEC={'format_version':1,'name':'闻栖','introduction':'人工开发角色，小剧场的票务资料员。',

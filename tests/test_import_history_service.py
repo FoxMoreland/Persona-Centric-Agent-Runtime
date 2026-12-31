@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import read_exact,scope
+from persona_runtime.persistence.archive import read_exact,scope
 from persona_runtime.config import ConfigStore
 from persona_runtime.imports.import_history import chronological,page,history_allowed,source_time
 from persona_runtime.imports.import_personas import PersonaImports
@@ -12,7 +12,7 @@ from persona_runtime.models import generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import select
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class HistoryTests(unittest.TestCase):

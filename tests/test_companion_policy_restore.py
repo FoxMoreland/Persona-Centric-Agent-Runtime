@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.character_policy import choose as character_choice
+from persona_runtime.characters.character_policy import choose as character_choice
 from persona_runtime.companion import RESTORE_KEY, RESTORE_VERSION, choose, read, restore_available
 from persona_runtime.ingress import PARAMS, encoded
 from persona_runtime.models import identifier, RuntimeErrorBase
@@ -93,7 +93,7 @@ class CompanionPolicyRestore(unittest.IsolatedAsyncioTestCase):
         point = json.loads(active['data_json'])[RESTORE_KEY]
         self.assertEqual(point, {'version': RESTORE_VERSION, 'mode': original['mode'],
             'reply_mode': original['reply_mode'], 'data': data})
-        with patch('persona_runtime.character_policy.choose', side_effect=AssertionError('do not rechoose')):
+        with patch('persona_runtime.characters.character_policy.choose', side_effect=AssertionError('do not rechoose')):
             restored = self.ingress.update_policy(**self.disable_args())
         self.assertEqual(self.normalized(restored), self.normalized(original))
         self.assertEqual(restored['expression_policy']['version'], 1)
@@ -240,13 +240,13 @@ class CompanionPolicyRestore(unittest.IsolatedAsyncioTestCase):
         for mode in ('assist', 'live'):
             data = deepcopy(original); data[RESTORE_KEY]['data']['context']['disposition_mode'] = mode
             before = self.install_data(data)
-            with patch('persona_runtime.decision_capsule.require_admission',
+            with patch('persona_runtime.characters.disposition.decision_capsule.require_admission',
                        side_effect=RuntimeErrorBase('test_admission_denied')) as check:
                 with self.assertRaisesRegex(RuntimeErrorBase, 'test_admission_denied'):
                     self.ingress.update_policy(**self.disable_args())
                 self.assertTrue(any(call.args == (self.engine, self.pid, mode) for call in check.call_args_list))
             self.assertEqual(self.current()['id'], before['id'])
-        with patch('persona_runtime.decision_capsule.require_admission', return_value=None):
+        with patch('persona_runtime.characters.disposition.decision_capsule.require_admission', return_value=None):
             restored = self.ingress.update_policy(**self.disable_args())
         self.assertEqual(restored['disposition_mode'], 'live')
 

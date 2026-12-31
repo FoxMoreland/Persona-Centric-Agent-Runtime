@@ -1,6 +1,6 @@
 """Offline annotation validation and simulated material accounting; no quality judge."""
 import hashlib
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 
 ARMS={'control':'character-selector-v3','experiment':'character-selector-v4'}
 

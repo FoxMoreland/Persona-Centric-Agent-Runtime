@@ -25,7 +25,7 @@ from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
 from persona_runtime.private_personas import PrivatePersonas, safe, provider_identity
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 STRUCTURAL_MODE = 'minimal_structural'
 CANDIDATE_PURPOSE = 'continuous_chat_candidate'
@@ -67,7 +67,7 @@ def configure(paths, source, persona_id):
 
 
 def copy_weights(source_paths, paths):
-    from persona_runtime.character_policy import choose
+    from persona_runtime.characters.character_policy import choose
     identity = choose('hybrid')['config']['model_fingerprint']
     source = safe(source_paths.home / 'models/character-embedding' / identity, source_paths.home)
     target = paths.home / 'models/character-embedding' / identity

@@ -2,7 +2,7 @@
 
 import json
 
-from .archive import find_turn, turn_scope, scope
+from persona_runtime.persistence.archive import find_turn, turn_scope, scope
 from .models import LOCAL_USER_ID, RuntimeErrorBase
 
 
@@ -23,7 +23,7 @@ def target(value):
 
 
 def branch(db, sid):
-    from .chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     row = db.execute('SELECT branch_json FROM chatlog.sessions WHERE session_id=?',(sid,)).fetchone()
     return json.loads(row[0]) if row and row[0] else None
@@ -117,7 +117,7 @@ def event_messages(db, pid, event):
 
 
 def _whole_event(db,pid,event):
-    from .transcript import read_messages
+    from persona_runtime.persistence.transcript import read_messages
     row=read_messages(db,pid,event['session_id'],message_id='event:'+event['id'])['messages']
     if len(row)!=1:
         return []
@@ -132,8 +132,8 @@ def resolve(db, pid, reference, *, whole=False):
     reference = target(reference)
     ident = reference['id']
     if whole:
-        from .chat_record_store import ready
-        from .archive import encoded
+        from persona_runtime.persistence.chat_record_store import ready
+        from persona_runtime.persistence.archive import encoded
         ready(db)
         found=db.execute("""SELECT e.* FROM temp.chat_history_events e WHERE e.persona_id=? AND e.user_id=?
             AND e.channel='desktop' AND (e.id=? OR e.id IN (SELECT event_id FROM chatlog.reference_ids
@@ -177,7 +177,7 @@ def read_range(db, pid, part, *, limit, before=None, after=None, query=None, who
     last_position = None
     more = True
     if whole:
-        from .chat_record_store import ready
+        from persona_runtime.persistence.chat_record_store import ready
         ready(db)
     event_table='temp.chat_history_events' if whole else 'main.events'
     while scanned < max_scan and len(filled) < limit:

@@ -184,9 +184,9 @@ async def capture_baselines(root, positions, snapshot, source_home):
     """Exercise the existing v8 assembler with a client that cannot send HTTP."""
     from persona_runtime.paths import RuntimePaths
     from persona_runtime.config import ConfigStore
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.storage import Store
     from persona_runtime.service import RuntimeService
-    from persona_runtime.character import CharacterService
+    from persona_runtime.characters.character import CharacterService
     from persona_runtime.models import PersonaSpec, identifier
     from persona_runtime.chat import ChatEngine, ModelError
     target = root / 'baseline-captures.private.json'

@@ -6,7 +6,7 @@ import sqlite3
 
 from .models import (CATEGORIES, LOCAL_USER_ID, ROLES, PersonaSpec, RuntimeErrorBase,
                      identifier, require_text, timestamp)
-from .storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.memory.memory_policy import exclude_memory
 
 
@@ -20,7 +20,7 @@ class RuntimeService:
         row = conn.execute("SELECT * FROM personas WHERE id=?", (persona_id,)).fetchone()
         if not row:
             raise RuntimeErrorBase("Persona not found")
-        from .persona_management import active
+        from persona_runtime.characters.persona_management import active
         active(conn,persona_id)
         result = dict(row)
         result["spec"] = json.loads(result.pop("spec_json"))
@@ -30,7 +30,7 @@ class RuntimeService:
     def _owned(conn, table: str, record_id: str, persona_id: str) -> dict:
         # table is internal, never taken from user input.
         if table in ('events','memories','summaries'):
-            from .chat_record_store import ready
+            from persona_runtime.persistence.chat_record_store import ready
             ready(conn)
             table = {'events':'temp.chat_history_events','memories':'temp.chat_memory_facts',
                      'summaries':'temp.chat_memory_summaries'}[table]
@@ -51,9 +51,9 @@ class RuntimeService:
         conn.execute("INSERT INTO personas VALUES (?, ?, ?, ?, ?)",
                      (persona_id, spec.name, spec.format_version,
                       json.dumps(data, ensure_ascii=False), timestamp()))
-        from .profile import initialize_profiles
+        from persona_runtime.characters.profile import initialize_profiles
         initialize_profiles(conn,persona_id,actor='create')
-        from .character import initialize_characters
+        from persona_runtime.characters.character import initialize_characters
         initialize_characters(conn,persona_id,actor='create')
         from .context_policy import initialize as initialize_context_policies
         initialize_context_policies(conn,persona_id,new_persona=True,disposition_default='baseline')
@@ -94,7 +94,7 @@ class RuntimeService:
         require_text(description, "description")
         with self.store.connection(write=True) as conn:
             persona_id = self._persona(conn)["id"]
-            from .profile import ProfileService,head
+            from persona_runtime.characters.profile import ProfileService,head
             ProfileService(self.store)._write(conn,persona_id,'relationship',{'description':description},head(conn,persona_id,'relationship')['id'],identifier())
             return dict(conn.execute("SELECT * FROM relationships WHERE persona_id=? AND user_id=?",
                                      (persona_id, LOCAL_USER_ID)).fetchone())
@@ -135,7 +135,7 @@ class RuntimeService:
         with self.store.connection() as conn:
             persona_id = self._persona(conn)["id"]
             result = self._owned(conn, "sessions", session_id, persona_id)
-            from .chat_record_store import ready
+            from persona_runtime.persistence.chat_record_store import ready
             ready(conn)
             result["events"] = []
             for row in conn.execute("""SELECT seq,id,session_id,persona_id,user_id,role,text,created_at,origin_json
@@ -162,7 +162,7 @@ class RuntimeService:
                          "VALUES (?, ?, ?, ?, ?, ?, ?)",
                          (event_id, session_id, persona_id, LOCAL_USER_ID, role, text, timestamp()))
             if role == 'user':
-                from .chat_record_ingest import accept_local_user
+                from persona_runtime.persistence.chat_record_ingest import accept_local_user
                 accept_local_user(conn,event_id)
                 return self._owned(conn, "events", event_id, persona_id)
             # Manual notes and manually labelled assistant entries have an administrative receipt only.
@@ -292,7 +292,7 @@ class RuntimeService:
                     (persona["id"], LOCAL_USER_ID))]
             for table in ("summaries", "candidates", "candidate_reviews", "source_exclusions", "organization_progress", "automation", "context_uses", "input_references", "reference_checks", "context_manifests"):
                 payload[table] = [dict(r) for r in conn.execute(f"SELECT * FROM {table} WHERE persona_id=? AND user_id=? ORDER BY rowid", (persona["id"], LOCAL_USER_ID))]
-            from .schema_m73 import TABLES13
+            from persona_runtime.persistence.schema.v13_sessions import TABLES13
             for table in TABLES13:
                 payload[table]=[dict(r) for r in conn.execute(f"SELECT * FROM {table} WHERE persona_id=? AND user_id=? ORDER BY rowid",(persona["id"],LOCAL_USER_ID))]
             payload["memory_sources"] = [dict(r) for r in conn.execute("SELECT s.* FROM memory_sources s JOIN memories m ON m.id=s.memory_id WHERE m.persona_id=? AND m.user_id=?", (persona["id"], LOCAL_USER_ID))]
@@ -325,15 +325,15 @@ class RuntimeService:
             # Model snapshots contain encrypted credentials and are never included in portable exports.
             for row in payload['input_batches']:
                 row.pop('model_snapshot',None);row.pop('selector_model_snapshot',None);row.pop('observation_model_snapshot',None)
-            from .schema_disposition import TABLES19
-            from .schema_observation import TABLES20
+            from persona_runtime.persistence.schema.schema_disposition import TABLES19
+            from persona_runtime.persistence.schema.schema_observation import TABLES20
             for table in TABLES19+TABLES20:
                 payload[table]=[{k:v for k,v in dict(r).items() if k!='model_snapshot'} for r in conn.execute('SELECT * FROM '+table+' WHERE persona_id=? ORDER BY rowid',(persona['id'],))]
             payload['character_selection_attempts']=[{k:v for k,v in dict(r).items() if k!='model_snapshot'} for r in conn.execute('SELECT * FROM character_selection_attempts WHERE persona_id=? AND user_id=? ORDER BY rowid',(persona['id'],LOCAL_USER_ID))]
             payload['quota_reservations']=[dict(r)|{'restore_active':False} for r in conn.execute('SELECT * FROM quota_reservations WHERE persona_id=? AND user_id=? ORDER BY rowid',(persona['id'],LOCAL_USER_ID))]
             payload['turn_input_batches']=[dict(r) for r in conn.execute('SELECT id,input_batch_id FROM turns WHERE persona_id=?',(persona['id'],))]
             payload['profile_heads']=[dict(r) for r in conn.execute('SELECT * FROM profile_heads WHERE persona_id=?',(persona['id'],))]
-            from .schema_m8d import TABLES as automatic_tables
+            from persona_runtime.persistence.schema.automatic_memory import TABLES as automatic_tables
             for table in automatic_tables:
                 if not automatic or table in ('memory_defaults','memory_scopes'):continue
                 payload[table]=[dict(r) for r in conn.execute('SELECT * FROM '+table+' WHERE persona_id=?',(persona['id'],))]
@@ -368,7 +368,7 @@ class RuntimeService:
         with path.open("xb"):
             pass
         try:
-            from .chat_record_backup import snapshot
+            from persona_runtime.persistence.chat_record_backup import snapshot
             chat=snapshot(self.store.path,path)
             from contextlib import closing
             with closing(sqlite3.connect(path)) as destination:

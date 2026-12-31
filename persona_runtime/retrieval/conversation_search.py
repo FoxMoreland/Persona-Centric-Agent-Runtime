@@ -7,8 +7,8 @@ import sqlite3
 import threading
 from contextlib import closing
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import safe_path
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.memory.conversation_vectors import SCHEMA as VECTOR_SCHEMA
 from persona_runtime.memory.conversation_vectors import VectorBank
 from persona_runtime.models import RuntimeErrorBase

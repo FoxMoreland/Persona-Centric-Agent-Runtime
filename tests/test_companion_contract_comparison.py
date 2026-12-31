@@ -10,14 +10,14 @@ from unittest.mock import patch
 
 from experiments import companion_contract_comparison as comparison
 from experiments import companion_order_comparison as order
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.bubble_contract import V3
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import prompt_contract
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.test_companion_order_comparison import CountingClient
 
 

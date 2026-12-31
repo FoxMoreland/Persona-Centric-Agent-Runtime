@@ -14,7 +14,7 @@ from aiohttp import web
 from plugins.m8d_acceptance import runner as acceptance
 from scripts.stage7_deploy import idle
 from scripts.verify_m761_migration import snapshot
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelError
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.instance import InstanceLock
@@ -24,7 +24,7 @@ from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import DEFAULT_HOME,RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch,provider_identity,safe
 from persona_runtime.qq_testing import QQTesting
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 read,write_new,require=acceptance.read,acceptance.write_new,acceptance.require
 

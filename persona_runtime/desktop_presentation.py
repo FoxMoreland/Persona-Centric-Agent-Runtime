@@ -13,7 +13,7 @@ def record_paint(db,receipt,fragment,state,reason):
         return
     if reason not in PAINT_REASONS or not receipt:
         raise RuntimeErrorBase('presentation_reason_invalid')
-    from .archive import encoded
+    from persona_runtime.persistence.archive import encoded
     db.execute("INSERT OR IGNORE INTO knowledge_control VALUES(?,?)",
                ('desktop.paint.'+receipt,encoded({'fragment':fragment,'state':state,'reason':reason})))
 
@@ -60,7 +60,7 @@ def pending_speech(db, task_id):
 
 async def wait_for_notice(engine, turn, task_id):
     from . import tk_notice
-    from .migration import migration_pending
+    from persona_runtime.persistence.migration import migration_pending
     next_validation = 0
     while not engine.knowledge.closed.is_set() and not engine.draining:
         if migration_pending(engine.store.paths):

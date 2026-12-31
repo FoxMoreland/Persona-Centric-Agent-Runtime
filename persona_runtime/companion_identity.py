@@ -2,8 +2,11 @@
 
 import json
 
-from . import character, companion_schema, owner_dialogue, profile
-from .archive import encoded, fingerprint
+from persona_runtime.characters import character
+from persona_runtime.persistence.schema import companion_schema
+from persona_runtime import owner_dialogue
+from persona_runtime.characters import profile
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .community_models import AUTH, JOURNAL, recover_settings
 from .config import atomic_json
 from .local_relay import MARKER, MODE, authority, require
@@ -59,7 +62,7 @@ def check_edition(home, auth, *, saved=None):
 
 
 def prepare(store, config, auth, held=False):
-    from .conversation_backup import backup
+    from persona_runtime.persistence.conversation_backup import backup
 
     home = config.paths.home
     saved, texts = check_edition(home, auth)

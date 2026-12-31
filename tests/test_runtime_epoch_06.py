@@ -11,7 +11,7 @@ from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.ordinary_providers import registered
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.memory.portable_memory import import_export
-from persona_runtime.storage import SCHEMA_VERSION, Store
+from persona_runtime.persistence.storage import SCHEMA_VERSION, Store
 
 
 class RuntimeEpoch(unittest.TestCase):

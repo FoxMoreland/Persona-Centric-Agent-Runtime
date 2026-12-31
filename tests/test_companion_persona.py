@@ -6,10 +6,10 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime import companion_persona as persona
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import empty_character
-from persona_runtime.character_context import ALIASES
-from persona_runtime.character_retrieval import assemble
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import empty_character
+from persona_runtime.characters.character_context import ALIASES
+from persona_runtime.characters.character_retrieval import assemble
 from persona_runtime.companion import choose, checked
 from persona_runtime.companion_chat_contract import chat_contract
 from persona_runtime.models import generic_persona, RuntimeErrorBase

@@ -6,7 +6,7 @@ import sqlite3
 from persona_runtime.retrieval import local_lookup_route
 from persona_runtime.retrieval import lookup_target
 from persona_runtime.retrieval.web import public_lookup
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.call_limits import gate, turn_scope
 from persona_runtime.retrieval.knowledge_general import public_url
 from persona_runtime.retrieval.web.knowledge_native import NO_QUERY, QUERY_REQUEST, SENSITIVE_QUERY, public_query_span

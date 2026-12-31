@@ -5,7 +5,7 @@ from decimal import Decimal
 import json
 from pathlib import Path
 
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
 from persona_runtime.learning.expression_candidates import ExpressionCandidates
@@ -14,7 +14,7 @@ from persona_runtime.models import PersonaSpec, generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_policy import require_generation_provider
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from experiments.expression_e1.current import build_messages
 from experiments.expression_e1.runner import sha
 
@@ -54,9 +54,9 @@ def prepare(root):
         cases.append({'persona_id': pid, 'scope': selected, 'name': sample['name'], 'spec': spec,
                       'sources': sources, 'job_id': job['id'], 'curated_asset': curated})
     dependency_paths = [p.relative_to(REPO).as_posix() for p in (REPO / 'persona_runtime').glob('expression_*.py')]
-    dependency_paths += ['persona_runtime/schema_expression_assets.py', 'persona_runtime/storage.py',
+    dependency_paths += ['persona_runtime/persistence/schema/schema_expression_assets.py', 'persona_runtime/persistence/storage.py',
                          'persona_runtime/private_personas.py', 'persona_runtime/provider_policy.py',
-                         'persona_runtime/provider_compat.py', 'persona_runtime/migration.py',
+                         'persona_runtime/provider_compat.py', 'persona_runtime/persistence/migration.py',
                          'persona_runtime/vendor/maibot_expression_style.py', 'persona_runtime/vendor/maibot_expression_learning_prompt.py',
                          'experiments/expression_e2.py', 'pyproject.toml', 'uv.lock']
     plan = {'version': 'expression-e2-real-learning-v1', 'kind': 'real', 'materials': 'synthetic fixtures; never formal enrollment',

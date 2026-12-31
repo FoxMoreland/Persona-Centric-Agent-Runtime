@@ -12,18 +12,18 @@ import sys
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.decision_capsule import AssistAdmission
-from persona_runtime.disposition import DispositionService
-from persona_runtime.disposition_compile import parse_output
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
+from persona_runtime.characters.disposition.disposition import DispositionService
+from persona_runtime.characters.disposition.disposition_compile import parse_output
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.quotas import QuotaService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 CASES=(
     ('support','我想找人倾诉，今天准备了很久的方案没有被采用。','support','回应具体失落并表达支持，不诊断、不强行追问'),

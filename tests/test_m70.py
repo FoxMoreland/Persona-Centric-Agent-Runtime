@@ -5,7 +5,7 @@ import sqlite3
 import unittest
 from unittest.mock import patch
 from tests import test_m61 as m61
-from persona_runtime.archive import ArchiveService, scope, resolve, target_spec
+from persona_runtime.persistence.archive import ArchiveService, scope, resolve, target_spec
 from persona_runtime.delivery import DeliveryService
 from persona_runtime.models import identifier, RuntimeErrorBase, generic_persona
 from persona_runtime.memory.memory_policy import exclude_sources
@@ -263,15 +263,15 @@ class M70Tests(unittest.IsolatedAsyncioTestCase):
                                   'reply_segments':['content_kind','cancel_if_new_input','wait_ms'],
                                   'reply_delivery_parts':['wait_started_at','wait_ms','cancel_reason','trigger_event_id']}.items():
                 for column in columns:conn.execute(f'ALTER TABLE {table} DROP COLUMN {column}')
-            from persona_runtime.schema_m73 import TABLES13
+            from persona_runtime.persistence.schema.v13_sessions import TABLES13
             for trigger, in conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'").fetchall():
                 conn.execute('DROP TRIGGER "'+trigger+'"')
             # Remove later schemas before simulating a genuine v10 DB.
-            from persona_runtime.schema_m8d import TABLES as memory_tables
-            from persona_runtime.schema_m8a import TABLES as managed_tables
+            from persona_runtime.persistence.schema.automatic_memory import TABLES as memory_tables
+            from persona_runtime.persistence.schema.organization_tasks import TABLES as managed_tables
             for table in reversed(memory_tables+managed_tables):conn.execute('DROP TABLE "'+table+'"')
             conn.execute('DROP TABLE organization_receipts')
-            from persona_runtime.schema_disposition import TABLES19
+            from persona_runtime.persistence.schema.schema_disposition import TABLES19
             for table in reversed(TABLES19):conn.execute('DROP TABLE "'+table+'"')
             conn.execute('DROP INDEX delivery_display_message')
             conn.execute('ALTER TABLE reply_delivery_parts DROP COLUMN display_message_id')
@@ -289,7 +289,7 @@ class M70Tests(unittest.IsolatedAsyncioTestCase):
             for table in reversed(TABLES13):conn.execute('DROP TABLE "'+table+'"')
             conn.execute('ALTER TABLE summaries DROP COLUMN source_refs_json')
             conn.executescript('DROP TABLE context_manifests; ALTER TABLE turns DROP COLUMN context_policy_snapshot; DROP TABLE reference_checks; DROP TABLE input_references; DROP INDEX raw_platform_reference; DROP INDEX sent_platform_reference; PRAGMA user_version=10;');conn.commit()
-        with patch('persona_runtime.storage.SCHEMA11','CREATE TABLE partial_m70(x); INSERT INTO table_missing VALUES (1);'):
+        with patch('persona_runtime.persistence.storage.SCHEMA11','CREATE TABLE partial_m70(x); INSERT INTO table_missing VALUES (1);'):
             with self.assertRaises(sqlite3.Error):self.store.initialize()
         with closing(sqlite3.connect(self.store.path)) as conn:
             self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0],10)

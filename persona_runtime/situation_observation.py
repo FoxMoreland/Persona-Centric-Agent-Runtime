@@ -3,7 +3,7 @@ import asyncio
 import json
 import time
 
-from .archive import encoded, fingerprint, turn_scope
+from persona_runtime.persistence.archive import encoded, fingerprint, turn_scope
 from .models import RuntimeErrorBase, LOCAL_USER_ID, identifier, timestamp
 from .turn_input import load_turn_input
 
@@ -95,7 +95,7 @@ def sources_for(conn,turn):
 
 
 def policy_for(turn):
-    from .disposition import CONTEXT_ADAPTER
+    from persona_runtime.characters.disposition.disposition import CONTEXT_ADAPTER
     context=json.loads(turn.get('context_policy_snapshot') or '{}')
     value=context.get('situation_observation')
     if value is None:return None
@@ -167,7 +167,7 @@ class SituationObservationService:
         return stored
 
     async def prepare(self,turn_id):
-        from .disposition import status_for,version
+        from persona_runtime.characters.disposition.disposition import status_for,version
         with self.store.connection() as conn:
             turn=dict(conn.execute('SELECT * FROM turns WHERE id=?',(turn_id,)).fetchone())
             policy=policy_for(turn)

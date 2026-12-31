@@ -4,7 +4,7 @@ import json
 from urllib.parse import urlsplit
 
 from . import owner_dialogue, session_privacy
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .config import atomic_json
 from .local_relay import MARKER, MODE, authority, require
 from .models import identifier

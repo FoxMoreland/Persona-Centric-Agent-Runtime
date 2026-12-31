@@ -16,17 +16,17 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService, head as character_head, validate_character
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService, head as character_head, validate_character
 from persona_runtime.config import atomic_json
 from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.persona_management import PersonaManagement
+from persona_runtime.characters.persona_management import PersonaManagement
 from persona_runtime.private_personas import PrivatePersonas, canonical, safe
-from persona_runtime.profile import ProfileService, head as profile_head
+from persona_runtime.characters.profile import ProfileService, head as profile_head
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-expression-adoption-v1'
 REVIEW_VERSION = 'companion-expression-adoption-review-v1'

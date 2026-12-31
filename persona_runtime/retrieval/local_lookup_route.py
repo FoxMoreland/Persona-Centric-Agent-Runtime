@@ -7,7 +7,7 @@ import sqlite3
 from persona_runtime.retrieval import local_knowledge as knowledge
 from persona_runtime.retrieval import semantic_knowledge as semantic
 from persona_runtime.retrieval import lookup_target, research_contract
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.models import RuntimeErrorBase, timestamp
 
 
@@ -333,7 +333,7 @@ def _validate_continuation(db,turn,it,consent,context,after):
         raise RuntimeErrorBase('private_reply_source_changed')
     need=research_contract.request(db,tid)
     if need and need.get('world_reference'):
-        from persona_runtime.persona_world_topics import referenced_passages
+        from persona_runtime.characters.persona_world_topics import referenced_passages
         instance=db.execute('SELECT instance_id FROM private_reply_turns WHERE turn_id=?',(tid,)).fetchone()[0]
         base={'instance':instance,'consent':consent}
         target=json.loads(it['target_json'])

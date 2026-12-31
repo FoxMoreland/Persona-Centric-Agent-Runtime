@@ -5,7 +5,7 @@ import time
 from datetime import UTC, datetime
 
 from persona_runtime.memory import recall_policy
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.models import RuntimeErrorBase, identifier
 
 SCHEMA = """

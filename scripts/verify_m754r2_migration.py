@@ -4,9 +4,9 @@ import json,sqlite3,sys,shutil
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.character_embedding import digest
+from persona_runtime.characters.character_embedding import digest
 
 def snapshot(db,columns=None):
     if columns is None:columns={r[0]:[c[1] for c in db.execute('PRAGMA table_info("'+r[0]+'")')] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
@@ -21,10 +21,10 @@ def run(home,evidence):
     with closing(sqlite3.connect(backup)) as db,db:columns,before=snapshot(db)
     paths=RuntimePaths(evidence/'copy');paths.initialize();store=Store(paths)
     shutil.copy2(backup,store.path)
-    from persona_runtime.schema_m754r2 import migrate
+    from persona_runtime.persistence.schema.v15_selector import migrate
     def fault(conn):migrate(conn);raise OSError('injected failure')
     try:
-        with patch('persona_runtime.schema_m754r2.migrate',side_effect=fault):store.initialize()
+        with patch('persona_runtime.persistence.schema.v15_selector.migrate',side_effect=fault):store.initialize()
     except OSError:pass
     else:raise AssertionError('fault did not fire')
     with closing(sqlite3.connect(store.path)) as db,db:

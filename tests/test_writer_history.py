@@ -4,8 +4,10 @@ import sqlite3
 import unittest
 from copy import deepcopy
 
-from persona_runtime import reply_presentation,role_authority,writer_history
-from persona_runtime.archive import fingerprint
+from persona_runtime import reply_presentation
+from persona_runtime.characters import role_authority
+from persona_runtime import writer_history
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.message_origin import binding
 from persona_runtime.models import RuntimeErrorBase,identifier,timestamp
 from persona_runtime.sessions import select

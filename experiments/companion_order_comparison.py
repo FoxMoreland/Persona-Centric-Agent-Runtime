@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
 from experiments.companion_block_order import transform_request
 from experiments.companion_comparison import local_retrieval_ready, public_model
 from experiments.companion_trial import configure, configure_policy, copy_weights
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.generation_retry import audited_complete
@@ -40,7 +40,7 @@ from persona_runtime.private_personas import PrivatePersonas, guard_cloud_dispat
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-order-real-v1'
 CONTRACT_VERSION = 'companion-contract-language-real-v1'

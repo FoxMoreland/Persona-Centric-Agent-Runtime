@@ -57,7 +57,7 @@ def main():
     spec=importlib.util.spec_from_file_location('persona_runtime._r0_original',oracle_path)
     oracle=importlib.util.module_from_spec(spec);spec.loader.exec_module(oracle)
     from persona_runtime import context_m4
-    from persona_runtime.archive import fingerprint
+    from persona_runtime.persistence.archive import fingerprint
     from persona_runtime.provider_compat import build_request
     original_new=context_m4.build_context;comparisons=[];network={'loopback_connections':0,'external_attempts':0}
     def outcome(call,*args,**kw):

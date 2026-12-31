@@ -4,8 +4,8 @@ import json
 from .models import LOCAL_USER_ID
 from .turn_input import input_text, load_turn_input, render_input
 from persona_runtime.memory.organization import eligible_turns
-from .profile import snapshot,head,active_state,source_blocked,model_persona_data
-from .profile import RELATIONSHIP_PREFIX, persona_prompt_fields
+from persona_runtime.characters.profile import snapshot,head,active_state,source_blocked,model_persona_data
+from persona_runtime.characters.profile import RELATIONSHIP_PREFIX, persona_prompt_fields
 from .prompt_assembly import PromptBlock, assemble
 
 
@@ -68,7 +68,7 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
             if previous['ordinal'] in covered:continue
             if previous.get('source_key','').startswith('imported.'):
                 from persona_runtime.imports.import_history import group, chronological
-                from .archive import turn_scope
+                from persona_runtime.persistence.archive import turn_scope
                 entry=group(conn,previous,turn_scope(conn,previous),{'kind':'turn','id':previous['id']})
                 if entry['status']=='found':
                     speech = [row for row in chronological(entry) if row['role']=='user']
@@ -140,7 +140,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
         messages,assembly=assemble(blocks,[],{'role':'user','content':'晚上好，能看到我的消息吗' if blocks else 'Reply with OK.'},include_system=bool(blocks))
         assembly.update(expression_renderer='provider-probe',format_renderer=blocks[-1].version if blocks else 'plain-text')
         return messages,{'test':True,'prompt_assembly':assembly}
-    from .behavior import resolve_behavior, render_behavior
+    from persona_runtime.characters.behavior import resolve_behavior, render_behavior
     from .reply_batch import prompt_contract, REPLY_MODES
     reply_mode=turn.get('reply_mode_snapshot') or 'legacy_full'
     if reply_mode not in REPLY_MODES:raise ModelError('reply_mode_invalid')
@@ -199,7 +199,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
                 memory_times.append({'id':memory['id'],'recorded_at':source_times,'valid_from':f['valid_from'],'valid_until':f['valid_until']})
     disputes=[]
     from persona_runtime.memory.automatic_memory import available,validate_sources
-    from .archive import turn_scope
+    from persona_runtime.persistence.archive import turn_scope
     from .models import RuntimeErrorBase
     if not quote and available(conn):
         selected=turn_scope(conn,turn)
@@ -226,7 +226,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
     if state_active:
         base_blocks.append(PromptBlock('temporary_state',('\n当前状态：' if is_minimal else '\n用户显式临时状态（仅影响当下表达，不改写核心设定或事实）：')+state['data']['text'],'profile','state-v1'))
     limit = json.loads(turn['model_snapshot'])['max_input_chars'] - reserve_chars
-    from .character_context import select_context, render_parts, manifest, unset_fact
+    from persona_runtime.characters.character_context import select_context, render_parts, manifest, unset_fact
     behavior=resolve_behavior(text) if contextual and not is_minimal else {'resolver':'disabled','signals':[],'uncertainty':None}
     character = character if character is not None else select_context(json.loads(turn['character_snapshot']), text,
                                 scenario=[item['act'] for item in behavior['signals']],
@@ -468,7 +468,7 @@ def build_context(engine, conn, turn, evidence=None, character=None, capsule=Non
         format_renderer=FORMAT_VERSION
         assembly.update(expression_renderer=expression_renderer,format_renderer=format_renderer,
                         character_consumption=consumption)
-    from .character_runtime import audit
+    from persona_runtime.characters.character_runtime import audit
     character_audit=audit(character,character_parts,character_removed) if character else None
     character_manifest=manifest(character,character_parts,character_removed) if character else None
     if is_minimal and character:

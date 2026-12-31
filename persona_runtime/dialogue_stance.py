@@ -2,10 +2,12 @@
 import json
 import re
 
-from persona_runtime import conversation_actions, decision_sources, role_authority
+from persona_runtime import conversation_actions
+from persona_runtime.characters.disposition import decision_sources
+from persona_runtime.characters import role_authority
 from persona_runtime.retrieval import three_way_route
-from .archive import fingerprint
-from .character_embedding import safe_path
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import safe_path
 from .models import RuntimeErrorBase
 from .message_origin import spoken
 

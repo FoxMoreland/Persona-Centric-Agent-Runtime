@@ -1,6 +1,6 @@
 """Pure R2 evaluation helpers. Annotation files never enter request assembly."""
 from collections import Counter
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from scripts.report_expression_selection_r1 import body_without_character
 from tests.example_calibration_fixture import text_hash
 

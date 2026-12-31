@@ -3,7 +3,7 @@ from dataclasses import FrozenInstanceError
 import json
 import unittest
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.dialogue_context import SharedEvidence, EVIDENCE_VERSION, FIELDS, parse_joint
 from persona_runtime.communication_consumption import (
     VERSION, UNDERSTANDING_VERSION, CommunicativeSpecV2, joint_messages_v2,

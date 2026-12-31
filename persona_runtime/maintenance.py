@@ -22,7 +22,7 @@ def storage_fault_pending(paths):
 
 
 def _probe_fault(paths,database):
-    from .character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     from .instance import InstanceLock
     runtime=paths.home/'runtime'
     try:lock=InstanceLock(safe_path(paths.home,runtime/'storage-check.lock'))

@@ -11,7 +11,7 @@ from persona_runtime.community_action_tool import choices, wire
 from persona_runtime.community_launch import initialize, open_work, own_texts, private
 from persona_runtime.companion_identity import current, revise
 from persona_runtime.imports.companion_intake import Intake
-from persona_runtime.conversation_backup import backup, restore
+from persona_runtime.persistence.conversation_backup import backup, restore
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from tests.test_community_200 import Recording

@@ -334,7 +334,7 @@ class TestWorld(unittest.IsolatedAsyncioTestCase):
             self.link.request("codex", "202", "x")
 
     def test_authorization_loss_and_closed_world_keep_last_read_only(self):
-        from persona_runtime.transcript import TranscriptService
+        from persona_runtime.persistence.transcript import TranscriptService
 
         self.ready()
         self.pulse("closed")

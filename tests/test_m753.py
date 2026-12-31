@@ -10,11 +10,11 @@ import unittest
 from unittest.mock import patch, Mock
 
 from tests import test_m72 as prior
-from persona_runtime.character import CharacterService, empty_character
-from persona_runtime.character_embedding import SemanticFailure, digest
-from persona_runtime.character_policy import choose, read
-from persona_runtime.character_retrieval import assemble
-from persona_runtime.character_runtime import PreparationCoordinator, audit
+from persona_runtime.characters.character import CharacterService, empty_character
+from persona_runtime.characters.character_embedding import SemanticFailure, digest
+from persona_runtime.characters.character_policy import choose, read
+from persona_runtime.characters.character_retrieval import assemble
+from persona_runtime.characters.character_runtime import PreparationCoordinator, audit
 from persona_runtime.models import identifier, RuntimeErrorBase
 
 
@@ -67,7 +67,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.policy(character_retrieval_mode='hybrid');t=await self.turn('阅读的地方')
         data=deepcopy(self.data);data['lorebook'][0]['text']='编辑后的新版本';self.save(data)
         self.policy(character_retrieval_mode='lexical')
-        with patch.object(self.rt,'_hybrid',side_effect=self.hybrid) as query,patch('persona_runtime.character_policy.load_config',side_effect=AssertionError('not current')):
+        with patch.object(self.rt,'_hybrid',side_effect=self.hybrid) as query,patch('persona_runtime.characters.character_policy.load_config',side_effect=AssertionError('not current')):
             p=self.engine.cognitive.prepare(t['id'])
         self.assertEqual(query.call_args.args[0]['id'],self.version['id'])
         self.assertIn('蓝色阅读角',p['messages'][0]['content']);self.assertNotIn('编辑后的新版本',p['messages'][0]['content'])
@@ -218,7 +218,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.engine.get(t['id'])['attempt_count'],0);self.assertFalse(self.model.calls)
 
     async def test_preview_read_only_and_legacy_compatibility(self):
-        from persona_runtime.character_context import select_context
+        from persona_runtime.characters.character_context import select_context
         self.assertEqual(self.rt.preview(self.pid,'书店',self.version['id']),select_context(self.version,'书店'))
         with self.store.connection() as db:before=list(db.iterdump())
         with patch.object(self.rt,'enqueue',side_effect=AssertionError('preview cannot prepare')),patch.object(self.rt,'_hybrid',side_effect=self.hybrid):

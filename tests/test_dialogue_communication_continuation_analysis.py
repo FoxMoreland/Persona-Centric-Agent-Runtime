@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import dialogue_communication_continuation_analysis as a
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 
 
 def raw(text):

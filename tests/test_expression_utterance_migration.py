@@ -8,7 +8,7 @@ import sys
 import unittest
 
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import SCHEMA_VERSION, Store
+from persona_runtime.persistence.storage import SCHEMA_VERSION, Store
 from persona_runtime.models import identifier
 from tests import test_expression_runtime as fixture
 
@@ -37,7 +37,7 @@ class Migration(unittest.IsolatedAsyncioTestCase):
         code='''import json,sys
 from pathlib import Path
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store,SCHEMA_VERSION
+from persona_runtime.persistence.storage import Store,SCHEMA_VERSION
 from persona_runtime.service import RuntimeService
 p=RuntimePaths(Path(sys.argv[1]));s=Store(p);s.initialize()
 assert SCHEMA_VERSION==31

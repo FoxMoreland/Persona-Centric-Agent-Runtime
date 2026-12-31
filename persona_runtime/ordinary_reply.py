@@ -5,7 +5,7 @@ import time
 
 from . import desktop_turn_retry as turn_retry
 from persona_runtime.retrieval import three_way_route
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .call_limits import gate, turn_scope
 from persona_runtime.learning.expression_contract import text_hash
 from .models import RuntimeErrorBase, identifier, timestamp
@@ -83,10 +83,10 @@ class OrdinaryReply:
         check_scope = getattr(self.providers,'check_scope',None)
         if check_scope:
             check_scope(base)
-        from . import role_authority
+        from persona_runtime.characters import role_authority
         reviewed_qq=role_authority.required(base,self.providers)
         if reviewed_qq:
-            from .chat_record_store import ready
+            from persona_runtime.persistence.chat_record_store import ready
             ready(db)
         frozen = db.execute("SELECT * FROM private_reply_source_sets WHERE turn_id=?",(tid,)).fetchone()
         source_set = json.loads(frozen['source_json']) if frozen else None
@@ -244,7 +244,7 @@ class OrdinaryReply:
                     if message_time.enabled(turn):
                         selection[message_time.KEY] = message_time.VERSION
                     selection['admitted_ids']=list(material['catalog'])
-                    from . import role_authority
+                    from persona_runtime.characters import role_authority
                     if role_authority.required(base,self.providers):
                         role=role_authority.project(self.entry.config,base,self.providers,turn)
                         selection['writer_role']=role.registration
@@ -291,7 +291,7 @@ class OrdinaryReply:
                     if getattr(self.providers,'research_contract_version',None):
                         selection['research_contract']=self.providers.research_contract_version
                     if not base.get('knowledge_disabled') and getattr(self.providers,'semantic_lookup',True):
-                        from . import persona_world
+                        from persona_runtime.characters import persona_world
                         if persona_world.enabled(db,base['instance'],turn['persona_id']):
                             selection['persona_world_version']=persona_world.VERSION
                     db.execute("INSERT OR IGNORE INTO private_reply_source_sets VALUES(?,?,?)",
@@ -444,14 +444,14 @@ class OrdinaryReply:
             if role is None:
                 packet=writer_history.materialize(packet,packet.pop('_history_sources'))
             if role is not None and '_dialogue_groups' in packet:
-                from .transcript import message_position
+                from persona_runtime.persistence.transcript import message_position
                 bound = packet['_history_sources']
                 packet['dialogue'] = sorted(packet['dialogue'], key=lambda row: message_position(bound[row['id']]['source']))
         return packet|authority
 
     def writer_authority(self,db,turn,base,decision,proof):
         from persona_runtime.retrieval import source_plan
-        from persona_runtime import role_authority
+        from persona_runtime.characters import role_authority
         if not role_authority.required(base,self.providers):
             return {}
         registered=source_plan.enrolled(db,turn['id'])
@@ -701,7 +701,7 @@ class OrdinaryReply:
             root,now,live=self._snapshot(db,tid,base['phase'])
             if now!=base or material!=live:
                 raise RuntimeErrorBase('private_reply_decision_stale')
-            from .chat_record_links import id_of
+            from persona_runtime.persistence.chat_record_links import id_of
             proof['chat_archive_id']=id_of(db)
             if base['phase']=='main' and dialogue_stance.frozen_set(db,tid).get('writer_input_layout'):
                 from . import reply_presentation
@@ -744,7 +744,7 @@ class OrdinaryReply:
         actual=self.extend_contract(db,root,base,bound['ordinary'])
         if fingerprint(actual)!=fingerprint(bound):
             raise RuntimeErrorBase('private_reply_decision_stale')
-        from . import role_authority
+        from persona_runtime.characters import role_authority
         if role_authority.required(base,self.providers):
             try:
                 usage=json.loads(record['usage_json'] or '{}')
@@ -815,7 +815,7 @@ class OrdinaryReply:
             if unconfirmed_dispatch(db,tid):
                 raise RuntimeErrorBase('reply_dispatch_unknown')
             turn,base,material=self._snapshot(db,tid)
-            from . import role_authority
+            from persona_runtime.characters import role_authority
             if role_authority.required(base,self.providers):
                 role_authority.project(self.entry.config,base,self.providers,turn)
             older=db.execute("""SELECT id FROM turns WHERE session_id=? AND rowid<(SELECT rowid FROM turns WHERE id=?)
@@ -859,7 +859,7 @@ class OrdinaryReply:
         proof=dict(owner_voice=True,base=fingerprint(base),draft=0,references=material["references"],task="none",
                    provider_version=self.providers.version,decision_hash=fingerprint(decision),selected={})
         with self.store.connection(write=True) as db:
-            from .chat_record_links import id_of
+            from persona_runtime.persistence.chat_record_links import id_of
             proof["chat_archive_id"]=id_of(db)
             freeze={k:material[k] for k in ("history","memories","writer_turns") if k in material}
             freeze.update(admitted_ids=list(material["catalog"]),single_retrieval_bundle=self.providers.version)

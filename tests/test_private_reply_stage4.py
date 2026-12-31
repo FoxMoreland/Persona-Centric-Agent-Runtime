@@ -324,7 +324,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
 class CandidateRollback(unittest.TestCase):
     def test_schema33_snapshot_runs_separately_and_preserves_post_upgrade_history(self):
         from persona_runtime.paths import RuntimePaths
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         from persona_runtime.service import RuntimeService
         from tests.test_dialogue_schema_migration import DialogueMigration
         commit='d866e3dc7f8e6debae6563b0a6bd31ecf649fd82'
@@ -335,7 +335,7 @@ class CandidateRollback(unittest.TestCase):
             store.initialize()
             with store.connection() as db:
                 sid=db.execute("SELECT session_id FROM events WHERE id=?",(old_events[0],)).fetchone()[0]
-                from persona_runtime.storage import SCHEMA_VERSION
+                from persona_runtime.persistence.storage import SCHEMA_VERSION
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],SCHEMA_VERSION)
             new_event=RuntimeService(store).append_event(sid,'user','918')['id']
             snapshot,=(paths.home/'backups').glob('before-private-reply-*.sqlite3')
@@ -357,7 +357,7 @@ class CandidateRollback(unittest.TestCase):
 async def crash_worker(mode,home,sid):
     from persona_runtime.config import ConfigStore
     from persona_runtime.paths import RuntimePaths
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.storage import Store
     from persona_runtime.chat import ChatEngine
     paths=RuntimePaths(home);store=Store(paths);cfg=ConfigStore(paths)
     provider=stage3.ResearchProviders();provider.route='none'

@@ -7,14 +7,14 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.config import atomic_json
-from persona_runtime.disposition import DispositionService
-from persona_runtime.disposition_compile import parse_output
-from persona_runtime.disposition_shadow import ShadowService
+from persona_runtime.characters.disposition.disposition import DispositionService
+from persona_runtime.characters.disposition.disposition_compile import parse_output
+from persona_runtime.characters.disposition.disposition_shadow import ShadowService
 from persona_runtime.models import generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import append_version
+from persona_runtime.characters.profile import append_version
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 CASES=(
     ('relationship_close','acknowledge','收到这次整理的清单',

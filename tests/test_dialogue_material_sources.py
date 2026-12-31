@@ -8,7 +8,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_learning import CorpusLearning
@@ -18,7 +18,7 @@ from persona_runtime.learning.expression_corpus_sources import approval_fields, 
 from persona_runtime.models import generic_persona, identifier, PersonaSpec, RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_dialogue_outlet as outlet
 from tests import test_m9r_native_retrieval as native
 

@@ -4,14 +4,14 @@ import unittest
 from types import SimpleNamespace
 
 from persona_runtime.memory import automatic_memory_output, memory_evidence
-from persona_runtime.archive import binding,encoded,scope
+from persona_runtime.persistence.archive import binding,encoded,scope
 from persona_runtime.memory.automatic_memory import AutomaticMemory
 from persona_runtime.context_builders import summary_usable
 from persona_runtime.imports.import_memory_scope import source_group
 from persona_runtime.models import LOCAL_USER_ID,timestamp
 from persona_runtime.sessions import select
-from persona_runtime.storage import Store
-from persona_runtime.transcript import read_messages
+from persona_runtime.persistence.storage import Store
+from persona_runtime.persistence.transcript import read_messages
 from tests import test_transcript as fixtures
 from tests.m71_fixtures import seed_turn
 

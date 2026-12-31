@@ -200,7 +200,7 @@ def resume_on_limit(method):
 
 
 def owner_store(owner):
-    from .storage import Store
+    from persona_runtime.persistence.storage import Store
     from .paths import RuntimePaths
     store=getattr(owner,'store',None)
     if isinstance(store,Store):return store

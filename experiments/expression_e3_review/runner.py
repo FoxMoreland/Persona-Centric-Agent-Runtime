@@ -7,7 +7,7 @@ import re
 import sqlite3
 import time
 
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.chat import ChatCompletionsClient,ChatEngine,ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.expression_assets import ExpressionAssets
@@ -20,7 +20,7 @@ from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.security import protect,unprotect
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 from .common import load,prepare,read,reserve,sha,write_once
 

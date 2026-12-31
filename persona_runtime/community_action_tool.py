@@ -1,6 +1,6 @@
 """Optional game decisions via the selected chat service. The writer uses a separate request."""
 
-from .archive import encoded
+from persona_runtime.persistence.archive import encoded
 from .local_relay import require
 from .winefox_models import DS_URL, parse_object
 

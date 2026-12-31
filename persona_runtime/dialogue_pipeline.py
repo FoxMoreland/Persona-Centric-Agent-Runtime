@@ -3,14 +3,14 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from .archive import encoded, fingerprint, read_exact, binding, turn_scope
+from persona_runtime.persistence.archive import encoded, fingerprint, read_exact, binding, turn_scope
 from .dialogue_context import (SharedEvidence, EVIDENCE_VERSION, UNDERSTANDING_VERSION,
     require, route, joint_messages, parse_joint, projection, decision_input)
 from .context_m4 import collect_context_materials, build_context
 from .turn_input import load_turn_input
-from .character_context import select_context, render_parts
-from .character_selector_protocol import apply_selection
-from .character_runtime import validate_snapshot
+from persona_runtime.characters.character_context import select_context, render_parts
+from persona_runtime.characters.character_selector_protocol import apply_selection
+from persona_runtime.characters.character_runtime import validate_snapshot
 from .generation_retry import audited_complete
 
 VERSION = 'cr2-shared-context-v1'
@@ -72,7 +72,7 @@ def collect(engine, tid, attachment):
         guard = source_guard(engine,db,turn,evidence,guard_details)
         version = validate_snapshot(db,turn)
         texts = [m['text'] for m in load_turn_input(db,turn)]
-        from .behavior import resolve_behavior
+        from persona_runtime.characters.behavior import resolve_behavior
         scenarios = [s['act'] for s in resolve_behavior('\n\n'.join(texts))['signals']]
         local = select_context(version,'\n\n'.join(texts),members=texts,scenario=scenarios,example_limit=4)
         required = deepcopy(local); required['parts'] = [p for p in local['parts'] if p['required']]

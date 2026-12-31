@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import datetime
 
 from . import unified
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .local_relay import Relay, require
 from .message_origin import binding, source_time
 from .models import LOCAL_USER_ID, identifier, timestamp
@@ -153,8 +153,8 @@ class PrivateText(Endpoint):
             return {"event_id": row[0], "state": "duplicate", "mode": row["kind"], "request_id": mid}
 
     def _archive(self, mid, text, clock, quote):
-        from .chat_record_ingest import MESSAGE_FIELDS
-        from .chat_record_metadata import decorate
+        from persona_runtime.persistence.chat_record_ingest import MESSAGE_FIELDS
+        from persona_runtime.persistence.chat_record_metadata import decorate
 
         with self.work.store.connection(write=True) as db:
             self.client.check(db)
@@ -287,8 +287,8 @@ class Conversation:
 
     def correct(self, event_id, text):
         """Append an owner correction. It changes future recall without issuing an instruction."""
-        from .chat_record_ingest import MESSAGE_FIELDS
-        from .chat_record_metadata import decorate
+        from persona_runtime.persistence.chat_record_ingest import MESSAGE_FIELDS
+        from persona_runtime.persistence.chat_record_metadata import decorate
 
         require(type(text) is str and text.strip() and len(text) <= 24000, "invalid_message")
         with self.work.store.connection(write=True) as db:

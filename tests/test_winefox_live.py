@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from persona_runtime.local_service import Desktop
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.transcript import TranscriptService
+from persona_runtime.persistence.transcript import TranscriptService
 from persona_runtime.winefox_models import Transport
 from tests.test_local_minecraft import MC, GameCase
 

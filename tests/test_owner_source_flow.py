@@ -4,10 +4,12 @@ import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from persona_runtime import chat_record_links, decision_sources, owner_window, session_privacy
+from persona_runtime.persistence import chat_record_links
+from persona_runtime.characters.disposition import decision_sources
+from persona_runtime import owner_window, session_privacy
 from persona_runtime.retrieval import single_retrieval, three_way_route
 from persona_runtime import writer_history
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.models import RuntimeErrorBase, identifier
@@ -319,8 +321,8 @@ class AdditionalCases(PairFixture):
     async def test_reopening_the_actual_database_keeps_pair_and_sources(self):
         from persona_runtime.config import ConfigStore
         from persona_runtime.service import RuntimeService
-        from persona_runtime.storage import Store
-        from persona_runtime.transcript import TranscriptService
+        from persona_runtime.persistence.storage import Store
+        from persona_runtime.persistence.transcript import TranscriptService
 
         first = self.send("desktop", "10321")
         target = self.send("qq", "10322")

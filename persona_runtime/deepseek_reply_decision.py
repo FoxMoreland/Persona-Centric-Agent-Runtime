@@ -1,7 +1,7 @@
 """Strict Flash decision wire. The function is a data carrier for local routing."""
 import json
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 
 VERSION = 'deepseek-flash-reply-decision-tool-v1'
 PROFILE = '_reply_decision_tool'

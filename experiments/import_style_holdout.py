@@ -5,8 +5,8 @@ from html import escape
 import json
 from pathlib import Path
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.learning.corpus_views import overlap_text

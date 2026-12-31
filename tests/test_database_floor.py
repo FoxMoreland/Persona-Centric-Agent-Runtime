@@ -66,7 +66,7 @@ class DatabaseFloor(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(snapshot(self.folder), before)
 
     async def test_current_reopens_with_no_automatic_conversion(self):
-        with patch("persona_runtime.conversation_backup.backup") as backup:
+        with patch("persona_runtime.persistence.conversation_backup.backup") as backup:
             work = launch.open_work(self.paths, None)
             self.assertEqual(work.history()["messages"], [])
             await work.close()

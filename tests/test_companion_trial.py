@@ -15,7 +15,7 @@ from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class FakeClient:
@@ -68,7 +68,7 @@ class TrialTests(unittest.TestCase):
                 'observation_mode': context['situation_observation_mode']}
 
     def test_policy_configuration_can_suppress_background_prepare_without_changing_admission(self):
-        with patch('persona_runtime.character_runtime.CharacterRuntime.notify') as notify:
+        with patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             trial.configure_policy(Store(self.paths), self.config, self.pid, 'current', background_prepare=False)
             notify.assert_not_called()
         value = self._policy_semantics()
@@ -81,16 +81,16 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(value['observation_mode'], 'disabled')
 
     def test_default_background_notification_preserves_same_semantics_as_suppressed_setup(self):
-        with patch('persona_runtime.character_runtime.CharacterRuntime.notify') as notify:
+        with patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             trial.configure_policy(Store(self.paths), self.config, self.pid, 'current')
             notify.assert_called_once_with(self.pid)
         normal = self._policy_semantics()
-        with patch('persona_runtime.character_runtime.CharacterRuntime.notify'):
+        with patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify'):
             trial.configure_policy(Store(self.paths), self.config, self.pid, 'minimal', background_prepare=False)
         minimal = self._policy_semantics()
         self.assertEqual(minimal['companion']['mode'], 'minimal')
         self.assertEqual(minimal['retrieval_mode'], 'hybrid')
-        with patch('persona_runtime.character_runtime.CharacterRuntime.notify') as notify:
+        with patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             trial.configure_policy(Store(self.paths), self.config, self.pid, 'current', background_prepare=False)
             notify.assert_not_called()
         self.assertEqual(self._policy_semantics(), normal)
@@ -174,7 +174,7 @@ class TrialTests(unittest.TestCase):
                 patch.object(trial.PrivatePersonas, 'create_sandbox', side_effect=self._artificial_private_copy) as create, \
                 patch.object(trial, 'copy_weights') as copy_weights, \
                 patch.object(trial, 'prepare_candidate_retrieval', return_value=ready) as local_ready, \
-                patch('persona_runtime.character_runtime.CharacterRuntime.notify') as notify:
+                patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             root = trial.prepare(self.paths.home, private=True, approve_current_provider=True,
                                  structural_candidate=True)
         create.assert_called_once_with('artificial-id')
@@ -235,7 +235,7 @@ class TrialTests(unittest.TestCase):
     def test_default_prepare_retains_two_old_randomized_arms(self):
         with patch.object(trial, 'copy_weights'), \
                 patch.object(trial, 'prepare_candidate_retrieval') as ready, \
-                patch('persona_runtime.character_runtime.CharacterRuntime.notify'):
+                patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify'):
             root = trial.prepare(self.paths.home)
         manifest = trial.load_trial(root)
         self.assertEqual(set(manifest['arms']), {'A', 'B'})
@@ -260,7 +260,7 @@ class TrialTests(unittest.TestCase):
             return {'status': 'ready'}
         with patch('persona_runtime.chat.ChatCompletionsClient', return_value=client), \
                 patch.object(trial, 'candidate_retrieval_ready', side_effect=warmup) as ready, \
-                patch('persona_runtime.character_runtime.CharacterRuntime.notify') as notify:
+                patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             worker = trial.TrialWorker(self.paths.home, events)
             try:
                 self.assertTrue(entered.wait(5))
@@ -286,7 +286,7 @@ class TrialTests(unittest.TestCase):
         client, events = FakeClient(), queue.Queue()
         with patch('persona_runtime.chat.ChatCompletionsClient', return_value=client), \
                 patch.object(trial, 'candidate_retrieval_ready', side_effect=RuntimeErrorBase('embedding_busy')), \
-                patch('persona_runtime.character_runtime.CharacterRuntime.notify') as notify:
+                patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             worker = trial.TrialWorker(self.paths.home, events)
             self.assertTrue(worker.ready.wait(5))
             worker.thread.join(5)

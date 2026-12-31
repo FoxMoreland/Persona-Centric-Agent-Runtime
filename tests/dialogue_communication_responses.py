@@ -4,7 +4,7 @@ These fixtures exercise plumbing and reporting. They do not predict model qualit
 """
 from copy import deepcopy
 
-from persona_runtime.archive import encoded
+from persona_runtime.persistence.archive import encoded
 from persona_runtime.dialogue_context import FIELDS
 
 

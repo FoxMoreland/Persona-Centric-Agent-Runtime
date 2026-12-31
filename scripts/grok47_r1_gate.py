@@ -11,7 +11,7 @@ from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request,describe_request,endpoint
 from persona_runtime.reply_batch import validate_reply
-from persona_runtime.character_selector_protocol import parse_output
+from persona_runtime.characters.character_selector_protocol import parse_output
 from scripts.expression_selection_r1 import HOME,OUT,read,sha,safe_model,fingerprint,timestamp
 from scripts.retry_expression_selection_r1 import ReceiptLedger,write_once,StopRun
 from scripts.verify_prompt_assembly_r0 import formal_hashes

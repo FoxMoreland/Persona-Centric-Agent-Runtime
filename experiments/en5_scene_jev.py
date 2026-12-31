@@ -11,7 +11,7 @@ from pathlib import Path
 from secrets import SystemRandom
 import sqlite3
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
@@ -24,7 +24,7 @@ from persona_runtime.retrieval.web.knowledge_web_decision import execute, usage
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
 from persona_runtime.reply_batch import ReplySchemaError, validate_reply
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once

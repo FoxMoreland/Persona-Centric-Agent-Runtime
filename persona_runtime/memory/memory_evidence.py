@@ -1,9 +1,9 @@
 """Resolve automatic QQ memory citations inside the publishing transaction."""
 import json
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.transcript import read_messages
+from persona_runtime.persistence.transcript import read_messages
 
 
 def extraction_turn(db, scope, sid, turn):
@@ -54,7 +54,7 @@ def source_link(db, scope, sid, event, quote, *, attribution=None,owner=None):
     if (row['session_id']!=sid or row['turn_id']!=event['turn_id'] or role!=event['role']
             or row['text']!=event['text'] or not row['event_id'] or not quote or start<0):
         raise RuntimeErrorBase('memory_transcript_source_changed')
-    from persona_runtime import chat_record_links
+    from persona_runtime.persistence import chat_record_links
     link={'archive_id':chat_record_links.id_of(db),'message_id':row['id'],'event_id':row['event_id'],'turn_id':row['turn_id'],
             'session_id':sid,'speaker_role':role,'recorded_at':row['recorded_at'],'start':start,'end':start+len(quote),
             'digest':row['digest'],'quote_digest':fingerprint(quote),'message_origin':row['message_origin']}

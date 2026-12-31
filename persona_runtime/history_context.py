@@ -1,7 +1,7 @@
 """Revalidate the imported evidence actually used by an in-flight reply."""
 import json
 
-from .archive import binding, read_exact, turn_scope
+from persona_runtime.persistence.archive import binding, read_exact, turn_scope
 from .models import RuntimeErrorBase
 
 
@@ -90,7 +90,7 @@ def origin_map(history_items, current, opening, origins):
 
 
 def origin_block(history_items, current, opening, origins):
-    from .archive import encoded
+    from persona_runtime.persistence.archive import encoded
     from .prompt_assembly import PromptBlock
     mapping=origin_map(history_items,current,opening,origins)
     return PromptBlock('message_origins','\n'+encoded({'message_origins':mapping}),'chat_archive','message-origin-v1')
@@ -118,7 +118,7 @@ def delivery_bindings(history_items, stamps, current):
 
 def time_block(history_items, bindings=None):
     """Render retained time evidence. System occupies message position zero."""
-    from .archive import encoded
+    from persona_runtime.persistence.archive import encoded
     from .prompt_assembly import PromptBlock
     if bindings is not None:
         from .message_time import VERSION, wire_times

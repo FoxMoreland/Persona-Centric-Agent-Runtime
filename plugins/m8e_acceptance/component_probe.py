@@ -53,7 +53,7 @@ def prepare():
     ports=(38765,36399,36285,36299) if ATTEMPT=='v1' else (48765,46399,46285,46299)
     for port in ports:
         if port_open(port):raise RuntimeError('Probe port occupied; no takeover')
-    from persona_runtime.character_embedding import private_directory
+    from persona_runtime.characters.character_embedding import private_directory
     private_directory(DEFAULT_HOME,HOME);paths=RuntimePaths(HOME);config=ConfigStore(paths);cfg=config.initialize()
     policy=read(DEFAULT_HOME/'private/qq-testing.json')
     cfg.update(service_port=ports[0],napcat_port=ports[1],astrbot_port=ports[2],onebot_port=ports[3],
@@ -61,7 +61,7 @@ def prepare():
     cfg['organization']['daily_enabled']=False
     cfg['runtime']['components']={'service':False,'astrbot':False,'napcat':False}
     atomic_json(config.file,cfg)
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.storage import Store
     from persona_runtime.service import RuntimeService
     from persona_runtime.models import generic_persona
     store=Store(paths);store.initialize();service=RuntimeService(store)
@@ -128,7 +128,7 @@ def window():
 def status():
     paths,cfg,owner=validate();controller=ServiceController(paths);lease=read_console(paths)
     state=controller.health('napcat')
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.storage import Store
     with Store(paths).connection() as db:
         counts={table:db.execute('SELECT count(*) FROM '+table).fetchone()[0]
             for table in ('turns','attempts','organization_tasks','reply_delivery_parts')}
@@ -203,7 +203,7 @@ def observe():
     passed=success and exit_passed
     atomic_json(OUT/'V3-result.json',{'at':time.time(),'passed':exit_passed,'processes_released':released,
         'exit':exit,'online_before_exit':online_before_exit,'model_calls':0,'qq_messages':0})
-    with __import__('persona_runtime.storage',fromlist=['Store']).Store(paths).connection() as db:
+    with __import__('persona_runtime.persistence.storage',fromlist=['Store']).Store(paths).connection() as db:
         counts={table:db.execute('SELECT count(*) FROM '+table).fetchone()[0]
             for table in ('turns','attempts','organization_tasks','reply_delivery_parts')}
     assert not any(counts.values())

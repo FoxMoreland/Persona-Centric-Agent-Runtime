@@ -19,7 +19,7 @@ from aiohttp import web
 from experiments import companion_stage5 as base
 from experiments.companion_workbench_check import configure_local
 from experiments.companion_workbench_trial import OwnedController
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.desktop_client import LocalClient
@@ -29,7 +29,7 @@ from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.provider_compat import build_request
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'pcar-background-acceptance-v2'
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,7 +87,7 @@ async def prepare(out, simulated=False, smoke=False):
     require(bool(source['model']['encrypted_key']), 'missing_key')
     home = TEMP / identifier()
     home.mkdir(parents=True)
-    from persona_runtime.character_embedding import private_directory
+    from persona_runtime.characters.character_embedding import private_directory
     private_directory(DEFAULT_HOME, home)
     # Existing setup creates two entirely authored artificial personas. Only B
     # is used; neither persona is derived from a private registry.

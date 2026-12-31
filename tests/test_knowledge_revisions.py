@@ -175,7 +175,8 @@ class RevisionTests(InstanceTest):
                 self.assertEqual(db.execute('pragma integrity_check').fetchone()[0],'ok')
 
     def test_restore_keeps_world_withdrawals_and_disabled_sharing(self):
-        from persona_runtime import persona_world,session_privacy
+        from persona_runtime.characters import persona_world
+        from persona_runtime import session_privacy
         instance=self.config.load()['instance_id']
         url='https://example.org/1'
         scope=session_privacy._public_key(instance,self.pid,self.sid)

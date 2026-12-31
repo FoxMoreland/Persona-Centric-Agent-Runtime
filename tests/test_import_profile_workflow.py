@@ -9,7 +9,7 @@ from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_analysis_v2 import VERSION
 from persona_runtime.imports.import_personas import PersonaImports
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class Markers:

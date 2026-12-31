@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from persona_runtime import owner_timeline as timeline
 from persona_runtime import workbench_timeline
-from persona_runtime.chat_record_store import companion
+from persona_runtime.persistence.chat_record_store import companion
 from persona_runtime.config import atomic_json
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.qq_native_reply import FULL_LOCAL_FILE

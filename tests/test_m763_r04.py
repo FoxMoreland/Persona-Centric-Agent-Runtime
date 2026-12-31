@@ -11,7 +11,7 @@ from unittest.mock import patch
 from scripts.m763_r04 import (model_identity,validate_check,claim_registry,run,
                              persist_preflight,reconcile,recover_audit,long_failure)
 from scripts.inspect_m763_repair_evidence import inspect_real
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from tests import test_m763_repair as fixtures
 

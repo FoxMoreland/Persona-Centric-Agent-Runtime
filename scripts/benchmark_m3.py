@@ -13,7 +13,7 @@ from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class LocalModel:

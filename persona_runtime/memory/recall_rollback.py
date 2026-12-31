@@ -27,9 +27,9 @@ def _rows(db):
     return result
 
 def prepare_snapshot(paths, *, target_schema=28):
-    from persona_runtime.migration import _closed,_offline
-    from persona_runtime.character_embedding import private_directory
-    from persona_runtime.storage import Store
+    from persona_runtime.persistence.migration import _closed,_offline
+    from persona_runtime.characters.character_embedding import private_directory
+    from persona_runtime.persistence.storage import Store
     if target_schema not in (28,29,30,31,32,33,34,35):raise RuntimeErrorBase('rollback_target_unsupported')
     _closed(paths)
     with _offline(paths), ExitStack() as cleanup:

@@ -9,12 +9,12 @@ from contextlib import closing
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from persona_runtime import storage
+from persona_runtime.persistence import storage
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
 from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
-from persona_runtime.persona_management import PersonaManagement
-from persona_runtime.character import CharacterService,empty_character
+from persona_runtime.characters.persona_management import PersonaManagement
+from persona_runtime.characters.character import CharacterService,empty_character
 from persona_runtime.config import ConfigStore
 from persona_runtime.private_personas import PrivatePersonas,guard_cloud_dispatch
 from tests import test_desktop as desktop_base
@@ -85,7 +85,7 @@ class ManagementTests(unittest.TestCase):
 
     def test_copy_transaction_failure_rolls_back(self):
         before=len(self.service.list_personas())
-        with patch('persona_runtime.character.append',side_effect=OSError('disk fixture')):
+        with patch('persona_runtime.characters.character.append',side_effect=OSError('disk fixture')):
             with self.assertRaises(OSError):self.clone()
         self.assertEqual(len(self.service.list_personas()),before)
         with self.store.connection() as db:self.assertEqual(db.execute('SELECT count(*) FROM persona_operations').fetchone()[0],0)

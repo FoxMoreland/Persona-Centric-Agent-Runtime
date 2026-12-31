@@ -1,7 +1,7 @@
 """Synthetic legacy requests, captured before v4; no provider or mutable old pack."""
 import hashlib
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_selector_protocol import messages,prompt_for
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_selector_protocol import messages,prompt_for
 from persona_runtime.provider_compat import build_request
 from tests.prompt_baseline_fixture import capture_all
 

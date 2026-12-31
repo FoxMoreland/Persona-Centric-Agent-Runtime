@@ -17,7 +17,7 @@ from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import render_input
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once

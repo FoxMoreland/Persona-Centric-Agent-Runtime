@@ -3,9 +3,9 @@ from dataclasses import dataclass
 import json
 import re
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .models import RuntimeErrorBase
-from .character_selector_protocol import SYSTEM_V2, parse_output
+from persona_runtime.characters.character_selector_protocol import SYSTEM_V2, parse_output
 
 EVIDENCE_VERSION = 'dialogue-shared-evidence-v2'
 ROUTER_VERSION = 'dialogue-router-v1'

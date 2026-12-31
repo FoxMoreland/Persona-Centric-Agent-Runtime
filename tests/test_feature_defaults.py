@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from tests import test_persona_management as management_base
-from persona_runtime.character import CharacterService
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.context_policy import initialize
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import generic_persona, identifier, RuntimeErrorBase
@@ -81,7 +81,7 @@ class FeatureDefaultsTests(unittest.TestCase):
 
     def test_creation_rolls_back_if_default_contract_cannot_be_frozen(self):
         with self.store.connection() as db:count=db.execute('SELECT count(*) FROM personas').fetchone()[0]
-        with patch('persona_runtime.character_policy.choose',side_effect=RuntimeErrorBase('invalid_default_contract')):
+        with patch('persona_runtime.characters.character_policy.choose',side_effect=RuntimeErrorBase('invalid_default_contract')):
             with self.assertRaisesRegex(RuntimeErrorBase,'invalid_default_contract'):
                 self.service.create_persona(generic_persona())
         with self.store.connection() as db:self.assertEqual(db.execute('SELECT count(*) FROM personas').fetchone()[0],count)

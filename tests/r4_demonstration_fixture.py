@@ -1,6 +1,6 @@
 """Fresh social material; instruction demonstrations are separate from role examples."""
 from copy import deepcopy
-from persona_runtime.character import empty_character
+from persona_runtime.characters.character import empty_character
 from tests.r4_liveliness_fixture import rubric as previous_rules
 
 SPEC={'format_version':1,'name':'纪棠','introduction':'人工开发角色，社区广播室的器材保管员。',

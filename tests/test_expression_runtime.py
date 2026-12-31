@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import scope
+from persona_runtime.persistence.archive import scope
 from persona_runtime.chat import ChatEngine, ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
@@ -15,7 +15,7 @@ from persona_runtime.learning.expression_publication import ExpressionPublicatio
 from persona_runtime.models import generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class MainClient:

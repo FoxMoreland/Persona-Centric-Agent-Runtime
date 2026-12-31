@@ -15,7 +15,7 @@ from unittest.mock import patch
 from persona_runtime.chat import ChatCompletionsClient,ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def fixture_service(module):

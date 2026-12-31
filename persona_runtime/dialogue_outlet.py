@@ -2,7 +2,7 @@
 from contextlib import nullcontext
 import json
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .dialogue_generation import DialogueGeneration
 from persona_runtime.learning.expression_contract import text_hash
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
@@ -118,7 +118,7 @@ class DirectReplies:
         with self.store.connection() as db:
             if not available(db):return
         self.generation.recover()
-        from .migration import migration_pending
+        from persona_runtime.persistence.migration import migration_pending
         if migration_pending(self.store.paths):return
         with self.store.connection(write=True) as db:
             db.execute("""UPDATE turns SET status='running',error_code=NULL WHERE status='interrupted'

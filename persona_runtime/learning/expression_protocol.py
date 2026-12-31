@@ -3,7 +3,7 @@ import json
 import re
 
 from persona_runtime.learning.expression_contract import ProtectedSpan
-from persona_runtime.profile import model_persona_data
+from persona_runtime.characters.profile import model_persona_data
 from persona_runtime.vendor.maibot_expression_components import (
     _extract_trailing_comma, _is_no_split_marker, _map_sentences_to_original,
     _strip_whitespace, build_expression_habits_block, calculate_typing_time,

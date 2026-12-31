@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import chat_record_store as archive
-from .character_embedding import safe_path
+from persona_runtime.persistence import chat_record_store as archive
+from persona_runtime.characters.character_embedding import safe_path
 from .models import RuntimeErrorBase
 from .paths import RuntimePaths
-from .storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def digest_file(path):

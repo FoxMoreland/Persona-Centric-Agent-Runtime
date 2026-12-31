@@ -10,13 +10,13 @@ from unittest.mock import patch
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.config import ConfigStore
 from persona_runtime.chat import ChatEngine
 from persona_runtime.service import RuntimeService
 from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
 from persona_runtime.ingress import IngressService
-from persona_runtime.character import CharacterService,empty_character
+from persona_runtime.characters.character import CharacterService,empty_character
 from persona_runtime.turn_input import load_turn_input
 from persona_runtime.memory.organization import eligible_turns,OrganizationEngine
 from persona_runtime.memory.memory_policy import exclude_sources
@@ -213,7 +213,7 @@ class IngressTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(prior['input_event_ids'],current['context']['input_event_ids'])
 
     async def test_schema7_upgrade_rollback_and_preservation(self):
-        from persona_runtime.storage import SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6,SCHEMA7,execute_schema,SCHEMA8
+        from persona_runtime.persistence.storage import SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6,SCHEMA7,execute_schema,SCHEMA8
         paths=RuntimePaths(self.paths.home/'v7');paths.initialize();store=Store(paths)
         c=sqlite3.connect(store.path)
         for sql in (SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6,SCHEMA7):execute_schema(c,sql)
@@ -221,13 +221,13 @@ class IngressTests(unittest.IsolatedAsyncioTestCase):
         def injected(conn,sql):
             execute_schema(conn,sql)
             if sql==SCHEMA8:raise RuntimeError('injected post-DDL failure')
-        with patch('persona_runtime.storage.execute_schema',side_effect=injected):
+        with patch('persona_runtime.persistence.storage.execute_schema',side_effect=injected):
             with self.assertRaises(RuntimeError):store.initialize()
         c=sqlite3.connect(store.path);self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],7)
         self.assertIsNone(c.execute("SELECT name FROM sqlite_master WHERE name='ingress_receipts'").fetchone());c.close()
         store.initialize();store.initialize()
         with store.connection() as c:
-            from persona_runtime.storage import SCHEMA_VERSION
+            from persona_runtime.persistence.storage import SCHEMA_VERSION
             self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],SCHEMA_VERSION);self.assertEqual(c.execute('PRAGMA foreign_key_check').fetchall(),[])
             self.assertEqual(c.execute('SELECT count(*) FROM ingress_receipts').fetchone()[0],0)
 

@@ -9,7 +9,7 @@ import json
 import sqlite3
 from urllib.parse import urlsplit
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore, fail
 from persona_runtime.models import timestamp
 

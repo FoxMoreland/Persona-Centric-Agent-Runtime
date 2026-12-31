@@ -6,7 +6,7 @@ continuous human review are package .3; no independent scheduler/model is create
 from datetime import datetime,timezone
 from contextlib import nullcontext
 import json,time,sqlite3,re
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.memory import recall_policy as policy
 from persona_runtime.memory.recall_sources import material,normalize_scope,scan,unavailable_reason
@@ -224,7 +224,7 @@ class RecallSupport:
             now,anomaly=self._time(db)
             if when>now:raise RuntimeErrorBase('recall_event_future')
             root=db.execute('SELECT * FROM turns WHERE id=?',(root_id,)).fetchone()
-            from persona_runtime.archive import turn_scope
+            from persona_runtime.persistence.archive import turn_scope
             if not root or turn_scope(db,dict(root))!=selected:raise RuntimeErrorBase('recall_root_scope_invalid')
             from persona_runtime.memory.recall_sources import epoch
             if when!=epoch(root['created_at']):raise RuntimeErrorBase('recall_root_time_invalid')

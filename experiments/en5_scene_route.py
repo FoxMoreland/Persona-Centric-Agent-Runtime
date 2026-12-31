@@ -6,7 +6,7 @@ from pathlib import Path
 import sqlite3
 import time
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.instance import InstanceLock
 from persona_runtime.retrieval.web.knowledge_web_decision import usage
 from .en5_scene_voice import SCENES, VERSION, WAIT_SECONDS, decision, require

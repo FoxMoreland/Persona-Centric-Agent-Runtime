@@ -14,7 +14,7 @@ from unittest.mock import patch
 from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class RuntimeTests(unittest.TestCase):
@@ -252,7 +252,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_failed_initialization_is_atomic(self):
         other = Store(RuntimePaths(self.home / "other"))
-        with patch("persona_runtime.storage.SCHEMA", "CREATE TABLE first_step (id TEXT);\nINVALID SQL;\n"):
+        with patch("persona_runtime.persistence.storage.SCHEMA", "CREATE TABLE first_step (id TEXT);\nINVALID SQL;\n"):
             with self.assertRaises(sqlite3.OperationalError):
                 other.initialize()
         conn = sqlite3.connect(other.path)

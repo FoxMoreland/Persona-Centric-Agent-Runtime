@@ -5,13 +5,13 @@ import math
 import time
 
 from . import desktop_recovery, session_privacy
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .call_limits import gate, resume_on_limit, turn_scope
-from .character import head as character_head
+from persona_runtime.characters.character import head as character_head
 from .config import same_credential
 from persona_runtime.learning.expression_contract import text_hash
 from .models import RuntimeErrorBase, identifier, timestamp
-from .profile import snapshot
+from persona_runtime.characters.profile import snapshot
 from .turn_input import load_turn_input
 
 ROUTE = 'maibot-private-v1'
@@ -87,7 +87,7 @@ class PrivateReplyEntry:
                                    ('private.reply.personas.'+instance,encoded(scope)))
 
     def _binding(self, db, turn_id, phase, *, material_view=None):
-        from .migration import ensure_cloud_ready
+        from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
         cfg = self.config.load()
         route = candidate(db, turn_id)

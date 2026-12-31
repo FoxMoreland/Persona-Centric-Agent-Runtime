@@ -3,12 +3,12 @@ import json
 import time
 from datetime import datetime
 
-from persona_runtime.archive import encoded, fingerprint, scope
+from persona_runtime.persistence.archive import encoded, fingerprint, scope
 from persona_runtime.chat import terms
 from persona_runtime.memory.memory_specialist import MAX_ITEMS, MAX_SOURCE_CHARS, recall, source_fields
 from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.transcript import read_messages
-from persona_runtime import chat_record_links
+from persona_runtime.persistence.transcript import read_messages
+from persona_runtime.persistence import chat_record_links
 
 _PREFIX='private.memory.recall.v1.'
 _UNIT_ORDER={f's{i}':i for i in range(1,33)}
@@ -195,7 +195,7 @@ class MemoryRecall:
             rows=[]
             cutoff=datetime.fromisoformat(q['recorded_at'])
             if window:
-                from persona_runtime.transcript import TranscriptService
+                from persona_runtime.persistence.transcript import TranscriptService
                 rows=window.history()
                 page={'generation':TranscriptService._boundary(db,key)[0]}
             while not window:

@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import dialogue_communication_real as t
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.communication_consumption import parse_joint_v2
 from persona_runtime.dialogue_context import SharedEvidence
 from persona_runtime.dialogue_communication_pipeline import CommunicationPipeline

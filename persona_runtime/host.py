@@ -135,7 +135,7 @@ def qq_data_environment(paths,env):
     directory=paths.home/'data/qq'
     if not directory.resolve().is_relative_to(paths.home.resolve()):
         raise RuntimeErrorBase('QQ 资料目录超出本应用范围，未启动。')
-    from .character_embedding import private_directory
+    from persona_runtime.characters.character_embedding import private_directory
     private_directory(paths.home,directory)
     result=dict(env);result.update(NAPCAT_QQ_DATA_DIR=str(directory),NAPCAT_WORKDIR=str(root))
     return result
@@ -156,7 +156,7 @@ def run_napcat(paths, cfg, record, stop):
     from .deployment import REPO
     session_token = identifier()
     session_root = paths.home / 'runtime/qq-session' / session_token
-    from .character_embedding import private_directory
+    from persona_runtime.characters.character_embedding import private_directory
     private_directory(paths.home, session_root)
     record.update(session_token=session_token, bot=cfg['bot_qq'])
     env.update(PCAR_SESSION_ROOT=str(session_root), PCAR_SESSION_TOKEN=session_token,

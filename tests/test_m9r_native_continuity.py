@@ -231,9 +231,9 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
         turn = await self.ask(public={'question': '公开游戏走位装备'})
         self.assertEqual(turn['status'], 'completed', turn['error_code'])
         await self.stop_worker()
-        from persona_runtime.migration import export_instance, import_instance
+        from persona_runtime.persistence.migration import export_instance, import_instance
         from persona_runtime.paths import RuntimePaths
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         exported = export_instance(self.paths, 'm9r-artificial-business.zip')
         with local_temp() as folder:
             target = RuntimePaths(Path(folder) / '中文 新实例')

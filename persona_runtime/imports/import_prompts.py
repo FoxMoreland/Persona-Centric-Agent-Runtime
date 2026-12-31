@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from persona_runtime.character_embedding import private_directory, safe_path
+from persona_runtime.characters.character_embedding import private_directory, safe_path
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_library import require
 from persona_runtime.models import PRIVATE_CHAT, ROLEPLAY, RuntimeErrorBase
@@ -112,7 +112,7 @@ def import_prompt_file(library, path):
 def contract_source(library, kind, mode=PRIVATE_CHAT):
     """Return exact contract bytes and a release identifier for new, opted-in work."""
     if mode == ROLEPLAY:
-        from persona_runtime.roleplay_prompts import approved
+        from persona_runtime.characters.disposition.roleplay_prompts import approved
         purposes = ("profile_extract", "profile_merge") if kind == "profile" else ("card_compose",)
         reviewed = approved(library.paths, *purposes)
         if reviewed is None:
@@ -155,7 +155,7 @@ def has_release_permission(library, kind, frozen, checksum):
         return False
     mode = frozen.get("chat_mode", PRIVATE_CHAT)
     if mode == ROLEPLAY:
-        from persona_runtime.roleplay_prompts import official
+        from persona_runtime.characters.disposition.roleplay_prompts import official
         if not official(frozen):
             return False
     raw, current = contract_source(library, kind, mode)

@@ -11,7 +11,7 @@ from unittest.mock import patch
 from persona_runtime.conversation_bubbles import frames
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_reply_output import FACT_REVIEW_VERSION
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.test_private_reply_stage3 import ResearchProviders
 from tests.workbench_import_v2_smoke import Screen
 from tests.workbench_private_daily_cycle import setup

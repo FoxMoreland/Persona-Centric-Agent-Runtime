@@ -13,7 +13,7 @@ from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
 from persona_runtime.models import identifier,timestamp
 from persona_runtime.lifecycle import ServiceController,port_open
 from persona_runtime.instance import InstanceLock
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 
 
 def preview():
@@ -71,7 +71,7 @@ def deploy():
         # Verify the exact protected backup without any model/transport capability.
         isolated=EVIDENCE/'formal-backup-restore/copy';private_directory(DEFAULT_HOME,isolated)
         test_paths=RuntimePaths(isolated);test_paths.initialize()
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         restored=Store(test_paths);shutil.copy2(backup/'runtime.sqlite3',restored.path)
         with patch('socket.socket.connect',side_effect=AssertionError('No network in backup verification')):
             restored.initialize()
@@ -86,7 +86,7 @@ def deploy():
         from persona_runtime.private_personas import guard_cloud_dispatch
         model=cfg['organization']['model']|({k:cfg['model'][k] for k in ('base_url','name','encrypted_key')} if cfg['organization']['reuse_chat'] else {})
         guard_cloud_dispatch(store,p['persona_id'],'main',cfg['model']);guard_cloud_dispatch(store,p['persona_id'],'organization',model)
-        from persona_runtime.proactive import ProactiveService
+        from persona_runtime.characters.proactive import ProactiveService
         policy=ProactiveService(SimpleNamespace(store=store,config=config)).current(p['persona_id'])
         assert policy['data']['enabled'] is False
         plugin=DEFAULT_HOME/'components/astrbot/bot/data/plugins/astrbot_plugin_persona_runtime';plugin.mkdir(parents=True,exist_ok=True)

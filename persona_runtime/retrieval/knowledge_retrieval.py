@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 
 from persona_runtime.app_processes import AppProcesses
-from persona_runtime.character_embedding import safe_path
+from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.retrieval.knowledge_lexical import ChineseLexicalIndex
 from persona_runtime.retrieval.knowledge_package import file_digest
 from persona_runtime.retrieval.knowledge_lexical_search import EncyclopediaLexicalSearch

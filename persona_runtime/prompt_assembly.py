@@ -1,6 +1,6 @@
 """Pure concatenation of rendered blocks; observations never select or rewrite text."""
 from dataclasses import dataclass
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 
 VERSION = 'prompt-assembly-r0-v1'
 DIAGNOSTIC_BYTES = 16 * 1024

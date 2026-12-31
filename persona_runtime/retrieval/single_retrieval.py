@@ -2,11 +2,12 @@
 import asyncio
 import json
 
-from persona_runtime import ordinary_materials, persona_world
+from persona_runtime import ordinary_materials
+from persona_runtime.characters import persona_world
 from persona_runtime.retrieval.web import public_lookup
 from persona_runtime.retrieval import semantic_knowledge as semantic
 from persona_runtime import session_privacy
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.retrieval.knowledge_service import turn_usable
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.turn_input import speaking_members

@@ -4,8 +4,8 @@ The original event, source window and participant never move. A model may see
 several original events as one current request, with a separate answer turn.
 """
 
-from . import chat_record_store, transcript
-from .archive import encoded, fingerprint, turn_scope
+from persona_runtime.persistence import chat_record_store, transcript
+from persona_runtime.persistence.archive import encoded, fingerprint, turn_scope
 from .message_origin import sender_key
 from .models import RuntimeErrorBase
 from .owner_dialogue import _record, _require, authority, endpoints, marked
@@ -378,7 +378,7 @@ class Window:
         return tids, [r for r in rows if r["turn_id"] in tids]
 
     def memory_allowed(self, memory):
-        from .archive import find_turn
+        from persona_runtime.persistence.archive import find_turn
         from persona_runtime.memory.automatic_memory import usable_fact
         from .context_builders import memory_usable, portable_memory_sessions
         from persona_runtime.imports.import_memory_scope import memory_source_ids

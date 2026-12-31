@@ -5,7 +5,7 @@ import json
 import time
 import unicodedata
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 SCHEMA = """
@@ -128,7 +128,7 @@ def rows(db, config, owner, *, as_of=None, ids=None):
     denied=set()
     readable={}
     from persona_runtime.output_history import source_sql
-    from persona_runtime.chat_record_store import ready
+    from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     for row in db.execute(f"""SELECT r.*, w.job,w.start,w.end,w.prior,j.owner,j.event,j.sources,o.body AS text
           FROM answer_knowledge_revisions r JOIN answer_knowledge_witnesses w ON w.revision=r.id
@@ -178,7 +178,7 @@ def rows(db, config, owner, *, as_of=None, ids=None):
 
 def owner_for(flow,db,turn,base):
     from persona_runtime.retrieval import single_retrieval
-    from persona_runtime.persona_world import _prefix
+    from persona_runtime.characters.persona_world import _prefix
     preference=db.execute('SELECT value FROM knowledge_control WHERE key=?',
                           (_prefix(base['instance'],turn['persona_id'])+'enabled',)).fetchone()
     if not base['consent']['enabled'] or (preference and json.loads(preference[0]) is False):
@@ -340,7 +340,7 @@ def apply(db, job, body, raw, candidates, now):
 def asset(config, role):
     from persona_runtime.provider_policy import is_official_deepseek
     from persona_runtime.session_privacy import recipients
-    from persona_runtime.character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     home=config.paths.home
     path=safe_path(home,home/'private/answer-knowledge'/f'{role}.json')
     if not path.is_file():
@@ -420,7 +420,7 @@ async def tick(engine):
         enabled,raw=db.execute('SELECT enabled,raw_recall FROM web_filing_settings').fetchone()
         if not enabled or raw or search_in_progress(db):
             return
-        from persona_runtime.chat_record_store import ready
+        from persona_runtime.persistence.chat_record_store import ready
         ready(db)
         job=db.execute("""SELECT j.*,e.text,e.created_at AS presented_at FROM answer_knowledge_jobs j JOIN temp.chat_history_events e ON e.id=j.event
             WHERE j.state IN ('sending','pending','received') ORDER BY (j.state!='sending'),(j.state!='received'),j.rowid LIMIT 1""").fetchone()

@@ -11,7 +11,7 @@ from pathlib import Path
 import random
 import statistics
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.config import atomic_json
 
 ROOT = Path(__file__).resolve().parents[1]

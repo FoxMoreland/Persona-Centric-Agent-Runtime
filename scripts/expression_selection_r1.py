@@ -18,24 +18,24 @@ from unittest.mock import patch
 from uuid import UUID, uuid5, NAMESPACE_URL
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from persona_runtime.archive import fingerprint
-from persona_runtime.behavior import resolve_behavior
-from persona_runtime.character import CharacterService
-from persona_runtime.character_embedding import CharacterEmbeddingProvider
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.character_policy import choose, checked
-from persona_runtime.character_selector_protocol import messages as selector_messages, parse_output
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.behavior import resolve_behavior
+from persona_runtime.characters.character import CharacterService
+from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.characters.character_policy import choose, checked
+from persona_runtime.characters.character_selector_protocol import messages as selector_messages, parse_output
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient, ModelError
 from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.decision_capsule import AssistAdmission
+from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
 from persona_runtime.dialogue_voice import freeze
 from persona_runtime.ingress import IngressService, encoded
 from persona_runtime.models import PersonaSpec, identifier, timestamp
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.profile import append_version
+from persona_runtime.characters.profile import append_version
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input
 from persona_runtime.retrieval.references import prepare as references
 from tests.expression_selection_fixture import fixture

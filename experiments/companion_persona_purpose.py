@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 
 from experiments import companion_c2 as replay
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService, read_fact
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService, read_fact
 from persona_runtime.companion import choose
 from persona_runtime.companion_chat_contract import chat_contract
 from persona_runtime.models import identifier
 from persona_runtime.paths import DEFAULT_HOME
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-persona-purpose-v1'
 NAMESPACE = 'companion-persona-purpose'

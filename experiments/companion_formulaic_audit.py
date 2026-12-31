@@ -8,10 +8,10 @@ the caller's disposable copy home, never in ordinary logs or source control.
 from copy import deepcopy
 import json
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character_embedding import digest
-from persona_runtime.character_policy import read as read_policy
-from persona_runtime.character_runtime import validate_snapshot
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character_embedding import digest
+from persona_runtime.characters.character_policy import read as read_policy
+from persona_runtime.characters.character_runtime import validate_snapshot
 from persona_runtime.models import RuntimeErrorBase
 
 VERSION = 'companion-formulaic-audit-v1'

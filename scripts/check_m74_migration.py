@@ -6,7 +6,7 @@ from pathlib import Path
 from scripts.check_m73_migration import copy_db,snapshot
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def check(source,out):

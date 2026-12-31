@@ -3,14 +3,14 @@ import argparse,json,platform,sys,time
 from copy import deepcopy
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.archive import encoded
-from persona_runtime.disposition import DispositionService,accepted_snapshot
-from persona_runtime.disposition_compile import parse_output
-from persona_runtime.disposition_shadow import ShadowService
+from persona_runtime.persistence.archive import encoded
+from persona_runtime.characters.disposition.disposition import DispositionService,accepted_snapshot
+from persona_runtime.characters.disposition.disposition_compile import parse_output
+from persona_runtime.characters.disposition.disposition_shadow import ShadowService
 from persona_runtime.models import generic_persona,identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_turn
 
 def run(out):

@@ -133,7 +133,7 @@ def _frontend_packages(source):
 @contextmanager
 def _install_lock(paths):
     import time
-    from .character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     from .instance import InstanceLock
     from .models import RuntimeErrorBase
     until=time.monotonic()+90
@@ -166,7 +166,7 @@ def _write_pointer(path,value):
 
 def _remove_generation(root,generation,instance):
     import time
-    from .character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     _frontend_pointer(generation)
     folder=safe_path(root,root/generation)
     if folder.is_dir() and folder.resolve().parent==root.resolve():
@@ -185,8 +185,8 @@ def _remove_generation(root,generation,instance):
 
 
 def ensure_existing_webview(paths, source, interpreter):
-    from .character_embedding import safe_path
-    from .migration import _offline
+    from persona_runtime.characters.character_embedding import safe_path
+    from persona_runtime.persistence.migration import _offline
     from .models import RuntimeErrorBase
 
     packages,frontend=_frontend_packages(source)
@@ -284,13 +284,13 @@ def register_existing(paths,*,source_root=None,frontend='tk',wake_existing=False
 
 
 def model_identity(paths,*,source_root=None):
-    from .character_embedding import CharacterEmbeddingProvider
+    from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
     index=read_json(Path(source_root or SOURCE_ROOT)/'model-assets.json')['character_embedding']
     return CharacterEmbeddingProvider(paths,paths.home/'models/character-embedding'/index['fingerprint']).identity()
 
 
 def prepare_model(paths,*,local_source=None,source_root=None):
-    from .character_embedding import private_directory,file_hash,CharacterEmbeddingProvider
+    from persona_runtime.characters.character_embedding import private_directory,file_hash,CharacterEmbeddingProvider
     source=Path(source_root or SOURCE_ROOT);index=read_json(source/'model-assets.json')['character_embedding']
     root=private_directory(paths.home,paths.home/'models/character-embedding');destination=root/index['fingerprint']
     if destination.exists():return {'reused':True,'identity':CharacterEmbeddingProvider(paths,destination).identity()}
@@ -324,7 +324,7 @@ def prepare_desktop(paths,*,base_python=None,local_model_source=None,diagnostics
         # Existing production environments require explicit registration, not an
         # implicit uv sync that could change the environment beneath a live app.
         raise ValueError('该目录已存在实例。保留原环境可使用 --register-existing；新部署请选择空目录。')
-    from .migration import _offline
+    from persona_runtime.persistence.migration import _offline
     with _install_lock(paths):
         if (home/'config/workbench.json').is_file():
             return {'prepared':True,'reused':True,'runtime_home':str(home),'paid_calls':0}
@@ -335,7 +335,7 @@ def prepare_desktop(paths,*,base_python=None,local_model_source=None,diagnostics
 
 def _prepare_desktop(paths,source,base_python,local_model_source,diagnostics,register,frontend):
     home=paths.home
-    from .character_embedding import private_directory
+    from persona_runtime.characters.character_embedding import private_directory
     paths.initialize();private_directory(home,home)
     env=provisioning_environment(paths);uv=shutil.which('uv')
     if not uv:raise ValueError('缺少uv，请先按部署说明安装uv。')
@@ -405,7 +405,7 @@ def doctor(home=None,*,network=False,source_root=None):
                     except OSError:pass
                 checks.append({'name':'service_port','ready':available,'port':port})
             except (OSError,ValueError,KeyError):checks.append({'name':'configuration','ready':False})
-        from .migration import migration_status
+        from persona_runtime.persistence.migration import migration_status
         migration=migration_status(paths)
     else:
         migration=None
@@ -424,7 +424,7 @@ def configure_model(paths,role,*,base_url=None,name=None,key_stdin=False):
     import getpass
     from .config import ConfigStore
     from .security import protect
-    from .character_embedding import private_directory
+    from persona_runtime.characters.character_embedding import private_directory
     secret=sys.stdin.readline().rstrip('\r\n') if key_stdin else getpass.getpass('API Key（隐藏输入）：')
     if not secret:raise ValueError('没有输入密钥，配置未改变。')
     cfg=ConfigStore(paths);cfg.initialize()

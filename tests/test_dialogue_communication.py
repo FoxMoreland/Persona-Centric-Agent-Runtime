@@ -54,14 +54,14 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.temp.cleanup()
 
     async def make(self, ident='G08', fault=None, *, members=None):
-        from persona_runtime.archive import fingerprint
-        from persona_runtime.character import CharacterService, empty_character
+        from persona_runtime.persistence.archive import fingerprint
+        from persona_runtime.characters.character import CharacterService, empty_character
         from persona_runtime.chat import ChatEngine
         from persona_runtime.config import DEFAULTS
         from persona_runtime.dialogue_communication_pipeline import CommunicationPipeline
         from persona_runtime.models import generic_persona, identifier
         from persona_runtime.service import RuntimeService
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         from scripts import dialogue_communication as tool
         from scripts import dialogue_context as base
         from tests.dialogue_communication_fixture import materials
@@ -107,7 +107,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ledger.rows[0]['status'], 'completed')
 
     async def test_joint_actual_main_consumes_spec_not_entire_frame(self):
-        from persona_runtime.archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         e, a, p, c, ledger = await self.make()
         await e._run(a['turn_id'])
         self.assertEqual(e.get(a['turn_id'])['status'], 'completed')
@@ -207,7 +207,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_expired_state_invalidates_frame_and_spec(self):
         from persona_runtime.dialogue_pipeline import collect, current
         from persona_runtime.models import RuntimeErrorBase
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         e, a, p, c, ledger = await self.make()
         with e.store.connection(write=True) as db:
             append_version(db, a['persona_id'], 'state', {'text': '临时专注', 'expires_at': '2099-01-01T00:00:00+00:00'})

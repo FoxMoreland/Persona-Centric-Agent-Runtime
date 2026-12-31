@@ -15,17 +15,17 @@ import uuid
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelCompletion
 from persona_runtime.config import ConfigStore,atomic_json
 from persona_runtime.paths import RuntimePaths
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.provider_compat import build_request,usage_fields
 from persona_runtime.generation_retry import safe_diagnostics
 from persona_runtime.dialogue_pipeline import DialoguePipeline,collect,current,source_guard,FROZEN
 from persona_runtime.dialogue_context import route,require
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.private_personas import safe,guard_cloud_dispatch
 from scripts import dialogue_context as base
 from scripts.dialogue_refactor import offline,close,NoDispatch
@@ -150,7 +150,7 @@ class FrozenCandidates:
         require(fingerprint(self.item['pool'])==self.item['attachment']['pool_hash'],'cr21_candidate_changed')
         expected=[s['text'] for s in read(PARENT/'requests'/(self.item['key']+'.json'))['shared_preview']['sources'] if s['kind']=='current']
         require(members==expected,'cr21_candidate_input_changed')
-        from persona_runtime.behavior import resolve_behavior
+        from persona_runtime.characters.behavior import resolve_behavior
         require(list(scenario)==[s['act'] for s in resolve_behavior('\n\n'.join(expected))['signals']],'cr21_candidate_scenario')
         return deepcopy(self.item['pool'])
 

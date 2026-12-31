@@ -14,7 +14,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import RuntimeErrorBase, generic_persona
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from tests import test_en5_workbench_flow as flow
 
 

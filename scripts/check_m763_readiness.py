@@ -20,7 +20,7 @@ def evaluate():
     if len(rows) != 24 or len({r['id'] for r in rows}) != 24:
         raise ValueError('invalid_development_contracts')
     policy = load_policy(REPO / 'persona_runtime/disposition_core/rules.json')
-    adapter = inspect_adapter(REPO / 'persona_runtime/disposition_shadow.py')
+    adapter = inspect_adapter(REPO / 'persona_runtime/characters/disposition/disposition_shadow.py')
     results = []
     for row in rows:
         if row['kind'] == 'ranking':

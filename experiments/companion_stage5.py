@@ -14,18 +14,18 @@ from experiments.companion_comparison import local_retrieval_ready, public_model
 from experiments.companion_formulaic import offline, close_engine
 from experiments.companion_trial import copy_weights, configure_policy
 from experiments.companion_workbench_check import configure_local
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient
 from persona_runtime.companion import choose
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.ingress import IngressService
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.profile import ProfileService, snapshot
+from persona_runtime.characters.profile import ProfileService, snapshot
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input
 
 VERSION = 'companion-stage5-v1'

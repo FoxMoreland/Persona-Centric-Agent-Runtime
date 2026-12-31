@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelError
 from persona_runtime.retrieval.web.knowledge_web_transport import official_json_post
 from persona_runtime.retrieval.web.search_v2 import ExternalSearchSession

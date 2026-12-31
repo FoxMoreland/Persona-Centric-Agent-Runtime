@@ -1,12 +1,12 @@
 """Published memory records and their exact original-message citations in the chat database."""
 import json
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 
 def install(db):
-    from persona_runtime.chat_record_ingest import _trigger
+    from persona_runtime.persistence.chat_record_ingest import _trigger
     db.execute("""CREATE TABLE chatlog.derived_items(
         owner TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(session_id) ON DELETE CASCADE,
         content TEXT NOT NULL,digest TEXT NOT NULL,sources_json TEXT NOT NULL,source_refs_json TEXT)""")
@@ -105,7 +105,7 @@ def integrity(db):
         JOIN chatlog.messages p ON p.event_id=l.parent_id WHERE m.retired OR p.retired OR m.role<>'persona'
         OR m.session_id<>p.session_id OR p.digest<>l.digest OR p.seq>=m.seq LIMIT 1""").fetchone():
         raise RuntimeErrorBase('chat_record_message_link_invalid')
-    from persona_runtime.chat_record_links import check_owner_links
+    from persona_runtime.persistence.chat_record_links import check_owner_links
     check_owner_links(db)
 
 

@@ -2,7 +2,7 @@
 from dataclasses import asdict
 import json
 
-from persona_runtime.archive import fingerprint, turn_scope
+from persona_runtime.persistence.archive import fingerprint, turn_scope
 from persona_runtime.bubble_limits import BubbleLimitError, LIMIT_VIOLATION, MAX_BUBBLE_CHARS, limit_ranges
 from persona_runtime.learning.expression_assets import ExpressionAssetError, text
 from persona_runtime.learning.expression_contract import (InteractionRef, CallReceipt, MainDraftReceipt, ExpressionArtifact,

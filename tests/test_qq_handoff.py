@@ -9,8 +9,9 @@ from pathlib import Path
 from threading import Barrier
 from unittest.mock import patch
 
-from persona_runtime import owner_timeline, role_authority
-from persona_runtime.archive import fingerprint
+from persona_runtime import owner_timeline
+from persona_runtime.characters import role_authority
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase
 from persona_runtime.qq_handoff import Ledger

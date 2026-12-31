@@ -6,7 +6,7 @@ from persona_runtime.retrieval import three_way_route
 from persona_runtime.history_context import origin_block
 from persona_runtime.models import RuntimeErrorBase,timestamp
 from persona_runtime.sessions import select
-from persona_runtime.transcript import read_messages
+from persona_runtime.persistence.transcript import read_messages
 from persona_runtime.turn_input import speaking_members
 from tests import test_transcript as fixtures
 from tests.m71_fixtures import seed_turn
@@ -63,7 +63,7 @@ class MessageOriginTests(unittest.TestCase):
             message_origin.spoken({'role':'user','text':'123','message_origin':entry['message_origin']})
 
     def test_recall_keeps_the_archived_clock_when_operational_metadata_changes(self):
-        from persona_runtime.archive import scope
+        from persona_runtime.persistence.archive import scope
         from persona_runtime.memory.memory_recall import MemoryRecall
         api=MemoryRecall(self.store)
         with self.store.connection(write=True) as db:
@@ -98,7 +98,7 @@ class MessageOriginTests(unittest.TestCase):
     def test_each_local_encoder_chunk_has_its_own_sender_and_original_clock(self):
         import json
         from types import SimpleNamespace
-        from persona_runtime.character_embedding import CharacterEmbeddingProvider
+        from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
         seen=[]
         encoder=SimpleNamespace(chunks=lambda s:[{'text':s[:1],'start':0,'end':1},{'text':s[1:],'start':1,'end':len(s)}],
                                 embed_documents=lambda data:seen.extend(data))

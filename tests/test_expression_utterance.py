@@ -247,9 +247,9 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.chat.get(turn['id'])['search_notice'])
 
     async def test_full_migration_keeps_both_stages_receipts_and_pauses_new_units(self):
-        from persona_runtime.migration import export_instance,import_instance
+        from persona_runtime.persistence.migration import export_instance,import_instance
         from persona_runtime.paths import RuntimePaths
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         turn,uid=await self.start();self.present(turn,uid);await asyncio.wait_for(self.chat.wait(),10)
         main=next(u for u in self.pub.list(self.pid,turn['session_id'],turn['id']) if u['phase']=='main');self.present(turn,main['id'])
         self.org.draining=True;self.worker.cancel();await asyncio.gather(self.worker,return_exceptions=True)

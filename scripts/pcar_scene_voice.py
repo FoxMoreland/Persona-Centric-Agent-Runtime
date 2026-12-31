@@ -6,10 +6,10 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
-from persona_runtime.migration import _closed, _offline
+from persona_runtime.persistence.migration import _closed, _offline
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.scene_policy import active, install, pause
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 def main():

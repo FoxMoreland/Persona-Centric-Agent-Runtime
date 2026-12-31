@@ -7,8 +7,8 @@ from pathlib import Path
 import time
 
 from aiohttp import web
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ModelCompletion, ModelError
 from persona_runtime.config import ConfigStore
 from persona_runtime.continuous_decision_use import current
@@ -21,11 +21,11 @@ from persona_runtime.dialogue_receipt import parse_receipt
 from persona_runtime.instance import InstanceLock
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, guard_cloud_dispatch, provider_identity
-from persona_runtime.profile import snapshot as profile_snapshot
+from persona_runtime.characters.profile import snapshot as profile_snapshot
 from persona_runtime.provider_compat import build_request
 from persona_runtime.server import create_app
 from persona_runtime.sessions import SessionService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en5_decision_contract import require
 from .en5_decision_d2 import register

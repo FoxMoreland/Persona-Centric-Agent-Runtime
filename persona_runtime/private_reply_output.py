@@ -1,7 +1,7 @@
 """Machine-readable limits and local format receipts for approved private-reply bundles."""
 import json
 
-from .archive import encoded
+from persona_runtime.persistence.archive import encoded
 from .bubble_limits import BubbleLimitError, MAX_BUBBLE_CHARS, limit_ranges
 from .models import RuntimeErrorBase
 from .scene_style import short_frames

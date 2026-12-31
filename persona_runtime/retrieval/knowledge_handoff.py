@@ -1,5 +1,5 @@
 """Bind the completed public lookup to its originating turn and first main receipt."""
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase,timestamp
 from persona_runtime.prompt_assembly import PromptBlock
 

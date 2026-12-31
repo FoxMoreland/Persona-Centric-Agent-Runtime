@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from persona_runtime.archive import read_exact, scope
+from persona_runtime.persistence.archive import read_exact, scope
 from persona_runtime.chat import ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore
 from persona_runtime.imports.import_personas import PersonaImports
@@ -13,7 +13,7 @@ from persona_runtime.ingress import IngressService
 from persona_runtime.models import generic_persona, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.tk_notice import CONTRACT
 
 
@@ -117,7 +117,7 @@ class DesktopHistory(unittest.IsolatedAsyncioTestCase):
 
     async def test_reference_time_matches_receipt_and_preserves_accepted_binding(self):
         from persona_runtime import message_time
-        from persona_runtime.archive import ArchiveService, binding
+        from persona_runtime.persistence.archive import ArchiveService, binding
         from persona_runtime.retrieval.references import prepare
         pid = self.new_role()
         sid = self.engine.session("desktop")["session_id"]

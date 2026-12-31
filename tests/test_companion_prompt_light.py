@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime import companion_prompt_light as light
-from persona_runtime.archive import fingerprint, serialize_reference_block
+from persona_runtime.persistence.archive import fingerprint, serialize_reference_block
 from persona_runtime.companion import MINIMAL_INSTRUCTION, checked, choose, read
 from persona_runtime.companion_chat_contract import chat_contract
 from persona_runtime.models import RuntimeErrorBase, identifier
@@ -176,14 +176,14 @@ class NormalRuntime(unittest.IsolatedAsyncioTestCase):
 
     async def test_expired_state_final_recheck_uses_current_light_template(self):
         from datetime import datetime,timedelta,timezone
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         expiry=datetime.now(timezone.utc)+timedelta(minutes=1)
         with self.store.connection(write=True) as db:
             append_version(db,self.pid,'state',{'text':'人工短期状态','expires_at':expiry.isoformat()})
         self.enable('minimal_experience');turn=await self.turn('书店')
         with patch.object(self.rt,'_hybrid',side_effect=self.hybrid):prepared=self.engine.cognitive.prepare(turn['id'])
         self.assertIn('人工短期状态',str(prepared['messages']))
-        with patch('persona_runtime.profile.datetime',wraps=datetime) as clock:
+        with patch('persona_runtime.characters.profile.datetime',wraps=datetime) as clock:
             clock.now.return_value=expiry+timedelta(seconds=1)
             with self.store.connection(write=True) as db:final=self.engine.cognitive.finalize(db,self.raw(turn['id']),prepared)
         self.assertNotIn('人工短期状态',str(final['messages']))

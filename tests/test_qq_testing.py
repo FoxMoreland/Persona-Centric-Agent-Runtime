@@ -15,7 +15,7 @@ from persona_runtime.paths import RuntimePaths
 from persona_runtime.qq_testing import QQTesting
 from persona_runtime.quotas import QuotaService
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class QQIsolationTests(unittest.IsolatedAsyncioTestCase):

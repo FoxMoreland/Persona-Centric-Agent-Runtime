@@ -1,7 +1,7 @@
 """A durable persona utterance before native retrieval, using the existing call ledger."""
 import json
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 
 VERSION = 'persona-search-notice-v4'

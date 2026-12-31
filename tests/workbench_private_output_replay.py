@@ -16,7 +16,7 @@ from persona_runtime.learning.expression_contract import text_hash
 from persona_runtime.models import PersonaSpec
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.private_reply_output import ADVISORY_VERSION
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input
 from tests.workbench_daily_cycle import wait
 from tests.workbench_import_v2_smoke import Screen

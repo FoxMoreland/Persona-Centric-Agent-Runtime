@@ -9,20 +9,13 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from persona_runtime import (
-    chat_record_store,
-    conversation_actions,
-    decision_sources,
-    dialogue_continuity,
-    owner_dialogue,
-    owner_window,
-    reply_presentation,
-    role_authority,
-    session_privacy,
-    sessions,
-    writer_history,
-)
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence import chat_record_store
+from persona_runtime import conversation_actions
+from persona_runtime.characters.disposition import decision_sources
+from persona_runtime import dialogue_continuity, owner_dialogue, owner_window, reply_presentation
+from persona_runtime.characters import role_authority
+from persona_runtime import session_privacy, sessions, writer_history
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
@@ -32,8 +25,8 @@ from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
-from persona_runtime.transcript import TranscriptService
+from persona_runtime.persistence.storage import Store
+from persona_runtime.persistence.transcript import TranscriptService
 from persona_runtime.turn_input import speaking_members
 
 

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from secrets import SystemRandom
 
-from persona_runtime.character_embedding import file_hash
+from persona_runtime.characters.character_embedding import file_hash
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
 from .corpus_reply_study import read_private, save_once

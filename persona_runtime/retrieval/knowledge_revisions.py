@@ -3,7 +3,7 @@ import json
 import re
 from urllib.parse import urlsplit, urlunsplit
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval import catalog as knowledge_catalog
 
 

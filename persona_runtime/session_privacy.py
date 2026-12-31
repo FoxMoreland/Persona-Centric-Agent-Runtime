@@ -4,7 +4,7 @@ import hmac
 import json
 from urllib.parse import urlsplit
 
-from .archive import encoded, fingerprint, scope
+from persona_runtime.persistence.archive import encoded, fingerprint, scope
 from .config import atomic_json
 from persona_runtime.retrieval.knowledge_routing import configured_model
 from .models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
@@ -349,7 +349,7 @@ def connection(store, config, role, base_url, name, key='', confirm=None):
                 changes = {slot:model}
             config.update(changes)
         else:
-            from .character_embedding import private_directory
+            from persona_runtime.characters.character_embedding import private_directory
             path = config.paths.home/'private/knowledge-router/config.json'
             private_directory(config.paths.home,path.parent)
             encrypted = protect(key) if key else configured_model(config.paths)['encrypted_key']

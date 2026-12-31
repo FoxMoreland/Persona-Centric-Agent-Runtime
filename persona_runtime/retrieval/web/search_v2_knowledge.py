@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 import json
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.models import RuntimeErrorBase, timestamp
 from persona_runtime.retrieval.web.search_v2_agent import JevReceipt, PublicTask, retrieve
 from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
@@ -307,7 +307,7 @@ def public_source_receipts(db, tid, work):
     receipt = handoff(db, tid)
     if receipt is None:
         return None
-    from persona_runtime.persona_world import _source_signature
+    from persona_runtime.characters.persona_world import _source_signature
     owner = receipt['owner']
     bound = _read(db, _BOUND + tid)
     if (receipt['version'] != VERSION or not bound or fingerprint(bound) != receipt['binding']
@@ -366,7 +366,7 @@ def _live_base(db, config, owner):
 
 def read_brief(db, config, pid, sid, tid):
     from persona_runtime.retrieval.private_lookup import evidence
-    from persona_runtime.persona_world import withdrawn
+    from persona_runtime.characters.persona_world import withdrawn
     import hashlib
 
     report = handoff(db, tid)

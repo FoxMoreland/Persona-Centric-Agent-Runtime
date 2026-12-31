@@ -10,7 +10,7 @@ import sqlite3
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.character import CharacterService
+from persona_runtime.characters.character import CharacterService
 from persona_runtime.chat import ChatEngine
 from persona_runtime.config import ConfigStore
 from persona_runtime.ingress import IngressService
@@ -19,12 +19,12 @@ from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.reply_batch import ReplySchemaError, validate_reply
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
-from persona_runtime.storage import SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6,SCHEMA7,execute_schema
-from persona_runtime.schema_m61 import SCHEMA8
-from persona_runtime.schema_m62 import SCHEMA9
-from persona_runtime.schema_m63 import SCHEMA10
-from persona_runtime.behavior import resolve_behavior
+from persona_runtime.persistence.storage import Store
+from persona_runtime.persistence.storage import SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6,SCHEMA7,execute_schema
+from persona_runtime.persistence.schema.v08_ingress import SCHEMA8
+from persona_runtime.persistence.schema.v09_reply_batches import SCHEMA9
+from persona_runtime.persistence.schema.v10_delivery import SCHEMA10
+from persona_runtime.characters.behavior import resolve_behavior
 
 
 class Fake:
@@ -146,7 +146,7 @@ class M62Tests(unittest.IsolatedAsyncioTestCase):
         def fail_after_m62(conn,schema):
             original(conn,schema)
             if schema==SCHEMA10:raise RuntimeErrorBase('injected schema10 failure')
-        with patch('persona_runtime.storage.execute_schema',side_effect=fail_after_m62),self.assertRaisesRegex(RuntimeErrorBase,'schema10'):
+        with patch('persona_runtime.persistence.storage.execute_schema',side_effect=fail_after_m62),self.assertRaisesRegex(RuntimeErrorBase,'schema10'):
             store.initialize()
         db=sqlite3.connect(store.path)
         self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],8)

@@ -11,10 +11,10 @@ from unittest.mock import Mock, patch
 from persona_runtime.desktop import Workbench
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.lifecycle import ServiceController
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
 from persona_runtime.models import generic_persona
-from persona_runtime.profile import ProfileService
+from persona_runtime.characters.profile import ProfileService
 
 
 class DesktopTests(unittest.TestCase):
@@ -577,7 +577,7 @@ class DesktopTests(unittest.TestCase):
             self.assertNotIn("sensitive", str(error.exception))
 
     def test_m6_character_form_failed_save_keeps_draft_and_blocks_discard(self):
-        from persona_runtime.character import CharacterService
+        from persona_runtime.characters.character import CharacterService
         window=self.window();store=Store(self.paths);store.initialize();service=RuntimeService(store)
         persona=service.create_persona(generic_persona());service.use_persona(persona['id'])
         value=CharacterService(store).current(persona['id'])
@@ -592,7 +592,7 @@ class DesktopTests(unittest.TestCase):
             self.assertTrue(window.character_can_leave())
 
     def test_m6_character_form_async_save_and_repeat_noop(self):
-        from persona_runtime.character import CharacterService
+        from persona_runtime.characters.character import CharacterService
         window=self.window();store=Store(self.paths);store.initialize();service=RuntimeService(store)
         persona=service.create_persona(generic_persona());service.use_persona(persona['id']);characters=CharacterService(store)
         dialog=window.character_editor(persona['id'],characters.current(persona['id']))
@@ -616,7 +616,7 @@ class DesktopTests(unittest.TestCase):
             self.assertTrue(button.winfo_ismapped(),label)
 
     def test_m6_character_form_footer_visible_at_three_scales(self):
-        from persona_runtime.character import CharacterService
+        from persona_runtime.characters.character import CharacterService
         window=self.window();store=Store(self.paths);store.initialize();service=RuntimeService(store)
         persona=service.create_persona(generic_persona());service.use_persona(persona['id'])
         dialog=window.character_editor(persona['id'],CharacterService(store).current(persona['id']))

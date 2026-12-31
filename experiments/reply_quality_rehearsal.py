@@ -2,7 +2,7 @@
 
 from contextvars import ContextVar
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 from .en5_d3_desktop import D3Engine

@@ -6,7 +6,7 @@ import sqlite3
 import unicodedata
 from datetime import datetime, timezone
 
-from persona_runtime.archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.retrieval.knowledge_general import public_url
 from persona_runtime.retrieval.knowledge_service import POLICY, SOURCES, read
 from persona_runtime.models import RuntimeErrorBase, timestamp
@@ -301,7 +301,7 @@ def turn_document(db,pid,sid,turn_id,source_id,*,instance=None,consent=None,acti
             published=f'{year:04}-{month:02}-{day:02}'
         try:published=_utc(published)
         except RuntimeErrorBase:published=None
-    from persona_runtime import persona_world
+    from persona_runtime.characters import persona_world
     share_body=versioned and persona_world.public_body(db,instance,pid,turn_id,source)
     acquired = verified_at or record[0]
     doc=put_document(db,scope='session',persona_id=pid,session_id=sid,consent_revision=revision,shared_body=share_body,

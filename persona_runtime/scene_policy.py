@@ -4,7 +4,7 @@ import re
 from hashlib import sha256
 from pathlib import Path
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .config import ConfigStore, atomic_json
 from .private_personas import guard_cloud_dispatch, provider_identity, safe
 from .scene_voice import SCENES, VERSION, require
@@ -55,7 +55,7 @@ def frozen(turn):
 
 
 def head(db, persona_id):
-    from .profile import snapshot
+    from persona_runtime.characters.profile import snapshot
     row = db.execute('SELECT version_id FROM character_heads WHERE persona_id=?',(persona_id,)).fetchone()
     require(row, 'persona_unavailable')
     return row[0], fingerprint(snapshot(db,persona_id))

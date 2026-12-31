@@ -2,7 +2,7 @@
 import asyncio
 import json
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.imports.import_analysis import ImportAnalysis
 from persona_runtime.imports.import_profile_workspace import ProfileWorkspace
 from persona_runtime.imports.import_card_job import CardJobs
@@ -10,8 +10,8 @@ from persona_runtime.imports.import_card_publish import CardPublisher
 from persona_runtime.imports.import_library import require
 from persona_runtime.imports import import_style as style
 from persona_runtime.models import ROLEPLAY, PersonaSpec
-from persona_runtime.persona_management import active
-from persona_runtime.profile import append_version
+from persona_runtime.characters.persona_management import active
+from persona_runtime.characters.profile import append_version
 from persona_runtime.scene_policy import read, save
 from persona_runtime.service import RuntimeService
 

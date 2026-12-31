@@ -1,7 +1,7 @@
 """Apply an authenticated private recall only to proven PCAR-authored output."""
 import json
 
-from .archive import encoded, scope
+from persona_runtime.persistence.archive import encoded, scope
 from persona_runtime.memory.memory_policy import exclude_sources
 from .models import RuntimeErrorBase, timestamp
 from .qq_native_reply import assert_bound, configured
@@ -34,7 +34,7 @@ def apply(store, config, value):
                               (*selected.values(),mid)).fetchall()
         if incoming:
             if len(incoming)==1:
-                from .chat_record_store import ready
+                from persona_runtime.persistence.chat_record_store import ready
                 ready(db)
                 inserted=db.execute('INSERT OR IGNORE INTO chatlog.withdrawals VALUES(?,?)',
                                     (incoming[0]['event_id'],timestamp())).rowcount

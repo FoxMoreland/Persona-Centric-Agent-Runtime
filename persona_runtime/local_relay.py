@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 
 from . import owner_dialogue as dialogue
-from .archive import encoded, fingerprint, scope
+from persona_runtime.persistence.archive import encoded, fingerprint, scope
 from .models import (
     PRIVATE_CHAT,
     RuntimeErrorBase,
@@ -109,11 +109,13 @@ def installed(db):
 
 
 def authority(db, config, cfg, record):
-    from . import profile, session_privacy, transcript
-    from .character import head
-    from .chat_record_links import id_of
+    from persona_runtime.characters import profile
+    from persona_runtime import session_privacy
+    from persona_runtime.persistence import transcript
+    from persona_runtime.characters.character import head
+    from persona_runtime.persistence.chat_record_links import id_of
     from .private_reply_entry import RESEARCH, retired, selected
-    from .storage import Store
+    from persona_runtime.persistence.storage import Store
 
     if record.get("live"):
         from .winefox_models import check_profile
@@ -175,9 +177,9 @@ def authority(db, config, cfg, record):
 
 def enable(store, config, pid, sid, *, live=None, unified=False):
     """Bootstrap a dedicated, empty offline development home exactly once."""
-    from . import profile
-    from .character import head
-    from .chat_record_links import id_of
+    from persona_runtime.characters import profile
+    from persona_runtime.characters.character import head
+    from persona_runtime.persistence.chat_record_links import id_of
     from .config import atomic_json
 
     cfg = config.load()

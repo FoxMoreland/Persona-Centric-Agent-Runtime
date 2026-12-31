@@ -1,7 +1,7 @@
 """Archive the first confirmed QQ speech without inventing an incoming message."""
 import json
 
-from .archive import encoded,scope
+from persona_runtime.persistence.archive import encoded,scope
 from .models import LOCAL_USER_ID,RuntimeErrorBase,identifier,require_text,timestamp
 from .qq_native_reply import configured
 from .sessions import owned
@@ -39,7 +39,7 @@ def record_confirmed(store, config, persona_id, session_id, body, platform_messa
 
 
 def opening_material(db, turn):
-    from .archive import turn_scope
+    from persona_runtime.persistence.archive import turn_scope
     if turn['channel'] != 'qq':
         return None
     row = db.execute('SELECT value FROM knowledge_control WHERE key=?',(_key(turn['session_id']),)).fetchone()

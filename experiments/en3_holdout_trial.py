@@ -22,7 +22,7 @@ from persona_runtime.provider_policy import require_generation_provider
 from persona_runtime.private_personas import guard_cloud_dispatch
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en3_holdout_packet import ReplayAssembly, first_request
 from .fresh_scene_journal import Journal

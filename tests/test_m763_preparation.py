@@ -25,7 +25,7 @@ class Preparation(unittest.TestCase):
         self.assertEqual(result['independent_cases_consumed'],0)
 
     def test_actual_adapter_cannot_claim_fixture_context_as_production(self):
-        result=inspect_adapter(ROOT/'persona_runtime/disposition_shadow.py')
+        result=inspect_adapter(ROOT/'persona_runtime/characters/disposition/disposition_shadow.py')
         self.assertFalse(result['ready'])
         self.assertEqual(result['diagnostic'],'dynamic_adapter_needs_integration_evidence')
 

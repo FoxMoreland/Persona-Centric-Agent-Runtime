@@ -7,7 +7,7 @@ from tests import test_m4 as fixtures
 from persona_runtime.models import RuntimeErrorBase, identifier
 from persona_runtime.memory.organization import OrganizationEngine, encoded
 from persona_runtime.memory.organization_output import parse, receipt, pending_conflicts
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class MemoryRepairTests(unittest.IsolatedAsyncioTestCase):
@@ -183,7 +183,7 @@ class MemoryRepairTests(unittest.IsolatedAsyncioTestCase):
         self.cfg.initialize()
         self.cfg.update({'model':{'name':'101','base_url':'http://127.0.0.1:1/v1'},
                          'organization':{'model':{'name':'102','base_url':'http://127.0.0.1:1/v1'}}})
-        with patch('persona_runtime.storage.SCHEMA_VERSION',20), patch(
+        with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',20), patch(
                 'persona_runtime.context_policy.new_persona_defaults',side_effect=compatibility_defaults):
             self.store.initialize()
             self.service = RuntimeService(self.store)

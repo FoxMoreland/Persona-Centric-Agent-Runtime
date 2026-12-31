@@ -26,7 +26,7 @@ from persona_runtime.instance import InstanceLock
 from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, provider_identity, safe
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'native-reference-trial-v1'
 TITLE = 'PCAR · 大肥鱼文本参考'

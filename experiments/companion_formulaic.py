@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 
 from experiments.companion_trial import configure, configure_policy, copy_weights
 from experiments.companion_comparison import local_retrieval_ready, public_model
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.ingress import IngressService
@@ -36,7 +36,7 @@ from persona_runtime.private_personas import PrivatePersonas, provider_identity,
 from persona_runtime.provider_compat import build_request
 from persona_runtime.service import RuntimeService
 from persona_runtime.sessions import SessionService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-formulaic-diagnosis-v1'
 NAMESPACE = 'companion-formulaic'
@@ -103,8 +103,8 @@ def load_trial(root):
 
 
 def current_binding(paths, persona_id):
-    from persona_runtime.profile import snapshot
-    from persona_runtime.character import head
+    from persona_runtime.characters.profile import snapshot
+    from persona_runtime.characters.character import head
     store = Store(paths)
     with store.connection() as conn:
         if store.current(conn) != persona_id:

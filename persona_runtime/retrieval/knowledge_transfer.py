@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.retrieval.knowledge_service import REGISTRY, read
 from persona_runtime.models import RuntimeErrorBase
@@ -258,7 +258,7 @@ def restore(service, name, expected_revision, operation_id):
     if (relative.is_absolute() or '..' in relative.parts or len(relative.parts) not in (1, 2)
             or len(relative.parts) == 2 and relative.parts[0] != 'workbench-automatic'):
         raise RuntimeErrorBase('knowledge_backup_name_invalid')
-    from persona_runtime.character_embedding import safe_path
+    from persona_runtime.characters.character_embedding import safe_path
     root = paths.home / 'backups'
     path = safe_path(root, root / name)
     try:

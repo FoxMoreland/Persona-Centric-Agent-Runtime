@@ -9,7 +9,7 @@ import aiohttp
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatCompletionsClient, ModelError
 from persona_runtime.chat_stream import ChatStream
 from persona_runtime.generation_retry import audited_complete, GenerationRetriesExhausted

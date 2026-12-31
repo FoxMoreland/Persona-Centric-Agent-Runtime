@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from uuid import UUID
 
-from .archive import encoded, fingerprint
+from persona_runtime.persistence.archive import encoded, fingerprint
 from .companion_identity import current, idle
 from .config import atomic_json
 from .instance import InstanceLock

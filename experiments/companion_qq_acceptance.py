@@ -25,7 +25,7 @@ from experiments.companion_comparison import public_model
 from experiments.companion_formulaic import offline, sha, error_code
 from experiments.companion_trial import configure, copy_weights
 from experiments.companion_workbench_trial import configure_local
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ChatEngine, ChatCompletionsClient
 from persona_runtime.companion import choose
 from persona_runtime.config import ConfigStore, atomic_json
@@ -39,7 +39,7 @@ from persona_runtime.provider_compat import build_request
 from persona_runtime.qq_bridge import QQBridge, allowed_message
 from persona_runtime.qq_testing import QQTesting
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-qq-channel-v1'
 ROOT = Path(__file__).resolve().parents[1]
@@ -178,7 +178,7 @@ def prepare(out=OUT, source_home=DEFAULT_HOME, *, fixture=False, stage_component
     owner = {'version': VERSION, 'source_home': str(source_home), 'private': not fixture,
              'status': 'preparing', 'control_root': str(root), 'created_at': timestamp()}
     if not fixture:
-        from persona_runtime.character_embedding import private_directory
+        from persona_runtime.characters.character_embedding import private_directory
         private_directory(source_home, root)
     append(out / 'preparing.json', {'version': VERSION, 'control_root': str(root), 'at': timestamp()})
     with offline():
@@ -453,7 +453,7 @@ async def simulation(out=OUT):
             return ('收到。' if len(calls) != 4 else cases()[3]['expected_visible']), {'total_tokens': 1, 'mock': True}
     engine = ChatEngine(store, cfg, Client())
     from unittest.mock import patch
-    from persona_runtime.character_embedding import SemanticFailure
+    from persona_runtime.characters.character_embedding import SemanticFailure
     from persona_runtime.delivery import DeliveryService
     result = []
     ingress = IngressService(engine)

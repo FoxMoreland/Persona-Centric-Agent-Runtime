@@ -7,11 +7,11 @@ import sqlite3
 import sys
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.character_embedding import private_directory
+from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.config import atomic_json
 from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
 from persona_runtime.private_personas import safe
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.service import RuntimeService
 from scripts.verify_m761_migration import snapshot
 
@@ -27,11 +27,11 @@ def verify(source,out):
         with closing(sqlite3.connect(backup)) as dest:db.backup(dest)
     paths=RuntimePaths(out/'copy');private_directory(DEFAULT_HOME,paths.home);paths.initialize()
     store=Store(paths);shutil.copy2(backup,store.path)
-    from persona_runtime.schema_m8e import migrate
+    from persona_runtime.persistence.schema.desktop_lifecycle import migrate
     def fault(db):migrate(db);raise OSError('injected M8.E migration fault')
     with patch('socket.socket.connect',side_effect=AssertionError('No network in migration verification')):
         try:
-            with patch('persona_runtime.schema_m8e.migrate',side_effect=fault):store.initialize()
+            with patch('persona_runtime.persistence.schema.desktop_lifecycle.migrate',side_effect=fault):store.initialize()
         except OSError:pass
         else:raise AssertionError('Missing rollback fault')
         with closing(sqlite3.connect(store.path)) as db:

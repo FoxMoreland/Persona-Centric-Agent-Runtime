@@ -18,11 +18,11 @@ from unittest.mock import patch
 
 from aiohttp import web
 
-from persona_runtime.archive import fingerprint
-from persona_runtime.character import CharacterService, empty_character
-from persona_runtime.character_embedding import CharacterEmbeddingProvider, safe_path
-from persona_runtime.character_retrieval import load_config
-from persona_runtime.character_semantic_index import CharacterSemanticIndex
+from persona_runtime.persistence.archive import fingerprint
+from persona_runtime.characters.character import CharacterService, empty_character
+from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider, safe_path
+from persona_runtime.characters.character_retrieval import load_config
+from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.config import ConfigStore, atomic_json
 from persona_runtime.desktop_client import LocalClient
 from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
@@ -30,7 +30,7 @@ from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.provider_compat import build_request
 from persona_runtime.server import create_app
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-workbench-check-v1'
 BASE = DEFAULT_HOME / 'exports/acceptance/PCAR-companion-rebuild/stage-4A-workbench-integration/offline'
@@ -604,7 +604,7 @@ def supplementary_check(root):
                 rendered.append((messages, build_request(model, messages)[0]))
             compiler_files = ('persona_runtime/context_m4.py', 'persona_runtime/context_builders.py',
                               'persona_runtime/prompt_assembly.py', 'persona_runtime/companion_contract.py',
-                              'persona_runtime/provider_compat.py', 'persona_runtime/character_runtime.py',
+                              'persona_runtime/provider_compat.py', 'persona_runtime/characters/character_runtime.py',
                               'persona_runtime/cognitive.py')
             source_root = Path(__file__).resolve().parents[1]
             opening = json.loads((BASE.parent / 'opening.json').read_text(encoding='utf-8'))

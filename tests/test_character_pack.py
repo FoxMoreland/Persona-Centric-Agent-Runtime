@@ -10,9 +10,9 @@ from zipfile import ZipFile
 
 from persona_runtime.imports import import_history
 from persona_runtime import scene_policy
-from persona_runtime.archive import binding, encoded, scope
+from persona_runtime.persistence.archive import binding, encoded, scope
 from persona_runtime.memory.automatic_memory_schedule import scan_sessions
-from persona_runtime.character_pack import CharacterPacks, stage_input, stage_path
+from persona_runtime.characters.character_pack import CharacterPacks, stage_input, stage_path
 from persona_runtime.config import ConfigStore
 from persona_runtime.context_builders import memory_usable, summary_usable
 from persona_runtime.imports.import_history_service import must_prepare
@@ -20,7 +20,7 @@ from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, generic_pers
 from persona_runtime.memory.organization import latest_summary
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.workbench_timeline import save_session_title, selection
 
 
@@ -142,7 +142,7 @@ class CharacterPackTests(unittest.TestCase):
         with self.receiver.connection(write=True) as db:
             self.assertFalse(must_prepare(db, sid))
             self.assertEqual(db.execute('SELECT count(*) FROM organization_attempts').fetchone()[0], 0)
-            from persona_runtime.character import head
+            from persona_runtime.characters.character import head
 
             self.assertEqual(RuntimeService._persona(db, pid)['spec'], edited['persona_spec'])
             self.assertEqual(head(db, pid)['data'], edited['character'])
@@ -226,7 +226,7 @@ class CharacterPackTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeErrorBase, 'invalid_character_history_package'):
             self.inbox.preview(handle)
         handle, preview = self.send([sid], sid)
-        with patch('persona_runtime.character_pack_restore._summaries', side_effect=RuntimeErrorBase('injected')):
+        with patch('persona_runtime.characters.character_pack_restore._summaries', side_effect=RuntimeErrorBase('injected')):
             with self.assertRaisesRegex(RuntimeErrorBase, 'injected'):
                 self.inbox.restore(handle, preview['digest'], '04')
         with self.receiver.connection() as db:
@@ -291,8 +291,8 @@ class CharacterPackTests(unittest.TestCase):
                 first = acknowledge(original['turn_id'])
                 self.assertEqual(first['status'], 'completed', first['error_code'])
                 with self.receiver.connection(write=True) as db:
-                    from persona_runtime.archive_query import Budget
-                    from persona_runtime.archive_corpus import capture_connection
+                    from persona_runtime.persistence.archive_query import Budget
+                    from persona_runtime.persistence.archive_corpus import capture_connection
                     spec = {'scope':scope(pid,'desktop'),'session_id':sid,'window':'recent_50'}
                     def history():
                         return [doc['text'] for doc in capture_connection(db,spec,Budget(5))['documents']
@@ -336,7 +336,7 @@ class CharacterPackTests(unittest.TestCase):
         asyncio.run(run())
 
     def test_purge_removes_live_role_and_preserves_other_copy(self):
-        from persona_runtime.persona_management import PersonaManagement
+        from persona_runtime.characters.persona_management import PersonaManagement
         from persona_runtime.workbench_appearance import image_path
         with self.sender.connection(write=True) as db:
             sid, turns = self.transcript(db, 701)

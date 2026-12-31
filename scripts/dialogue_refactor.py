@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from persona_runtime.archive import encoded, fingerprint, read_exact, turn_scope
+from persona_runtime.persistence.archive import encoded, fingerprint, read_exact, turn_scope
 from persona_runtime.chat import ChatEngine
 from persona_runtime.communication_spec import CommunicativeSpec
 from persona_runtime.config import ConfigStore, atomic_json
@@ -26,7 +26,7 @@ from persona_runtime.private_personas import safe
 from persona_runtime.provider_compat import build_request
 from persona_runtime.reply_batch import validate_reply
 from persona_runtime.service import RuntimeService
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime.turn_input import load_turn_input
 from tests.dialogue_refactor_fixture import fixture
 from tests.dialogue_refactor_responses import answer
@@ -119,13 +119,13 @@ async def create_case(folder, case, role):
     with store.connection(write=True) as db:
         for index, (text, reply) in enumerate(case['history']):
             seed_turn(db, pid, sid, 'cr0-history-' + str(index), [text], reply=reply)
-        from persona_runtime.profile import append_version
+        from persona_runtime.characters.profile import append_version
         append_version(db, pid, 'state', {'text': '人工显式状态：今天专心做手工。', 'expires_at': '2099-01-01T00:00:00+00:00'})
     if case['history']:
         service.add_memory('user_fact', case['history'][0][0], 'cr0-history-0-e1')
     engine = ChatEngine(store, cfg, NoDispatch())
     store.character_committed = lambda *_: []
-    from persona_runtime.character import CharacterService, empty_character
+    from persona_runtime.characters.character import CharacterService, empty_character
     characters = CharacterService(store)
     data = empty_character()
     data['identity']['species'] = '人工角色'
@@ -187,7 +187,7 @@ def collect(engine, tid):
         states = [Source('profile', k, v['id'], encoded(v['data'])) for k, v in profile.items()
                   if k != 'state' and (k != 'relationship' or not details['relationship_requires_review'])]
         if details.get('state_version'):
-            from persona_runtime.profile import head
+            from persona_runtime.characters.profile import head
             state = head(db, turn['persona_id'], 'state')
             states.append(Source('state', state['id'], str(state['revision']), encoded(state['data'])))
         memories = []

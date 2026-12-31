@@ -2,7 +2,7 @@
 import json
 from datetime import datetime
 
-from persona_runtime.archive import find_turn, read_exact, turn_scope
+from persona_runtime.persistence.archive import find_turn, read_exact, turn_scope
 from persona_runtime.models import RuntimeErrorBase
 
 

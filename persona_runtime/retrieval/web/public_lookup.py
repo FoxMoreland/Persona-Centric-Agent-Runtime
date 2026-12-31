@@ -3,7 +3,7 @@ import json
 
 from persona_runtime.retrieval import lookup_target
 from persona_runtime import session_privacy
-from persona_runtime.archive import encoded, find_turn, fingerprint
+from persona_runtime.persistence.archive import encoded, find_turn, fingerprint
 from persona_runtime.retrieval.knowledge_service import read
 from persona_runtime.models import RuntimeErrorBase
 from persona_runtime.scene_policy import read as saved
@@ -94,7 +94,7 @@ def context_authority(db, config, turn, base, proof, requested):
         witnesses = [{'event':pin['ref'],'span':[pin['start'],pin['end']]} for pin in pins]
         return {'kind':'current_query','scope':scope,'witnesses':witnesses,'topics':[]}
     if quoted and pins and lookup_target.is_world_title(pins[0]['ref']):
-        from persona_runtime.persona_world_topics import fields as world_fields
+        from persona_runtime.characters.persona_world_topics import fields as world_fields
         subject=pins[0]
         allowed_roles={'attribute','qualifier'} if scope['protocol']==session_privacy.PUBLIC_QUESTION_SCOPE else {'attribute'}
         if (scope['protocol'] not in (session_privacy.PUBLIC_ATTRIBUTE_SCOPE,session_privacy.PUBLIC_QUESTION_SCOPE)

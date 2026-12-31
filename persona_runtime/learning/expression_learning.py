@@ -4,7 +4,7 @@ import asyncio
 import json
 import time
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.config import atomic_json
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError, authority, normalized_scope, policy, source, persona
 from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
@@ -284,7 +284,7 @@ class ExpressionLearning:
             limits = configured['data']
             if not limits['learning_enabled']:return None
             sessions = list(limits['learning_sessions'])
-        from persona_runtime.archive import scope as make_scope, find_turn
+        from persona_runtime.persistence.archive import scope as make_scope, find_turn
         from persona_runtime.ingress import manual_pending
         selected = make_scope(persona_id, 'desktop')
         for sid in sessions:

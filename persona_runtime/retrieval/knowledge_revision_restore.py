@@ -5,7 +5,7 @@ import sqlite3
 
 from persona_runtime.retrieval import local_knowledge as library, knowledge_revisions as revisions
 from persona_runtime.retrieval.web.knowledge_native_memory import state_for_source
-from persona_runtime.archive import encoded,fingerprint
+from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.models import RuntimeErrorBase
 
 

@@ -144,7 +144,7 @@ def open_review(owner):
         if len(review['reason'].strip())>2000:
             status.set('未保存；评分理由最多2000字')
             messagebox.showwarning('评分理由过长','评分理由最多2000字，当前草稿仍保留。',parent=dialog);return
-        from .archive import fingerprint
+        from persona_runtime.persistence.archive import fingerprint
         body={'package_id':package.get(),'case_id':row['case_id'],'review':review,'expected_revision':row['revision']}
         ai=state['ai_rows'].get(row['case_id']) or {}
         if assisted:

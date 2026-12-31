@@ -7,7 +7,7 @@ the three entries, so one owner can continue an open turn without copying chat r
 
 from dataclasses import dataclass
 
-from .archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from .local_relay import Relay, Route, require, settle
 from .models import RuntimeErrorBase, identifier, timestamp
 from .owner_timeline import read_pair

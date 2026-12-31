@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.chat import ModelError
 from persona_runtime.generation_retry import retryable
 from scripts import dialogue_responses_transport as transport

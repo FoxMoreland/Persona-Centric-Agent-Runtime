@@ -4,7 +4,7 @@ import json
 import secrets
 import sqlite3
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_markdown import DEEPSEEK_FORMAT, assign, parse, learning_rows, valid_message_date
 from persona_runtime.models import PRIVATE_CHAT, ROLEPLAY, RuntimeErrorBase, timestamp
@@ -42,7 +42,7 @@ class ImportLibrary:
 
     @contextmanager
     def db(self):
-        from persona_runtime.character_embedding import private_directory, safe_path
+        from persona_runtime.characters.character_embedding import private_directory, safe_path
         home=self.root.parent.parent
         if not self.root.exists():
             private_directory(home,self.root)

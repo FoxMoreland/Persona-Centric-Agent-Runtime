@@ -23,7 +23,7 @@ from scripts.verify_prompt_assembly_r0 import formal_hashes
 from persona_runtime.config import atomic_json
 from persona_runtime.chat import ModelCompletion
 from persona_runtime.provider_compat import build_request
-from persona_runtime.character_selector_protocol import parse_output,prompt_for
+from persona_runtime.characters.character_selector_protocol import parse_output,prompt_for
 from persona_runtime.reply_batch import validate_reply
 from scripts.r3_prerequisite_analysis import ARMS,validate_labels,material_row,statistics
 from tests.r3_prerequisite_fixture import VERSION,fixture
@@ -32,7 +32,7 @@ from tests.r3_prerequisite_responses import response_plan,reply
 
 OUT=HOME/'exports/acceptance/M7.6.3-R3-selector-prerequisites'
 OLD=OUT.parent/'M7.6.3-R2.1-frozen-real-comparison'
-ALLOWED_CHANGES={'persona_runtime/character_selector_protocol.py','persona_runtime/prompt_assembly.py',
+ALLOWED_CHANGES={'persona_runtime/characters/character_selector_protocol.py','persona_runtime/prompt_assembly.py',
  'persona_runtime/__init__.py','pyproject.toml','uv.lock','AGENTS.md','README.md','docs/HANDOFF.md',
  'docs/STATUS.md','docs/acceptance/README.md','docs/archive/core/CORE-001-工程规划与协作/pcar_project_plan_zh.md','docs/archive/core/CORE-001-工程规划与协作/后续开发指导与规划衔接.md'}
 

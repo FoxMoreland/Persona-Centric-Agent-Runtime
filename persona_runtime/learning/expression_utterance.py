@@ -6,7 +6,7 @@ import hashlib
 import json
 import time
 
-from persona_runtime.archive import fingerprint
+from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.expression_assets import ExpressionAssetError
 from persona_runtime.learning.expression_contract import text_hash
 from persona_runtime.learning.expression_persona_draft import PROFILE,build_messages,decode_output

@@ -17,7 +17,7 @@ from persona_runtime.delivery import DeliveryService
 from persona_runtime.instance import current_process_identity
 from persona_runtime.models import RuntimeErrorBase,identifier
 from persona_runtime.memory.organization import encoded
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 
 
 class Fake:
@@ -226,7 +226,7 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(list(root.glob('*.sqlite3'))),before)
 
     async def test_quiet_hours_and_role_switch_do_not_drift_scope(self):
-        from persona_runtime.proactive import ProactiveService,LOCAL
+        from persona_runtime.characters.proactive import ProactiveService,LOCAL
         self.assertTrue(ProactiveService.quiet({'quiet_start':23,'quiet_end':8},datetime(2026,11,9,0,tzinfo=LOCAL).timestamp()))
         self.assertFalse(ProactiveService.quiet({'quiet_start':23,'quiet_end':8},datetime(2026,11,9,12,tzinfo=LOCAL).timestamp()))
         self.prepare();self.rule();self.proactive.tick(self.now)
@@ -300,7 +300,7 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
             nonlocal count
             count+=1;return {'message_id':'ref-'+str(count)}
         await bridge.deliver_stream(view,send)
-        from persona_runtime.archive import resolve,scope
+        from persona_runtime.persistence.archive import resolve,scope
         with self.store.connection() as db:
             result=resolve(db,scope(self.pid,'qq','456','123'),{'kind':'platform_message','message_id':'ref-1'})
             self.assertEqual(result['status'],'found');self.assertIsNone(result['turn_id']);self.assertIsNotNone(result['outbound_id'])
@@ -346,7 +346,7 @@ import sys
 from pathlib import Path
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime import desktop
 p=RuntimePaths(Path(sys.argv[1]));c=ConfigStore(p);cfg=c.initialize()
 cfg.update(service_port=48765,napcat_port=46399,astrbot_port=46285,onebot_port=46299)
@@ -395,7 +395,7 @@ import sys,time
 from pathlib import Path
 from persona_runtime.paths import RuntimePaths
 from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.storage import Store
+from persona_runtime.persistence.storage import Store
 from persona_runtime import desktop
 p=RuntimePaths(Path(sys.argv[1]));c=ConfigStore(p);cfg=c.initialize()
 cfg.update(service_port=38765,napcat_port=36399,astrbot_port=36285,onebot_port=36299)

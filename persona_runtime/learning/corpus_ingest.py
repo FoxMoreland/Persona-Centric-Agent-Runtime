@@ -9,8 +9,8 @@ from uuid import uuid4
 from persona_runtime.learning.corpus_files import CorpusError, MAX_FILE_BYTES, digest
 from persona_runtime.learning.corpus_store import CorpusStore, encoded, fingerprint, now
 from persona_runtime.learning.corpus_moect import PARSER_VERSION, parse_private_export
-from persona_runtime.schema_corpus import APPLICATION_ID
-from persona_runtime.schema_corpus_moect import EXTENSION, SCHEMA_HASH_INPUT, SCHEMA_VERSION, TABLES
+from persona_runtime.persistence.schema.schema_corpus import APPLICATION_ID
+from persona_runtime.persistence.schema.schema_corpus_moect import EXTENSION, SCHEMA_HASH_INPUT, SCHEMA_VERSION, TABLES
 
 
 class MoectCorpusStore(CorpusStore):

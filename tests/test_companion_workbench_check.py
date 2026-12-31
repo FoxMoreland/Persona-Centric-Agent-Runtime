@@ -112,7 +112,7 @@ class FixtureBoundary(unittest.IsolatedAsyncioTestCase):
 
     def test_close_settles_scheduled_turn_before_run_has_entered(self):
         from persona_runtime.models import generic_persona, identifier
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.storage import Store
         paths = RuntimePaths(self.root / 'home')
         cfg = ConfigStore(paths); cfg.initialize()
         cfg.update({'model': {'base_url': 'https://offline.invalid/v1', 'name': 'grok-4.7'}})

@@ -78,8 +78,8 @@ class RetryPolicy(unittest.TestCase):
         import sqlite3
         from contextlib import nullcontext
         from unittest.mock import patch
-        from persona_runtime.archive import fingerprint
-        from persona_runtime.storage import Store
+        from persona_runtime.persistence.archive import fingerprint
+        from persona_runtime.persistence.storage import Store
         from scripts.m763_retries import effective_case
         db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row;self.addCleanup(db.close)
         db.executescript('CREATE TABLE ingress_receipts(request_id,channel,batch_id); CREATE TABLE turns(id,persona_id,input_batch_id,model_snapshot);')
