@@ -1,5 +1,9 @@
 # PCAR · 共同交谈开发版
 
+> **分支定位**　这是 0.7 共同交谈内核的历史开发基线。其后续工作已在主线继续。下文的产品目标、工作树路径与发布状态保留原时点。
+>
+> PCAR 2.2 以前的数据库不再支持自动升级迁移。请保留原件，重要记录请[联系开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)，请勿公开上传私人资料。参见[主线开发手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development/README.md)与[版本对照](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/product/release-version-index.md)。
+
 当前工作树为 **0.7.0.dev1**，目标正式版本 **2.0.0**。采用配置结构 4、运行库 42、聊天原件库 7。新实例从空库开始。同一主人和人物在已绑定的入口共用原话、近期上下文、引用与回忆。Windows 主机独立常驻，工作台负责展示和管理。真实 QQ 暂停接入。
 
 [内核、存储与验证](docs/unified-conversation.md) · [开发状态](docs/STATUS.md) · [开发基线](docs/development-baseline.md)
