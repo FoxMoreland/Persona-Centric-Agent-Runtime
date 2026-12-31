@@ -1,5 +1,9 @@
 # PCAR · 超级大肥鱼
 
+> **分支定位**　此分支保留指定私聊的历史内测。当前正式版暂停真实 QQ 接入，旧记录不提供新的登录、发送或部署授权。
+>
+> PCAR 2.2 以前的数据库不再支持自动升级迁移。请保留原件，重要记录请[联系开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)，请勿公开上传私人资料。参见[主线开发手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development/README.md)与[版本对照](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/product/release-version-index.md)。
+
 当前内部开发版为 **0.6.1.dev1**，采用配置结构 4、运行库结构 41 和独立聊天库结构 6。本分支维护 QQ 主人私聊专项内测。 QQ 已恢复独立内测研发，线上操作按具体范围授权。 [当前状态](docs/STATUS.md) · [开发基线与历史冻结清单](docs/development-baseline.md)
 
 **给你的 AI 伴侣，一个完整的一生。**
