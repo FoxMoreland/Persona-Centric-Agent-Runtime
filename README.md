@@ -1,5 +1,9 @@
 # PCAR · 超级大肥鱼
 
+> **分支定位**　此分支维护 Android 1.6 系列。实际发行源码请查 [Android 1.6.0 标签](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.6.0-android)。Windows 主线目录变化不代表 Android 已同步。
+>
+> PCAR 2.2 以前的数据库不再支持自动升级迁移。请保留原件，重要记录请[联系开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)，请勿公开上传私人资料。参见[主线开发手册](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/development/README.md)与[版本对照](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/main/docs/product/release-version-index.md)。
+
 Android 社区正式版为 **1.6.0**，采用配置结构 4、运行库结构 41 和独立聊天库结构 6。新版使用独立数据目录，旧数据库不支持同步迁移。本地检索保留，公共联网检索、Search／Fetch 和临时搜索库继续关闭。判定需要联网时直接拒绝请求。Android 社区版未集成 QQ。 [现行开发基线与历史冻结清单](docs/development-baseline.md)
 
 **给你的 AI 伴侣，一个完整的一生。**
