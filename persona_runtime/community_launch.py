@@ -34,7 +34,7 @@ from .winefox_decisions import EmbodiedDecisions
 from .winefox_models import DS_NAME, DS_URL, Texts
 
 SOURCE = Path(__file__).resolve().parents[1]
-VERSION = "2.1.1"
+VERSION = "2.2.0"
 AUTH = "private/winefox-provider-pair.json"
 
 

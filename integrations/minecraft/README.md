@@ -4,9 +4,11 @@
 
 ## 本次验证组合
 
-- Windows 11 x64，PCAR 社区版 2.1.0 实测。Windows 2.1.1 沿用相同的联动附属和配对协议。
+- Windows 11 x64，PCAR 工作台 2.2.0 和本版附属。使用新版工作委托时，两端都需升级。
 - Minecraft Java 1.21.1，NeoForge 21.1.268，[车万女仆](https://tlmwiki.cfpa.team/wiki/intro/) 1.5.4。按模组页面安装所需依赖。
 - [Yes Steve Model](https://ysm.cfpa.team/wiki/animation/tlm/) 2.6.5 为可选外观。使用大肥鱼时从 [ccci202 的模型页面](https://ysmhub.top/models/model-1793433361353)获取原文件，遵守作者使用条件。
+
+[原生工作与选装模组](../../docs/user/maid-work.md)列出了实测组合、剑技和限制。基础环境无需安装枪械、重锋和 YSM。
 
 ## 在游戏里见面
 
@@ -27,7 +29,7 @@
 python -B -X utf8 build.py --version-dir "D:\Games\.minecraft\versions\1.21.1-NeoForge_21.1.268" --jdk "C:\Program Files\Java\jdk-21"
 ```
 
-默认从版本目录向上找到 .minecraft。若游戏库另放，可用 --game-dir 指向含 libraries 的目录。脚本只编译本目录的源码与附属资源，产生 build/pcar-tlm-2.1.0-mc1.21.1.jar 和校验清单。运行所需的游戏、第三方模组、玩家存档和外观由玩家自行准备。
+默认从版本目录向上找到 .minecraft。若游戏库另放，可用 --game-dir 指向含 libraries 的目录。脚本只编译本目录的源码与附属资源，产生 build/pcar-tlm-2.2.0-mc1.21.1.jar 和校验清单。运行所需的游戏、第三方模组、玩家存档和外观由玩家自行准备。
 
 本附属由 PCAR 项目维护，属于独立的玩家作品。Mojang 与 Microsoft 未参与制作或认可本项目。上游模组和模型由各自的作者维护。
 

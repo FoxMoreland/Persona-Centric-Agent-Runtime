@@ -101,3 +101,9 @@ Windows 1.5.0 以 [发行页](https://github.com/FoxMoreland/Persona-Centric-Age
 ## Windows 2.1.1 · 工作台图标更新 · 2026-12-31
 
 本次是界面显示修复，采用补丁号。Windows 安装器为 2.1.1.0，公告编号为 `release-2.1.1-windows`。保留 2.1.0 的安装身份、工作台资料和游戏配对。[发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1)同时提供原版 2.1.0 联动附属，原校验值不变。Android 继续使用独立的 1.6.0。
+
+## Windows 2.2.0 · 车万女仆工作委托 · 2026-12-31
+
+本次扩展游戏内的工作方式，采用次版本号。工作台和 MC 附属同步到 2.2.0，Windows 文件版本为 2.2.0.0，公告编号为 `release-2.2.0-windows`。保留安装身份、原有资料目录和配对格式。运行时仍为 0.7.0.dev1，运行库 42、交谈库 7、伴侣扩展 1。按配对世界保存委托、进度与待联系事项。
+
+[发行记录](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) · [工作模式和兼容范围](../user/maid-work.md) · [构建与核对](build-2.2.md)

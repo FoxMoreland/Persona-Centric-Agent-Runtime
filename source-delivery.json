@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "release": "2.1.1",
+  "release": "2.2.0",
   "mode": "source",
   "roots": [
     "persona_runtime",
@@ -29,21 +29,21 @@
   ],
   "note": "Windows community releases use community_build. Core versions are independent. Platform tags are listed in public_release_tags. The historical desktop kit and optional research paths below describe separate tools.",
   "schema_version": 42,
-  "desktop_installation": "Windows x64 community setup 2.1.1, runtime 42, conversation 7, companion extension 1",
-  "release_tag": "pcar-v2.1.1",
+  "desktop_installation": "Windows x64 community setup 2.2.0, runtime 42, conversation 7, companion extension 1",
+  "release_tag": "pcar-v2.2.0",
   "development_baseline": "0.7.0.dev1",
   "stage": "public_core",
-  "previous_release_tag": "pcar-v2.1.0",
+  "previous_release_tag": "pcar-v2.1.1",
   "chat_schema_version": 7,
   "configuration_version": 4,
   "candidate_version": "0.7.0.dev1",
   "internal_tag": "internal-v0.6.1.dev1",
   "public_release_tags": {
-    "windows": "pcar-v2.1.1",
+    "windows": "pcar-v2.2.0",
     "android": "pcar-v1.6.0-android"
   },
   "community_build": {
-    "release": "2.1.1",
+    "release": "2.2.0",
     "platform": "windows-x64",
     "core": "0.7.0.dev1",
     "schema_version": 42,
@@ -51,9 +51,9 @@
     "companion_schema_version": 1,
     "builder": "scripts/build_community_setup.py",
     "minecraft_builder": "integrations/minecraft/build.py",
-    "minecraft_jar": "pcar-tlm-2.1.0-mc1.21.1.jar",
+    "minecraft_jar": "pcar-tlm-2.2.0-mc1.21.1.jar",
     "license": "AGPL-3.0-only",
-    "announcement": "release-2.1.1-windows",
+    "announcement": "release-2.2.0-windows",
     "default_writer": "deepseek-flash",
     "model_settings": "OpenAI-compatible Chat Completions, optional Jev SystemOne action decisions",
     "protocols": [

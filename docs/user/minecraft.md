@@ -1,13 +1,13 @@
 # PCAR 使用指南 · 建立角色、导入记录与 Minecraft 配对
 
-Windows 2.1.1 · 工作台与游戏联动
+Windows 2.2.0 · 工作台与游戏联动
 
-[下载工作台](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/PCAR-2.1.1-Windows-x64-Setup.exe) · [下载配套附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/pcar-tlm-2.1.0-mc1.21.1.jar) · [核对文件](#下载和备份) · [模型和费用](#模型和费用) · [遇到问题](#遇到问题)
+[下载工作台](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe) · [下载配套附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/pcar-tlm-2.2.0-mc1.21.1.jar) · [核对文件](#下载和备份) · [模型和费用](#模型和费用) · [遇到问题](#遇到问题)
 
 先在工作台新建角色或打开已有角色。需要游戏联动时，再配对单人世界里的女仆。
 
 - [第一次见面](#第一次见面)　手动填写角色名与人设。
-- [已有 PCAR 角色](#已有-pcar-角色)　从 Windows 2.0 或 2.1.0 升级，沿用原来的交谈。
+- [已有 PCAR 角色](#已有-pcar-角色)　从 Windows 2.0 或 2.1.x 升级，沿用原来的交谈。
 - [从 DeepSeek 接着聊](#从-deepseek-接着聊)　选择网页或 App 里的聊天记录，也可以[以后再追加](#以后再追加)。
 - 工作台已能聊天，直接去[装好游戏和附属](#装好游戏和附属)或[配对自己的女仆](#配对自己的女仆)。
 
@@ -19,11 +19,11 @@ Windows 2.1.1 · 工作台与游戏联动
 
 ## 已有 PCAR 角色
 
-1. 在原电脑、原 Windows 用户下，保存退出游戏并从系统托盘退出原主机。[完整备份](#下载和备份)后运行 2.1.1 安装器。
-2. 打开工作台，核对名字、最近一句话和模型设置。2.0 和 2.1.0 的资料目录继续使用，**跳过建卡和导入**。如果意外看到空白建卡页，先退出，检查 Windows 用户和原启动方式，尤其是自选的数据目录。
+1. 在原电脑、原 Windows 用户下，保存退出游戏并从系统托盘退出原主机。[完整备份](#下载和备份)后运行 2.2.0 安装器。
+2. 打开工作台，核对名字、最近一句话和模型设置。2.0 和 2.1.x 的资料目录继续使用，**跳过建卡和导入**。如果意外看到空白建卡页，先退出，检查 Windows 用户和原启动方式，尤其是自选的数据目录。
 3. [配好游戏](#装好游戏和附属)后仍能修改外观。换装保留原来的聊天记录、配对关系和任务进度。
 
-一个实例对应一位角色。1.6 资料与 2.x 分开保存。开始 2.1 前请保存原目录，旧版多角色管理和联网检索见 [1.6 手册](社区版-1.6.0.md)。
+一个实例对应一位角色。1.6 资料与 2.x 分开保存。升级到 2.2 前请保存原目录，旧版多角色管理和联网检索见 [1.6 手册](社区版-1.6.0.md)。
 
 ## 从 DeepSeek 接着聊
 
@@ -78,7 +78,7 @@ Windows 2.1.1 · 工作台与游戏联动
 | --- | --- | --- |
 | Minecraft Java 版和 [NeoForge](https://neoforged.net/) | 1.21.1 和 21.1.268 | 在本机开单人存档 |
 | [车万女仆](https://www.curseforge.com/minecraft/mc-mods/touhou-little-maid) | 1.5.4 | 按模组页安装所需依赖。本次还装了 [Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli) 93 供游戏内手册使用 |
-| [PCAR 联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/pcar-tlm-2.1.0-mc1.21.1.jar) | 2.1.0 | 已安装此版附属时无需更换。首次使用请把下载的 JAR 放入 `mods`。旧 WineFox Local 测试附属与之共用编号，先备份移出，目录中只放一份 |
+| [PCAR 联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/pcar-tlm-2.2.0-mc1.21.1.jar) | 2.2.0 | 先退出游戏。把 2.1.0 或旧测试附属移到备份目录，再将新版 JAR 放入 `mods`，只留一份 |
 | [Yes Steve Model](https://modrinth.com/mod/yes-steve-model/versions) | 2.6.5，可选 | 想换外观时选 NeoForge 1.21.1 对应版本 |
 | [ccci202 的大肥鱼模型](https://ysmhub.top/models/model-1793433361353) | 1.1，可选 | 从作者页面取得原件，放到 `config/yes_steve_model/custom/大肥鱼_1.1.ysm` |
 
@@ -115,13 +115,17 @@ Windows 2.1.1 · 工作台与游戏联动
 
 *这组宣传记录遇上官网重新导出限频。经作者同意，开发者按两个网页窗口逐条补录了十条原话。原发送时间未知，图里标为「网页补录」。公开版的导入入口使用官方 ZIP v3。上面的小汐演示使用真实导出包。*
 
-启用游戏操作后，在私聊中直接提出请求即可。支持跟随、坐下、起身、看家、调整日程和指定数量的牛羊委托。聊天和动作分别处理，可从女仆姿态、位置和任务栏核对执行结果。
+启用游戏操作后，直接在原来的聊天框里安排工作。你可以请她调整作息、护卫、照明、照看庄稼和动物、收集蜂蜜或一起下棋。数量说清要几只、几瓶或几根。交谈和动作分别处理，可从女仆的姿态、背包、位置和任务栏核对结果。
+
+[21 种原生模式与选装武器](maid-work.md)列出了工具要求、数量单位、棋盘操作、两套枪械和拔刀剑的实测范围。
 
 ![白桦林里玩家追问还差几只，游戏任务栏显示牛 2/2 已完成](../../assets/readme/2.1/progress.png)
 
 *右下角的「牛 2/2 · 已完成」表示两次目标击杀均已由游戏确认。查询进度不会重复创建委托。*
 
-途中想停，可以告诉她先停下，或在工作台暂停游戏操作。世界暂停、关闭或相关区块卸载时，任务等现场恢复。重新进档先看进度，之前主动叫停的任务可以再请她继续。
+想暂时停手，告诉她先停一下，或点工作台的「暂停委托」。在原生界面换工也会暂停原委托。想继续时，可以在任一入口说，或点「继续委托」。想换一只女仆，请先核对存档和当前进度，再解除配对。
+
+临时帮忙或脱险后，她可以回到上一次的工作。游戏暂停、世界关闭或相关区块卸载时，工作台保留上一次的进度。等同一世界和女仆重新在线，未叫停的委托继续执行。
 
 ## 工作台与游戏的记录
 
@@ -144,19 +148,21 @@ Windows 2.1.1 · 工作台与游戏联动
 ## 模型和费用
 
 - **聊天**　默认正文为 DeepSeek 官方 API，模型名 `deepseek-flash`。网页账号和 API Key 分开。也可以在初次设置或「管理 → 高级模型设置」填写兼容 OpenAI Chat Completions 的地址、Key 与模型。远程地址用 HTTPS，回环服务可用 HTTP。远程请求使用 Windows 手动系统代理，需要本机可用的 HTTP 代理端口。
-- **材料**　历史保存在本机。正文服务收到人设、当前发言、近期交谈、选出的相关往事，以及已配对的游戏现场。模型起草或分析人设时会读选中的材料，长对话可能分多次调用。原始 ZIP 请留在自己电脑上。
-- **行动**　开启操作并连上游戏后，动作判断由正文服务的另一次工具调用完成，也可单独配置 Jev SystemOne。二选一。判断会用到本轮发言、最多两条近期玩家发言和必要现场。模型服务按使用情况收费。PCAR 的模型密钥留在主机侧，游戏无需填写。
+- **材料**　历史保存在本机。正文服务收到人设、当前发言、近期交谈、选出的相关往事，以及已配对的游戏现场，包括时间、距离、装备、背包物品、附近生物、委托和棋局进展。模型起草或分析人设时会读选中的材料，长对话可能分多次调用。原始 ZIP 请留在自己电脑上。
+- **行动**　开启操作并连上游戏后，动作判断由正文服务的另一次工具调用完成，也可单独配置 Jev SystemOne。二选一。判断会用到本轮发言、最多两条近期玩家发言和必要现场。工作需要帮助或完成时，主动联系也会调用正文模型。模型服务按使用情况收费。PCAR 的模型密钥留在主机侧，游戏无需填写。
 
 ## 下载和备份
 
-在 [2.1.1 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1) 下载 Windows x64 安装器和按需使用的附属。安装器未签名，打开 [SHA-256 清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/SHA256SUMS-Windows.txt)，在下载目录的 PowerShell 中分别运行以下命令，核对同名文件的哈希。
+在 [2.2.0 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) 下载 Windows x64 安装器和按需使用的附属。安装器未签名，打开 [SHA-256 清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/SHA256SUMS-Windows.txt)，在下载目录的 PowerShell 中分别运行以下命令，核对同名文件的哈希。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\PCAR-2.1.1-Windows-x64-Setup.exe
-Get-FileHash -Algorithm SHA256 -LiteralPath .\pcar-tlm-2.1.0-mc1.21.1.jar
+Get-FileHash -Algorithm SHA256 -LiteralPath .\PCAR-2.2.0-Windows-x64-Setup.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\pcar-tlm-2.2.0-mc1.21.1.jar
 ```
 
-升级、恢复或换电脑前，在游戏中保存退出，从系统托盘完全退出 PCAR。将资料目录和对应世界的存档放在同一批备份里。默认目录为 `%LOCALAPPDATA%\PCAR Community 2.0 Data`。加密配置跟随原 Windows 用户。换目录还原的交谈副本需要重新核对配对，先确认原世界、原主机和备份时间。回到旧版时先另存新资料，再使用升级前的对应备份。
+升级、恢复或换电脑前，在游戏中保存退出，从系统托盘完全退出 PCAR。将资料目录和对应世界的存档放在同一批备份里。默认目录为 `%LOCALAPPDATA%\PCAR Community 2.0 Data`。加密配置跟随原 Windows 用户。换目录还原的交谈副本需要重新核对配对，先确认原世界、原主机和备份时间。退回旧版前另存现在的资料，成套恢复同一时间点的工作台资料、存档和旧附属。不要让旧程序继续写升级后的资料。
+
+**保留原存档文件夹。** 先退出主机和游戏，确认两份备份都能打开。还原到本机原存档时，保留原目录本身，按备份还原里面的内容。把整份备份复制到新建的同名目录，目录标识也会变，PCAR 会暂停控制。遇到这种情况先核对当前存档和资料，不要删除配对文件。
 
 ## 遇到问题
 
@@ -166,9 +172,10 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\pcar-tlm-2.1.0-mc1.21.1.jar
 | App 的窗口或最后一句找不到 | 确认账号、网页上的原话和导出时间，检查分支、范围与排除行。遇到限频等下一次导出 |
 | 像是重复导入了 | 确认来源名与前次一致。先在预览看「新增」「已有」「将替换」。拿不准时返回修改选择 |
 | 追加了经历，人设却没变 | 在导入记录中点「用这次导入核对人设」。需要时单独采纳，或手工编辑人物 |
-| 找不到游戏入口 | 核对 Windows 2.1.1、附属、车万女仆与实际启动目录。退出旧托盘主机再开新版。检查游戏按键设置和输入法 |
+| 找不到游戏入口 | 核对 Windows 2.2.0、附属、车万女仆与实际启动目录。退出旧托盘主机再开新版。检查游戏按键设置和输入法 |
 | 按 J 选不到女仆 | 先在工作台开始配对。回到自己的单人世界，近距离对准自己驯服的女仆。码过期就重新开始 |
 | 装了模型，外观没变 | 检查 YSM 版本和自定义目录。重新启动游戏，打开女仆背包选择外观。也可先用原生外观聊天 |
+| 只能使用原来的几项动作 | 在工作台查看配对状态。工作台和联动附属都升到 2.2.0，确认当前游戏目录只有一份 PCAR 附属 |
 | 能说话，动作没发生 | 查看配对页的动作许可、实际姿态、附近目标与任务栏。确认正文服务支持工具调用，或检查已启用的 Jev。超时后先核实进度 |
 | 世界暂停了 | 切回游戏让世界运行。还在忙其他事情时，可以继续在工作台聊天 |
 | 模型离线 | 核对服务地址、模型名、Key 和 Windows 代理。请求超时时先看历史与服务用量，再决定是否重发 |

@@ -1,6 +1,6 @@
 # 超级大肥鱼 · PCAR 文档导航
 
-**PCAR 2.1.1 · Windows**　[工作台和车万女仆附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1) · [图文指南](user/minecraft.md) · [工作台手册](user/社区版.md) · [Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
+**PCAR 2.2.0 · Windows**　[工作台和车万女仆附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) · [图文指南](user/minecraft.md) · [工作台手册](user/社区版.md) · [女仆工作与剑技](user/maid-work.md) · [Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
 ## 使用 PCAR
 
@@ -13,7 +13,7 @@
 | 查看源码和其他版本 | [附属构建](../integrations/minecraft/README.md) · [版本与源码](product/release-version-index.md) |
 | 找以前的说明 | [Windows 1.6](user/社区版-1.6.0.md) · [v0.4 部署](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/v0.4/AGENT_INSTALL.md) · [双人建卡](user/双人聊天生成角色卡.md) · [历史接续](user/历史聊天接续.md) |
 
-Windows 2.1 使用本机工作台和可选的游戏附属。真实 QQ 继续暂停。下方研发文档按记录时的版本查阅，实际安装请用同版手册。
+Windows 2.2 使用本机工作台和可选的游戏附属。真实 QQ 继续暂停。下方研发文档按记录时的版本查阅，实际安装请用同版手册。
 
 ## 了解产品
 

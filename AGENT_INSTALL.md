@@ -1,5 +1,11 @@
 # PCAR · Windows 社区版部署
 
+## Windows 2.2.0 · 车万女仆工作委托 · 2026-12-31
+
+[发行文件与校验清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) · [安装、配对和还原](docs/user/minecraft.md) · [工作模式和选装武器](docs/user/maid-work.md)
+
+从系统托盘退出旧主机，保存退出游戏，成套备份工作台资料、存档和旧附属。Windows 2.0 与 2.1.x 在同一 Windows 用户下继续使用原资料。安装器未签名，请核对 SHA-256。MC 使用 Java 1.21.1、NeoForge 21.1.268、车万女仆 1.5.4 和 PCAR 联动附属 2.2.0。退出游戏后更换 JAR，加载目录内只留一个版本。重新进入原世界，核对配对、聊天和工作状态。只更新一端时保留旧版动作范围。
+
 ## Windows 2.0.0 · 统一交谈版 · 2026-12-30
 
 一个人物和一位主人共用一份长期交谈。Windows 主机可以独立常驻。工作台支持按原话和日期查找、引用、更正、撤回及分段，本机提供全文和中文语义检索。默认填写人设与 DeepSeek 官方 Key。高级设置支持自定义正文 URL、API Key 和模型，也可独立启用 Jev 动作判断。

@@ -4,7 +4,7 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 
 **角色的身份和记忆由 PCAR 管理。** 人设、你们的关系和历次交谈都保存在你的电脑上。更换模型、切换聊天入口或重启程序后，同一个角色仍能使用这些资料。
 
-**[下载 Windows 2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/PCAR-2.1.1-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1)
+**[下载 Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0)
 
 ![PCAR 项目插画，社区角色大肥鱼](assets/readme/superfish-vision.webp)
 
@@ -61,9 +61,9 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 <details>
 <summary>查看记忆和跨端交谈的测试方法</summary>
 
-[长期记忆测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/tests/test_conversation_memory.py#L55-L79)用数字样本检查旧记录能否被找回。测试在首轮问答后追加 52 轮交谈并分段。再次提到相同数字时，首轮已经不在近期消息中，检索结果里仍能找到原话和对应的回复。测试还检查了撤回消息与重建索引后的结果。
+[长期记忆测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.2.0/tests/test_conversation_memory.py#L55-L79)用数字样本检查旧记录能否被找回。测试在首轮问答后追加 52 轮交谈并分段。再次提到相同数字时，首轮已经不在近期消息中，检索结果里仍能找到原话和对应的回复。测试还检查了撤回消息与重建索引后的结果。
 
-[跨端交谈测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/tests/test_unified_conversation.py#L78-L112)检查同一批输入的合并、回复去向和重复投递。两组测试验证 PCAR 怎样提供对话材料和传递消息。模型对材料的理解仍可能出错。
+[跨端交谈测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.2.0/tests/test_unified_conversation.py#L78-L112)检查同一批输入的合并、回复去向和重复投递。两组测试验证 PCAR 怎样提供对话材料和传递消息。模型对材料的理解仍可能出错。
 
 </details>
 
@@ -72,7 +72,7 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 在 Windows 11 x64 安装 PCAR，从开始菜单打开「PCAR 社区版」。准备好自己的模型 API Key，按现有资料选择一种方式。
 
 - **新建角色**　填写名字、人设和相处方式。保存手写人设无需调用模型。[首次设置](docs/user/社区版.md#从哪里开始)
-- **已有 PCAR 2.0 或 2.1.0 角色**　从托盘退出主机，备份后在原 Windows 用户下升级。人物和聊天记录继续保留。[升级与备份](docs/user/minecraft.md#已有-pcar-角色)
+- **已有 PCAR 2.0 或 2.1.x 角色**　从托盘退出主机，备份后在原 Windows 用户下升级。人物和聊天记录继续保留。[升级与备份](docs/user/minecraft.md#已有-pcar-角色)
 - **已有 DeepSeek 记录**　确认 App 里的消息已同步到网页，导出官方 ZIP v3。在 PCAR 首次设置中点「从 DeepSeek 继续」。以后可用新的导出包[追加经历](docs/user/minecraft.md#以后再追加)。
 
 ![PCAR 导入界面同时选择两个 DeepSeek 窗口，第二个窗口已展开分支、起止行和排除行](assets/readme/2.1/pick.png)
@@ -92,7 +92,7 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 
 </details>
 
-Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
+Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
 
 ## 应用场景
 
@@ -110,7 +110,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 ### Minecraft 与车万女仆联动
 
-**PCAR 2.1 与[车万女仆（Touhou Little Maid）](https://tlmwiki.cfpa.team/wiki/intro/)联动，让 AI 伴侣在 Minecraft 里有了自己的实体。** 你在工作台培养的角色可以跟随你探索世界、接受委托，在存档里有自己的位置、背包和作息。
+**PCAR 2.2 与[车万女仆（Touhou Little Maid）](https://tlmwiki.cfpa.team/wiki/intro/)联动，让 AI 伴侣在 Minecraft 里有了自己的实体。** 你在工作台培养的角色可以跟随你探索世界、接受委托，在存档里有自己的位置、背包和作息。
 
 <img src="assets/readme/2.1/west-window.png" width="49%" alt="大肥鱼在主屋窗边坐下"> <img src="assets/readme/2.1/bridge.png" width="49%" alt="同一只女仆起身后跟随玩家走上廊桥">
 
@@ -124,6 +124,19 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 **游戏私聊**　闲聊和行动请求共用下方的输入框。右侧显示当前角色是否在线。
 
+#### 2.2 支持哪些工作
+
+工作台和游戏私聊共用一份委托进度。女仆缺火把时，先把火把放进她的背包，她会从已经放好的数量接着干。你也可以临时请她处理眼前的敌人，再接着照亮原来的路。在游戏里手动切换模式时，原委托会暂停，等你决定何时继续。
+
+| 车万女仆的工作 | 可以直接和她商量的事 |
+| --- | --- |
+| 空闲和战斗 | 收工，近战护卫，用弓、弩、御币或三叉戟对付敌人 |
+| 农事和清理 | 播种、收庄稼、种甘蔗和可可、收瓜、采蜜、清草留花、扫雪 |
+| 日常照料 | 喂食、剪毛、挤奶、给动物配种、沿路插火把、钓鱼、灭火 |
+| 一起下棋 | 等她入座，空手右键点棋盘下第一手。五子棋分出胜负才算一局，睡觉离席会中断对局 |
+
+这四组覆盖 **21 种原生模式**。选装 TaCZ 或 Superb Warfare 可以使用枪械模式。选装拔刀剑「重锋」可以指定佩刀和剑技，也可以请她自己决定何时出招。[每种工作的条件、进度和八种实测剑技](docs/user/maid-work.md)
+
 #### 查看持续委托的进度
 
 例如，玩家在 MC 里和女仆游玩时候，需要羊毛或生牛排等材料时，可以向女仆发送自然语言消息：“去帮我杀几只羊回来”，这个消息可以直接在游戏里对着女仆发送，也可以从工作台里发，甚至在接入 QQ 之后，通过和她的 QQ 私聊发送消息，不需要在电脑旁、在 MC 里发送。女仆在接受指定要猎取的牛羊数量后，女仆会在世界里寻找并攻击目标。你可以追问进度、修改数量、暂停、继续或取消委托。同样，在 MC 、工作台和手机 QQ 里都可以问，毕竟全链路共用同一份聊天上下文。
@@ -132,7 +145,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 **牛 2/2 · 已完成**　游戏确认了两次击杀。任务栏显示实际进度，下一轮对话也会用到完成结果。[查看游戏内的任务进度](docs/user/minecraft.md#游戏私聊与行动请求)
 
-世界暂停或关闭时，游戏里的行动随之暂停，工作台仍可聊天。重新进入原存档，女仆的配对关系和未完成的任务进度都会保留。
+世界暂停或关闭时，游戏里的行动随之暂停，工作台仍可聊天。正常重进原存档，仍在执行的工作可以自动接续。完成委托或需要补给时，她可以主动联系你。
 
 ### 手机 QQ（需自行接入）
 
@@ -146,19 +159,19 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 | Minecraft | 女仆在世界里执行委托，私聊界面显示任务执行的进度 |
 | 电脑工作台 | 对照最初的请求、女仆的回复和实际进度，调整数量或继续同一项委托 |
 
-**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.1.1 正式版暂不支持直接接入 QQ。
+**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.2.0 正式版暂不支持直接接入 QQ。
 
-开发者可通过源码保留的[私聊接口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/persona_runtime/conversation.py#L101-L139)自行对接账号登录、消息收发和投递回执。离线补录的旧消息仅作为聊天记录保存。
+开发者可通过源码保留的[私聊接口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.2.0/persona_runtime/conversation.py#L101-L139)自行对接账号登录、消息收发和投递回执。离线补录的旧消息仅作为聊天记录保存。
 
 **通过 QQ 主动汇报结果**　接入方可以监听 PCAR 的任务状态，配置完成和异常通知，让女仆在做完任务或遇到问题时主动联系你。
 
-[共用交谈的实现说明](docs/unified-conversation.md) · [跨端接续测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.1.1/tests/test_unified_conversation.py#L17-L112)
+[共用交谈的实现说明](docs/unified-conversation.md) · [跨端接续测试](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.2.0/tests/test_unified_conversation.py#L17-L112)
 
 ### 车万女仆联动 · 安装与扩展
 
-Windows 2.1.1 自带工作台，游戏联动沿用 PCAR 2.1.0 附属。已经装过该版本附属的玩家无需更换 JAR。实测环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。动作判断可以使用当前模型的工具调用，也可以单独配置 Jev。
+工作台和联动附属请一起升级到 **2.2.0**。退出游戏，把原来的附属移到备份目录，在 `mods` 中只放一份新版 JAR。实测环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。动作判断可以使用当前模型的工具调用，也可以单独配置 Jev。
 
-[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.1.1/pcar-tlm-2.1.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
+[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/pcar-tlm-2.2.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
 
 **后续扩展方向**　我们希望为更多[车万女仆工作模式](https://tlmwiki.cfpa.team/wiki/modpack/kjs-task/)接入自然语言控制和进度反馈，让你能从工作台、手机或游戏里直接请她独立完成**下矿、攻击敌对生物、做饭或种田**而不必时刻在游戏内陪同进行，实现一种“你在课堂/班上摸鱼和女仆聊天、女仆在家里的电脑上的 MC 存档里自主执行任务”的效果，往大了说，就是借助车万女仆这个模组实现 MC 里的有感情陪伴的 Agent ，让你的AI伴侣陪着你在 MC 里生活。
 
@@ -175,7 +188,7 @@ Windows 2.1.1 自带工作台，游戏联动沿用 PCAR 2.1.0 附属。已经装
 
 </details>
 
-*交谈与配对截图使用 PCAR 2.1.1 和演示记录的隔离副本。截图中的玩家消息由 Codex 按作者指定的原话发送，角色回复由 DeepSeek 生成。[素材说明](assets/readme/ATTRIBUTION.md)*
+*交谈与配对截图使用 PCAR 2.2.0 和演示记录的隔离副本。截图中的玩家消息由 Codex 按作者指定的原话发送，角色回复由 DeepSeek 生成。[素材说明](assets/readme/ATTRIBUTION.md)*
 
 ## 参与项目
 
@@ -183,7 +196,7 @@ Windows 2.1.1 自带工作台，游戏联动沿用 PCAR 2.1.0 附属。已经装
 
 PCAR 也在招募美术与平面设计伙伴，欢迎参与界面、交互、Logo 和图标设计。
 
-[提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [贡献说明](CONTRIBUTING.md) · [从源码构建](docs/product/build-2.1.md) · [文档导航](docs/index.md) · [产品路线](docs/product/roadmap.md) · [历史发行](docs/product/release-version-index.md)
+[提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [贡献说明](CONTRIBUTING.md) · [从源码构建](docs/product/build-2.2.md) · [文档导航](docs/index.md) · [产品路线](docs/product/roadmap.md) · [历史发行](docs/product/release-version-index.md)
 
 由 [FoxMoreland](https://github.com/FoxMoreland) 维护。PCAR 源码及联动附属采用 [AGPL-3.0-only](LICENSE)。大肥鱼插画为 AI 辅助二创，设定参考 [YunYueSama 的项目](https://github.com/YunYueSama/codex-deepseek-pet)，详见[形象来源与许可](assets/readme/ATTRIBUTION.md)、[代码来源](docs/REUSE.md)及[模型许可](docs/licenses/THIRD-PARTY-MODELS.md)。
 
