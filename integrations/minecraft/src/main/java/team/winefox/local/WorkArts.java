@@ -15,7 +15,7 @@ final class WorkArts {
     private boolean charging;
     private ItemStack held=ItemStack.EMPTY;
     private LivingEntity focus;
-    private int nextTry;
+    private int nextTry, nextPath;
     private String lastArt="";
 
     WorkArts(MaidWork desk){this.desk=desk;}
@@ -25,6 +25,7 @@ final class WorkArts {
         abort();
         lastArt="";
         nextTry=0;
+        nextPath=0;
     }
     void abort(){
         if(!charging)return;
@@ -32,6 +33,15 @@ final class WorkArts {
         if(m!=null && m.isUsingItem() && m.getUseItem()==held)m.stopUsingItem();
         if(!held.isEmpty())WorkEquipment.target(held,null);
         focus=null;held=ItemStack.EMPTY;charging=false;
+    }
+
+    private static double reach(String key){
+        return switch (key) {
+            case "slashblade:judgement_cut" -> 15;
+            case "slashblade:drive_horizontal", "slashblade:drive_vertical" -> 8;
+            case "slashblade:wave_edge" -> 6;
+            default -> 2.6;
+        };
     }
 
     boolean act(LivingEntity target){
@@ -54,8 +64,19 @@ final class WorkArts {
         if(charging&&(stack!=held||focus!=target||!target.isAlive()||!m.hasLineOfSight(target))){
             abort();return j.wantsArt();
         }
+        double reach=reach(b.key());
+        if (target.distanceToSqr(m)>reach*reach) {
+            abort();
+            if (!j.wantsArt()) return false;
+            if (m.tickCount>=nextPath) {
+                nextPath=m.tickCount+8;
+                boolean moving=m.getNavigation().moveTo(target,1.05);
+                desk.phase(moving?"approaching":"no_path");
+            }
+            return true;
+        }
         if(!charging){
-            if(!j.wantsArt() && (b.souls()<b.cost() || target.distanceToSqr(m)<9 ||
+            if(!j.wantsArt() && (b.souls()<b.cost() || (reach>3 && target.distanceToSqr(m)<9) ||
                     m.level().getEntitiesOfClass(LivingEntity.class,target.getBoundingBox().inflate(3),
                     other->other!=m&&other!=target&&other.isAlive()&&!m.canAttack(other)).size()>0))return false;
             if(j.wantsArt()&&b.souls()<b.cost()&&stack.isDamageableItem()&&
@@ -73,6 +94,8 @@ final class WorkArts {
         m.getLookControl().setLookAt(target,45,45);
         m.getNavigation().stop();
         if(m.getTicksUsingItem()>=b.ticks()+1){
+            // The mod uses the actor's body direction when spawning a drive or a lunge.
+            m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
             var before=b.combo();
             int wear=stack.getDamageValue();
             m.releaseUsingItem();

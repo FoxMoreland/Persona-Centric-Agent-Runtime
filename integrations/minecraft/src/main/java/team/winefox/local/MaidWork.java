@@ -264,9 +264,12 @@ public final class MaidWork {
             return null;
         }
         if(job.mode().equals("feed_animal")){
-            if(maid.getMainHandItem().getAttributeModifiers().modifiers().stream().anyMatch(
-                    a->a.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
-                    &&!TaskEquipUtil.putMainHandBack(maid))return "full";
+            boolean[] weapon={false};
+            maid.getMainHandItem().forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                (attribute, value) -> {
+                    if (attribute.value()==net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value()) weapon[0]=true;
+                });
+            if(weapon[0] && !TaskEquipUtil.putMainHandBack(maid))return "full";
             return null;
         }
         if(job.mode().equals("feed"))return goods.foodCheck();

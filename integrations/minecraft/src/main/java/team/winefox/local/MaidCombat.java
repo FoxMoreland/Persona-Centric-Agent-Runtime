@@ -120,6 +120,11 @@ final class MaidCombat {
     void focus(){
         var j=desk.order();var m=desk.maid();
         if(!j.fight()||!desk.active()||rescue)return;
+        if (m.guiOpening || m.isSleeping() || m.isMaidInSittingPose()
+                || m.getScheduleDetail()!=net.minecraft.world.entity.schedule.Activity.WORK) {
+            arts.abort();
+            return;
+        }
         if(subject!=null&&(!subject.isAlive()||subject.isRemoved()||subject.level()!=m.level())){
             if(j.goal()==1&&!defeated.contains(subject.getUUID())){
                 arts.abort();desk.suspendTarget(subject.isDeadOrDying()?"not_mine":"lost");return;
