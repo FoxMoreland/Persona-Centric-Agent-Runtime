@@ -106,14 +106,15 @@ class DialogueMigration(unittest.TestCase):
         old = self.root / ('program-' + revision)
         with zipfile.ZipFile(io.BytesIO(archive.stdout)) as z:
             z.extractall(old)
+        # This child runs the historical checkout. Keep the imports as they existed in that version.
         program = """import asyncio,json,sys
 from pathlib import Path
-from persona_runtime.dialogue.chat import ChatEngine
-from persona_runtime.foundation.config import ConfigStore
-from persona_runtime.foundation.models import generic_persona,identifier
-from persona_runtime.foundation.paths import RuntimePaths
-from persona_runtime.dialogue.service import RuntimeService
-from persona_runtime.persistence.storage import Store,SCHEMA_VERSION
+from persona_runtime.chat import ChatEngine
+from persona_runtime.config import ConfigStore
+from persona_runtime.models import generic_persona,identifier
+from persona_runtime.paths import RuntimePaths
+from persona_runtime.service import RuntimeService
+from persona_runtime.storage import Store,SCHEMA_VERSION
 p=RuntimePaths(Path(sys.argv[1]))
 s=Store(p)
 s.initialize()
