@@ -362,7 +362,10 @@ class Commissions:
                     taking_seat = (
                         active
                         and mode == row["mode"] == "board_games"
-                        and json.loads(row["spec"]).get("result") == "seat"
+                        and (
+                            json.loads(row["spec"]).get("result") == "seat"
+                            or (row["phase"] == "seated" and row["done"] == 0)
+                        )
                     )
                     if taking_seat:
                         # The waiting and the game use the same seat. Keep any work from before the invitation.
@@ -389,6 +392,8 @@ class Commissions:
                         # A request to wait at the board keeps the seat until dismissal or bedtime.
                         goal = None
                     elif mode in ONE or new.get("result") in ("sa", "arts", "round"):
+                        goal = n or 1
+                    elif mode == "feed" and span != "ongoing":
                         goal = n or 1
                     elif span in ("once", "brief") or (
                         mode in COMBAT

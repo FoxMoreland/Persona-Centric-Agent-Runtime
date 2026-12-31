@@ -429,3 +429,59 @@ class OrderTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(spec["mode"], mode)
                 self.assertEqual(spec["target"], target if target != "auto" else action)
                 self.assertEqual(spec["count"], 1)
+
+    async def test_visit_after_livestock_never_displays_units_from_last_job(self):
+        spec = mc.choice_spec(
+            dict(action="board_games", result="baby", gear="i1", count="1", span="brief", target="cow"),
+            {"items": [dict(key="i1", name="11", kind="blade")]},
+        )
+        self.assertEqual((spec["result"], spec["gear"], spec["target"]), ("any", "auto", "auto"))
+        self.assertNotIn("gear_name", spec)
+        r = self.jobs.order("411", {"intent": "work", "spec": spec})["task"]
+        self.step(report=dict(id=r["id"], revision=1, phase="seated", moves=0))
+        game = self.order("board_games", span="brief", result="gomoku")["task"]
+        self.assertNotIn("previous", game)
+        self.assertEqual(self.jobs.public(r["id"])["status"], "cancelled")
+        self.step(proof=self.proof(game, kind="gomoku_player", moves=25))
+        self.assertFalse(self.jobs.public()["active"])
+
+    async def test_exact_weapon_drives_the_matching_controller(self):
+        for name, controller in [
+            ("bow", "ranged_attack"),
+            ("crossbow", "crossbow_attack"),
+            ("gun", "gun_attack"),
+            ("gohei", "danmaku_attack"),
+            ("trident", "trident_attack"),
+            ("blade", "attack"),
+        ]:
+            scene = {"items": [dict(key="i7", name="101", kind=name)]}
+            result = mc.choice_spec(dict(action="ranged_attack", gear="i7"), scene)
+            self.assertEqual(result["mode"], controller)
+            self.assertEqual(result["gear"], "i7")
+
+    async def test_feeding_once_and_feeding_over_time(self):
+        snack = self.order("feed")["task"]
+        self.assertEqual(snack["goal"], 1)
+        self.assertNotIn("work", self.step(proof=self.proof(snack, kind="fed")))
+        long = self.order("feed", span="ongoing")["task"]
+        self.assertIsNone(long["goal"])
+        self.assertEqual(self.step(proof=self.proof(long, kind="fed"))["work"]["done"], 1)
+
+    async def test_scene_shows_nearby_boards_and_counts_separate_stacks(self):
+        bottle = dict(name="801", type="1", key="i4", count=1)
+        scene = mc.observation(
+            self.cap
+            | {
+                "stations": ["702", "702", "701"],
+                "items": [bottle | {"slot": -2}, bottle | {"slot": 0}, bottle | {"slot": 0}],
+            }
+        )
+        self.assertEqual(scene["stations"], ["702", "701"])
+        self.assertEqual(sum(item["count"] for item in scene["items"]), 2)
+        text = mc.describe(
+            own_texts("700", "701").maid["scene"], "desktop", dict(world="running", maid=scene)
+        )
+        self.assertIn("702", text)
+        self.assertIn("801", text)
+        hive = mc.choice_spec(dict(action="farm", result="bottle", count="2"), scene)
+        self.assertEqual((hive["mode"], hive["result"], hive["count"]), ("honey", "bottle", 2))

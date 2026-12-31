@@ -101,6 +101,28 @@ final class MaidField {
         out.add(j);
     }
 
+    private static JsonArray nearbyStations(EntityMaid maid, ServerPlayer owner){
+        // Inspect only loaded, nearby workshop blocks. Names suffice for conversation.
+        var names=new java.util.LinkedHashSet<String>();
+        var center=maid.blockPosition();
+        var chunks=owner.serverLevel().getChunkSource();
+        for(int x=(center.getX()-8)>>4; x<=((center.getX()+8)>>4); x++){
+            for(int z=(center.getZ()-8)>>4; z<=((center.getZ()+8)>>4); z++){
+                var chunk=chunks.getChunkNow(x,z);
+                if(chunk==null)continue;
+                for(var tile:chunk.getBlockEntities().values()){
+                    if(tile.isRemoved() || !center.closerThan(tile.getBlockPos(),8))continue;
+                    if(tile instanceof com.github.tartaricacid.touhoulittlemaid.api.block.IBoardGameEntityBlock
+                            || tile instanceof net.minecraft.world.level.block.entity.BeehiveBlockEntity){
+                        names.add(tile.getBlockState().getBlock().getName().getString());
+                    }
+                }
+            }
+        }
+        JsonArray out=new JsonArray();names.forEach(out::add);
+        return out;
+    }
+
     static JsonObject inspect(EntityMaid m,ServerPlayer owner){
         JsonObject data=new JsonObject();data.addProperty("version",1);
         JsonArray modes=new JsonArray(),items=new JsonArray(),targets=new JsonArray();
@@ -115,6 +137,7 @@ final class MaidField {
         describe(items,m,m.getOffhandItem(),-2);
         for(int i=0;i<bag.getSlots();i++)describe(items,m,bag.getStackInSlot(i),i);
         data.add("items",items);
+        data.add("stations",nearbyStations(m,owner));
         var nearby=m.level().getEntitiesOfClass(LivingEntity.class,owner.getBoundingBox().inflate(25),
             e->e!=m&&!(e instanceof Player)&&e.isAlive()&&owner.hasLineOfSight(e));
         nearby.sort(Comparator.comparingDouble(owner::distanceToSqr));

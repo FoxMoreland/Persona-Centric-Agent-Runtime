@@ -317,6 +317,23 @@ public final class WorkGoods {
         };
     }
 
+    /** These two boards count player turns. The side to move at checkmate has lost. */
+    private boolean chess(int turns,boolean playerTurn,boolean mate,boolean draw){
+        if(seated && turns<moves){
+            if(!decided){w.suspendTarget("board_reset");return false;}
+            decided=false;
+        }
+        if(mate){
+            if(!seated || turns==0){w.suspendTarget("board_reset");return false;}
+            if(!decided)w.credit(1,playerTurn?"board_maid":"board_player");
+            decided=true;
+        }else if(draw){
+            w.suspendTarget("draw");return false;
+        }else w.phase(turns==0?"seated":"playing");
+        moves=turns;
+        return true;
+    }
+
     private void boardTick(EntityMaid m,MaidJob j){
         boolean bedtime=m.isSleeping()||m.getScheduleDetail()==net.minecraft.world.entity.schedule.Activity.REST;
         if(!(m.getVehicle() instanceof com.github.tartaricacid.touhoulittlemaid.entity.item.EntitySit sit)){
@@ -358,12 +375,12 @@ public final class WorkGoods {
             if(status.equals("DRAW")){w.suspendTarget("draw");return;}
             moves=count;
             w.phase(count==0?"seated":"playing");
-        }else{
-            var game=m.getGameRecordManager();
-            boolean end=game.isWin()||game.isLost();
-            if(seated&&end&&!decided)w.credit(1,game.isWin()?"board_maid":"board_player");
-            else w.phase("seated");
-            decided=end;
+        }else if(tile instanceof com.github.tartaricacid.touhoulittlemaid.tileentity.TileEntityCChess game){
+            if(!chess(game.getChessCounter(),game.isPlayerTurn(),game.isCheckmate(),
+                    game.isMoveNumberLimit()||game.isRepeat()))return;
+        }else if(tile instanceof com.github.tartaricacid.touhoulittlemaid.tileentity.TileEntityWChess game){
+            if(!chess(game.getChessCounter(),game.isPlayerTurn(),game.isCheckmate(),
+                    game.isMoveNumberLimit()||game.isRepeat()))return;
         }
         boardPos=pos.immutable();seated=true;
         if(bedtime)w.suspendTarget("board_sleep");

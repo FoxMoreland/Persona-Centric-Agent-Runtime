@@ -327,7 +327,7 @@ def decision_context(frame, fresh):
                 and message.get("entry") != "deepseek"]
     # The active order carries the previous decision and its progress. Keep earlier words
     # for unresolved references when no such order exists. The writer keeps all dialogue.
-    if "maid" in scene and task and "mode" in task and task["status"] in ("running","waiting","paused"):
+    if "maid" in scene and task and "mode" in task:
         previous = []
     return {"scene": body, "recent": previous[-2:], "current": fresh}
 

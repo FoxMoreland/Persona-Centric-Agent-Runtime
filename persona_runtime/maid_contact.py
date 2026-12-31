@@ -152,10 +152,13 @@ class Outreach:
             return
         try:
             with w.db(False) as db:
-                if not db.execute(
-                    "SELECT 1 FROM maid_contact WHERE state='pending' AND created<=? LIMIT 1",
-                    (w.now() - 2400,),
-                ).fetchone():
+                next_contact = db.execute(
+                    "SELECT created FROM maid_contact WHERE state='pending' ORDER BY rowid LIMIT 1"
+                ).fetchone()
+                if not next_contact:
+                    w.orders.alert_due = False
+                    return
+                if next_contact[0] > w.now() - 2400:
                     return
             self.task = asyncio.create_task(self.run(w))
             self.task.add_done_callback(self._done)

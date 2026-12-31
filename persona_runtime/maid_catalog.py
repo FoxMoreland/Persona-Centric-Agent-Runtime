@@ -111,9 +111,14 @@ def observation(packet):
                 row["sealed"] = True
             if item.get("aim") is True:
                 row["aim"] = True
-            if not any(x["key"] == key for x in rows):
+            if not any(
+                x["key"] == key and (field == "targets" or x.get("slot") == row.get("slot")) for x in rows
+            ):
                 rows.append(row)
         seen[field] = rows
+    stations = packet.get("stations")
+    if isinstance(stations, list):
+        seen["stations"] = list(dict.fromkeys(text for name in stations[:8] if (text := short(name))))
     seen["mode"] = short(packet.get("mode"))
     seen["rescue"] = short(packet.get("rescue"))
     return seen
@@ -182,6 +187,27 @@ def options(assets, frame):
     return q
 
 
+# The result column in the model transport spans all modes. Only the native
+# controller for this particular job knows how to measure its outcomes.
+PRODUCTS = {
+    **{mode: {"kill", "hit"} for mode in COMBAT},
+    **{mode: {"kill"} for mode in HUNT},
+    "attack": {"kill", "hit", "arts", "sa"},
+    "farm": {"sow", "crop", "wheat", "carrot", "potato", "beetroot", "pickup"},
+    "sugar_cane": {"sow", "crop", "pickup"},
+    "melon": {"melon", "pumpkin", "crop", "pickup"},
+    "cocoa": {"sow", "crop", "pickup"},
+    "honey": {"bottle", "comb"},
+    "grass": {"grass", "flower", "pickup"},
+    "shears": {"sheep", "wool", "pickup"},
+    "milk": {"milk"},
+    "torch": {"light"},
+    "feed_animal": {"fed", "baby"},
+    "fishing": {"fish", "pickup"},
+    "board_games": {"seat", "round", "gomoku", "chess", "xiangqi"},
+}
+
+
 def choice_spec(picks, scene):
     """Bind dynamic equipment and entity choices to the sample used for the decision."""
     values = GENERAL | picks
@@ -220,6 +246,20 @@ def choice_spec(picks, scene):
             spec.update(target=focused["key"], target_name=focused["name"], target_type=focused["type"])
     # A requested livestock product distinguishes care from a hunt, even when the
     # provider names the animals in the action field as well as the target field.
+    if task in ("farm", "sugar_cane", "melon", "cocoa", "grass", "snow", "honey"):
+        harvest = {
+            "bottle": "honey",
+            "comb": "honey",
+            "pumpkin": "melon",
+            "melon": "melon",
+            "grass": "grass",
+            "flower": "grass",
+            "wheat": "farm",
+            "carrot": "farm",
+            "beetroot": "farm",
+            "potato": "farm",
+        }
+        task = spec["mode"] = harvest.get(spec["result"], task)
     if task in HUNT or task in COMBAT:
         care = {"baby": "feed_animal", "fed": "feed_animal", "milk": "milk", "wool": "shears"}
         if spec["result"] in care:
@@ -243,7 +283,7 @@ def choice_spec(picks, scene):
             "diamond_sword": "attack",
         }
         if family in channel and (
-            task == "attack" or family == "blade" and spec["result"] in ("sa", "arts")
+            chosen or task == "attack" or family == "blade" and spec["result"] in ("sa", "arts")
         ):
             spec["mode"] = channel[family]
         # Ranged abilities belong to their own native task. Only a blade can request a Slash Art.
@@ -257,6 +297,20 @@ def choice_spec(picks, scene):
         animal = spec.get("target_type", spec["target"]).removeprefix("minecraft:")
         if animal in ("cow", "sheep") and (spec["result"] == "kill" or spec.get("count")):
             spec["mode"] = animal
+    mode = spec["mode"]
+    if mode in WORK:
+        if spec["result"] not in PRODUCTS.get(mode, ()):
+            spec["result"] = "any"
+        if mode not in (*COMBAT, *HUNT, "feed_animal", "milk", "shears", "extinguishing"):
+            spec["target"] = "auto"
+            spec.pop("target_name", None)
+            spec.pop("target_type", None)
+        if mode not in (*COMBAT, *HUNT, "feed", "equip", "shears", "fishing", "honey", "extinguishing"):
+            spec["gear"] = "auto"
+            spec.pop("gear_name", None)
+            spec.pop("gear_type", None)
+        if mode in ("equip", "rest"):
+            spec.pop("count", None)
     return spec
 
 
@@ -336,7 +390,7 @@ def describe(words, entry, view):
                     )
                 )
             )
-        seen = [t["name"] for t in field.get("targets", [])]
+        seen = [*field.get("stations", []), *(t["name"] for t in field.get("targets", []))]
         if seen:
             lines.append(facts["sight"].format(targets="、".join(dict.fromkeys(seen[:8]))))
         if field.get("rescue"):
