@@ -2,6 +2,8 @@
 
 **PCAR 2.2.0 · Windows**　[工作台和车万女仆附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) · [图文指南](user/minecraft.md) · [工作台手册](user/社区版.md) · [女仆工作与剑技](user/maid-work.md) · [Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
+> **升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。
+
 ## 使用 PCAR
 
 | 你想做的事 | 从这里开始 |

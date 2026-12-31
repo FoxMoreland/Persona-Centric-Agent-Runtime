@@ -1,5 +1,7 @@
 # PCAR 发行版本与源码对照
 
+> **升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。以下版本表只说明当时的交付情况。
+
 GitHub Latest 提供 Windows 2.2.0 和配套联动附属 2.2.0。[图文指南](../user/minecraft.md) · [工作台与附属构建](build-2.2.md)。Android 1.6.0 在独立发行页提供下载。版本名称按三段编号显示，历史标签和附件保留原有下载地址。内部版本、平台源码标签、公开 Release 和已安装程序的版本分别核对。
 
 ## 已发布版本
@@ -30,7 +32,7 @@ GitHub Latest 提供 Windows 2.2.0 和配套联动附属 2.2.0。[图文指南](
 
 | 路线 | 版本和状态 | 对应源码 |
 | --- | --- | --- |
-| Windows 社区 | 2.2.0 正式版，沿用 2.0 资料目录与 42/7 库，伴侣扩展 1 | [源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.2.0) |
+| Windows 社区 | 2.2.0 正式版，旧安装器曾共用 2.0 资料目录，运行库 42、聊天库 7，伴侣扩展 1 | [源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.2.0) |
 | Windows 旧版 | 1.6.0 正式版，运行库结构 41、聊天库结构 6 | [Windows 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/v1.1) · [a4198d3](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/a4198d356b07a4f7b14d046ae47e2a0c27a459c6) |
 | Android 社区 | 1.6.0，versionCode 14，运行库结构 41、聊天库结构 6。已使用原发行签名并通过模拟器覆盖安装。联网检索关闭，判定需要联网时直接显示拒绝 | [Android 开发分支](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/community/android) · [c307480](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/commit/c3074800e33a8dca57da22cf030e8943b6fa015f) |
 | 内部核心 | 0.7.0.dev1，配置 4、运行库 42、聊天库 7 | [内部开发](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/codex/internal-v0.7) |
