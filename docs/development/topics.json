@@ -372,95 +372,95 @@
       "records": [
         {
           "old": "docs/M7-原始档案与检索实施计划.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与检索实施计划.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/原始档案与检索实施计划.md",
           "type": "方案与决策",
           "alias": "M7",
           "date": "2026-10-29"
         },
         {
           "old": "docs/M7-开发准备.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/开发准备.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/开发准备.md",
           "type": "操作与准备",
           "alias": "M7",
           "date": "2026-10-28"
         },
         {
           "old": "docs/M7-阶段收尾与M8.A开工衔接.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/阶段收尾与M8.A开工衔接.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/阶段收尾与M8.A开工衔接.md",
           "type": "验证记录",
           "alias": "M7",
           "date": "2026-10-31"
         },
         {
           "old": "docs/M7.0-原始档案与精确引用实施计划.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与精确引用实施计划.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/原始档案与精确引用实施计划.md",
           "type": "方案与决策",
           "alias": "M7.0",
           "date": "2026-10-28"
         },
         {
           "old": "docs/M7.0-开工与验收执行计划.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/开工与验收执行计划.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/开工与验收执行计划.md",
           "type": "验证记录",
           "alias": "M7.0"
         },
         {
           "old": "docs/M7.0.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/阶段说明.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/阶段说明.md",
           "type": "实施记录",
           "alias": "M7.0"
         },
         {
           "old": "docs/acceptance/M7-原始档案与检索验收准备.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与检索验收准备.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/原始档案与检索验收准备.md",
           "type": "操作与准备",
           "alias": "M7",
           "date": "2026-10-28"
         },
         {
           "old": "docs/acceptance/M7.0-原始档案与精确引用验收手册.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/原始档案与精确引用验收手册.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/原始档案与精确引用验收手册.md",
           "type": "操作与准备",
           "alias": "M7.0"
         },
         {
           "old": "docs/acceptance/M7.0-启动异常修复-20261028.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/启动异常修复-20261028.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/启动异常修复-20261028.md",
           "type": "实施记录",
           "alias": "M7.0",
           "date": "2026-10-28"
         },
         {
           "old": "docs/acceptance/M7.0-暂停验收与控制台生命周期交接-20261028.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/暂停验收与控制台生命周期交接-20261028.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/暂停验收与控制台生命周期交接-20261028.md",
           "type": "暂停或决策记录",
           "alias": "M7.0",
           "date": "2026-10-28"
         },
         {
           "old": "docs/acceptance/M7.0-最终收尾-20261028.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/最终收尾-20261028.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/最终收尾-20261028.md",
           "type": "验证记录",
           "alias": "M7.0",
           "date": "2026-10-28"
         },
         {
           "old": "docs/acceptance/M7.0-机器验收结论.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/机器验收结论.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/机器验收结论.md",
           "type": "验证记录",
           "alias": "M7.0",
           "date": "2026-10-28"
         },
         {
           "old": "docs/acceptance/M7.0-续验交接-20261028.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/续验交接-20261028.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/续验交接-20261028.md",
           "type": "实施记录",
           "alias": "M7.0",
           "date": "2026-10-28"
         },
         {
           "old": "docs/chat-record-store-41.md",
-          "path": "docs/archive/data/DATA-001-消息原件与引用/chat-record-store-41.md",
+          "path": "docs/archive/database/DATA-001-消息原件与引用/chat-record-store-41.md",
           "type": "实施记录"
         }
       ]
@@ -471,19 +471,19 @@
       "records": [
         {
           "old": "docs/PCAR-环境解耦与跨机迁移.md",
-          "path": "docs/archive/data/DATA-002-备份与跨机恢复/PCAR-环境解耦与跨机迁移.md",
+          "path": "docs/archive/database/DATA-002-备份与跨机恢复/PCAR-环境解耦与跨机迁移.md",
           "type": "实施记录",
           "date": "2026-11-14"
         },
         {
           "old": "docs/PCAR-解耦与跨机迁移结项.md",
-          "path": "docs/archive/data/DATA-002-备份与跨机恢复/PCAR-解耦与跨机迁移结项.md",
+          "path": "docs/archive/database/DATA-002-备份与跨机恢复/PCAR-解耦与跨机迁移结项.md",
           "type": "验证记录",
           "date": "2026-11-15"
         },
         {
           "old": "docs/acceptance/修补包6-巡检备份退出安装与本地修复.md",
-          "path": "docs/archive/data/DATA-002-备份与跨机恢复/巡检备份退出安装与本地修复.md",
+          "path": "docs/archive/database/DATA-002-备份与跨机恢复/巡检备份退出安装与本地修复.md",
           "type": "实施记录",
           "alias": "修补包6"
         }
@@ -495,13 +495,13 @@
       "records": [
         {
           "old": "docs/人格复制与回收站.md",
-          "path": "docs/archive/data/DATA-003-实例创建与初始配置/人格复制与回收站.md",
+          "path": "docs/archive/database/DATA-003-实例创建与初始配置/人格复制与回收站.md",
           "type": "实施记录",
           "date": "2026-10-29"
         },
         {
           "old": "docs/功能默认开启与人格初始化.md",
-          "path": "docs/archive/data/DATA-003-实例创建与初始配置/功能默认开启与人格初始化.md",
+          "path": "docs/archive/database/DATA-003-实例创建与初始配置/功能默认开启与人格初始化.md",
           "type": "实施记录",
           "date": "2026-11-08"
         }

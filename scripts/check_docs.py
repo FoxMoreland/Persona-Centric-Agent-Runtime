@@ -5,6 +5,7 @@ import hashlib
 import json
 import posixpath as pp
 import re
+import subprocess
 import unicodedata
 import urllib.parse as url
 from collections import Counter
@@ -98,6 +99,28 @@ def audit(p=P):
     return dict(documents=len(parts), links=count, anchors=acount, problems=errs)
 
 
+def ignored_topic_files(data):
+    """A local-only archive can pass path checks but disappear on clone."""
+    if not (P / ".git").exists():
+        return []
+    names = {r["path"] for t in data["topics"] for r in t["records"]}
+    names.update(f for t in data["topics"] for f in t.get("current", []))
+    names.update(
+        "docs/archive/" + path.relative_to(P / "docs/archive").as_posix()
+        for path in (P / "docs/archive").rglob("*.md")
+    )
+    check = subprocess.run(
+        ["git", "check-ignore", "--stdin", "-z"],
+        cwd=P,
+        input=b"".join(n.encode("utf-8") + b"\0" for n in sorted(names)),
+        capture_output=True,
+        check=False,
+    )
+    if check.returncode not in (0, 1):
+        raise SystemExit("Could not check Git ignore rules")
+    return [p.decode("utf-8") for p in check.stdout.split(b"\0") if p]
+
+
 def main():
     import sys
 
@@ -120,6 +143,7 @@ def main():
             raise SystemExit("Review changed snapshot: " + name)
         if not (name.startswith("docs/archive/") or name.startswith("docs/licenses/")):
             raise SystemExit("Unexpected exception outside historical material")
+    ignored = ignored_topic_files(data)
     report = audit()
     unexpected = []
     allowed = Counter(
@@ -148,6 +172,7 @@ def main():
                 links=report["links"],
                 anchors=report["anchors"],
                 indexed_legacy=len(report["problems"]) - len(unexpected),
+                ignored_topics=ignored,
                 broken=unexpected,
                 packaged_docs=len(docs),
                 missing_from_bundle=missing,
@@ -156,7 +181,7 @@ def main():
             indent=2,
         )
     )
-    return int(bool(unexpected or missing))
+    return int(bool(unexpected or missing or ignored))
 
 
 if __name__ == "__main__":

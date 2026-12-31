@@ -64,8 +64,8 @@
 | M6.2 | [DIALOG-003 · 回复结构与展示节奏](dialog/README.md#dialog-003) |
 | M6.3 | [DIALOG-004 · 投递确认与恢复](dialog/README.md#dialog-004) |
 | M6.4 | [EXPR-002 · 自然私聊与角色回复](expr/README.md#expr-002) |
-| M7 | [DATA-001 · 消息原件与引用](data/README.md#data-001) |
-| M7.0 | [DATA-001 · 消息原件与引用](data/README.md#data-001) |
+| M7 | [DATA-001 · 消息原件与引用](database/README.md#data-001) |
+| M7.0 | [DATA-001 · 消息原件与引用](database/README.md#data-001) |
 | M7.1 | [SEARCH-001 · 中文全文与时间检索](search/README.md#search-001) |
 | M7.2 | [MEM-002 · 上下文与工作集](mem/README.md#mem-002) |
 | M7.3 | [DIALOG-001 · 私聊与持续会话](dialog/README.md#dialog-001) |
@@ -118,7 +118,7 @@
 | 修补包3 | [DESKTOP-002 · 重试与显示恢复](desktop/README.md#desktop-002) |
 | 修补包4 | [CORE-004 · 调用额度与任务限制](core/README.md#core-004) |
 | 修补包5 | [DESKTOP-002 · 重试与显示恢复](desktop/README.md#desktop-002) |
-| 修补包6 | [DATA-002 · 备份与跨机恢复](data/README.md#data-002) |
+| 修补包6 | [DATA-002 · 备份与跨机恢复](database/README.md#data-002) |
 | 修补包7 | [DESKTOP-002 · 重试与显示恢复](desktop/README.md#desktop-002) |
 | 召回配套.0 | [MEM-003 · 自动记忆与召回](mem/README.md#mem-003) |
 | 召回配套.3 | [MEM-003 · 自动记忆与召回](mem/README.md#mem-003) |

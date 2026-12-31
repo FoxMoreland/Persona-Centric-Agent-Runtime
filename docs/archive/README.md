@@ -7,7 +7,7 @@
 | 领域 | 专题数 | 历史资料 |
 | --- | ---: | ---: |
 | [CORE · 基础设施与工程规则](core/README.md) | 5 | 50 |
-| [DATA · 数据存储与迁移](data/README.md) | 4 | 19 |
+| [DATA · 数据存储与迁移](database/README.md) | 4 | 19 |
 | [DESKTOP · 工作台与交互](desktop/README.md) | 2 | 19 |
 | [DIALOG · 对话与投递](dialog/README.md) | 7 | 56 |
 | [EXPR · 表达与交流决策](expr/README.md) | 6 | 131 |

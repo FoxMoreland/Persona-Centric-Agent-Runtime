@@ -72,10 +72,11 @@ def views(data):
     by_id = {}
     for domain, topics in sorted(by_domain.items()):
         label = data["domains"][domain]
-        folder = ARCHIVE / domain.lower()
+        directory = "database" if domain == "DATA" else domain.lower()
+        folder = ARCHIVE / directory
         count = sum(len(topic["records"]) for topic in topics)
         index.append(
-            f"| [{domain} · {label}]({domain.lower()}/README.md) | {len(topics)} | {count} |"
+            f"| [{domain} · {label}]({directory}/README.md) | {len(topics)} | {count} |"
         )
         lines = [
             f"# {label}",
@@ -87,7 +88,7 @@ def views(data):
         for t in topics:
             key = t["id"]
             by_id[key] = (
-                f"[{key} · {t['name']}]({domain.lower()}/README.md#{key.lower()})"
+                f"[{key} · {t['name']}]({directory}/README.md#{key.lower()})"
             )
             lines += ["", f"## {key}", "", "**" + t["name"] + "**", ""]
             for f in t.get("current", []):

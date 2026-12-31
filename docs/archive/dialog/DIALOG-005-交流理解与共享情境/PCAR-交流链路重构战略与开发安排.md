@@ -253,7 +253,7 @@ CR1 实测前再提交具体可审阅方案，确认样本数量、独立采样�
 本地现状与政策：
 
 - [dev16收尾交接](../../expr/EXPR-001-表达样例与独立评测/dev16阶段收尾与重构交接.md)、[第七批默认对照](../../expr/EXPR-001-表达样例与独立评测/第七批默认对照.md)、[表达活泼性原则](../../expr/EXPR-002-自然私聊与角色回复/表达活泼性与验收优先级.md)、[原未来任务门澄清](../../expr/EXPR-001-表达样例与独立评测/任务控制门槛澄清提案.md)。
-- [开发指导](../../core/CORE-001-工程规划与协作/pcar_project_plan_zh.md)、[路线衔接](../../core/CORE-001-工程规划与协作/后续开发指导与规划衔接.md)、[分级验证原则](../../../development/validation-policy.md)、[默认开启及条件理解合同](../../data/DATA-003-实例创建与初始配置/功能默认开启与人格初始化.md)、[私人资料保护](../../../development/private-publication.md)。
+- [开发指导](../../core/CORE-001-工程规划与协作/pcar_project_plan_zh.md)、[路线衔接](../../core/CORE-001-工程规划与协作/后续开发指导与规划衔接.md)、[分级验证原则](../../../development/validation-policy.md)、[默认开启及条件理解合同](../../database/DATA-003-实例创建与初始配置/功能默认开启与人格初始化.md)、[私人资料保护](../../../development/private-publication.md)。
 - 当前 Git 发布证据：`D:/Persona-Centric Agent Runtime/exports/acceptance/M7.6.3-R4-A-expression-realization/publication-dev16-20261102/result.json`。历史完整进度以同根 `revision-008-stage-handoff.json`、`revision-008-offline-closure.json` 和 `post007-existing-evidence-audit.json` 为依据。
 
 主要代码定位：
