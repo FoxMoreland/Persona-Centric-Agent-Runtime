@@ -223,7 +223,7 @@ async def prepare_memory(flow,turn,base,tasks):
         except (TimeoutError,OSError):
             refs.append(ref|{'state':'specialist_unavailable','reason':'transport_unsettled'})
         except RuntimeErrorBase as exc:
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             if str(exc) not in ('memory_specialist_budget','memory_specialist_unreviewed_request',
                                 'memory_specialist_dispatch_unsettled','memory_specialist_archived_selection','memory_specialist_output_invalid',
                                 'memory_specialist_item_invalid','memory_specialist_source_unknown',

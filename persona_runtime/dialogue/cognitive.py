@@ -143,7 +143,7 @@ class CognitiveService:
         is_minimal=minimal(turn)
         try:character=self.characters.prepare(turn,character_selection,behavior_cues=False) if is_minimal else self.characters.prepare(turn,character_selection)
         except RuntimeErrorBase as exc:
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             raise ModelError(str(exc)) from None
         decision=None if is_minimal or quoted else self.shadow.prepare(turn,observation)
         from persona_runtime.dialogue.dialogue_voice import read as read_voice
@@ -200,13 +200,13 @@ class CognitiveService:
                     raise RuntimeErrorBase('reference_source_changed')
             return prepared
         if prepared.get('_dialogue_pipeline'):
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             if self.engine.dialogue_pipeline is None:raise ModelError('dialogue_pipeline_missing')
             return self.engine.dialogue_pipeline.finalize(self.engine,conn,turn,prepared)
         started=time.perf_counter()
         from persona_runtime.retrieval.references import prepare
         if (prepared['manifest'].get('_shadow_prepared') or {}).get('mode') in ('assist','live') and prepared.get('accepted_policy_hash')!=fingerprint(turn.get('context_policy_snapshot')):
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             raise ModelError('assist_snapshot_invalid')
         if turn['channel']!='test':prepare(conn,turn)
         from persona_runtime.dialogue.companion.companion import minimal
@@ -215,7 +215,7 @@ class CognitiveService:
         quoted = in_batch(conn, turn.get('input_batch_id'))
         try:character=self.characters.recheck(conn,turn,prepared.get('character_prepared'),behavior_cues=False) if is_minimal else self.characters.recheck(conn,turn,prepared.get('character_prepared'))
         except RuntimeErrorBase as exc:
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             raise ModelError(str(exc)) from None
         decision=None if is_minimal or quoted else self.shadow.recheck(conn,turn,prepared['manifest'].get('_shadow_prepared'))
         from persona_runtime.characters.disposition.decision_capsule import capsule
@@ -262,7 +262,7 @@ class CognitiveService:
                           manifest['task_type'],turn['id'] if turn else None,task['id'] if task else None,
                           attempt_id if turn else None,attempt_id if task else None,encoded(manifest),timestamp()))
         except (sqlite3.Error,OSError):
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             raise ModelError('context_manifest_storage_failed') from None
         return manifest['context_id']
 

@@ -136,7 +136,7 @@ def _confirmed(db,tid,event):
 
 
 def collect(entry, db, turn, contract, frozen=None, *, transcript_only=False, window=None):
-    from persona_runtime.dialogue.chat import terms
+    from persona_runtime.retrieval.lexical import terms
     from persona_runtime.retrieval.references import prepare, ReferenceError
     from persona_runtime.characters.profile import model_persona_data, source_blocked
     from persona_runtime.channels.desktop import desktop_messages

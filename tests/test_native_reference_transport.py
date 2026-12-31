@@ -100,7 +100,7 @@ class NativeTextWire(unittest.TestCase):
 class NativeTextDispatch(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_contract_never_creates_http_session(self):
         client = ChatCompletionsClient(allow_loopback_fixture=True, )
-        with patch('persona_runtime.dialogue.chat.aiohttp.ClientSession',
+        with patch('persona_runtime.providers.client.aiohttp.ClientSession',
                    side_effect=AssertionError('must not connect')) as session:
             model=native_model() | {'_reply_mode':'natural_structured'}
             with self.assertRaisesRegex(ModelError, '^provider_official_deepseek_required$'):

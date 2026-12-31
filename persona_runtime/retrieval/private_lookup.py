@@ -403,7 +403,7 @@ def research_citations(db,data):
 
 def ranked(data,question,*,grounded=False,citations=()):
     """Keep intact passages with their provenance, dates and supplied qualifications."""
-    from persona_runtime.dialogue.chat import terms
+    from persona_runtime.retrieval.lexical import terms
     query=terms(question); candidates=[]
     for s in data['sources']:
         raw=s.get('content') or s.get('summary') or ''

@@ -734,7 +734,7 @@ class ManagedOrganization:
                     else:
                         value=await _one(e.chat.client,model,messages,'provider_timeout',paths=self.store.paths)
                 elif payload.get('knowledge_processing',{}).get('stage')=='conversation_native':
-                    from persona_runtime.dialogue.chat import ChatCompletionsClient
+                    from persona_runtime.providers.client import ChatCompletionsClient
                     client=e.client
                     if isinstance(client,ChatCompletionsClient):
                         from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient

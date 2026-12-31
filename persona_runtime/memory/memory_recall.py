@@ -4,7 +4,7 @@ import time
 from datetime import datetime
 
 from persona_runtime.persistence.archive import encoded, fingerprint, scope
-from persona_runtime.dialogue.chat import terms
+from persona_runtime.retrieval.lexical import terms
 from persona_runtime.memory.memory_specialist import MAX_ITEMS, MAX_SOURCE_CHARS, recall, source_fields
 from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.persistence.transcript import read_messages
@@ -334,7 +334,7 @@ class MemoryRecall:
         from persona_runtime.foundation import call_limits
         from persona_runtime.memory import memory_specialist
         from persona_runtime.dialogue.sessions import session_privacy
-        from persona_runtime.dialogue.chat import ChatCompletionsClient
+        from persona_runtime.providers.client import ChatCompletionsClient
         from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.private_personas import guard_cloud_dispatch
         config=ConfigStore(self.store.paths)

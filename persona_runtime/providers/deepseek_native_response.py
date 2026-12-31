@@ -56,7 +56,7 @@ class NativeResponse:
         return result
 
     def fail(self, code, *, known=False):
-        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.providers.contracts import ModelError
         outcome = 'failed' if known else 'unknown'
         error = ModelError(code, usage=deepcopy(self.last_usage) if known else None,
             diagnostics=self.diagnostics(outcome))
@@ -198,5 +198,5 @@ class NativeResponse:
                         or type(citation.get('start_index')) is not int or type(citation.get('end_index')) is not int
                         or not 0 <= citation['start_index'] <= citation['end_index'] <= len(text)):
                     self.fail('provider_native_invalid_citation')
-        from persona_runtime.dialogue.chat import ModelCompletion
+        from persona_runtime.providers.contracts import ModelCompletion
         return ModelCompletion(text, deepcopy(self.last_usage), self.diagnostics('completed'), native=self.packet('completed'))

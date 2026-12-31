@@ -8,7 +8,8 @@ import re
 import time
 from urllib.parse import parse_qs,quote,unquote,urlsplit
 import aiohttp
-from persona_runtime.dialogue.chat import ModelCompletion,ModelError,model_tls_context
+from persona_runtime.providers.contracts import ModelCompletion, ModelError
+from persona_runtime.providers.client import model_tls_context
 from persona_runtime.retrieval.web.knowledge_dns import public_target,system_proxy
 from persona_runtime.retrieval.web.knowledge_fetch import public_identifier
 

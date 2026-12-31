@@ -5,7 +5,7 @@ import re
 from copy import deepcopy
 
 from persona_runtime.persistence.archive import fingerprint, scope as make_scope, find_turn, turn_scope
-from persona_runtime.dialogue.chat import terms
+from persona_runtime.retrieval.lexical import terms
 from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.characters.persona_management import active
 from persona_runtime.vendor.maibot_expression_style import normalize_expression_style_for_learning, is_prompt_example_expression_style

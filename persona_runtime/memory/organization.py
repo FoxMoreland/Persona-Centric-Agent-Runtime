@@ -100,7 +100,7 @@ class CandidateService:
 
     @staticmethod
     def related(conn, candidate):
-        from persona_runtime.dialogue.chat import terms
+        from persona_runtime.retrieval.lexical import terms
         query = terms(candidate["text"])
         return [{"id": r["id"], "revision": r["revision"], "text": r["text"]} for r in conn.execute(
             "SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"]))
@@ -297,7 +297,7 @@ class OrganizationEngine:
             payload['coverage_gaps'] = coverage_gaps(conn, session_id, covered)
             payload['coverage_status'] = 'degraded' if payload['coverage_gaps'] else 'complete'
             payload['output_contract'] = VERSION
-            from persona_runtime.dialogue.chat import terms
+            from persona_runtime.retrieval.lexical import terms
             query = terms(" ".join(e["text"] for e in events if e["role"] == "user"))
             payload["existing_memories"] = [dict(m) for m in conn.execute("SELECT id,text,category,revision FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' ORDER BY updated_at DESC", (persona_id,))
                                             if query.intersection(terms(m["text"])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]

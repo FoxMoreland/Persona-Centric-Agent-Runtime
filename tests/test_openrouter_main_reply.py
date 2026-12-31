@@ -173,8 +173,8 @@ class NonStreaming(unittest.IsolatedAsyncioTestCase):
         self_checked=self
         data={'model':main_reply.MODEL,'provider':'701','choices':[{'finish_reason':'stop',
               'message':{'content':'702','reasoning':'991','reasoning_details':[{'text':'992'}]}}]}
-        with (patch('persona_runtime.dialogue.chat.aiohttp.ClientSession',Session),
-              patch('persona_runtime.dialogue.chat.unprotect',return_value='703'),
+        with (patch('persona_runtime.providers.client.aiohttp.ClientSession',Session),
+              patch('persona_runtime.providers.client.unprotect',return_value='703'),
               patch('persona_runtime.providers.network_proxy.outbound_proxy',return_value='http://127.0.0.1:702')):
             completion=await client.complete(model,[{'role':'user','content':'701'}])
             self.assertEqual(completion[0],'702')

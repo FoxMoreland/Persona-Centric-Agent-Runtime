@@ -4,7 +4,9 @@ from decimal import Decimal
 import json
 import time
 import aiohttp
-from persona_runtime.dialogue.chat import ModelError,model_tls_context,ModelCompletion
+from persona_runtime.providers.contracts import ModelError
+from persona_runtime.providers.client import model_tls_context
+from persona_runtime.providers.contracts import ModelCompletion
 from persona_runtime.foundation.security import unprotect
 
 

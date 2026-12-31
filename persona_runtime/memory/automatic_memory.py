@@ -35,7 +35,7 @@ def facts(db,pid,selected,model=None,*,native_session=None,ordinary=False):
 
 
 def select_facts(rows,events,proposals=None):
-    from persona_runtime.dialogue.chat import terms
+    from persona_runtime.retrieval.lexical import terms
     query=terms(' '.join(e['text'] for e in events if e['role']=='user'))
     slots={(normalized(i['subject']),normalized(i['attribute'])) for i in (proposals or {}).get('candidates',[])}
     return sorted(rows,key=lambda m:(100 if (normalized(m.get('subject','')),normalized(m.get('attribute',''))) in slots else 0)+len(query & terms(m['text'])),reverse=True)[:30]

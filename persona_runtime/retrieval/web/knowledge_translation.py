@@ -30,7 +30,7 @@ GUIDANCE=(
 def readable_excerpt(text,question,limit):
     """Select a local passage when the full retained page cannot fit this turn."""
     if len(text)<=limit or not question:return text[:limit]
-    from persona_runtime.dialogue.chat import terms
+    from persona_runtime.retrieval.lexical import terms
     query={term for term in terms(question) if 2<=len(term)<=80}
     if not query:return text[:limit]
     starts={0};lower=text.lower();best=(0,0)

@@ -130,7 +130,7 @@ async def _one(client, model, messages, timeout_code, *, paths=None, received=No
         from persona_runtime.channels.local.local_repair import require_open
         require_open(paths)
     except (OSError,RuntimeErrorBase) as error:
-        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.providers.contracts import ModelError
         raise ModelError(str(error) if isinstance(error,RuntimeErrorBase) else 'storage_unavailable',
             diagnostics={'request_headers_sent':False,'dispatch_phase':'preflight'}) from None
     from persona_runtime.providers.provider_compat import request_timeout
@@ -153,7 +153,7 @@ async def _one(client, model, messages, timeout_code, *, paths=None, received=No
         try:
             settled_value=task.result()
         except BaseException as child_error:
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             diagnostics=getattr(child_error,'diagnostics',None) or {}
             diagnostics={**diagnostics,'effect_unknown':diagnostics.get('request_headers_sent') is not False}
             error=ModelError(timeout_code,usage=getattr(child_error,'usage',None),diagnostics=diagnostics)
@@ -193,7 +193,7 @@ async def audited_complete(client, model, messages, *, validate, save, before_at
                            save_valid_completion=None, resume_audit=None, meter_first=False, park_offline=False, first_meter=None):
     from persona_runtime.persistence.archive import fingerprint
     from persona_runtime.providers.provider_compat import build_request,usage_fields,request_timeout
-    from persona_runtime.dialogue.chat import ModelCompletion
+    from persona_runtime.providers.contracts import ModelCompletion
     sleep=sleep or retry_delay
     if type(prior_failures) is not int or not 0<=prior_failures<=MAX_RETRIES:
         raise RuntimeErrorBase('generation_retry_state_invalid')

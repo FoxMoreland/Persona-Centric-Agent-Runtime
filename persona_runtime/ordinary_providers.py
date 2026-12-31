@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 from persona_runtime.persistence.archive import encoded
-from persona_runtime.dialogue.chat import ChatCompletionsClient
+from persona_runtime.providers.client import ChatCompletionsClient
 from persona_runtime.retrieval.knowledge_routing import configured_model, binding as jev_binding
 from persona_runtime.retrieval.web.knowledge_web_decision import usage
 from persona_runtime.foundation.models import RuntimeErrorBase

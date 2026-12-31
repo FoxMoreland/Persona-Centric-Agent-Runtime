@@ -175,7 +175,7 @@ class RoleTests(unittest.TestCase):
         messages=[{'role':'system','content':'706'},{'role':'user','content':'711'}]
         for altered in (messages[1:], [messages[0]|{'content':'708'},messages[1]],
                         [*messages,{'role':'system','content':'708'}]):
-            with (patch('persona_runtime.channels.desktop.desktop_activation.admit'),patch('persona_runtime.dialogue.chat.aiohttp.ClientSession') as http,
+            with (patch('persona_runtime.channels.desktop.desktop_activation.admit'),patch('persona_runtime.providers.client.aiohttp.ClientSession') as http,
                   patch('persona_runtime.providers.provider_compat.build_request',return_value=({'messages':altered},{}))):
                 with self.assertRaisesRegex(RuntimeErrorBase,'private_writer_system_changed'):
                     asyncio.run(ChatCompletionsClient().complete(model,messages))

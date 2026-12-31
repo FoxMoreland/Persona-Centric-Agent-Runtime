@@ -15,7 +15,7 @@ def encoded(value):return json.dumps(value,ensure_ascii=False,sort_keys=True,sep
 INDEX_VERSION='cjk-unigram-and-existing-terms-v1'
 
 def tokens(text,*,query=False):
-    from persona_runtime.dialogue.chat import terms
+    from persona_runtime.retrieval.lexical import terms
     found=terms(text)
     if query:
         if re.fullmatch(r'[\u3400-\u9fff]',text.strip()):found.add(text.strip())

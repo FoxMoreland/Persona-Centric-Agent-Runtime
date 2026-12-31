@@ -189,7 +189,7 @@ class SessionOrganization:
                 proposal['source_refs'].append(ref)
                 proposal['events'].append({'id':e['id'],'kind':kind,'role':role,'text':e['text'],'state':e.get('state','recorded'),
                                            'turn':t['order'],'message_origin':e['message_origin']})
-            from persona_runtime.dialogue.chat import terms
+            from persona_runtime.retrieval.lexical import terms
             query=terms(' '.join(e['text'] for e in proposal['events'] if e['role']=='user'))
             proposal['existing_memories']=[dict(m) for m in conn.execute("SELECT id,text,category,revision FROM temp.chat_memory_facts WHERE persona_id=? AND user_id=? AND status='active' ORDER BY updated_at DESC",(selected['persona_id'],LOCAL_USER_ID)) if query.intersection(terms(m['text'])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]
             from persona_runtime.memory.organization_output import VERSION

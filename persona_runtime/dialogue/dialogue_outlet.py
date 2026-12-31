@@ -133,7 +133,7 @@ class DirectReplies:
         return self.publish(unit_id)
 
     async def notice_result(self, unit_id, model):
-        from persona_runtime.dialogue.chat import ModelCompletion
+        from persona_runtime.providers.contracts import ModelCompletion
         await self.generate(unit_id, model)
         with self.store.connection() as db:
             stage, rendered = self._receipt(db, unit_id)

@@ -169,7 +169,7 @@ class DispositionCompiler:
                      'invalid_disposition_definition','invalid_disposition_document','invalid_disposition_span','disposition_fragment_mismatch')
             code=str(exc) if str(exc) in allowed else 'disposition_compile_failed'
             # Provider exception text is accepted only as a finite code grammar.
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             if isinstance(exc,ModelError):
                 import re
                 provider=str(exc)

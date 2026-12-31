@@ -5,7 +5,8 @@ import json
 import time
 from urllib.parse import urlsplit
 import aiohttp
-from persona_runtime.dialogue.chat import ModelError,model_tls_context
+from persona_runtime.providers.contracts import ModelError
+from persona_runtime.providers.client import model_tls_context
 
 RESOLVER='https://cloudflare-dns.com/dns-query'
 VERSION='public-target-dns-v2-system-proxy'

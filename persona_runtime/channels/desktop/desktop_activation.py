@@ -32,7 +32,7 @@ def _binding(cfg):
 
 
 async def validate_key(key):
-    from persona_runtime.dialogue.chat import ModelError
+    from persona_runtime.providers.contracts import ModelError
     from persona_runtime.providers.network_proxy import outbound_proxy
     try:
         proxy = outbound_proxy(BALANCE)
@@ -159,7 +159,7 @@ def locked():
 
 def admit():
     if locked():
-        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.providers.contracts import ModelError
         raise ModelError(ERROR, diagnostics={"request_headers_sent": False})
 
 

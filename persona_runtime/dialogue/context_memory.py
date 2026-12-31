@@ -93,7 +93,7 @@ def quote_order(proximities, ident):
 
 
 def rank_memories(conn,turn,text,recent_queries,*,enforce_scope=False,pinned=None):
-    from persona_runtime.dialogue.chat import terms
+    from persona_runtime.retrieval.lexical import terms
     from persona_runtime.dialogue.context_builders import memory_usable, portable_memory_sessions
     current_terms = terms(text)
     previous_terms = terms(' '.join(recent_queries))

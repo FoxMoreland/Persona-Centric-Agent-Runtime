@@ -315,7 +315,7 @@ async def prepare(flow,turn,base,material):
         try:
             await reconstruct(flow,turn,base,material)
         except RuntimeErrorBase as error:
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             if not isinstance(error,ModelError) and str(error) not in ('source_plan_receipt_required','reply_dispatch_unknown'):
                 raise
             with flow.store.connection(write=True) as db:

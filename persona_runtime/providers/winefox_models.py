@@ -244,7 +244,7 @@ class Transport:
                     diagnostics=lambda *_: None,
                 )
             else:
-                from persona_runtime.dialogue.chat import model_tls_context
+                from persona_runtime.providers.client import model_tls_context
 
                 if self.ds is None or self.ds.closed:
                     self.ds = aiohttp.ClientSession(

@@ -37,7 +37,7 @@ class DeadlineTests(unittest.IsolatedAsyncioTestCase):
         def session(**kwargs):
             captured.append(kwargs['timeout']);return original(**kwargs)
         self.model['timeout']=60
-        with patch('persona_runtime.dialogue.chat.aiohttp.ClientSession',side_effect=session):
+        with patch('persona_runtime.providers.client.aiohttp.ClientSession',side_effect=session):
             result=await ChatCompletionsClient(allow_loopback_fixture=True, ).complete(self.model,self.messages)
         self.assertEqual(captured[0].total,60);self.assertEqual(captured[0].connect,60)
         self.assertTrue(result.diagnostics['request_headers_sent'])

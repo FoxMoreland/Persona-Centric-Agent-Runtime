@@ -115,7 +115,8 @@ def collect_context_materials(engine, conn, turn, evidence=None, *, ablated=Fals
 
 
 def build_context(engine, conn, turn, evidence=None, character=None, capsule=None, *, shared_materials=None, experimental_context="", reserve_chars=0, experimental_blocks=()):
-    from persona_runtime.dialogue.chat import terms, ModelError
+    from persona_runtime.retrieval.lexical import terms
+    from persona_runtime.providers.contracts import ModelError
     if experimental_context and experimental_blocks:
         raise ModelError('experimental_context_conflict')
     from persona_runtime.retrieval.references import ReferenceError

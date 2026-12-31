@@ -6,7 +6,7 @@ from pathlib import Path
 import aiohttp
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.dialogue.chat import model_tls_context
+from persona_runtime.providers.client import model_tls_context
 from persona_runtime.providers.community_models import service
 from persona_runtime.channels.local.local_relay import require
 from persona_runtime.foundation.models import RuntimeErrorBase

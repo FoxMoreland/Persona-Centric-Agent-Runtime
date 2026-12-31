@@ -204,6 +204,10 @@ class M2Tests(unittest.IsolatedAsyncioTestCase):
         with self.store.connection() as conn:
             self.assertEqual(conn.execute("SELECT count(*) FROM events WHERE role='persona'").fetchone()[0], 0)
             self.assertEqual(conn.execute("SELECT count(*) FROM events WHERE role='user'").fetchone()[0], 1)
+            for table in ("reply_batches", "reply_segments", "reply_display_messages",
+                          "reply_delivery_streams", "reply_delivery_parts", "deliveries"):
+                with self.subTest(table=table):
+                    self.assertEqual(conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0], 0)
 
     async def test_service_auth_management_and_bridge_restrictions(self):
         app = create_app(self.paths, self.model)

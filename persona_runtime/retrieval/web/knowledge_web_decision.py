@@ -76,7 +76,8 @@ def usage(value):
 async def execute(model,body):
     from persona_runtime.channels.desktop.desktop_activation import admit, unauthorized
     admit()
-    from persona_runtime.dialogue.chat import ModelCompletion,ModelError,model_tls_context
+    from persona_runtime.providers.contracts import ModelCompletion, ModelError
+    from persona_runtime.providers.client import model_tls_context
     from persona_runtime.providers.network_proxy import outbound_proxy
     from persona_runtime.foundation.security import unprotect
     url=model['base_url'].rstrip('/')+'/systemone';proxy=outbound_proxy(url)

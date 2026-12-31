@@ -255,7 +255,7 @@ def recent_sources(db, config, owner, query, home):
     from persona_runtime.retrieval.web.temporary_search import candidate_turns
     from persona_runtime.retrieval.private_lookup import evidence
     from persona_runtime.retrieval.web.search_v2_knowledge import handoff
-    from persona_runtime.dialogue.chat import terms
+    from persona_runtime.retrieval.lexical import terms
     from persona_runtime.retrieval.knowledge_filing import query_cutoff
     from persona_runtime.retrieval.retrieval_freshness import order
     cutoff=query_cutoff(query)
@@ -448,7 +448,7 @@ async def tick(engine):
             return
         system,model=signed
         model=model|{'_json_output':True}
-        from persona_runtime.dialogue.chat import terms
+        from persona_runtime.retrieval.lexical import terms
         topic_units=terms(job['topic'])
         candidates=rows(db,engine.config,owner)
         previous=sorted(candidates,key=lambda row:-len(terms(row['topic']) & topic_units))[:8]

@@ -313,7 +313,7 @@ class PrivateReplyEntry:
                 else:
                     stop(db,turn_id,'reply_review_pending')
         except (OSError,RuntimeErrorBase) as error:
-            from persona_runtime.dialogue.chat import ModelError
+            from persona_runtime.providers.contracts import ModelError
             from persona_runtime.providers.private_transport_recovery import PrivateTransportParked,park
             with self.store.connection(write=True) as db:
                 parked=park(db,turn,attempt,'writer',fingerprint(contract),meter,error)

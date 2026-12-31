@@ -4,7 +4,8 @@ from types import SimpleNamespace
 
 import aiohttp
 
-from persona_runtime.dialogue.chat import ModelError, model_tls_context
+from persona_runtime.providers.contracts import ModelError
+from persona_runtime.providers.client import model_tls_context
 from persona_runtime.providers.network_proxy import outbound_proxy
 from persona_runtime.foundation.security import unprotect
 
