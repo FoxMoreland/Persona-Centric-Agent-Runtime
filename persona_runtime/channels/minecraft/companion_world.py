@@ -9,12 +9,12 @@ from pathlib import Path
 from uuid import UUID
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.companion_identity import current, idle
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import InstanceLock
+from persona_runtime.dialogue.companion.companion_identity import current, idle
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.channels.minecraft.local_minecraft import MinecraftChannel
 from persona_runtime.channels.local.local_relay import require
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.channels.minecraft.world_link import WorldLink, folder_ok
 
 OFFER_SECONDS = 180

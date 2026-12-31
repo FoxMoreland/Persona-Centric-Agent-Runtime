@@ -9,18 +9,18 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from aiohttp import web
-from persona_runtime.chat import ChatCompletionsClient
+from persona_runtime.dialogue.chat import ChatCompletionsClient
 from persona_runtime.characters.character import CharacterService
 from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
 from persona_runtime.characters.character_retrieval import load_config
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.characters.character_selector_protocol import PROMPTS
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.channels.desktop.desktop import Workbench
-from persona_runtime.models import identifier,RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.quotas import QuotaService
-from persona_runtime.server import create_app
+from persona_runtime.foundation.models import identifier,RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.quotas import QuotaService
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_fixture
 

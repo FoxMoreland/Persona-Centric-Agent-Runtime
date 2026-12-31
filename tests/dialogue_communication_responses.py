@@ -5,7 +5,7 @@ These fixtures exercise plumbing and reporting. They do not predict model qualit
 from copy import deepcopy
 
 from persona_runtime.persistence.archive import encoded
-from persona_runtime.dialogue_context import FIELDS
+from persona_runtime.dialogue.dialogue_context import FIELDS
 
 
 def selection(case_id):
@@ -61,7 +61,7 @@ def joint(case_id, evidence, role, version=1):
         # window by the native collector. Bind the real member fragment in the
         # accepted reference source instead of inventing a replacement history.
         prior_quote = '海报弄好后我想发到社团群里，让大家看看。'
-        from persona_runtime.dialogue_context import _authorities
+        from persona_runtime.dialogue.dialogue_context import _authorities
         prior_source = next(s for s in catalog
                             if s['kind'] in ('history', 'reference')
                             and s['text'].count(prior_quote) == 1

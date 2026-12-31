@@ -12,11 +12,11 @@ from statistics import median
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.dialogue_receipt import parse_receipt
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.presentation import batch_view
+from persona_runtime.dialogue.dialogue_receipt import parse_receipt
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.presentation import batch_view
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import input_text
+from persona_runtime.dialogue.turn_input import input_text
 from .corpus_reply_study import read_private,save_once
 from .corpus_reply_trial_report import save_text_once
 from .en5_d3_live import replay_plans

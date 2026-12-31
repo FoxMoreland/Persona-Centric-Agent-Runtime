@@ -10,7 +10,7 @@ from uuid import uuid4
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_learning_transport import CorpusLearningHTTPClient
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
-from persona_runtime.instance import InstanceLock
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.providers.provider_policy import require_generation_provider
 from .corpus_reply_study import read_private, save_once
@@ -205,8 +205,8 @@ async def execute(manifest_path, approval_path, *, per_position_guard=None, load
             guard(ledger.row(row['slot']))
             if credentials is None:
                 if load_credentials is None:
-                    from persona_runtime.config import ConfigStore
-                    from persona_runtime.paths import RuntimePaths
+                    from persona_runtime.foundation.config import ConfigStore
+                    from persona_runtime.foundation.paths import RuntimePaths
                     credentials = ConfigStore(RuntimePaths(outside_repository(plan['source_home']))).load()['model']
                 else:
                     credentials = load_credentials()

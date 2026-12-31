@@ -6,8 +6,8 @@ import unittest
 
 from experiments.en5_guidance_removal import HEADER,remove_instruction,build
 from experiments.en5_guidance_review import bound
-from persona_runtime.companion_im import INSTRUCTION
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.dialogue.companion.companion_im import INSTRUCTION
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 class Deletion(unittest.TestCase):

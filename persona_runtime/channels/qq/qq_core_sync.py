@@ -5,8 +5,8 @@ from pathlib import Path
 
 import aiohttp
 
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 
 
 PAGE_SIZE = 50

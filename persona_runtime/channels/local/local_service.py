@@ -10,11 +10,11 @@ from urllib.parse import urlsplit
 from aiohttp import web
 
 from persona_runtime.channels.local import local_relay as relay
-from persona_runtime import owner_timeline
+from persona_runtime.dialogue.sessions import owner_timeline
 from persona_runtime.channels.desktop import workbench_timeline
 from persona_runtime.channels.desktop.desktop_client import LocalAPIError
 from persona_runtime.channels.desktop.desktop_recovery import lookup_intent
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 from persona_runtime.channels.desktop.workbench_webview import workbench_html
 

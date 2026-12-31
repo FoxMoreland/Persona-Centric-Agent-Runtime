@@ -3,7 +3,7 @@ import json
 import time
 from datetime import datetime
 
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.memory.organization import encoded, eligible_turns
 from persona_runtime.imports.import_memory_scope import accepted_turns
 

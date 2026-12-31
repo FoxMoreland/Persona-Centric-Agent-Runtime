@@ -5,11 +5,11 @@ import json
 import sqlite3
 from unittest.mock import patch
 
-from persona_runtime import owner_timeline as timeline
+from persona_runtime.dialogue.sessions import owner_timeline as timeline
 from persona_runtime.channels.desktop import workbench_timeline
 from persona_runtime.persistence.chat_record_store import companion
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE
 from tests.test_owner_dialogue import PairFixture
 
@@ -27,8 +27,8 @@ class OwnerTimeline(PairFixture):
     def test_interleaved_history_keyset_round_trip(self):
         from time import perf_counter
 
-        from persona_runtime import owner_dialogue
-        from persona_runtime.models import timestamp
+        from persona_runtime.dialogue.sessions import owner_dialogue
+        from persona_runtime.foundation.models import timestamp
         from tests.m71_fixtures import seed_turn
 
         expected = []
@@ -138,8 +138,8 @@ class OwnerTimeline(PairFixture):
             self.assertEqual(db.execute("SELECT count(*) FROM turns").fetchone()[0], 0)
 
     async def test_pre_pair_history_and_unrelated_contacts_stay_out(self):
-        from persona_runtime import sessions
-        from persona_runtime.models import timestamp
+        from persona_runtime.dialogue.sessions import sessions
+        from persona_runtime.foundation.models import timestamp
         from tests.m71_fixtures import seed_turn
 
         self.link(False, revision=1)
@@ -404,7 +404,7 @@ class OwnerTimeline(PairFixture):
         self.assertNotIn("owner_history", workbench_timeline.page(self.store, self.pid, self.desktop))
 
     async def test_local_admin_and_workbench_route_without_listener(self):
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 
         app = create_app(self.paths, foreground_only=True, private_chat_providers=self.providers)

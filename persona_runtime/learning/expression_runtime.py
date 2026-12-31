@@ -1,5 +1,5 @@
 """独立表达用途：完整主稿、一次表达请求、单一发布权和已呈现投影。"""
-from persona_runtime.call_limits import resume_on_limit, gate, turn_scope as quota_turn, CallLimitPending
+from persona_runtime.foundation.call_limits import resume_on_limit, gate, turn_scope as quota_turn, CallLimitPending
 from persona_runtime.channels.local.local_repair import RepairInProgress
 import asyncio
 from dataclasses import asdict
@@ -17,8 +17,8 @@ from persona_runtime.learning.expression_sources import capture, validate, prote
 from persona_runtime.learning.expression_transport import ExpressionHTTPClient
 from persona_runtime.learning.expression_persona_draft import PROFILE as PERSONA_PROFILE,build_messages as persona_messages,decode_output as persona_output
 from persona_runtime.learning.expression_persona_draft import STRING_SEGMENTS,OBJECT_SEGMENTS
-from persona_runtime.models import identifier, timestamp, RuntimeErrorBase
-from persona_runtime.turn_input import input_text
+from persona_runtime.foundation.models import identifier, timestamp, RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import input_text
 
 
 DEFAULTS = {'version': 'expression-runtime-v1', 'enabled': False,
@@ -71,7 +71,7 @@ class ExpressionRuntime:
         return {'guard': capture(db, turn, details), 'details': details}
 
     def save_main(self, turn, logical_attempt_id, value, audit, physical, context, validation_error=None):
-        from persona_runtime.reply_batch import validate_reply
+        from persona_runtime.dialogue.replies.reply_batch import validate_reply
         batch = validate_reply(value[0], turn.get('reply_mode_snapshot') or 'legacy_full', turn.get('expression_snapshot')) if validation_error is None else None
         raw = value[0];body = batch.text if batch else None
         with self.store.connection(write=True) as db:
@@ -94,7 +94,7 @@ class ExpressionRuntime:
                 reject_echo(db,turn,logical_attempt_id,audit)
                 db.execute('UPDATE expression_runtime_turns SET closed_at=coalesce(closed_at,?) WHERE turn_id=?',(timestamp(),turn['id']))
                 return ident
-            from persona_runtime.scene_publication import native_policy
+            from persona_runtime.dialogue.replies.scene_publication import native_policy
             if native_policy(turn):
                 db.execute('UPDATE expression_runtime_turns SET closed_at=coalesce(closed_at,?) WHERE turn_id=?',
                            (timestamp(),turn['id']))
@@ -148,8 +148,8 @@ class ExpressionRuntime:
                 role['expression_style'] = frozen['expression']['data']['style']
                 context = json.loads(draft['context_json']);history = []
                 selected = turn_scope(db, turn)
-                from persona_runtime.message_origin import event_origins,receipt_origins
-                from persona_runtime.turn_input import speaking_members
+                from persona_runtime.dialogue.message_origin import event_origins,receipt_origins
+                from persona_runtime.dialogue.turn_input import speaking_members
                 for item in context['details'].get('history_groups', [])[-2:]:
                     group = read_exact(db, selected, {'kind':'turn','id':item['turn_id']})
                     if group['status'] != 'found':raise ExpressionAssetError('expression_history_unavailable')
@@ -315,10 +315,10 @@ class ExpressionRuntime:
             return dict(row)
 
     def inspect(self, turn_id):
-        from persona_runtime.dialogue_generation import enabled as direct_enabled
+        from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
         with self.store.connection() as db:
             if direct_enabled(db,turn_id):
-                from persona_runtime.dialogue_outlet import DirectReplies
+                from persona_runtime.dialogue.dialogue_outlet import DirectReplies
                 return DirectReplies.main_info(db,turn_id)
             mode=db.execute('SELECT * FROM expression_runtime_turns WHERE turn_id=?',(turn_id,)).fetchone()
             if not mode or not json.loads(mode['policy_json'])['data'].get('enabled'):return None
@@ -375,7 +375,7 @@ class ExpressionRuntime:
                                (timestamp(),timestamp(),unit["id"]))
 
     async def wait_prior(self, turn, engine):
-        from persona_runtime.scene_policy import save
+        from persona_runtime.dialogue.replies.scene_policy import save
         key = "desktop.wait."+turn["id"]
         dependency = None
         try:
@@ -407,7 +407,7 @@ class ExpressionRuntime:
 
     def recover_desktop_publications(self):
         from persona_runtime.learning.expression_publication import ExpressionPublication
-        from persona_runtime.scene_publication import native_policy
+        from persona_runtime.dialogue.replies.scene_publication import native_policy
         from persona_runtime.channels.desktop.tk_notice import required
         with self.store.connection() as db:
             rows=db.execute("""SELECT t.* FROM turns t JOIN expression_runtime_turns m ON m.turn_id=t.id

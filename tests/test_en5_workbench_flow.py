@@ -1,8 +1,8 @@
 """Exercise both E.N5 sessions on the real Tk/loopback path with local provider markers."""
 import unittest
 
-from persona_runtime.config import atomic_json
-from persona_runtime.en5_display import read_receipts
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.research.en5_display import read_receipts
 from tests import test_en4_workbench_loopback as workbench
 
 

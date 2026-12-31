@@ -8,13 +8,13 @@ import threading
 import time
 from unittest.mock import patch
 
-from persona_runtime.app_processes import AppProcesses
-from persona_runtime.config import ConfigStore
+from persona_runtime.operations.app_processes import AppProcesses
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.channels.desktop.desktop_client import LocalClient,LocalAPIError
-from persona_runtime.lifecycle import ServiceController,port_open
+from persona_runtime.operations.lifecycle import ServiceController,port_open
 from persona_runtime.channels.local.local_repair import read
-from persona_runtime.maintenance import mark_write_fault
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.maintenance import mark_write_fault
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from tests.workbench_daily_cycle import Provider,setup,wait
 from tests.workbench_import_v2_smoke import Screen
@@ -23,7 +23,7 @@ from tests.workbench_import_v2_smoke import Screen
 def phase_run(home,phase):
     import webview
     from persona_runtime.channels.desktop import workbench_webview as desktop
-    from persona_runtime import maintenance, lifecycle
+    from persona_runtime.operations import maintenance, lifecycle
     assert home==RuntimePaths.from_environment().home and (home/'cycle-fixture').is_file()
     paths=RuntimePaths(home);store=Store(paths);config=ConfigStore(paths)
     pid,sid,number=json.loads((home/'ids.json').read_text())

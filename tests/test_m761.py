@@ -9,16 +9,16 @@ from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.characters.disposition.disposition import DispositionService,accepted_snapshot,source_catalog,status_for,version,projection_head
 from persona_runtime.characters.disposition.disposition_compile import DispositionCompiler,parse_output
 from persona_runtime.characters.disposition.disposition_shadow import persist_shadow
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import RuntimeErrorBase,generic_persona,identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import RuntimeErrorBase,generic_persona,identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.characters.profile import ProfileService
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -315,7 +315,7 @@ class M761(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(r['entry_id']=='public' for r in self.dispositions.sources(self.pid,versions)['sources']))
 
     async def test_compiler_provider_error_keeps_body_free_diagnostics(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         async def failed(*args):raise ModelError('provider_network_error',diagnostics={'phase':'connecting','request_headers_sent':False,'private_body':'never-store-this'})
         self.fake.complete=failed;r=self.source()
         receipt=await self.compiler.compile(self.pid,[r['source_id']],0,identifier());await self.compiler.task
@@ -326,7 +326,7 @@ class M761(unittest.IsolatedAsyncioTestCase):
 
     async def test_reserved_foreground_capacity_cannot_be_used_by_compilation(self):
         import time
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         from tests.m71_fixtures import seed_turn
         self.config.update({'model':{'hourly_limit':1}})
         sid=self.service.create_session()['id']

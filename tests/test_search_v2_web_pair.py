@@ -9,7 +9,7 @@ from experiments.search_v2_web_pair import install_notice, external_material
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.knowledge_handoff import VERSION, v8_material_contract
 from persona_runtime.retrieval.web.knowledge_translation import context
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.retrieval.web.search_v2_protocol import VERSION as EXTERNAL
 
 

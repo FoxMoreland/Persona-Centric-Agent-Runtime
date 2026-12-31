@@ -2,11 +2,11 @@
 import json
 from contextlib import ExitStack
 
-from persona_runtime.bubble_limits import LIMIT_VIOLATION, MAX_BUBBLE_CHARS, limit_ranges
+from persona_runtime.dialogue.replies.bubble_limits import LIMIT_VIOLATION, MAX_BUBBLE_CHARS, limit_ranges
 from persona_runtime.learning.expression_assets import ExpressionAssetError,text
 from persona_runtime.learning.expression_contract import text_hash
 from persona_runtime.learning.expression_utterance import encoded
-from persona_runtime.models import identifier,timestamp,LOCAL_USER_ID,RuntimeErrorBase
+from persona_runtime.foundation.models import identifier,timestamp,LOCAL_USER_ID,RuntimeErrorBase
 
 
 def project_notice(db,unit,body,complete,*,message_event=None):
@@ -37,7 +37,7 @@ def project_notice(db,unit,body,complete,*,message_event=None):
         db.execute('INSERT INTO knowledge_control VALUES(?,?)',('knowledge.search_notice.turn.'+unit['turn_id'],encoded({'revision':0,'data':value})))
         from persona_runtime.memory.recall_runtime import queue_feedback
         queue_feedback(db,root,context.get('logical_attempt_id',unit['source_id']),'notice',context['details'].get('recall_support'))
-        from persona_runtime.progress import record
+        from persona_runtime.operations.progress import record
         record(db,root['id'],'search_notice_published')
     return event
 
@@ -52,7 +52,7 @@ class SpeechPublication:
         if turn['channel'] == 'qq':
             if qq_origin is None:
                 raise ExpressionAssetError('speech_presentation_scope_mismatch')
-            from persona_runtime.config import ConfigStore
+            from persona_runtime.foundation.config import ConfigStore
             from persona_runtime.channels.qq.qq_native_reply import assert_bound
             if assert_bound(db, self.store.paths, ConfigStore(self.store.paths).load(), turn) != qq_origin:
                 raise ExpressionAssetError('speech_presentation_scope_mismatch')
@@ -101,9 +101,9 @@ class SpeechPublication:
                 (revision,kind,body,text_hash(body),reason,pid))
         else:db.execute('INSERT INTO expression_speech_publications VALUES(?,?,?,?,?,?,?,?,?,?)',
             (pid,unit['id'],revision,kind,body,text_hash(body),'pending',reason,None,timestamp()))
-        from persona_runtime.progress import record
+        from persona_runtime.operations.progress import record
         if unit['phase']=='main':
-            from persona_runtime.output_history import ensure_event
+            from persona_runtime.dialogue.replies.output_history import ensure_event
             ensure_event(db,pid)
         original = unit["source_kind"]=="maibot_private_reply" and json.loads(unit["context_json"]).get("owner_voice")
         if original:
@@ -112,7 +112,7 @@ class SpeechPublication:
             fragments=[(whole,body)]
         else:
             if segments is None:
-                from persona_runtime.scene_style import short_frames
+                from persona_runtime.dialogue.replies.scene_style import short_frames
                 segments=[] if conversation else short_frames(body,split_chat)
             # 校验原文切片，缺失或错误的计划按原文重新分片。
             cursor=0;pieces=[]
@@ -130,11 +130,11 @@ class SpeechPublication:
             if conversation:
                 if unit['source_kind'] not in ('maibot_private_reply','scene_reply') or unit['phase']!='main':
                     raise ExpressionAssetError(LIMIT_VIOLATION)
-                from persona_runtime.conversation_bubbles import frames
+                from persona_runtime.dialogue.conversation_bubbles import frames
                 pieces=frames(body)
             else:
                 if unit['source_kind']=='maibot_private_reply' and unit['phase']=='main':
-                    from persona_runtime.conversation_bubbles import paragraph_ranges
+                    from persona_runtime.dialogue.conversation_bubbles import paragraph_ranges
                     pieces=paragraph_ranges(body,pieces)
                 if enforce_bubble_limit:
                     pieces=limit_ranges(body,pieces)
@@ -142,7 +142,7 @@ class SpeechPublication:
                   'bubble_limit':MAX_BUBBLE_CHARS if enforce_bubble_limit else None}
             fragments=[(p,body[p['start']:p['end']]) for p in pieces]
             if unit['source_kind']=='maibot_private_reply':
-                from persona_runtime.im_punctuation import BUBBLE_EDGES,outbound_bubbles
+                from persona_runtime.dialogue.replies.im_punctuation import BUBBLE_EDGES,outbound_bubbles
                 fragments=list(outbound_bubbles(body,pieces))
                 plan['outbound_punctuation']=BUBBLE_EDGES
             if conversation:
@@ -209,7 +209,7 @@ class SpeechPublication:
                     and waiting_for_notice_display(db,unit['turn_id'])):
                 return {'state':'waiting','new_offer':False}
             pub=db.execute('SELECT * FROM expression_speech_publications WHERE id=? AND utterance_id=?',(publication_id,utterance_id)).fetchone()
-            from persona_runtime.owner_dialogue import CONTINUED
+            from persona_runtime.dialogue.sessions.owner_dialogue import CONTINUED
             if pub and pub['state']=='closed' and pub['reason']==CONTINUED:
                 return {'state':'stopped','reason':CONTINUED,'new_offer':False}
             if not pub or pub['revision']!=revision or pub['state'] in ('closed','complete'):raise ExpressionAssetError('speech_plan_changed')
@@ -322,11 +322,11 @@ class SpeechPublication:
             if state=='presented':
                 db.execute('INSERT INTO expression_speech_visible VALUES(?,?,?,?,?,?,?)',(fragment_id,utterance_id,pub['id'],item['ordinal'],item['text'],receipt_id,now))
                 if unit['source_kind']=='scene_reply':
-                    from persona_runtime.progress import record
+                    from persona_runtime.operations.progress import record
                     record(db,unit['turn_id'],'first_output' if item['ordinal']==0 else 'scene_bubble_presented',
                            json.loads(unit['context_json'])['logical_attempt_id'])
                 elif unit['source_kind']=='maibot_private_reply':
-                    from persona_runtime.progress import record
+                    from persona_runtime.operations.progress import record
                     record(db,unit['turn_id'],'first_output' if item['ordinal']==0 else 'scene_bubble_presented')
             remaining=db.execute("SELECT state FROM expression_speech_items WHERE publication_id=? AND revision=? AND state IN ('pending','offered','unknown')",(pub['id'],pub['revision'])).fetchall()
             if qq_origin is not None and state == 'unknown':
@@ -423,14 +423,14 @@ class SpeechPublication:
             db.execute("UPDATE turns SET status='queued',error_code=NULL WHERE id=? AND cancelled_at IS NULL",
                        (unit['turn_id'],))
         if unit['source_kind']=='scene_reply':
-            from persona_runtime.progress import record
+            from persona_runtime.operations.progress import record
             record(db,unit['turn_id'],'persisted' if event else 'interrupted',
                    json.loads(unit['context_json'])['logical_attempt_id'])
         elif unit['source_kind']=='maibot_private_reply':
-            from persona_runtime.progress import record
+            from persona_runtime.operations.progress import record
             record(db,unit['turn_id'],'persisted' if event or complete else 'interrupted')
             if unit['phase']=='main':
-                from persona_runtime.call_limits import finish,turn_scope
+                from persona_runtime.foundation.call_limits import finish,turn_scope
                 root=db.execute("SELECT id,execution_revision FROM turns WHERE id=?",(unit['turn_id'],)).fetchone()
                 finish(db,turn_scope(root))
 

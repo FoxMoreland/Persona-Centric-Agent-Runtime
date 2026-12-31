@@ -2,7 +2,7 @@
 import json
 from persona_runtime.persistence.archive import (binding, encoded, read_exact, resolve, scope,
                       reference_group, reference_selection, serialize_reference_block)
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 
 
 class ReferenceError(ValueError):
@@ -12,7 +12,7 @@ class ReferenceError(ValueError):
 
 
 def capture(conn, event_id, selected_scope, target, *, max_input_chars=None):
-    from persona_runtime import quote_context
+    from persona_runtime.dialogue import quote_context
     from persona_runtime.persistence.chat_record_store import ready
     ready(conn)
     original=conn.execute('SELECT session_id FROM temp.chat_history_events WHERE id=?',(event_id,)).fetchone()
@@ -20,7 +20,7 @@ def capture(conn, event_id, selected_scope, target, *, max_input_chars=None):
         raise RuntimeErrorBase('reference_unavailable')
     sid=original[0]
     if selected_scope['channel']=='qq' and target.get('kind')=='platform_message':
-        from persona_runtime import message_window
+        from persona_runtime.dialogue import message_window
         bound=message_window.freeze(conn,selected_scope,sid,event_id,target,max_input_chars)
         version=quote_context.QQ_VERSION
     elif quote_context.is_quote(target):
@@ -40,7 +40,7 @@ def capture(conn, event_id, selected_scope, target, *, max_input_chars=None):
 
 
 def prepare(conn, turn):
-    from persona_runtime import quote_context
+    from persona_runtime.dialogue import quote_context
     try:
         quote = quote_context.read(conn, turn)
     except RuntimeErrorBase as error:
@@ -81,7 +81,7 @@ def prepare(conn, turn):
         existing = {reply['id'] for reply in group['replies']}
         group['replies'].extend(reply for reply in current['replies'] if reply['id'] not in existing)
         group['replies'].sort(key=lambda reply:reply_order[reply['id']])
-    from persona_runtime import message_time
+    from persona_runtime.dialogue import message_time
     if message_time.enabled(turn):
         proof = {}
         for group in groups:

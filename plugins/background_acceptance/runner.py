@@ -20,15 +20,15 @@ from experiments import companion_stage5 as base
 from experiments.companion_workbench_check import configure_local
 from experiments.companion_workbench_trial import OwnedController
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatCompletionsClient
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.chat import ChatCompletionsClient
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'pcar-background-acceptance-v2'
@@ -267,7 +267,7 @@ def spawn_worker(out, opening, *, module='plugins.background_acceptance'):
         return read(folder / 'ready.json') if (folder / 'ready.json').exists() else None
     try:
         proof = wait_until(ready)
-        from persona_runtime.lifecycle import process_info
+        from persona_runtime.operations.lifecycle import process_info
         identity = process_info(proof['pid'])
         require(identity and (proof['pid'] == process.pid or identity['ParentProcessId'] == process.pid), 'worker_pid')
         process.worker_pid = proof['pid']

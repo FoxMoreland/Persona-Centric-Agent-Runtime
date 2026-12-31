@@ -1,10 +1,10 @@
 """Explicit sharing of a published memory between a desktop and its bound QQ session."""
 import json
 
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.persistence.archive import encoded, find_turn
-from persona_runtime.context_builders import memory_usable
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.dialogue.context_builders import memory_usable
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 from persona_runtime.channels.qq.qq_native_reply import assert_bound
 
 
@@ -23,7 +23,7 @@ def _authority(db, store, config, memory, target):
         return None
     if memory['status'] != 'active' or not memory_usable(db,source,memory):
         return None
-    from persona_runtime.ordinary_materials import memory_in_session
+    from persona_runtime.dialogue.replies.ordinary_materials import memory_in_session
     pid = source['persona_id']
     if not memory_in_session(db,memory['id'],pid,source['session_id']):
         return None

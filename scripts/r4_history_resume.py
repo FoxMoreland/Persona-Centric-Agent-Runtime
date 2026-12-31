@@ -156,7 +156,7 @@ def verify():
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','simulate','verify'));args=p.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'execution.lock')
     try:
         with common.offline() as network:

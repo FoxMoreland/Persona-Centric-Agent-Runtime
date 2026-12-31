@@ -14,13 +14,13 @@ from persona_runtime.characters.character_embedding import digest
 from persona_runtime.characters.character_policy import choose
 from persona_runtime.characters.character_retrieval import CharacterCandidateRetriever
 from persona_runtime.characters.character_runtime import audit
-from persona_runtime.companion import MINIMAL_INSTRUCTION
-from persona_runtime.companion_contract import structural_contract
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.companion.companion import MINIMAL_INSTRUCTION
+from persona_runtime.dialogue.companion.companion_contract import structural_contract
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.characters.profile import snapshot
-from persona_runtime.prompt_assembly import PromptBlock, assemble
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.prompt_assembly import PromptBlock, assemble
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

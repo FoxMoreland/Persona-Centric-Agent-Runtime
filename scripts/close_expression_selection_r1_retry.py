@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.retry_expression_selection_r1 import (OUT,HOME,ORIGINAL,SUPPLEMENT,ReceiptLedger,
     read,sha,check_original,formal_hashes,sources)
 from scripts.report_expression_selection_r1_retry import report
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def main():

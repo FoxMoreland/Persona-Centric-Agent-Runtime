@@ -38,8 +38,8 @@ def main(argv=None):
         elif action=='revoke':result=learning.revoke(args.approval_id)
         elif action=='report':result=export_learning_review(learning,args.output)
         else:
-            from persona_runtime.config import ConfigStore
-            from persona_runtime.paths import RuntimePaths
+            from persona_runtime.foundation.config import ConfigStore
+            from persona_runtime.foundation.paths import RuntimePaths
             learning.paths=RuntimePaths(args.credential_home.resolve())
             credentials=ConfigStore(learning.paths).load()['model']
             result=asyncio.run(learning.run(args.job_id,credentials))

@@ -3,12 +3,12 @@ import asyncio
 import hashlib
 import json
 
-from persona_runtime import conversation_actions as actions
+from persona_runtime.dialogue import conversation_actions as actions
 from persona_runtime.characters.disposition import decision_sources as sources
-from persona_runtime import dialogue_stance
+from persona_runtime.dialogue import dialogue_stance
 from persona_runtime.retrieval import single_retrieval as storage, three_way_route as routing
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 PRIOR='J4'
 OPERATION='J4.operation'
@@ -20,7 +20,7 @@ NODES=(PRIOR,OPERATION,MATCH,POINTER)
 def registration(config,base):
     from persona_runtime.characters.character_embedding import safe_path
     from persona_runtime.retrieval.knowledge_routing import configured_model
-    from persona_runtime.session_privacy import destination
+    from persona_runtime.dialogue.sessions.session_privacy import destination
     path=safe_path(config.paths.home,routing.registration_path(config,base).with_name('source-plan.json'))
     if not path.is_file():
         return None
@@ -83,7 +83,7 @@ def wire_for(flow,db,turn,base,node):
         raise RuntimeErrorBase('source_plan_registration_changed')
     record,model,prior_preset=registered
     if node.startswith('continuity.'):
-        from persona_runtime import dialogue_continuity
+        from persona_runtime.dialogue import dialogue_continuity
         return model,dialogue_continuity.historical_wire(flow,db,turn,base,node,registered),record['digest']
     messages=routing.current_messages(db,turn,checked_target(db,turn,base))
     state=routing.inputs(messages)

@@ -5,9 +5,9 @@ from threading import RLock
 
 from persona_runtime.channels.desktop.desktop_client import LocalAPIError, TransportUnknown
 from persona_runtime.channels.desktop.desktop_recovery import issue_intent, lookup_intent
-from persona_runtime.config import atomic_json
-from persona_runtime.security import protect, unprotect
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.security import protect, unprotect
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.persistence.storage import Store
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
@@ -22,7 +22,7 @@ class WorkbenchSubmissions:
     def draft(self, pid, sid, update=None):
         from persona_runtime.channels.desktop.workbench_timeline import require_session, visible_reference
         from persona_runtime.channels.desktop import desktop_messages
-        from persona_runtime.quote_context import is_quote
+        from persona_runtime.dialogue.quote_context import is_quote
         path = self.config.paths.home / "runtime/webview-composer.dpapi.json"
         with self.journal._locked():
             instance=self.client.expected_instance(self.config.load())
@@ -36,7 +36,7 @@ class WorkbenchSubmissions:
             with Store(self.config.paths).connection() as db:
                 if sid:require_session(db,pid,sid)
                 else:
-                    from persona_runtime.service import RuntimeService
+                    from persona_runtime.dialogue.service import RuntimeService
                     RuntimeService._persona(db,pid)
                 allowed, saved_ref = None, None
                 if sid and is_quote(ref):

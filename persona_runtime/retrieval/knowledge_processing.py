@@ -1,7 +1,7 @@
 """Managed general retrieval plumbing. No source-authority or factual veto layer."""
 import copy,json
 from persona_runtime.persistence.archive import fingerprint,turn_scope
-from persona_runtime.models import RuntimeErrorBase,LOCAL_USER_ID
+from persona_runtime.foundation.models import RuntimeErrorBase,LOCAL_USER_ID
 from persona_runtime.private_personas import provider_identity
 from persona_runtime.retrieval.knowledge_general import PROFILE,STAGES,IndependentWebTools,OUTPUT_PROFILE
 
@@ -70,7 +70,7 @@ class KnowledgeProcessing:
         data=self.policy(turn['persona_id'])['data']
         return data.get('enabled') and data.get('prompt_profile')==PROFILE and turn['channel'] in data.get('channels',[])
     def context(self,db,turn):
-        from persona_runtime.turn_input import load_turn_input
+        from persona_runtime.dialogue.turn_input import load_turn_input
         return {'scope':turn_scope(db,turn),'input':load_turn_input(db,turn)}
     def _grant(self,db,turn,policy,inputs,stage=None,*,native_route=None):
         from persona_runtime.retrieval.knowledge_service import read,POLICY
@@ -91,7 +91,7 @@ class KnowledgeProcessing:
         if stage in ('conversation_native','conversation_search_notice'):
             if self.native.read_policy(db,turn['persona_id'])!=inputs.get('native_policy'):
                 raise RuntimeErrorBase('native_policy_changed')
-            from persona_runtime.turn_input import input_text
+            from persona_runtime.dialogue.turn_input import input_text
             from persona_runtime.retrieval.web.knowledge_native import public_task
             projection=self.native.projection(db,turn,input_text(db,turn),inputs['native_policy'])
             if projection!=public_task(inputs['public_task']):
@@ -149,7 +149,7 @@ class KnowledgeProcessing:
                     resumed = {"id":row["id"]}
                     continue
                 if row['status'] in ('queued','waiting_quota','running') and stage=='conversation_search_notice':
-                    from persona_runtime.dialogue_generation import enabled as direct_enabled
+                    from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
                     contract=self.engine.managed.contract(db,row['id'])
                     if direct_enabled(db,turn['id']) and contract and contract['data']['phase']=='received' and not contract['data']['cancel_requested']:
                         resumed={'id':row['id']}

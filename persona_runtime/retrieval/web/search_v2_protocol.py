@@ -13,7 +13,7 @@ import re
 from urllib.parse import urlsplit, urlunsplit
 
 from persona_runtime.providers.deepseek_native_contract import MODEL, OUTPUT_TOKENS, official_endpoint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 VERSION = 'deepseek-external-search-fetch-v1'

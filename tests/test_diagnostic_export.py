@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 
 

@@ -394,7 +394,7 @@ def main():
             result = score(packet, key, read(outside_repository(args.ratings)), binding)
     except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, OSError, sqlite3.Error) as exc:
         # Only fixed diagnostic strings from our explicit validation reach the terminal.
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.foundation.models import RuntimeErrorBase
         message = str(exc) if isinstance(exc, RuntimeErrorBase) else "需要完整、可核验的来源、回执和评分文件。"
         cli.exit(2, json.dumps({"status": "unverified", "reason": message}, ensure_ascii=False) + "\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))

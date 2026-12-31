@@ -4,9 +4,9 @@ import json
 from persona_runtime.retrieval import lookup_target
 from persona_runtime.retrieval.web import public_lookup
 from persona_runtime.retrieval import research_contract, semantic_knowledge
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 MODEL_STOP = 'private_reply_model_changed'
 STOPPED_FOLLOWUPS = ('private_reply_review_rejected', *research_contract.REPLY_FAILURES)
@@ -101,7 +101,7 @@ def retained_result(db,turn,base):
 
 def _origin(db,turn):
     """Use the adjacent lookup or the original lookup bound to an adjacent reply."""
-    from persona_runtime import reply_provenance
+    from persona_runtime.dialogue.replies import reply_provenance
     recent=list(db.execute("""SELECT * FROM turns WHERE persona_id=? AND session_id=? AND channel='desktop'
         AND rowid<(SELECT rowid FROM turns WHERE id=?) ORDER BY rowid DESC LIMIT 2""",
         (turn['persona_id'],turn['session_id'],turn['id'])))
@@ -146,7 +146,7 @@ def _origin(db,turn):
 
 
 def followup(db,turn,base,context):
-    from persona_runtime import reply_provenance
+    from persona_runtime.dialogue.replies import reply_provenance
     from persona_runtime.retrieval.private_lookup import intent
     tid=turn['id']
     lookup=intent(db,tid)
@@ -280,7 +280,7 @@ def retained_detail(db,store,turn):
     """Recheck both grants when the session owner opens the original lookup's sources."""
     if turn['error_code']!=MODEL_STOP:
         return None
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     config=ConfigStore(store.paths)
     cfg=config.load()
     consent=session_privacy.current(db,config,cfg,turn['persona_id'],turn['session_id'],session_privacy.recipients(config,cfg))

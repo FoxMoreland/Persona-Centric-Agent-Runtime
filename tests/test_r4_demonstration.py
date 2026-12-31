@@ -5,8 +5,8 @@ import sys
 import unittest
 from unittest.mock import patch
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.dialogue_voice import freeze,render,read,placement,VERSION,DEMONSTRATION_VERSION,RESPONSE_DEMONSTRATIONS,bubble_contract
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.dialogue_voice import freeze,render,read,placement,VERSION,DEMONSTRATION_VERSION,RESPONSE_DEMONSTRATIONS,bubble_contract
 from persona_runtime.providers.provider_compat import build_request
 from scripts import r4_demonstration_preparation as runner
 from scripts import r4_expression_realization as common

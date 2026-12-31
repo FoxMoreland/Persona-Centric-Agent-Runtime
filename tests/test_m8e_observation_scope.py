@@ -13,10 +13,10 @@ except ModuleNotFoundError:
     psutil=None
 from unittest.mock import Mock,patch
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.instance import current_process_identity
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.operations.instance import current_process_identity
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
 if psutil is not None:
     from plugins.m8e_acceptance.processes import owned_processes
 

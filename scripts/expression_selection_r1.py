@@ -25,18 +25,18 @@ from persona_runtime.characters.character_embedding import CharacterEmbeddingPro
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.characters.character_policy import choose, checked
 from persona_runtime.characters.character_selector_protocol import messages as selector_messages, parse_output
-from persona_runtime.chat import ChatEngine, ChatCompletionsClient, ModelError
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.chat import ChatEngine, ChatCompletionsClient, ModelError
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
-from persona_runtime.dialogue_voice import freeze
-from persona_runtime.ingress import IngressService, encoded
-from persona_runtime.models import PersonaSpec, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.dialogue_voice import freeze
+from persona_runtime.dialogue.ingress import IngressService, encoded
+from persona_runtime.foundation.models import PersonaSpec, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.characters.profile import append_version
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 from persona_runtime.retrieval.references import prepare as references
 from tests.expression_selection_fixture import fixture
 from tests.m71_fixtures import seed_turn
@@ -155,7 +155,7 @@ async def prepare(root):
                     identity_guard(store,cfg,pid,root,[p['persona_id'] for p in people.values()])
                     # Deterministic IDs are confined to offline acceptance setup.
                     ids=iter(uuid5(NAMESPACE_URL,'pcar-r1/'+pair+'/'+str(i)) for i in range(200))
-                    with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+                    with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                         ingress=new_policy(engine,pid,version)
                         receipts=[]
                         for i,text in enumerate(case['members']):
@@ -286,7 +286,7 @@ class CaptureClient:
                 available=i['candidate_available_examples'];answer=available[:1] if i['arm']=='experiment' else []
                 result=(encoded({'schema_version':1,'lore_ids':[],'example_ids':answer}),{'total_tokens':0})
             else:
-                from persona_runtime.reply_protocol import response_format
+                from persona_runtime.dialogue.replies.reply_protocol import response_format
                 version=response_format(model['_reply_mode'],model['_expression_snapshot'])['json_schema']['schema']['properties']['schema_version']['enum'][0]
                 result=(encoded({'schema_version':version,'behavior_intent':'respond',
                     'messages':[{'content':'人工模拟回复。','content_kind':'chat','cancel_if_new_input':False}]}),{'total_tokens':0})
@@ -355,7 +355,7 @@ async def run(root,real,limit_cases=None):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=('prepare','simulate','run'));parser.add_argument('--smoke',action='store_true');args=parser.parse_args()
     root=OUT/('simulation' if args.action=='simulate' else 'experiment')
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'r1-execution.lock')
     try:
         if args.action=='prepare':asyncio.run(prepare(root))

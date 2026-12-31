@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from persona_runtime.channels.local.local_service import Desktop
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.transcript import TranscriptService
 from persona_runtime.providers.winefox_models import Transport
 from tests.test_local_minecraft import MC, GameCase
@@ -160,8 +160,8 @@ class Live(GameCase):
         self.provider.body = ("  …！？　\n\n 🦊\t" * 2000) + "  "
         with (
             patch("persona_runtime.learning.expression_sources.protected", side_effect=AssertionError),
-            patch("persona_runtime.im_punctuation.outbound_bubbles", side_effect=AssertionError),
-            patch("persona_runtime.scene_style.short_frames", side_effect=AssertionError),
+            patch("persona_runtime.dialogue.replies.im_punctuation.outbound_bubbles", side_effect=AssertionError),
+            patch("persona_runtime.dialogue.replies.scene_style.short_frames", side_effect=AssertionError),
             patch("persona_runtime.learning.expression_utterance_publication.MAX_BUBBLE_CHARS", object()),
             patch("persona_runtime.retrieval.private_lookup.waiting_for_notice_display", side_effect=AssertionError),
         ):
@@ -181,7 +181,7 @@ class Live(GameCase):
         self.assertEqual(len(self.provider.texts), 1)
 
     async def test_opening_latest_window_can_receive_a_reply_left_unclaimed(self):
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
 
         tid = await self.finish(self.send(MC, "mc-left-early", "21"))
         self.pulse(screen=None)
@@ -260,7 +260,7 @@ class Live(GameCase):
         self.assertNotIn(words.scene["times"][3], words.surroundings("desktop", view))
 
     def test_resuming_same_animal_without_new_total_keeps_previous_count(self):
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
 
         h = self.w.provider.plans.tasks
         h.order(identifier(), {"intent": "delegate", "target": "sheep", "count": 3})
@@ -346,7 +346,7 @@ class Live(GameCase):
             await t.speak("mix", frame)
 
     def test_cancelled_job_stays_available_in_the_panel_without_following_her_into_chat(self):
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
 
         h = self.w.provider.plans.tasks
         h.order(identifier(), {"intent": "delegate", "target": "cow", "count": 2})
@@ -356,7 +356,7 @@ class Live(GameCase):
         self.assertEqual(h.public()["status"], "cancelled")
 
     def test_last_success_is_current_only_until_the_next_exchange(self):
-        from persona_runtime.winefox_decisions import current_commission
+        from persona_runtime.dialogue.winefox_decisions import current_commission
 
         task = {
             "animal": "sheep",

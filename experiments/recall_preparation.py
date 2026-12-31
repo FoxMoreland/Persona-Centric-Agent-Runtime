@@ -1,11 +1,11 @@
 """Prepare public artificial recall .3 materials and finite local probes; no API calls."""
 import argparse,hashlib,json,time
 from pathlib import Path
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.service import RuntimeService
-from persona_runtime.models import PersonaSpec,identifier
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.foundation.models import PersonaSpec,identifier
 from persona_runtime.persistence.archive import scope
 from persona_runtime.memory.recall_support import RecallSupport
 

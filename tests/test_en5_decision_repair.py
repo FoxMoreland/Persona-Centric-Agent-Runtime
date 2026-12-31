@@ -9,7 +9,7 @@ from experiments.en5_decision_contract import ACTIONS, STATES, UNDETERMINED, fla
 from experiments.en5_decision_d2 import interpret
 from experiments.en5_decision_tool import DecisionToolHTTPClient, ToolFirstReceipts, decision_pair
 from persona_runtime.providers.deepseek_reply_decision import BASE, FUNCTION, parse_receipt
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.providers.provider_policy import require_generation_provider
 
 TARGETS = [{'id': 1, 'origins': ['current'], 'text': 'T', 'role': 'user'}]

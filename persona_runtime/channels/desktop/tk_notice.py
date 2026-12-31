@@ -2,8 +2,8 @@
 import json
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.progress import record
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.operations.progress import record
 
 
 CONTRACT = 'tk-visible-v1'
@@ -127,7 +127,7 @@ def display(notice, persona_id, session_id, turn_id, notice_id, *, acknowledge=F
             return notice.publish(db,dict(task),payload,receipt['response_text'],json.loads(receipt['diagnostic_json']),presented=notice_id)
         notice.validated_recall(db,turn,task['id'])
         text = notice.display_body(db, turn, receipt['response_text'])
-        from persona_runtime.bubble_limits import DETAIL_REQUIRED, MAX_BUBBLE_CHARS
+        from persona_runtime.dialogue.replies.bubble_limits import DETAIL_REQUIRED, MAX_BUBBLE_CHARS
         if len(text) > MAX_BUBBLE_CHARS:
             raise RuntimeErrorBase(DETAIL_REQUIRED)
         if presentation_id is not None and not owner:

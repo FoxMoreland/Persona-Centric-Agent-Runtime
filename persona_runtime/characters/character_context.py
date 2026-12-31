@@ -2,7 +2,7 @@
 import json
 
 from persona_runtime.characters.character import FIELDS, read_fact
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.characters.profile import encode
 
 ALIASES = {

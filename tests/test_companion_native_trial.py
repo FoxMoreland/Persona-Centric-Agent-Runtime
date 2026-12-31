@@ -12,10 +12,10 @@ from unittest.mock import patch
 
 from experiments import companion_native_trial as trial
 from experiments.companion_native_reference import effective_result
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

@@ -10,7 +10,7 @@ from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.learning.corpus_views import overlap_text
-from persona_runtime.ingress import ROLLING_PARAMS
+from persona_runtime.dialogue.ingress import ROLLING_PARAMS
 from .import_style_supplement import ROLES, read_study
 
 TURNS = 6

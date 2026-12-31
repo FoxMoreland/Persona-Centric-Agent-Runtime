@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from scripts.m763_cohorts import register_run
 from scripts.m763_r04 import model_identity
 

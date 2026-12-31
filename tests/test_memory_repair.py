@@ -4,7 +4,7 @@ import unittest
 from copy import deepcopy
 
 from tests import test_m4 as fixtures
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.memory.organization import OrganizationEngine, encoded
 from persona_runtime.memory.organization_output import parse, receipt, pending_conflicts
 from persona_runtime.persistence.storage import Store
@@ -144,7 +144,7 @@ class MemoryRepairTests(unittest.IsolatedAsyncioTestCase):
             self.org.validate_output(db,p,response)
 
     async def test_sealed_session_uses_existing_memories_and_rebuilds_invalidated_coverage(self):
-        from persona_runtime.sessions import SessionService
+        from persona_runtime.dialogue.sessions.sessions import SessionService
         from persona_runtime.memory.session_organization import SessionOrganization
         old,_,turn=await self.fixture()
         sessions=SessionService(self.store)
@@ -171,12 +171,12 @@ class MemoryRepairTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_upgrade_twenty_preserves_receipts_on_repeat_and_cascades_delete(self):
         from unittest.mock import patch
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.context_policy import compatibility_defaults
-        from persona_runtime.models import generic_persona
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.dialogue.context_policy import compatibility_defaults
+        from persona_runtime.foundation.models import generic_persona
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.dialogue.service import RuntimeService
         self.paths = RuntimePaths(self.paths.home / 'from-version-20')
         self.store = Store(self.paths)
         self.cfg = ConfigStore(self.paths)
@@ -184,7 +184,7 @@ class MemoryRepairTests(unittest.IsolatedAsyncioTestCase):
         self.cfg.update({'model':{'name':'101','base_url':'http://127.0.0.1:1/v1'},
                          'organization':{'model':{'name':'102','base_url':'http://127.0.0.1:1/v1'}}})
         with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',20), patch(
-                'persona_runtime.context_policy.new_persona_defaults',side_effect=compatibility_defaults):
+                'persona_runtime.dialogue.context_policy.new_persona_defaults',side_effect=compatibility_defaults):
             self.store.initialize()
             self.service = RuntimeService(self.store)
             self.persona = self.service.create_persona(generic_persona())

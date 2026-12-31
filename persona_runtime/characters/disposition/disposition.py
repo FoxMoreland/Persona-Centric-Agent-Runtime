@@ -3,7 +3,7 @@ import json
 from copy import deepcopy
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.characters.profile import check_persona, head as profile_head
 from persona_runtime.characters.character import head as character_head, decode_version
 from persona_runtime.disposition_core.contracts import (ACTIONS, VERSION, ContractError,

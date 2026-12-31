@@ -2,7 +2,7 @@
 import json
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def install(db):
@@ -72,7 +72,7 @@ def admit(db,kind,ident):
             WHERE event_id IN (SELECT value FROM json_each(?)) GROUP BY c.conversation_id HAVING count(*)=?""",
             (encoded(sorted(ids)),len(ids))).fetchone()
         if not shared:return
-        from persona_runtime.unified import original
+        from persona_runtime.dialogue.unified import original
         if not all(original(db,shared[0],eid) for eid in ids):return
     known={eid for eid,_ in quotes}
     quotes.extend((eid,rows[eid]['text']) for eid in sorted(ids-known))

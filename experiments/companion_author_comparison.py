@@ -12,12 +12,12 @@ from experiments import companion_expression_adoption as adoption
 from experiments.companion_trial import configure, configure_policy, copy_weights
 from experiments.companion_comparison import local_retrieval_ready
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.dialogue.companion.companion import MINIMAL_INSTRUCTION, choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity, safe
 from persona_runtime.characters.profile import ProfileService
 from persona_runtime.persistence.storage import Store

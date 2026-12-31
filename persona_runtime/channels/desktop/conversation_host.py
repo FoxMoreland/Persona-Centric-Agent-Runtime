@@ -4,8 +4,8 @@ import asyncio
 from pathlib import Path
 
 from persona_runtime.channels.local.local_relay import require, settle
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.owner_timeline import read_pair
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 
 
 def document():
@@ -151,7 +151,7 @@ class Desktop:
         if self.announcements is not None and method in ("announcements", "read_announcement"):
             import json
 
-            from persona_runtime.config import atomic_json
+            from persona_runtime.foundation.config import atomic_json
 
             self.client.check_read()
             from persona_runtime.community_launch import VERSION
@@ -166,7 +166,7 @@ class Desktop:
         if method.startswith("pair_") and self.pairing:
             return self.pairing.rpc(method, args)
         if method in ("card", "save_card"):
-            from persona_runtime.companion_identity import current, revise
+            from persona_runtime.dialogue.companion.companion_identity import current, revise
 
             if method == "card":
                 return current(self.work, **args)

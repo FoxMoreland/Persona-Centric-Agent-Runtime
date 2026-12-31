@@ -9,7 +9,7 @@ import re
 import sqlite3
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def fail(code):

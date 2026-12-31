@@ -8,18 +8,18 @@ import sqlite3
 import time
 
 from persona_runtime.persistence.archive import scope
-from persona_runtime.chat import ChatCompletionsClient,ChatEngine,ModelError
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ChatEngine,ModelError
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.expression_assets import ExpressionAssets
 from persona_runtime.learning.expression_publication import ExpressionPublication
 from persona_runtime.learning.expression_runtime import ExpressionRuntime
 from persona_runtime.learning.expression_transport import ExpressionHTTPClient
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import PersonaSpec,generic_persona,identifier,timestamp
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import PersonaSpec,generic_persona,identifier,timestamp
 from persona_runtime.memory.organization import OrganizationEngine
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.security import protect,unprotect
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.security import protect,unprotect
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 from .common import load,prepare,read,reserve,sha,write_once

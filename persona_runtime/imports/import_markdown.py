@@ -6,7 +6,7 @@ import re
 from persona_runtime.learning.corpus_files import CorpusError, inspect_bytes, digest
 from persona_runtime.learning.corpus_moect import MAX_RECORDS
 from persona_runtime.learning.corpus_views import build_dataset
-from persona_runtime.models import PRIVATE_CHAT, ROLEPLAY, chat_mode
+from persona_runtime.foundation.models import PRIVATE_CHAT, ROLEPLAY, chat_mode
 
 VERSION = "dyadic-md-v1"
 DEEPSEEK_MD = "<!-- pcar-deepseek-md-v1 -->\n"

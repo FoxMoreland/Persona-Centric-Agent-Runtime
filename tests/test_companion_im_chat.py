@@ -7,17 +7,17 @@ from unittest.mock import patch
 
 from experiments import companion_c2_chat as trial
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import choose, checked, freeze_model, read, GENERATION_PROFILE
-from persona_runtime.companion_im import GUIDANCE, INSTRUCTION, INSTRUCTION_VERSION, render_blocks
-from persona_runtime.companion_prompt_light import INSTRUCTION as PREVIOUS_INSTRUCTION
-from persona_runtime.config import ConfigStore
-from persona_runtime.context_m4 import build_context
+from persona_runtime.dialogue.companion.companion import choose, checked, freeze_model, read, GENERATION_PROFILE
+from persona_runtime.dialogue.companion.companion_im import GUIDANCE, INSTRUCTION, INSTRUCTION_VERSION, render_blocks
+from persona_runtime.dialogue.companion.companion_prompt_light import INSTRUCTION as PREVIOUS_INSTRUCTION
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.context_m4 import build_context
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.prompt_assembly import PromptBlock
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.prompt_assembly import PromptBlock
 from persona_runtime.providers.provider_compat import build_request, request_timeout
-from persona_runtime.reply_batch import expression_snapshot
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
 from tests import test_companion_c2_chat as fixture
 from tests.prompt_baseline_fixture import capture
 

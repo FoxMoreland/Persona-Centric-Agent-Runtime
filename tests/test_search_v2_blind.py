@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from experiments import search_v2_blind as blind
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests.test_m9r0_native_contract import local_temp
 
 

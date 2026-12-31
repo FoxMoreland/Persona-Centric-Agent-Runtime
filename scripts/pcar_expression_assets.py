@@ -4,11 +4,11 @@ import asyncio
 import json
 from pathlib import Path
 
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.expression_assets import ExpressionAssets
 from persona_runtime.learning.expression_candidates import ExpressionCandidates
 from persona_runtime.learning.expression_learning import ExpressionLearning
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from persona_runtime.memory.recall_rollback import prepare_snapshot
 

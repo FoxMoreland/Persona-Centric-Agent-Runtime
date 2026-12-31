@@ -12,18 +12,18 @@ from secrets import SystemRandom
 import sqlite3
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelError
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.dialogue_generation import GenerationHTTPClient
-from persona_runtime.instance import InstanceLock
+from persona_runtime.dialogue.dialogue_generation import GenerationHTTPClient
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.retrieval.knowledge_routing import binding as provider_binding, configured_model
 from persona_runtime.retrieval.web.knowledge_web_decision import execute, usage
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
-from persona_runtime.reply_batch import ReplySchemaError, validate_reply
+from persona_runtime.dialogue.replies.reply_batch import ReplySchemaError, validate_reply
 from persona_runtime.persistence.storage import Store
 
 from .corpus_reply_study import read_private, save_once
@@ -113,7 +113,7 @@ def reusable_body(folder, old, pos, wire, model):
         return None
     sent,raw,checksum,status = rec
     require(json.loads(sent)==wire and status==200 and digest(raw)==checksum==body['raw_hash'],'prior_pro_receipt')
-    from persona_runtime.dialogue_receipt import parse_receipt
+    from persona_runtime.dialogue.dialogue_receipt import parse_receipt
     parsed = parse_receipt(raw,wire['stream'])
     require(parsed['valid'] and parsed['model']==wire['model'] and
             validate_reply(parsed['body'],'context_full',model.get('_expression_snapshot')).text==body['body'],

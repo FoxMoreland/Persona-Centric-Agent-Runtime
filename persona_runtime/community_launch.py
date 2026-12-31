@@ -14,23 +14,23 @@ from pathlib import Path
 
 from aiohttp import web
 
-from . import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.persistence.archive import fingerprint
-from .chat import ChatEngine
+from persona_runtime.dialogue.chat import ChatEngine
 from persona_runtime.providers.community_models import models, recover_settings, save_services
-from .config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.local.conversation_runtime import ConversationHost
 from persona_runtime.channels.desktop.conversation_windows import Login, open_local
-from .ingress import IngressService
-from .instance import InstanceLock, current_process_identity, process_identity_alive
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.operations.instance import InstanceLock, current_process_identity, process_identity_alive
 from persona_runtime.channels.local.local_relay import MARKER, enable, require
 from persona_runtime.channels.desktop.local_workbench import NoTransport, Workbench
-from .models import PersonaSpec, RuntimeErrorBase, identifier
-from .paths import RuntimePaths
-from .security import protect, unprotect
-from .service import RuntimeService
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.security import protect, unprotect
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from .winefox_decisions import EmbodiedDecisions
+from persona_runtime.dialogue.winefox_decisions import EmbodiedDecisions
 from persona_runtime.providers.winefox_models import DS_NAME, DS_URL, Texts
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -149,7 +149,7 @@ def initialize(
             install(db)
         if _history is not None:
             from persona_runtime.imports import companion_history
-            from persona_runtime import owner_dialogue
+            from persona_runtime.dialogue.sessions import owner_dialogue
             source, windows, lines = _history
             with store.connection(write=True) as db:
                 cid = owner_dialogue._record(db,pid)["conversation_id"]
@@ -162,7 +162,7 @@ def check_profile_before_open(paths, binding):
     """Check the last complete profile before acquiring a lock inside its directory."""
     if binding:
         return
-    from .companion_identity import check_edition, CARD
+    from persona_runtime.dialogue.companion.companion_identity import check_edition, CARD
     from persona_runtime.providers.community_models import JOURNAL
 
     home = paths.home
@@ -190,7 +190,7 @@ def open_work(paths, binding, transport=None, *, _held=False):
     auth = read(paths.home / AUTH)
     if auth.get("community"):
         require(not binding, "profile_mismatch")
-        from .companion_identity import prepare
+        from persona_runtime.dialogue.companion.companion_identity import prepare
         auth, texts = prepare(Store(paths), cfg, auth, _held)
     else:
         require(binding and auth.get("unified"), "profile_mismatch")

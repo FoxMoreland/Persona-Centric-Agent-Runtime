@@ -182,13 +182,13 @@ def assemble_new(prompts, binding, position, accepted_at, *, understanding=None,
 
 async def capture_baselines(root, positions, snapshot, source_home):
     """Exercise the existing v8 assembler with a client that cannot send HTTP."""
-    from persona_runtime.paths import RuntimePaths
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.paths import RuntimePaths
+    from persona_runtime.foundation.config import ConfigStore
     from persona_runtime.persistence.storage import Store
-    from persona_runtime.service import RuntimeService
+    from persona_runtime.dialogue.service import RuntimeService
     from persona_runtime.characters.character import CharacterService
-    from persona_runtime.models import PersonaSpec, identifier
-    from persona_runtime.chat import ChatEngine, ModelError
+    from persona_runtime.foundation.models import PersonaSpec, identifier
+    from persona_runtime.dialogue.chat import ChatEngine, ModelError
     target = root / 'baseline-captures.private.json'
     if target.exists():
         return read_private(target)
@@ -609,9 +609,9 @@ def main(argv=None):
         bind_canonical_ledger(args.root, Path(plan['approval_path']), plan)
     ledger = TrialLedger(args.root / 'ledger', guard=authority_guard(plan, corpus, learning))
     if args.action == 'run':
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.instance import InstanceLock
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.operations.instance import InstanceLock
         from scripts.pcar_corpus_learning_preflight import inspect
         if not inspect(Path(__file__).resolve().parents[1])['passed']:
             raise CorpusError('reply_trial_core_preflight_failed')

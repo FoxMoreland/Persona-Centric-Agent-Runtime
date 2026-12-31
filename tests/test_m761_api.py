@@ -6,10 +6,10 @@ import unittest
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
-from persona_runtime.models import generic_persona,identifier
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.foundation.models import generic_persona,identifier
 from tests.test_m761 import Fake
 
 

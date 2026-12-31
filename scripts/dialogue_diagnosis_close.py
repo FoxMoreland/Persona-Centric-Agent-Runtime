@@ -14,10 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_selector import SelectorService
-from persona_runtime.communication_spec import CommunicativeSpec
-from persona_runtime.config import ConfigStore
-from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, require
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.research.communication_spec import CommunicativeSpec
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.research.dialogue_frame import DialogueEvidence, DialogueFrame, require
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from scripts import dialogue_diagnosis_real as real
 from scripts.dialogue_refactor import offline, NoDispatch

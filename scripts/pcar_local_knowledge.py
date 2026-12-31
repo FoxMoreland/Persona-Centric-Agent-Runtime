@@ -5,10 +5,10 @@ from pathlib import Path
 
 from persona_runtime.retrieval import local_knowledge as library
 from persona_runtime.retrieval import semantic_knowledge as semantic
-from persona_runtime import session_privacy
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.sessions import session_privacy
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 
 

@@ -16,15 +16,15 @@ import uuid
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelCompletion
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine,ChatCompletionsClient,ModelCompletion
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.providers.provider_compat import build_request,usage_fields
-from persona_runtime.generation_retry import safe_diagnostics
-from persona_runtime.dialogue_pipeline import DialoguePipeline,collect,current,source_guard,FROZEN
-from persona_runtime.dialogue_context import route,require
+from persona_runtime.dialogue.replies.generation_retry import safe_diagnostics
+from persona_runtime.dialogue.research.dialogue_pipeline import DialoguePipeline,collect,current,source_guard,FROZEN
+from persona_runtime.dialogue.dialogue_context import route,require
 from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.private_personas import safe,guard_cloud_dispatch
 from scripts import dialogue_context as base
@@ -311,7 +311,7 @@ async def run(root,real):
 
 
 def verify(root):
-    from persona_runtime.reply_batch import validate_reply
+    from persona_runtime.dialogue.replies.reply_batch import validate_reply
     p=frozen(root);state=read(root/'state.json');rows={}
     require(state['real'] is p['real'],'cr21_state_mode_mismatch')
     require(state['status']=='completed' and state['main_completed']==128,'cr21_real_validation_incomplete')

@@ -10,10 +10,10 @@ from pathlib import Path
 import re
 
 from persona_runtime.persistence.archive import encoded
-from .chat import ChatCompletionsClient
+from persona_runtime.dialogue.chat import ChatCompletionsClient
 from persona_runtime.retrieval.knowledge_routing import configured_model, binding as jev_binding
 from persona_runtime.retrieval.web.knowledge_web_decision import usage
-from .models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.providers.scene_jev import JevTransport
 from persona_runtime.providers.provider_policy import DEEPSEEK_TEXT_RELAY, is_official_deepseek, is_official_typesafe_jev
@@ -48,7 +48,7 @@ class ReviewedPrivateChatProviders:
 
     def __init__(self,config,path,reviewed_sha256,*,writer=None,jev_factory=JevTransport,organizer=None,target_client=None):
         from persona_runtime.persistence.archive import fingerprint
-        from . import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         raw=Path(path).read_bytes()
         self.version=sha256(raw).hexdigest()
         if self.version!=reviewed_sha256:
@@ -145,7 +145,7 @@ class ReviewedPrivateChatProviders:
         if base['instance']!=self.bundle['scope']['instance'] or base['persona'] not in self.bundle['scope']['personas']:
             raise RuntimeErrorBase('private_chat_review_scope_changed')
         from persona_runtime.persistence.archive import fingerprint
-        from .session_privacy import recipients
+        from persona_runtime.dialogue.sessions.session_privacy import recipients
         if fingerprint(recipients(self.config,self.config.load()))!=self.retrieval_spec['recipient']['recipient_set_at_review']:
             raise RuntimeErrorBase('private_chat_review_recipient_changed')
         if base.get('qq_origin') is not None:
@@ -353,13 +353,13 @@ class ReviewedPrivateChatProviders:
         role=packet.pop('_reviewed_role',None)
         history_sources=packet.pop('_history_sources',None)
         if history_sources is not None:
-            from . import writer_history
+            from persona_runtime.dialogue.replies import writer_history
             packet=writer_history.materialize(packet,history_sources)
         quote = packet.pop('_accepted_quote_window', None)
         bounded_dialogue = packet.pop('_bounded_dialogue', False)
         dialogue_groups=packet.pop('_dialogue_groups',None)
         if self.output_contract_version:
-            from .private_reply_output import limits
+            from persona_runtime.dialogue.replies.private_reply_output import limits
             if packet.get('output_constraints') != limits(packet['phase'], packet['mode'],
                                                           compact_notice=self.phase_scoped_search,conversation=bool(self.conversation_systems)):
                 raise RuntimeErrorBase('private_reply_output_contract_missing')
@@ -394,7 +394,7 @@ class ReviewedPrivateChatProviders:
         else:
             system=self.conversation_systems.get(template) or self.bundle[template]
         def visible(data):
-            from . import reply_presentation
+            from persona_runtime.dialogue.replies import reply_presentation
             if role is not None and role.layout in reply_presentation.CURRENT_USER_LAYOUTS:
                 return reply_presentation.messages(data,role,history_sources)
             return [{'role':'system','content':system},{'role':'user','content':encoded(data)}]
@@ -402,7 +402,7 @@ class ReviewedPrivateChatProviders:
             return sum(len(row['content']) for row in visible(data))
         quote_receipt = None
         if quote:
-            from .quote_context import fit_packet
+            from persona_runtime.dialogue.quote_context import fit_packet
             packet, quote_receipt = fit_packet(packet, quote, system, model['max_input_chars'],measure=size)
         elif bounded_dialogue:
             packet = {**packet, 'dialogue': list(packet['dialogue'])}
@@ -447,7 +447,7 @@ class ReviewedPrivateChatProviders:
         elif bounded_dialogue:
             usage['dialogue_message_ids'] = [row['id'] for row in packet['dialogue']]
         if hydrogen:
-            from .generation_retry import safe_diagnostics
+            from persona_runtime.dialogue.replies.generation_retry import safe_diagnostics
             usage['writer_transport'] = safe_diagnostics(getattr(response,'diagnostics',None))
         if identity is not None:
             usage['writer_identity']=identity
@@ -485,7 +485,7 @@ def registered(config):
 
 
 def _registration_lock(config):
-    from .instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     return closing(InstanceLock(config.paths.home/'runtime/private-reply-registration.lock'))
 
 
@@ -497,7 +497,7 @@ def retire(config):
 
 def register(config,path,reviewed_sha256):
     from persona_runtime.characters.character_embedding import private_directory
-    from .config import atomic_json
+    from persona_runtime.foundation.config import atomic_json
     with _registration_lock(config):
         raw=Path(path).read_bytes()
         if sha256(raw).hexdigest()!=reviewed_sha256:
@@ -531,8 +531,8 @@ def register(config,path,reviewed_sha256):
 
 if __name__=='__main__':
     import argparse
-    from .config import ConfigStore
-    from .paths import RuntimePaths
+    from persona_runtime.foundation.config import ConfigStore
+    from persona_runtime.foundation.paths import RuntimePaths
     parser=argparse.ArgumentParser()
     parser.add_argument('--home',required=True,type=Path)
     action=parser.add_mutually_exclusive_group(required=True)

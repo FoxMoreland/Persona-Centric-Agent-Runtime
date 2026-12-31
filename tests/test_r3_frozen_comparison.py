@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock,patch
 
 from scripts import r3_frozen_comparison as run
 from scripts.r3_frozen_report import classification,report
-from persona_runtime import generation_retry as retry
+from persona_runtime.dialogue.replies import generation_retry as retry
 from tests.r3_prerequisite_fixture import fixture
 from tests.r3_prerequisite_annotations import labels
 from tests.r3_real_evaluation import evaluation

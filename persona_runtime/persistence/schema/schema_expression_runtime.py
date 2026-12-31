@@ -59,7 +59,7 @@ CREATE INDEX expression_utterances_turn ON expression_utterances(turn_id,ordinal
 
 def migrate(db):
     from persona_runtime.persistence.storage import execute_schema
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     present = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if set(TABLES) & present:
         if not set(TABLES).issubset(present):raise RuntimeErrorBase('expression_runtime_schema_incomplete')

@@ -41,7 +41,7 @@ class FrozenTransport(unittest.IsolatedAsyncioTestCase):
     async def test_frozen_object_transport_survives_later_policy_change(self):
         self.gate.gate=asyncio.Event()
         self.gate.raw_override=json.dumps({'body':'一段。二段。','segments':[{'text':'一段。','type':'text'},{'text':'二段。','no_split':True}]},ensure_ascii=False)
-        turn=await self.chat.submit('desktop','场景',__import__('persona_runtime.models',fromlist=['identifier']).identifier())
+        turn=await self.chat.submit('desktop','场景',__import__('persona_runtime.foundation.models',fromlist=['identifier']).identifier())
         await asyncio.wait_for(self.gate.started.wait(),8)
         current=self.runtime.policy(self.pid)
         self.runtime.configure(self.pid,{'segment_transport':STRING_SEGMENTS},current['revision'],'next-transport-only')

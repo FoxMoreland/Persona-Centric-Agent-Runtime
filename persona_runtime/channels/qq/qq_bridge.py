@@ -8,11 +8,11 @@ from urllib.parse import quote
 
 import aiohttp
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import identifier, RuntimeErrorBase
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 from persona_runtime.channels.qq.qq_text import plain_qq_text
-from persona_runtime.presentation import render, assert_transport
+from persona_runtime.dialogue.replies.presentation import render, assert_transport
 
 
 class BridgeAPIError(RuntimeError):
@@ -98,8 +98,8 @@ class QQBridge:
         self.unpersisted={}
         self.pending_platform={}
         self.send_timeout=30
-        from persona_runtime.instance import current_process_identity
-        from persona_runtime.lifecycle import read_console
+        from persona_runtime.operations.instance import current_process_identity
+        from persona_runtime.operations.lifecycle import read_console
         lease=read_console(paths) or {}
         self.sender={'instance_id':self.config.load()['instance_id'],'process':current_process_identity(),
             'console_token':lease.get('token'),'generation':identifier()}
@@ -184,14 +184,14 @@ class QQBridge:
     def save_receipt(self,path,entry):
         try:atomic_json(path,entry)
         except OSError:
-            from persona_runtime.maintenance import mark_write_fault
+            from persona_runtime.operations.maintenance import mark_write_fault
             self.unpersisted[str(path)]=entry
             mark_write_fault(self.config.paths,self.receipts)
             raise
         self.unpersisted.pop(str(path),None)
 
     async def flush_receipts(self):
-        from persona_runtime.instance import process_identity_alive
+        from persona_runtime.operations.instance import process_identity_alive
         if not self.receipts.exists():return
         for target,entry in list(self.unpersisted.items()):self.save_receipt(__import__('pathlib').Path(target),entry)
         for path in self.receipts.glob('*.json'):
@@ -426,7 +426,7 @@ class QQBridge:
             if 'text_hash' in part and hashlib.sha256(part['text'].encode('utf-8')).hexdigest()!=part['text_hash']:
                 raise RuntimeError('delivery_text_hash_mismatch')
             try:
-                from persona_runtime.config import atomic_json
+                from persona_runtime.foundation.config import atomic_json
                 claim_path=f"/v2/replies/{part['reply_batch_id']}/parts/{part['id']}/claim"
                 claim_body={"expected_revision":view['revision'],'operation_id':identifier(),'sender':self.sender,
                     'capabilities':['reply_bubbles_v3','reply_batch_v2','reply_rhythm_v1','reply_display_messages_v1']}

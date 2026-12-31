@@ -11,10 +11,10 @@ import math
 import re
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.call_limits import CallLimitPending
+from persona_runtime.foundation.call_limits import CallLimitPending
 from persona_runtime.providers.deepseek_native_contract import OUTPUT_TOKENS
 from persona_runtime.retrieval.web.knowledge_web_decision import parse as parse_jev
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.retrieval.web.search_v2 import ExternalSearchSession
 from persona_runtime.retrieval.web.search_v2_protocol import MAX_ACTIONS, MAX_TOOL_INPUT_CHARS, SearchV2Error, public_page, wire_json
 

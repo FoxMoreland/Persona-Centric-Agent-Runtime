@@ -11,7 +11,7 @@ from pathlib import Path
 
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.channels.local.local_relay import require
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 
 ACTIONS = {
     "sit": ("sitting", True),

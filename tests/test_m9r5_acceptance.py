@@ -5,8 +5,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.chat import ChatCompletionsClient,ModelError
-from persona_runtime.models import identifier,RuntimeErrorBase,LOCAL_USER_ID
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelError
+from persona_runtime.foundation.models import identifier,RuntimeErrorBase,LOCAL_USER_ID
 from persona_runtime.providers.provider_policy import require_generation_provider
 from tests import test_m9r_native_retrieval as fixture
 
@@ -14,7 +14,7 @@ from tests import test_m9r_native_retrieval as fixture
 class ProviderPolicy(unittest.IsolatedAsyncioTestCase):
     async def test_unofficial_generation_is_known_not_sent_before_key_or_transport(self):
         model={'base_url':'https://gateway.example/v1','name':'deepseek-flash','encrypted_key':'must-not-decrypt'}
-        with patch('persona_runtime.chat.aiohttp.ClientSession') as transport,patch('persona_runtime.chat.unprotect') as decrypt:
+        with patch('persona_runtime.dialogue.chat.aiohttp.ClientSession') as transport,patch('persona_runtime.dialogue.chat.unprotect') as decrypt:
             with self.assertRaisesRegex(ModelError,'provider_official_deepseek_required') as caught:
                 await ChatCompletionsClient().complete(model,[{'role':'user','content':'public'}])
         transport.assert_not_called();decrypt.assert_not_called()

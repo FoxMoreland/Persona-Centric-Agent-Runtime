@@ -9,11 +9,11 @@ from persona_runtime.imports.import_card_job import CardJobs
 from persona_runtime.imports.import_card_publish import CardPublisher
 from persona_runtime.imports.import_library import require
 from persona_runtime.imports import import_style as style
-from persona_runtime.models import ROLEPLAY, PersonaSpec
+from persona_runtime.foundation.models import ROLEPLAY, PersonaSpec
 from persona_runtime.characters.persona_management import active
 from persona_runtime.characters.profile import append_version
-from persona_runtime.scene_policy import read, save
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.scene_policy import read, save
+from persona_runtime.dialogue.service import RuntimeService
 
 
 class PersonaImports:
@@ -39,8 +39,8 @@ class PersonaImports:
         if self.library.chat_mode(ident) == ROLEPLAY:
             from persona_runtime.imports.import_prompts import has_contract
             require(has_contract(self.library, "card", ROLEPLAY), "角色扮演成卡模板待审阅。")
-        from persona_runtime.call_limits import flow
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.call_limits import flow
+        from persona_runtime.foundation.models import identifier
         scope='job/'+identifier()
         token=flow.set(scope)
         try:
@@ -62,7 +62,7 @@ class PersonaImports:
             # Card availability, review requirements and capacity are exposed by card_status.
             pass
         finally:
-            from persona_runtime.call_limits import finish
+            from persona_runtime.foundation.call_limits import finish
             with self.store.connection(write=True) as db:finish(db,scope)
             if self._card_chains.get(ident) is asyncio.current_task():
                 self._card_chains.pop(ident, None)

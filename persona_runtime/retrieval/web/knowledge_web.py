@@ -2,7 +2,7 @@
 import copy,hashlib,json
 from urllib.parse import urlsplit
 from persona_runtime.retrieval.knowledge_service import read
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 DEFAULT={'enabled':False,'domains':[],'topics':{},'freshness_seconds':86400,'wikimedia_fallback':False,'discover_public_pages':True}
 def public_url(value,domains=None):
     from persona_runtime.retrieval.knowledge_general import public_url as normalize

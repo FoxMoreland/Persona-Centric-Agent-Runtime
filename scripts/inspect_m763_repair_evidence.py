@@ -16,13 +16,13 @@ from scripts.m763_r04 import CONTRACT, tool_hashes, model_identity, execution_ha
 
 def replay_legacy_success(db,turn,attempt,decision,bound):
     """Re-prove old successful observations without another paid dispatch."""
-    from persona_runtime.situation_observation import policy_for,prompt_for,timeout_for,sources_for,parse_output,receipt,CONFIGURED_VERSION
+    from persona_runtime.dialogue.situation_observation import policy_for,prompt_for,timeout_for,sources_for,parse_output,receipt,CONFIGURED_VERSION
     from persona_runtime.persistence.archive import encoded,turn_scope
-    from persona_runtime.turn_input import load_turn_input
+    from persona_runtime.dialogue.turn_input import load_turn_input
     from persona_runtime.characters.disposition.disposition_shadow import ShadowService
     current=execution_hashes();old=bound.get('execution_hashes',{})
     changed={k for k in set(current)|set(old) if current.get(k)!=old.get(k)}
-    if changed!={'persona_runtime/situation_observation.py'}:return False
+    if changed!={'persona_runtime/dialogue/situation_observation.py'}:return False
     policy=policy_for(dict(turn))
     if not policy or policy['version']!=CONFIGURED_VERSION or attempt['status']!='completed':return False
     sources=sources_for(db,dict(turn));model=json.loads(attempt['model_snapshot'])
@@ -101,8 +101,8 @@ def inspect_real(folder, require_real=True):
                 trace=json.loads(tracepath.read_text(encoding='utf-8')) if tracepath.exists() else {}
                 pre=db.execute('SELECT * FROM context_manifests WHERE observation_attempt_id=?',(a['id'],)).fetchone()
                 premanifest=json.loads(pre['manifest_json']) if pre else {}
-                from persona_runtime.situation_observation import sources_for
-                from persona_runtime.turn_input import load_turn_input
+                from persona_runtime.dialogue.situation_observation import sources_for
+                from persona_runtime.dialogue.turn_input import load_turn_input
                 from persona_runtime.characters.disposition.disposition import status_for,version
                 sources=sources_for(db,dict(turn));evidence=json.loads(a['evidence_json'])
                 source_ok=evidence['sources']==[{'id':s['id'],'hash':fingerprint(s['text'])} for s in sources]

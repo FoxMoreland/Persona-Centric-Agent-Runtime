@@ -9,8 +9,8 @@ from dataclasses import dataclass
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.channels.local.local_relay import Relay, Route, require, settle
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.owner_timeline import read_pair
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 from persona_runtime.channels.minecraft.world_link import check_id, folder_ok
 
 CHANNEL = "minecraft"
@@ -182,7 +182,7 @@ class MinecraftChannel:
                 self.sid = saved[0][0]
             self.check_session(db)
             if work.pair.get("conversation_id"):
-                from persona_runtime.unified import bind
+                from persona_runtime.dialogue.unified import bind
                 bind(db,work.pair["conversation_id"],CHANNEL,self.sid,self.identity["owner"])
         self.outstanding = True
         self.reconcile()

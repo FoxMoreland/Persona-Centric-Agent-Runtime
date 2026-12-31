@@ -6,19 +6,19 @@ import sqlite3
 
 from persona_runtime.characters import character
 from persona_runtime.imports import import_style
-from persona_runtime import scene_policy
+from persona_runtime.dialogue.replies import scene_policy
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory, safe_path
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.imports.import_library import FIELDS, require
 from persona_runtime.imports.import_card_fields import ordinary_preview, publication_card, unresolved_conflicts
-from persona_runtime.models import PERSONA_REQUIRED_FIELDS, PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import PERSONA_REQUIRED_FIELDS, PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.characters.persona_management import active as require_live_persona
 from persona_runtime.private_personas import provider_identity
 from persona_runtime.characters.profile import append_version
 from persona_runtime.providers.provider_policy import require_generation_provider
-from persona_runtime.scene_voice import SCENES
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.scene_voice import SCENES
+from persona_runtime.dialogue.service import RuntimeService
 
 
 ORIGIN = "imported-role-card-v1"
@@ -92,7 +92,7 @@ def _complete_scene(asset):
 
 def _readiness(store, db, pid, binding, asset):
     require(not unresolved_conflicts(asset), "请先手动处理角色卡的重大冲突。")
-    from persona_runtime.dialogue_generation import DialogueGeneration
+    from persona_runtime.dialogue.dialogue_generation import DialogueGeneration
     from persona_runtime.learning.style_study import KEY as STUDY_KEY
     if not _source_current(store, db, binding):
         raise _SceneUnavailable("请核对来源与当前角色卡版本。")
@@ -199,7 +199,7 @@ class CardPublisher:
 
     def review(self, ident, revision, plan_id, card_revision):
         from persona_runtime.imports.import_library import document_mode
-        from persona_runtime.models import ROLEPLAY
+        from persona_runtime.foundation.models import ROLEPLAY
         from persona_runtime.characters.profile import head, persona_prompt_fields
         from persona_runtime.characters.disposition.roleplay_prompts import approved
 
@@ -284,7 +284,7 @@ class CardPublisher:
         validate_creation_mode(roles, enable_scene, omit_unresolved, scene_role)
         from dataclasses import replace
         from persona_runtime.imports.import_library import document_mode
-        from persona_runtime.models import ROLEPLAY
+        from persona_runtime.foundation.models import ROLEPLAY
         mode = document_mode(private, ident)
         require(mode != ROLEPLAY or not enable_scene, "角色扮演使用独立正文模式。")
         cards = self.jobs.material(ident, revision=revision, plan_id=plan_id, card_revision=card_revision, db=private)
@@ -366,7 +366,7 @@ class CardPublisher:
     def info(self, persona_id):
         with self.store.connection() as db:
             require_live_persona(db, persona_id)
-            from persona_runtime.models import ROLEPLAY, persona_chat_mode
+            from persona_runtime.foundation.models import ROLEPLAY, persona_chat_mode
             binding = scene_policy.read(db,BINDING+persona_id)
             if not binding or persona_chat_mode(db, persona_id) == ROLEPLAY:
                 return None
@@ -377,7 +377,7 @@ class CardPublisher:
         require(confirmed is True and type(enabled) is bool, "请确认该角色的场景设置。")
         with self.store.connection(write=True) as db:
             require_live_persona(db,persona_id)
-            from persona_runtime.models import ROLEPLAY, persona_chat_mode
+            from persona_runtime.foundation.models import ROLEPLAY, persona_chat_mode
             require(persona_chat_mode(db, persona_id) != ROLEPLAY, "角色扮演使用独立正文模式。")
             saved = scene_policy.read(db,BINDING+persona_id)
             require(saved and type(card_revision) is int and saved["revision"]==card_revision, "场景版本已变化。")

@@ -10,10 +10,10 @@ from uuid import uuid4
 from persona_runtime.retrieval.answer_knowledge import SCHEMA
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory, safe_path
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.persistence.migration import _offline, _snapshot
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store, execute_schema
 
 
@@ -80,7 +80,7 @@ def upgrade(paths, instance_id):
             raise RuntimeErrorBase('answer_knowledge_instance_mismatch')
         if db.execute("SELECT 1 FROM turns WHERE status IN ('queued','running') AND cancelled_at IS NULL LIMIT 1").fetchone():
             raise RuntimeErrorBase('answer_knowledge_drain_required')
-        from persona_runtime.instance import process_identity_alive
+        from persona_runtime.operations.instance import process_identity_alive
         attempts=db.execute("SELECT input_json FROM web_filing_jobs WHERE state='sending'").fetchall()
         if any(process_identity_alive(json.loads(row[0]).get('process')) for row in attempts):
             raise RuntimeErrorBase('answer_knowledge_drain_required')
@@ -145,7 +145,7 @@ def bind(paths, file, digest):
     if document['role']==ROLE and not approved_system(document['system']):
         raise RuntimeErrorBase('search_notice_input_unreviewed')
     cfg=ConfigStore(paths)
-    from persona_runtime.session_privacy import recipients
+    from persona_runtime.dialogue.sessions.session_privacy import recipients
     inst=cfg.load()
     if document['instance']!=inst['instance_id'] or document['recipients']!=fingerprint(recipients(cfg,inst)):
         raise RuntimeErrorBase('answer_knowledge_contract_changed')

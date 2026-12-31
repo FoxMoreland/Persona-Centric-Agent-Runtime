@@ -3,9 +3,9 @@ import unittest
 from hashlib import sha256
 
 from persona_runtime.retrieval import private_lookup
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
-from persona_runtime.private_reply_output import (
+from persona_runtime.dialogue.replies.private_reply_output import (
     ADVISORY_VERSION, FACT_REVIEW_VERSION, SEARCH_SPEECH_VERSION, SEMANTIC_REVIEW_VERSION, VERSION, assess, limits,
 )
 from persona_runtime.channels.desktop.workbench_timeline import turn_card
@@ -274,7 +274,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
                             for m in received[-4:]))
 
         from persona_runtime.providers.provider_policy import PRIVATE_COMPATIBLE_WRITER, require_generation_provider
-        from persona_runtime.session_privacy import recipients
+        from persona_runtime.dialogue.sessions.session_privacy import recipients
         gateway, model_name = PRIVATE_COMPATIBLE_WRITER
         self.config.update({
             'private_research_account':'organization',
@@ -333,7 +333,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import AsyncMock
         from persona_runtime.providers.provider_compat import build_request
         from persona_runtime.retrieval import lookup_target
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         from persona_runtime.retrieval.knowledge_routing import configured_model
         dedicated={'name':'deepseek-v4-flash','base_url':'https://api.deepseek.com'}
         prev=session_privacy.recipients(self.config,self.config.load())
@@ -362,7 +362,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import patch
         from persona_runtime import knowledge_coverage
         from persona_runtime.retrieval.web import public_lookup
-        from persona_runtime.chat import ModelCompletion
+        from persona_runtime.dialogue.chat import ModelCompletion
         from persona_runtime.persistence.archive import fingerprint
         bundle['public_lookup_version']=public_lookup.VERSION
         path.write_text(json.dumps(bundle),encoding='utf-8')
@@ -412,7 +412,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(capture.await_args.args[1],payload)
             self.assertEqual(payload,{'query':'821','count':8,'need_content':True})
             self.assertEqual(endpoint,'https://api.deepseek.com/v1/tools/search')
-        from persona_runtime import reply_provenance
+        from persona_runtime.dialogue.replies import reply_provenance
         bundle['lookup_target']['version']=lookup_target.QUOTED_TARGET_VERSION
         bundle['provenance_version']=reply_provenance.VERSION
         bundle['lookup_delivery_system']='817 JSON'
@@ -444,7 +444,7 @@ class OutputHandoff(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(direct.notice_model()['base_url'],gateway)
         self.assertEqual(direct.search_model()['base_url'],official_flash['base_url'])
         from persona_runtime.ordinary_providers import OFFICIAL_DEEPSEEK_ROUTE
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         bundle['generation_route']=OFFICIAL_DEEPSEEK_ROUTE
         path.write_text(json.dumps(bundle),encoding='utf-8')
         with self.assertRaisesRegex(RuntimeErrorBase,'recipient_changed'):

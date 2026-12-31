@@ -2,7 +2,7 @@
 import json
 from copy import deepcopy
 from datetime import datetime
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.memory.organization import encoded
 
 VERSION='automatic-memory-v1'

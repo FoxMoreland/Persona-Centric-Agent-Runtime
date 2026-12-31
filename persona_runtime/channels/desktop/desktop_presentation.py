@@ -1,7 +1,7 @@
 """Local scheduling dependencies for replies that are waiting for the desktop."""
 import asyncio
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 PAINT_REASONS = frozenset(('session_changed','hidden','dialog_open','detached','outside','covered',

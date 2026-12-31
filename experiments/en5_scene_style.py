@@ -1,7 +1,7 @@
 """Author-reviewed plain chat presentation for the repaired continuous trial."""
 import re
 
-from persona_runtime.chat_display import protected_ranges
+from persona_runtime.dialogue.chat_display import protected_ranges
 from persona_runtime.learning.expression_contract import ProtectedSpan
 from persona_runtime.learning.expression_protocol import bubble_plan
 from persona_runtime.learning.expression_sources import protected

@@ -7,12 +7,12 @@ from pathlib import Path
 import shutil
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop import Workbench
-from persona_runtime.instance import InstanceLock
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 
 
 def run(out,desktop_only=False):

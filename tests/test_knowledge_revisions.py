@@ -12,8 +12,8 @@ from threading import Barrier, Event
 from unittest.mock import Mock
 
 from persona_runtime.retrieval import local_knowledge as lib
-from persona_runtime.automatic_backup import Backups
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.operations.automatic_backup import Backups
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
 from tests.test_workbench_operations import InstanceTest
 from tests import test_knowledge_study as study_fixture
@@ -176,7 +176,7 @@ class RevisionTests(InstanceTest):
 
     def test_restore_keeps_world_withdrawals_and_disabled_sharing(self):
         from persona_runtime.characters import persona_world
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         instance=self.config.load()['instance_id']
         url='https://example.org/1'
         scope=session_privacy._public_key(instance,self.pid,self.sid)

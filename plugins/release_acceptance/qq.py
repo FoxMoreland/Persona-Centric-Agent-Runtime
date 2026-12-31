@@ -11,14 +11,14 @@ import time
 from experiments import companion_qq_acceptance as transport
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.deployment import prepare as components
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import generic_persona, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.deployment import prepare as components
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.qq_testing import QQTesting
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .runner import code_hashes, read, write_new, require, sha
 

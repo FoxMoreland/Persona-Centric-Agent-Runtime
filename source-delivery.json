@@ -9,11 +9,11 @@
     "integrations/minecraft"
   ],
   "excluded_modules": [
-    "persona_runtime/dialogue_frame.py",
-    "persona_runtime/communication_spec.py",
-    "persona_runtime/communication_consumption.py",
-    "persona_runtime/dialogue_pipeline.py",
-    "persona_runtime/dialogue_communication_pipeline.py"
+    "persona_runtime/dialogue/research/dialogue_frame.py",
+    "persona_runtime/dialogue/research/communication_spec.py",
+    "persona_runtime/dialogue/research/communication_consumption.py",
+    "persona_runtime/dialogue/research/dialogue_pipeline.py",
+    "persona_runtime/dialogue/research/dialogue_communication_pipeline.py"
   ],
   "development_only": [
     "experiments",

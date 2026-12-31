@@ -6,7 +6,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 os.environ['TEMP']=os.environ['TMP']='D:/Persona-Centric Agent Runtime/tmp'
-from persona_runtime.context_m4 import build_context
+from persona_runtime.dialogue.context_m4 import build_context
 from tests.prompt_baseline_fixture import cases,capture
 from persona_runtime.persistence.archive import fingerprint
 

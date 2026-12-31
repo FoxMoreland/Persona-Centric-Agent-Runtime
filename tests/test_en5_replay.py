@@ -8,12 +8,12 @@ from unittest.mock import Mock, patch
 from experiments.corpus_reply_study import save_once
 from experiments.en5_experience_replay import completed, drive, intent, plan_for, sha, snapshot
 from experiments.en5_experience_setup import bind_sessions
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import RuntimeErrorBase, generic_persona
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from tests import test_en5_workbench_flow as flow
 
@@ -129,7 +129,7 @@ class NativeReplayEntry(unittest.IsolatedAsyncioTestCase):
         def stop_after_first():
             if self.provider.calls and read_receipts(self.paths,binding['study_id'],self.pid,sid):
                 raise RuntimeErrorBase('local_test_segment_end')
-        from persona_runtime.en5_display import read_receipts
+        from persona_runtime.dialogue.research.en5_display import read_receipts
         task=asyncio.create_task(drive(self.paths.home/'test-replay-evidence',source,'F',stop_after_first,self.window,
                                        self.app,binding,1))
         try:

@@ -8,7 +8,7 @@ import zipfile
 from persona_runtime.learning.corpus_files import CorpusError, MAX_FILE_BYTES
 from persona_runtime.learning.corpus_moect import MAX_RECORDS
 from persona_runtime.imports.import_markdown import DEEPSEEK_MD, DEEPSEEK_FORMAT, mode_header
-from persona_runtime.models import PRIVATE_CHAT
+from persona_runtime.foundation.models import PRIVATE_CHAT
 
 
 SESSION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")

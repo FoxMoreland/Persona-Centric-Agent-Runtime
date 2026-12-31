@@ -5,7 +5,7 @@ from decimal import Decimal
 import json
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 from persona_runtime.retrieval.web.search_v2_agent import JevReceipt, PublicTask, retrieve
 from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
 
@@ -48,7 +48,7 @@ def verification_id(tid, source_id):
 def _scope(db, flow, turn, base, items):
     from persona_runtime.retrieval import private_lookup, single_retrieval
     from persona_runtime.retrieval.web import public_lookup
-    from persona_runtime import session_privacy
+    from persona_runtime.dialogue.sessions import session_privacy
 
     tid = turn['id']
     if (turn['channel']!='desktop' and (turn['channel']!='qq' or base.get('knowledge_disabled')
@@ -179,7 +179,7 @@ def _rows(ledger):
 
 async def acquire_formal(flow, turn, base, items):
     """Bind the approved public projection to the persisted J4 decision."""
-    from persona_runtime.call_limits import gate, turn_scope
+    from persona_runtime.foundation.call_limits import gate, turn_scope
 
     tid = turn['id']
     with flow.store.connection() as db:
@@ -338,7 +338,7 @@ def public_source_receipts(db, tid, work):
 
 def _live_base(db, config, owner):
     from persona_runtime.retrieval import local_knowledge
-    from persona_runtime import session_privacy
+    from persona_runtime.dialogue.sessions import session_privacy
 
     cfg = config.load()
     pid, sid, instance = owner['persona'], owner['session'], owner['instance']
@@ -401,7 +401,7 @@ def read_brief(db, config, pid, sid, tid):
 
 def record_correction(db, paths, pid, sid, url):
     """Index the current human correction; the original source state stays authoritative."""
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     from persona_runtime.retrieval.private_lookup import evidence
     from persona_runtime.retrieval.semantic_knowledge import store_sources
 

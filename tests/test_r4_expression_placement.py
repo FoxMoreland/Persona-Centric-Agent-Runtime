@@ -5,9 +5,9 @@ import unittest
 from unittest.mock import patch
 from scripts import r4_expression_realization as common
 from scripts import r4_expression_placement as revision
-from persona_runtime.dialogue_voice import freeze,render,placement,VERSION
+from persona_runtime.dialogue.dialogue_voice import freeze,render,placement,VERSION
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from tests.r4_placement_fixture import fixture,rubric
 from tests import test_dialogue_voice as voice_fixture
 

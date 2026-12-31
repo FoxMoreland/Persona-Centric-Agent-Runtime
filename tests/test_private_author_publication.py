@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from scripts import private_publication_guard as guard
 
 

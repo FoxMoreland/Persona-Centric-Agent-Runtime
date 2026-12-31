@@ -4,8 +4,8 @@ import asyncio
 import json
 import time
 from pathlib import Path
-from persona_runtime.config import atomic_json
-from persona_runtime.sessions import SessionService,IDLE_SECONDS
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.sessions.sessions import SessionService,IDLE_SECONDS
 from scripts.acceptance_m73 import Acceptance
 
 

@@ -12,10 +12,10 @@ import time
 import os
 import logging
 
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 from persona_runtime.characters.character_embedding import safe_path
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.retrieval.knowledge_package import file_digest, utc_now
 
 

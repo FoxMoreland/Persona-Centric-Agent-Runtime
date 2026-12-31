@@ -9,14 +9,14 @@ from experiments.import_profile_quality import (
     blind_pack, compare_scope, review_html, score, verified_study,
 )
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_admission_v2 import admit_extraction
 from persona_runtime.imports.import_analysis import make_wire
 from persona_runtime.imports.import_analysis_v2 import VERSION, ImportAnalysisV2
 from persona_runtime.imports.import_library import CONTRACT, ImportLibrary, encode
 from persona_runtime.imports.import_profile_workspace import ProfileWorkspace
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class QualityCases(unittest.TestCase):

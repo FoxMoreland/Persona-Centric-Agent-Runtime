@@ -18,21 +18,21 @@ from persona_runtime.persistence.archive import encoded, fingerprint, read_exact
 from persona_runtime.characters.character import CharacterService, empty_character
 from persona_runtime.characters.character_policy import choose
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Source, consumer_input, require
-from persona_runtime.communication_spec import CommunicativeSpec
-from persona_runtime.dialogue_voice import freeze as freeze_voice
-from persona_runtime.generation_retry import audited_complete
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.research.dialogue_frame import DialogueEvidence, DialogueFrame, Source, consumer_input, require
+from persona_runtime.dialogue.research.communication_spec import CommunicativeSpec
+from persona_runtime.dialogue.dialogue_voice import freeze as freeze_voice
+from persona_runtime.dialogue.replies.generation_retry import audited_complete
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 from scripts.dialogue_diagnosis import HOME, OUT, ROOT, CONDITIONS, bind_annotations, validate_materials
 from scripts.dialogue_refactor import NoDispatch, close
 from scripts.example_calibration_r2 import IsolatedEmbeddingProvider
@@ -376,7 +376,7 @@ def collect(engine, item, selection):
                                     excluded_json=encoded(prepared['manifest']['truncation_info']))
         model = json.loads(turn['model_snapshot']) | {'_reply_mode': turn['reply_mode_snapshot'],
                                                      '_expression_snapshot': turn['expression_snapshot']}
-        from persona_runtime.situation_observation import sources_for
+        from persona_runtime.dialogue.situation_observation import sources_for
         old = {'observer_sources': sources_for(db, turn), 'selector_messages': item['selector_messages'],
                'shared_selection_attempt_id': selection['selection_attempt_id']}
     return evidence, prepared, aliases, model, old

@@ -18,8 +18,8 @@ import urllib.error
 import urllib.request
 
 from persona_runtime.characters.character_embedding import safe_path
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import InstanceLock
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.providers.network_proxy import system_urlopen
 
 
@@ -295,7 +295,7 @@ class PackageInstaller:
         elif receipt["source_database_sha256"] != inspection["sha256"]:
             raise ValueError("knowledge_model_import_source_changed")
         self.record("importing_matching_model", asset=MODEL.name)
-        from persona_runtime.app_processes import AppProcesses
+        from persona_runtime.operations.app_processes import AppProcesses
         processes = AppProcesses()
         try:
             child = processes.start("knowledge_setup", [str(executable), "-db", str(database),

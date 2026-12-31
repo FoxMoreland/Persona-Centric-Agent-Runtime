@@ -8,9 +8,9 @@ from pathlib import Path
 import sqlite3
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.retrieval.knowledge_service import REGISTRY, read
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 TABLES = ('knowledge_pages', 'knowledge_documents', 'knowledge_targets',

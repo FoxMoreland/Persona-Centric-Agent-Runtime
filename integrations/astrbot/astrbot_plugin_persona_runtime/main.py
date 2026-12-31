@@ -7,9 +7,9 @@ from astrbot.api import logger
 from astrbot.api.event import filter
 from astrbot.api.star import Star, register
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.logging_safe import setup
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.logging_safe import setup
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message, event_type
 from persona_runtime.channels.qq.qq_client import require_snowluma, send_private_text
 from persona_runtime.channels.qq.qq_native_reply import configured as native_qq_configured

@@ -5,13 +5,13 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import read_exact,scope
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.imports.import_history import chronological,page,history_allowed,source_time
 from persona_runtime.imports.import_personas import PersonaImports
-from persona_runtime.models import generic_persona
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import select
+from persona_runtime.foundation.models import generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import select
 from persona_runtime.persistence.storage import Store
 
 
@@ -66,7 +66,7 @@ class HistoryTests(unittest.TestCase):
 
     def test_loading_gate_waits_for_all_groups_and_keeps_completion(self):
         from persona_runtime.imports.import_history_service import must_prepare
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         sid=self.history.commit(self.preview(organize=True),"20",True)["session_id"]
         status=self.history.status(self.pid,sid)
         self.assertTrue(status["preparing"])
@@ -112,7 +112,7 @@ class HistoryTests(unittest.TestCase):
             self.history.update(self.pid,sid,4,"authorize",True,s["current_providers"])
 
     def test_pending_turn_and_foreign_scope_do_not_seal_the_old_session(self):
-        from persona_runtime.models import identifier,timestamp
+        from persona_runtime.foundation.models import identifier,timestamp
         p=self.preview()
         with self.store.connection(write=True) as db:
             tid=identifier()

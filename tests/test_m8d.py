@@ -3,7 +3,7 @@ import json
 import unittest
 from tests import test_m4 as fixtures
 from persona_runtime.memory.automatic_memory_output import parse
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 
 
 class Model:
@@ -206,7 +206,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         await self.finish();self.assertEqual(len(m.calls),2)
 
     async def test_unknown_extraction_not_replayed_by_new_trigger_but_other_scope_can_progress(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         await self.seed();self.enable();calls=[]
         async def unknown(*args):calls.append(1);raise ModelError('provider_timeout')
         self.org.client.complete=unknown;await self.finish();self.org.recover();await self.finish()
@@ -288,16 +288,16 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         await self.seed();m=self.install_model();self.enable();self.org.automatic.tick(force=True);await self.org.run_next()
         self.org.automatic.tick(force=True)
         with self.store.connection(write=True) as db:
-            now=__import__('persona_runtime.models',fromlist=['timestamp']).timestamp();mid=identifier()
+            now=__import__('persona_runtime.foundation.models',fromlist=['timestamp']).timestamp();mid=identifier()
             event=db.execute('SELECT id FROM events WHERE role=\'user\' LIMIT 1').fetchone()[0]
-            from persona_runtime.models import LOCAL_USER_ID
+            from persona_runtime.foundation.models import LOCAL_USER_ID
             db.execute('INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',(mid,self.persona['id'],LOCAL_USER_ID,'user_fact','完全无关的人工审核内容',event,mid,None,1,'active',now,now))
         await self.finish();self.assertEqual(len(m.calls),2)
 
     async def test_changed_content_same_import_operation_rejected_atomically(self):
         from pathlib import Path
         from persona_runtime.memory.portable_memory import import_export
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.foundation.models import RuntimeErrorBase
         await self.seed();package=json.loads(Path(self.service.export_persona('portable-conflict')['path']).read_text(encoding='utf-8'))
         import_export(self.store,package,self.persona['id'],'one')
         package['exported_at']='different'
@@ -331,7 +331,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_saved_verification_receipt_resumes_without_second_model_call(self):
         from unittest.mock import patch
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.foundation.models import RuntimeErrorBase
         await self.seed();m=self.install_model();self.enable();self.org.automatic.tick(force=True);await self.org.run_next();self.org.automatic.tick(force=True)
         with patch.object(self.org.automatic,'commit',side_effect=RuntimeErrorBase('injected_commit_failure')):await self.org.run_next()
         with self.store.connection(write=True) as db:
@@ -443,10 +443,10 @@ class MigrationTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         from unittest.mock import patch
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
-        from persona_runtime.service import RuntimeService
-        from persona_runtime.models import generic_persona
+        from persona_runtime.dialogue.service import RuntimeService
+        from persona_runtime.foundation.models import generic_persona
         from scripts.verify_m8d_migration import verify
         root=RuntimePaths.from_environment().home/'exports/acceptance'
         root.mkdir(parents=True,exist_ok=True)

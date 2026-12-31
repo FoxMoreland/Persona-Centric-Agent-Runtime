@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import patch
 
 from experiments import companion_expression_adoption as adoption
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 from persona_runtime.characters.profile import ProfileService
 from tests import test_companion_expression_adoption as fixture
 
@@ -61,11 +61,11 @@ class BoundaryAdoption(unittest.TestCase):
         from experiments.companion_workbench_check import NetworkFence
         from persona_runtime.characters.character_embedding import SemanticFailure
         from persona_runtime.characters.character_runtime import CharacterRuntime
-        from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
-        from persona_runtime.companion_chat_contract import chat_contract
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.dialogue.companion.companion import MINIMAL_INSTRUCTION, choose
+        from persona_runtime.dialogue.companion.companion_chat_contract import chat_contract
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.channels.desktop.desktop_client import LocalClient
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
         from tests import test_companion_c2_chat as chat_fixture
 

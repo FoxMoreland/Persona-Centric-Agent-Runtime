@@ -12,15 +12,15 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import Mock,patch
 
-from persona_runtime.app_runtime import AppRuntime
-from persona_runtime.automatic_backup import Backups,INTERVAL
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.lifecycle import ServiceController
+from persona_runtime.operations.app_runtime import AppRuntime
+from persona_runtime.operations.automatic_backup import Backups,INTERVAL
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.operations.lifecycle import ServiceController
 from persona_runtime.channels.local.local_repair import LocalRepair,RepairInProgress,require_open,read
-from persona_runtime.models import PersonaSpec,RuntimeErrorBase,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import PersonaSpec,RuntimeErrorBase,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from tests import test_desktop_recovery as desktop
 
@@ -48,7 +48,7 @@ class InstanceTest(unittest.TestCase):
 
 
 def crash_capture(home,point,now):
-    import persona_runtime.automatic_backup as module
+    import persona_runtime.operations.automatic_backup as module
     backups=Backups(RuntimePaths(Path(home)))
     if point=='copy':
         def stopping():
@@ -260,8 +260,8 @@ class AcceptedRepairTests(unittest.IsolatedAsyncioTestCase):
     asyncTearDown=desktop.DesktopRecoveryTests.asyncTearDown
 
     async def test_storage_failure_before_headers_returns_to_same_turn(self):
-        from persona_runtime.chat import ModelError
-        from persona_runtime.maintenance import mark_write_fault,inspect_disk
+        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.operations.maintenance import mark_write_fault,inspect_disk
         async def not_sent(*_):
             mark_write_fault(self.paths,self.store.path.parent)
             raise ModelError('storage_write_fault',diagnostics={'request_headers_sent':False,'response_headers_received':False})
@@ -282,13 +282,13 @@ class AcceptedRepairTests(unittest.IsolatedAsyncioTestCase):
 
 class SupervisionTests(InstanceTest):
     def test_interrupted_installer_releases_its_inflight_child(self):
-        from persona_runtime.instance import process_identity_alive
+        from persona_runtime.operations.instance import process_identity_alive
         for operation,script_name in (('sync','sync'),('prepare-model','persona_runtime.py')):
             with self.subTest(operation=operation):
                 folder=self.base/operation;folder.mkdir();marker=folder/'step.json'
                 (folder/script_name).write_text(
                     "import json,os,sys,time\nfrom pathlib import Path\nsys.path.insert(0,os.environ['PYTHONPATH'])\n"
-                    "from persona_runtime.instance import current_process_identity\n"
+                    "from persona_runtime.operations.instance import current_process_identity\n"
                     "part=Path('step.tmp');part.write_text(json.dumps(current_process_identity()));part.rename('step.json')\n"
                     "time.sleep(30)\n",encoding='utf8')
                 result=subprocess.run([sys.executable,'-B','-m','tests.test_workbench_operations','--step-crash',
@@ -313,7 +313,7 @@ class SupervisionTests(InstanceTest):
         self.assertEqual(json.loads(file.read_text()),{'id':'651'})
 
     def test_unverified_running_process_is_preserved_and_close_is_rechecked(self):
-        from persona_runtime.lifecycle import process_info
+        from persona_runtime.operations.lifecycle import process_info
         self.own();lease=self.controller.console_lease
         outsider=subprocess.Popen([sys.executable,'-I','-B','-c','import time;time.sleep(20)'],creationflags=subprocess.CREATE_NO_WINDOW)
         try:
@@ -353,7 +353,7 @@ class SupervisionTests(InstanceTest):
         self.assertEqual(reopened.next['service'],1004)
 
     def test_storage_repair_waits_for_sqlite_writer_while_backup_is_running(self):
-        from persona_runtime import automatic_backup,maintenance
+        from persona_runtime.operations import automatic_backup, maintenance
         from persona_runtime.channels.local.local_repair import RepairInProgress,require_open
         self.own()
         now=[200000.]
@@ -446,7 +446,7 @@ class SupervisionTests(InstanceTest):
             external.getsockname()
 
     def test_write_probe_does_not_clear_a_later_fault(self):
-        from persona_runtime.maintenance import inspect_disk,mark_write_fault,require_writable_storage
+        from persona_runtime.operations.maintenance import inspect_disk,mark_write_fault,require_writable_storage
         mark_write_fault(self.paths,self.store.path.parent)
         fsync=os.fsync
         def switched(fd):
@@ -457,7 +457,7 @@ class SupervisionTests(InstanceTest):
         self.assertFalse(inspect_disk(self.paths)['blocked'])
         require_writable_storage(self.paths)
     def test_damaged_storage_latch_rechecks_own_writable_directories(self):
-        from persona_runtime.maintenance import inspect_disk,require_writable_storage
+        from persona_runtime.operations.maintenance import inspect_disk,require_writable_storage
         runtime=self.paths.home/'runtime'
         latch=runtime/'storage-fault.json'
         unrelated=self.base/'other';unrelated.mkdir()
@@ -479,7 +479,7 @@ class SupervisionTests(InstanceTest):
         runtime._background('backup',60,slow);self.assertTrue(entered.wait(2))
         other=Mock();runtime._background('backup',60,other)
         with patch.object(self.controller,'health',side_effect=failed),patch.object(runtime,'persist',side_effect=OSError()), \
-                patch('persona_runtime.app_runtime.atomic_json',side_effect=OSError()):
+                patch('persona_runtime.operations.app_runtime.atomic_json',side_effect=OSError()):
             runtime.tick(('service',))
             self.assertTrue(attempted.is_set())
             self.assertIn('service',runtime.last_errors)
@@ -546,7 +546,7 @@ class SupervisionTests(InstanceTest):
 if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='--crash':crash_capture(sys.argv[2],sys.argv[3],float(sys.argv[4]))
     elif len(sys.argv)>1 and sys.argv[1]=='--step-crash':
-        from persona_runtime.installation import _run_install_step,SOURCE_ROOT
+        from persona_runtime.operations.installation import _run_install_step,SOURCE_ROOT
         folder=Path(sys.argv[2]);marker=folder/'step.json'
         def interrupt():
             while not marker.exists():time.sleep(.01)

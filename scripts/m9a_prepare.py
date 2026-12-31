@@ -12,10 +12,10 @@ import zipfile
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import current_process_identity
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import current_process_identity
 from persona_runtime.retrieval.knowledge_package import PackageInstaller, utc_now
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 def main():

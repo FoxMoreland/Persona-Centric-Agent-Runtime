@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelError
+from persona_runtime.dialogue.chat import ModelError
 from scripts import dialogue_anthropic_transport as transport
 
 
@@ -438,7 +438,7 @@ class StreamClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(value[1]['completion_tokens'], 16000)
 
     async def test_disconnect_before_message_stop_is_retryable_network_error_with_unknown_usage(self):
-        from persona_runtime.generation_retry import retryable
+        from persona_runtime.dialogue.replies.generation_retry import retryable
         body = sse(events()[:-2])
         client, _ = self.client(FakeStreamResponse(split(body, 11)))
         with self.assertRaisesRegex(ModelError, 'provider_network_error') as raised:
@@ -448,7 +448,7 @@ class StreamClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(retryable(raised.exception))
 
     async def test_in_band_error_event_is_retryable_abort_with_redacted_provider_error(self):
-        from persona_runtime.generation_retry import retryable
+        from persona_runtime.dialogue.replies.generation_retry import retryable
         items = events()[:3] + [{'type': 'error', 'error': {'type': 'overloaded_error',
                                  'message': 'upstream busy; Bearer ARTIFICIAL_SECRET'}}]
         client, _ = self.client(FakeStreamResponse([sse(items)]))
@@ -460,7 +460,7 @@ class StreamClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(retryable(raised.exception))
 
     async def test_silence_longer_than_idle_limit_is_retryable_timeout_and_closes(self):
-        from persona_runtime.generation_retry import retryable, safe_diagnostics
+        from persona_runtime.dialogue.replies.generation_retry import retryable, safe_diagnostics
         result = FakeStreamResponse([sse(events()[:3])], hang_at=1)
         # Artificial: lower the 10 s contract floor to 50 ms for test speed only.
         with patch.object(transport, '_valid_idle', lambda value: True):

@@ -3,8 +3,8 @@ import json
 import unittest
 
 from persona_runtime.retrieval import private_lookup
-from persona_runtime.models import RuntimeErrorBase,identifier
-from persona_runtime.ingress import IngressService
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier
+from persona_runtime.dialogue.ingress import IngressService
 from tests import test_private_reply_stage2 as ordinary
 
 UNUSED_TOOL_NOTE='fixture-unused-note-908'
@@ -258,7 +258,7 @@ class ResearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.get(tid)['error_code'],'search_notice_not_fully_presented')
 
     async def test_preflight_offline_recovers_without_repeating_notice(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         self.consent(True);tid=await self.submit();self.show(tid,'search_notice')
         original=self.providers.retrieve
         async def offline(*args):
@@ -284,7 +284,7 @@ class ResearchTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_quota_waiver_continues_lookup_and_reply_until_visible(self):
         import asyncio
-        from persona_runtime import call_limits
+        from persona_runtime.foundation import call_limits
         self.consent(True);tid=await self.submit();self.show(tid,'search_notice')
         self.config.update({'call_limits':{'enabled':True,'hourly':1,'daily':0}})
         pending=asyncio.create_task(self.continue_turn(tid))
@@ -412,7 +412,7 @@ class ResearchTests(unittest.IsolatedAsyncioTestCase):
         import hashlib
         from unittest.mock import patch
         from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
-        from persona_runtime.chat import ModelCompletion
+        from persona_runtime.dialogue.chat import ModelCompletion
         from persona_runtime.providers.deepseek_native_contract import build_request
         nodes=('J1','J2.action','J2.task','J2.stance','J3','J4','J5','J6.mode','J6.coverage','J6.ending','J7')
         bundle={'protocol':'maibot-private-v3','scope':{'instance':self.config.load()['instance_id'],'personas':[self.pid]},

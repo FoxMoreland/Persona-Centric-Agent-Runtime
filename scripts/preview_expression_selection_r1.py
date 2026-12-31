@@ -6,10 +6,10 @@ import sys
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.expression_selection_r1 import OUT, read, NoDispatch
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.persistence.storage import Store
-from persona_runtime.chat import ChatEngine
+from persona_runtime.dialogue.chat import ChatEngine
 from persona_runtime.channels.desktop.desktop import Workbench
 
 

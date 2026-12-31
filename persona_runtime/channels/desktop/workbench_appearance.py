@@ -8,8 +8,8 @@ import re
 from tempfile import NamedTemporaryFile
 
 from persona_runtime.characters.character_embedding import private_directory, safe_path
-from persona_runtime.config import replace_closed
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.config import replace_closed
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 APPEARANCE_FILE = Path("config", "workbench-appearance.json")

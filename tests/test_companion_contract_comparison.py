@@ -11,12 +11,12 @@ from unittest.mock import patch
 from experiments import companion_contract_comparison as comparison
 from experiments import companion_order_comparison as order
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.bubble_contract import V3
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.replies.bubble_contract import V3
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import prompt_contract
+from persona_runtime.dialogue.replies.reply_batch import prompt_contract
 from persona_runtime.persistence.storage import Store
 from tests.test_companion_order_comparison import CountingClient
 
@@ -157,7 +157,7 @@ class ContractComparisonTests(unittest.IsolatedAsyncioTestCase):
     async def test_projection_failure_preserves_completed_generation_and_does_not_retry(self):
         root = await self.prepared(); plan = comparison.load_plan(root)
         client = CountingClient(text='保留原始回包。'); position = plan['order'][0]
-        with patch('persona_runtime.chat_display.bubble_plan', side_effect=RuntimeErrorBase('artificial_projection_failed')):
+        with patch('persona_runtime.dialogue.chat_display.bubble_plan', side_effect=RuntimeErrorBase('artificial_projection_failed')):
             result = await comparison.run_position(root, position, fake=True, client=client)
         self.assertEqual(result['status'], 'failed')
         self.assertEqual(result['error_code'], 'artificial_projection_failed')

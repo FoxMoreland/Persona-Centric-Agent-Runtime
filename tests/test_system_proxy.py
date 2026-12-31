@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.chat import ChatCompletionsClient, ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelError
 from persona_runtime.providers.network_proxy import configured_proxy, outbound_proxy
 
 

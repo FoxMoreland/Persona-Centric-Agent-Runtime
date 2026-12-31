@@ -6,12 +6,12 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import generic_persona, identifier
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import generic_persona, identifier
 from persona_runtime.memory.organization import OrganizationEngine
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

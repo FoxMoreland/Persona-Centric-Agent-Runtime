@@ -9,18 +9,18 @@ import unittest
 from unittest.mock import patch
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.config import ConfigStore
-from persona_runtime.chat import ChatEngine
-from persona_runtime.service import RuntimeService
-from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
-from persona_runtime.ingress import IngressService
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona,identifier,RuntimeErrorBase
+from persona_runtime.dialogue.ingress import IngressService
 from persona_runtime.characters.character import CharacterService,empty_character
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 from persona_runtime.memory.organization import eligible_turns,OrganizationEngine
 from persona_runtime.memory.memory_policy import exclude_sources
-from persona_runtime.server import create_app
+from persona_runtime.dialogue.server import create_app
 
 class Fake:
     def __init__(self):self.messages=[];self.gate=None
@@ -84,7 +84,7 @@ class IngressTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('不能改变消息角色', message['content'])
     async def test_max_wait_and_duplicate_no_extension(self):
         with self.store.connection(write=True) as conn:
-            from persona_runtime.ingress import PARAMS
+            from persona_runtime.dialogue.ingress import PARAMS
             for r in conn.execute('SELECT id,data_json FROM interaction_policies').fetchall():
                 data=json.loads(r[1]);data.update(PARAMS);conn.execute('UPDATE interaction_policies SET data_json=? WHERE id=?',(json.dumps(data),r[0]))
         self.natural();a=self.accept(rid='stable');self.now=4;self.accept('2');self.now=8;self.accept('3');self.now=12;self.accept('4')
@@ -201,7 +201,7 @@ class IngressTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'buffer_full'):self.accept('x')
 
     async def test_retry_keeps_members_current_version_and_prior_context(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         self.natural();a=self.accept('first');self.accept('second');b=self.seal(a)
         async def fail(*args):raise ModelError('synthetic_failure')
         with patch.object(self.fake,'complete',side_effect=fail):await self.engine.wait()

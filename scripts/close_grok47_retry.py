@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from scripts.grok47_r1_retry import SUPPLEMENT,EVIDENCE,PARENT,RetryReceipts,protected,sources
 from scripts.expression_selection_r1 import read,sha,fingerprint,timestamp,verify
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def close():

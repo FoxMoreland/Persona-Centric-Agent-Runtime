@@ -3,8 +3,8 @@ import asyncio
 import json
 import unittest
 
-from persona_runtime.chat import ModelError
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from tests import test_m9r_native_retrieval as native_fixture
 
 
@@ -86,7 +86,7 @@ class SearchNoticeTests(unittest.IsolatedAsyncioTestCase):
     async def test_v8_voice_and_persona_remain_in_the_short_utterance_context(self):
         self.enable()
         turn=await self.chat.submit('desktop','帮我查公开游戏攻略',identifier(),public_task={'question':'公开游戏攻略'})
-        from persona_runtime.dialogue_voice import freeze,DEMONSTRATION_VERSION,CONVERSATION_V8
+        from persona_runtime.dialogue.dialogue_voice import freeze,DEMONSTRATION_VERSION,CONVERSATION_V8
         with self.store.connection(write=True) as db:
             root=dict(db.execute('SELECT * FROM turns WHERE id=?',(turn['id'],)).fetchone())
             model=json.loads(root['model_snapshot']);model.pop('_companion_profile',None);model.pop('_generation_profile',None)

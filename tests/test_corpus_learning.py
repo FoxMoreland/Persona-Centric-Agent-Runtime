@@ -296,7 +296,7 @@ class LearningFixture(unittest.TestCase):
 
     def test_status_cli_does_not_load_credentials_or_return_input(self):
         job=self.prepare();output=io.StringIO()
-        with patch('persona_runtime.config.ConfigStore.load',side_effect=AssertionError('KEY-READ-001')),redirect_stdout(output):
+        with patch('persona_runtime.foundation.config.ConfigStore.load',side_effect=AssertionError('KEY-READ-001')),redirect_stdout(output):
             code=learning_main(['--corpus',str(self.corpus.root),'--ledger',str(self.learning.root),'status','--job-id',job])
         self.assertEqual(code,0)
         self.assertNotIn('ID-001',output.getvalue())

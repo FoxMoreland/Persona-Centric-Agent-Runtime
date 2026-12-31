@@ -5,11 +5,11 @@ import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import generic_persona, identifier, RuntimeErrorBase, timestamp
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import select, SessionService
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import generic_persona, identifier, RuntimeErrorBase, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import select, SessionService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.persistence.transcript import TranscriptService
 from tests.m71_fixtures import seed_turn
@@ -68,9 +68,9 @@ class TranscriptTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT count(*) FROM chatlog.messages').fetchone()[0],0)
 
     def test_fixed_qq_session_survives_idle_threshold(self):
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE
-        from persona_runtime.sessions import IDLE_SECONDS
+        from persona_runtime.dialogue.sessions.sessions import IDLE_SECONDS
         config=ConfigStore(self.paths)
         config.update({'qq_backend':'snowluma','bot_qq':'456','owner_qq':'123'})
         cfg=config.load()
@@ -141,7 +141,7 @@ class TranscriptTests(unittest.TestCase):
     def test_management_api_is_local_admin_only(self):
         import asyncio
         from aiohttp.test_utils import TestClient, TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
 
         async def exercise():
             self.add(self.sid,'a')

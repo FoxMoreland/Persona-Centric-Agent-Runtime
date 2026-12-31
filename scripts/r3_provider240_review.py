@@ -72,7 +72,7 @@ def build():
            'note':'新网关已观察到total=prompt+completion+reasoning；旧网关可采用不同口径。只累加各自报告的total，不追加推理数。'}
     # Finalize the new package's provisional summaries, never its receipts or
     # any old sealed report. Keep the original summary hash for this correction.
-    from persona_runtime.config import atomic_json
+    from persona_runtime.foundation.config import atomic_json
     prior_final=root/'analysis/final-report.json'
     if prior_final.exists() and not (root/'analysis-revisions/initial-final-report.json').exists():
         write_once(root/'analysis-revisions/initial-final-report.json',read(prior_final))

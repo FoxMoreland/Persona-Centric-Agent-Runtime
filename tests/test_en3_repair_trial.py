@@ -83,7 +83,7 @@ class RepairTrial(unittest.IsolatedAsyncioTestCase):
             contract={'version':VERSION,'study_id':STUDY,'persona':'ID-REVIEWED-PERSONA','root':str(root),'branches':BRANCHES,
                       'split':'final_holdout','online_retrieval':False,'jev_enabled':False}
             save_once(root/'input-contract.private.json',contract)
-            with patch('persona_runtime.config.ConfigStore.load',side_effect=AssertionError), self.assertRaises(CorpusError):
+            with patch('persona_runtime.foundation.config.ConfigStore.load',side_effect=AssertionError), self.assertRaises(CorpusError):
                 await run(root)
             self.assertFalse((root/'calls.sqlite3').exists())
             self.assertFalse((root/'candidate-runtime').exists())

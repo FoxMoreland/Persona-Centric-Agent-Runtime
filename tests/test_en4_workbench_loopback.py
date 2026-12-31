@@ -8,13 +8,13 @@ from unittest.mock import patch
 
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.chat import ModelCompletion
-from persona_runtime.config import atomic_json
+from persona_runtime.dialogue.chat import ModelCompletion
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.channels.desktop.desktop import Workbench
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
 from tests.test_m9r_native_retrieval import Provider
 
 

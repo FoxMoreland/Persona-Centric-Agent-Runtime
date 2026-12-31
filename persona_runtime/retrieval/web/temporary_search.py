@@ -65,7 +65,7 @@ def save_material(home, turn, persona, query, sources, brief):
         db.executemany('INSERT OR IGNORE INTO material VALUES(?,?,?,?)',
                        [(turn,s['id'],at,encoded(s)) for s,at in zip(sources,expiry)])
         db.execute('INSERT OR IGNORE INTO topics VALUES(?,?,?,?)',(turn,persona,max(expiry),query))
-        from persona_runtime.chat import terms
+        from persona_runtime.dialogue.chat import terms
         db.executemany('INSERT OR IGNORE INTO topic_terms VALUES(?,?)',[(term,turn) for term in terms(query)])
         if brief:
             db.execute("INSERT OR IGNORE INTO attachments VALUES(?,'brief',?,?)",

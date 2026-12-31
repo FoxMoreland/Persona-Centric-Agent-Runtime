@@ -3,12 +3,12 @@
 from dataclasses import replace
 from datetime import datetime
 
-from . import unified
+from persona_runtime.dialogue import unified
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.channels.local.local_relay import Relay, require
-from .message_origin import binding, source_time
-from .models import LOCAL_USER_ID, identifier, timestamp
-from .owner_timeline import read_pair
+from persona_runtime.dialogue.message_origin import binding, source_time
+from persona_runtime.foundation.models import LOCAL_USER_ID, identifier, timestamp
+from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 
 
 class Endpoint:
@@ -275,7 +275,7 @@ class Conversation:
             return unified.segment(db, self.id)
 
     def page(self, **options):
-        from .conversation_timeline import page
+        from persona_runtime.dialogue.sessions.conversation_timeline import page
 
         return page(self, **options)
 

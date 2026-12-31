@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 from persona_runtime.providers.provider_compat import build_request,describe_request,endpoint,usage_fields
-from persona_runtime.reply_batch import expression_snapshot,validate_reply
-from persona_runtime.chat import ChatCompletionsClient,ModelError
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot,validate_reply
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelError
 from tests import test_grok_gateway_compatibility as fixture
 
 

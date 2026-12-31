@@ -9,9 +9,9 @@ from contextlib import closing
 sys.dont_write_bytecode = True
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, publication_scan, safe
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def author_version_needles(paths):

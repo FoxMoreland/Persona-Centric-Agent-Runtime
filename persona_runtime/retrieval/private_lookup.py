@@ -7,15 +7,15 @@ from persona_runtime.retrieval import local_lookup_route
 from persona_runtime.retrieval import lookup_target
 from persona_runtime.retrieval.web import public_lookup
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.call_limits import gate, turn_scope
+from persona_runtime.foundation.call_limits import gate, turn_scope
 from persona_runtime.retrieval.knowledge_general import public_url
 from persona_runtime.retrieval.web.knowledge_native import NO_QUERY, QUERY_REQUEST, SENSITIVE_QUERY, public_query_span
 from persona_runtime.retrieval.web.knowledge_native_memory import apply_states, apply_source_states, eligible
 from persona_runtime.retrieval.web.knowledge_native_topic import TopicQuery, is_followup
 from persona_runtime.retrieval.knowledge_service import POLICY, read
-from persona_runtime.models import RuntimeErrorBase,identifier,timestamp
-from persona_runtime.progress import record
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier,timestamp
+from persona_runtime.operations.progress import record
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 LONG = re.compile(r'(?:写|给|完成|提供|输出|展开|列出|生成|撰写).{0,14}(?:长文|全文|(?:完整|详细).{0,6}(?:报告|文章|代码|推导|说明|方案|文档|教程))|(?:^|[，。！？\s]|请|想要|需要|给我)(?:你)?(?:详细|完整)(?:讲讲|讲解|解释|展开|说明)')
 NO_LONG = re.compile(r'(?:别|不用|不要|无需|不想|不用再).{0,12}(?:长文|全文|详细|展开|完整)')
@@ -30,7 +30,7 @@ RELEASE_TOPIC = re.compile(
 
 
 def sentence_count(body):
-    from persona_runtime.chat_display import protected_ranges
+    from persona_runtime.dialogue.chat_display import protected_ranges
     if not body.strip():
         return 0
     spans=protected_ranges(body)
@@ -39,7 +39,7 @@ def sentence_count(body):
 
 
 def single_sentence(body):
-    from persona_runtime.bubble_limits import MAX_BUBBLE_CHARS
+    from persona_runtime.dialogue.replies.bubble_limits import MAX_BUBBLE_CHARS
     return len(body)<=MAX_BUBBLE_CHARS and '\n' not in body.strip() and sentence_count(body)==1
 
 
@@ -159,7 +159,7 @@ def intent(db,tid):
 
 
 def bind_span(db,cfg,sid,eid,text,span):
-    from persona_runtime.private_reply_entry import selected,RESEARCH
+    from persona_runtime.dialogue.replies.private_reply_entry import selected,RESEARCH
     config=cfg.load()
     if (selected(db,config['instance_id'])!=RESEARCH or not isinstance(span,str) or not span.strip()
             or span not in text):
@@ -171,7 +171,7 @@ def bind_span(db,cfg,sid,eid,text,span):
 
 def composer_span(store,config,request_id,task,*,batch):
     """Preserve old receipts while accepting a legacy composer on the v3 route."""
-    from persona_runtime.private_reply_entry import selected,RESEARCH
+    from persona_runtime.dialogue.replies.private_reply_entry import selected,RESEARCH
     from persona_runtime.retrieval.web.knowledge_native import public_task
     if not isinstance(task,dict) or task.get('request_search') is not True:
         return None
@@ -191,7 +191,7 @@ def composer_span(store,config,request_id,task,*,batch):
 
 
 def bind_long(db,config,eid,text):
-    from persona_runtime.private_reply_entry import selected,RESEARCH
+    from persona_runtime.dialogue.replies.private_reply_entry import selected,RESEARCH
     if selected(db,config.load()['instance_id'])!=RESEARCH:
         raise RuntimeErrorBase('private_reply_phase_unavailable')
     db.execute("INSERT INTO knowledge_control VALUES(?,?)",('private.lookup.long.'+eid,encoded({'hash':fingerprint(text)})))
@@ -221,7 +221,7 @@ def edit_source(service,pid,source_id,state,expected_revision,operation_id,repla
         if not row:
             from persona_runtime.retrieval.web.temporary_search import locate
             from persona_runtime.retrieval.web.search_v2_knowledge import handoff,_live_base
-            from persona_runtime.config import ConfigStore
+            from persona_runtime.foundation.config import ConfigStore
             hit=locate(service.paths.home,pid,source_id)
             report=handoff(db,hit[0]) if hit else None
             if not report or _live_base(db,ConfigStore(service.paths),report['owner']) is None:
@@ -260,7 +260,7 @@ def confirm(store,pid,sid,tid,expected,op,text=None):
                 raise RuntimeErrorBase('private_lookup_scope_changed')
             task=_task(text.strip())
             if not clarifying and local_lookup_route.receipt(db,tid):
-                from persona_runtime.config import ConfigStore
+                from persona_runtime.foundation.config import ConfigStore
                 instance=ConfigStore(store.paths).load()['instance_id']
                 resolved=local_lookup_route.resolved_query(db,t,json.loads(it['target_json']),text.strip(),
                     {'enabled':False,'revision':0},instance,public_only=True,
@@ -303,8 +303,8 @@ def evidence(db,pid,sid,origin, *, active_turn=None, acquisition=False):
         if report and report.get('retention')=='temporary-search-v1':
             from persona_runtime.retrieval.web.temporary_search import home_from, sources as temporary_sources
             from persona_runtime.retrieval.web.search_v2_knowledge import _live_base
-            from persona_runtime.config import ConfigStore
-            from persona_runtime.paths import RuntimePaths
+            from persona_runtime.foundation.config import ConfigStore
+            from persona_runtime.foundation.paths import RuntimePaths
             home=home_from(db)
             paths=RuntimePaths(home)
             config=ConfigStore(paths)
@@ -403,7 +403,7 @@ def research_citations(db,data):
 
 def ranked(data,question,*,grounded=False,citations=()):
     """Keep intact passages with their provenance, dates and supplied qualifications."""
-    from persona_runtime.chat import terms
+    from persona_runtime.dialogue.chat import terms
     query=terms(question); candidates=[]
     for s in data['sources']:
         raw=s.get('content') or s.get('summary') or ''
@@ -477,7 +477,7 @@ def details(store,pid,sid,tid,kind):
             return recovered_main(db,store,dict(turn))
         if kind=='research':
             from persona_runtime.retrieval.web.search_v2_knowledge import handoff, _live_base
-            from persona_runtime.config import ConfigStore
+            from persona_runtime.foundation.config import ConfigStore
             report=handoff(db,tid)
             if report and report.get('retention')=='temporary-search-v1':
                 if _live_base(db,ConfigStore(store.paths),report['owner']) is None or turn['cancelled_at']:
@@ -525,8 +525,8 @@ def details(store,pid,sid,tid,kind):
             if not it:
                 raise RuntimeErrorBase('retrieved_notes_unavailable')
             if it['origin']=='session':
-                from persona_runtime import session_privacy
-                from persona_runtime.config import ConfigStore
+                from persona_runtime.dialogue.sessions import session_privacy
+                from persona_runtime.foundation.config import ConfigStore
                 config=ConfigStore(store.paths)
                 cfg=config.load()
                 grant=session_privacy.current(db,config,cfg,pid,sid,session_privacy.recipients(config,cfg))
@@ -569,7 +569,7 @@ def recovered_main(db,store,turn,*,fragments=False):
     unavailable='retrieved_notes_unavailable'
     if turn['error_code']!='desktop_presentation_unknown' or turn['cancelled_at']:
         raise RuntimeErrorBase(unavailable)
-    from persona_runtime.turn_input import load_turn_input
+    from persona_runtime.dialogue.turn_input import load_turn_input
     if any(db.execute('SELECT 1 FROM source_exclusions WHERE event_id=?',(m['id'],)).fetchone()
            for m in load_turn_input(db,turn)):
         raise RuntimeErrorBase(unavailable)
@@ -599,7 +599,7 @@ def recovered_main(db,store,turn,*,fragments=False):
     plan=db.execute('SELECT plan_json FROM expression_speech_versions WHERE publication_id=? AND revision=?',
                     (row['publication'],row['revision'])).fetchone()
     plan=json.loads(plan[0]) if plan else {}
-    from persona_runtime.im_punctuation import BUBBLE_EDGES,TERMINAL_PERIOD,outbound_bubbles,terminal_period_bubbles
+    from persona_runtime.dialogue.replies.im_punctuation import BUBBLE_EDGES,TERMINAL_PERIOD,outbound_bubbles,terminal_period_bubbles
     punctuation=plan.get('outbound_punctuation')
     if punctuation in (TERMINAL_PERIOD,BUBBLE_EDGES):
         project=outbound_bubbles if punctuation==BUBBLE_EDGES else terminal_period_bubbles
@@ -617,8 +617,9 @@ def recovered_main(db,store,turn,*,fragments=False):
 
 def validate_detail_binding(db,store,turn,row):
     from types import SimpleNamespace
-    from persona_runtime import ordinary_materials, session_privacy
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.dialogue.replies import ordinary_materials
+    from persona_runtime.dialogue.sessions import session_privacy
+    from persona_runtime.foundation.config import ConfigStore
     unavailable='retrieved_notes_unavailable'
     binding=json.loads(row['contract_json'])
     cfg=ConfigStore(store.paths)
@@ -638,7 +639,7 @@ def validate_detail_binding(db,store,turn,row):
 
 
 def reply_citations(db,store,turn):
-    from persona_runtime.reply_provenance import literal_citations,references
+    from persona_runtime.dialogue.replies.reply_provenance import literal_citations,references
     if turn['cancelled_at'] or not eligible(db,turn['id']):
         raise RuntimeErrorBase('retrieved_notes_unavailable')
     row=db.execute("""SELECT a.*,d.contract_json,d.binding,s.source_json,s.material_hash FROM private_reply_attempts a
@@ -695,7 +696,7 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
             raise RuntimeErrorBase('private_reply_source_changed')
     if context.get('early_notice'):
         from persona_runtime.retrieval.single_retrieval import saved
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         queued=saved(db,tid,'queued')
         normalized=base|{'phase':'main'}
         if (base['phase']!='search_notice' or not queued or queued['target']!=context['target']
@@ -722,7 +723,7 @@ def validate_context(db,turn,base,context,*,config=None,material=None):
             raise RuntimeErrorBase('private_lookup_scope_changed')
         single_retrieval.check_context(db,turn,base,material,plan)
         batch=single_retrieval.saved(db,tid,'batch')
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         if (batch['items'] or batch.get('fallback')) and session_privacy.public_scope(db,config,base['instance'],turn['persona_id'],
                 turn['session_id'],base['consent'],protocol=batch['scope']['protocol'],
                 historical=turn['status']=='completed')!=batch['scope']:
@@ -816,12 +817,12 @@ def _tool_scope(flow,db,turn,base):
 
 
 async def _call(flow,turn,base,step,args=None,*,item=None):
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
 
 
 async def _acquire(flow,turn,base,it):
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     raise RuntimeErrorBase('pcar_legacy_message_chain_incompatible')
 
 

@@ -12,8 +12,8 @@ import tempfile
 import uuid
 import zipfile
 
-from persona_runtime.installation import atomic_json,read_json,validate_home
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.operations.installation import atomic_json,read_json,validate_home
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.persistence import migration_corpus
 
 FORMAT='pcar-business-migration-v2'
@@ -50,20 +50,20 @@ def ensure_cloud_ready(paths):
 def privacy_binding(paths):
     value=migration_status(paths)
     if value is None:return None
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     from persona_runtime.persistence.archive import fingerprint
     instance=ConfigStore(paths).load()['instance_id']
     if value.get('instance_id')!=instance:raise RuntimeErrorBase('migration_instance_changed')
     return fingerprint({'migration_id':value['migration_id'],'instance_id':instance,'home':str(paths.home.resolve())})
 
 def _closed(paths):
-    from persona_runtime.instance import process_identity_alive
+    from persona_runtime.operations.instance import process_identity_alive
     file=paths.home/'runtime/console.json'
     if file.exists():
         value=read_json(file)
         if value.get('state')=='active' and process_identity_alive(value.get('process')):
             raise RuntimeErrorBase('请先正常退出当前实例，再进行整库迁移。')
-    from persona_runtime.lifecycle import same_process
+    from persona_runtime.operations.lifecycle import same_process
     cfg=paths.home/'config/workbench.json'
     instance=read_json(cfg).get('instance_id') if cfg.exists() else None
     for role in ('service','astrbot','napcat'):
@@ -75,7 +75,7 @@ def _closed(paths):
 
 @contextmanager
 def _offline(paths):
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     with ExitStack() as stack:
         for name in ('desktop','console','service'):
             lock=InstanceLock(paths.home/'runtime'/(name+'.lock'));stack.callback(lock.close)
@@ -307,7 +307,7 @@ def import_instance(paths,package,*,apply=False):
     preview['included_corpora'] = included_corpora
     if not apply:return preview
     from persona_runtime.characters.character_embedding import private_directory
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     paths.initialize();private_directory(paths.home,paths.home)
     with _offline(paths):
         migration_corpus.check_target(paths, included_corpora)
@@ -426,7 +426,7 @@ def activate_instance(paths,*,apply=False,authorize_visible=False,resume_backgro
     value=migration_status(paths)
     if not value:raise RuntimeErrorBase('migration_not_pending')
     if value['state']=='installing' or value['state']=='failed':raise RuntimeErrorBase('迁移未完整安装，请检查记录或从空目标重新导入。')
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     from persona_runtime.persistence.storage import Store
     cfg=ConfigStore(paths).load();store=Store(paths)
     with store.connection() as db:pid=store.current(db,required=False)

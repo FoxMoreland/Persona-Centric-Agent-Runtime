@@ -3,9 +3,9 @@
 import json
 from dataclasses import dataclass
 
-from persona_runtime import owner_dialogue as dialogue
+from persona_runtime.dialogue.sessions import owner_dialogue as dialogue
 from persona_runtime.persistence.archive import encoded, fingerprint, scope
-from persona_runtime.models import (
+from persona_runtime.foundation.models import (
     PRIVATE_CHAT,
     RuntimeErrorBase,
     identifier,
@@ -97,7 +97,7 @@ def is_local(record):
 
 def check_provider(pair,provider):
     if pair.get("live"):
-        from persona_runtime.winefox_decisions import EmbodiedDecisions
+        from persona_runtime.dialogue.winefox_decisions import EmbodiedDecisions
         require(isinstance(provider,EmbodiedDecisions) and provider.auth==pair["live"],"winefox_binding_changed")
     else:
         require(isinstance(provider,OfflineDecisions),"external_calls_disabled")
@@ -110,11 +110,11 @@ def installed(db):
 
 def authority(db, config, cfg, record):
     from persona_runtime.characters import profile
-    from persona_runtime import session_privacy
+    from persona_runtime.dialogue.sessions import session_privacy
     from persona_runtime.persistence import transcript
     from persona_runtime.characters.character import head
     from persona_runtime.persistence.chat_record_links import id_of
-    from persona_runtime.private_reply_entry import RESEARCH, retired, selected
+    from persona_runtime.dialogue.replies.private_reply_entry import RESEARCH, retired, selected
     from persona_runtime.persistence.storage import Store
 
     if record.get("live"):
@@ -123,7 +123,7 @@ def authority(db, config, cfg, record):
     else:
         offline_config(cfg, unified=bool(record.get("conversation_id")))
     if record.get("conversation_id"):
-        from persona_runtime.unified import verify
+        from persona_runtime.dialogue.unified import verify
         verify(db, record)
     pid, sid, instance = record["persona"], record["desktop"], cfg["instance_id"]
     require(
@@ -180,7 +180,7 @@ def enable(store, config, pid, sid, *, live=None, unified=False):
     from persona_runtime.characters import profile
     from persona_runtime.characters.character import head
     from persona_runtime.persistence.chat_record_links import id_of
-    from persona_runtime.config import atomic_json
+    from persona_runtime.foundation.config import atomic_json
 
     cfg = config.load()
     if live is None:
@@ -210,7 +210,7 @@ def enable(store, config, pid, sid, *, live=None, unified=False):
             "identity": fingerprint([profile.snapshot(db, pid), head(db, pid)["id"]]),
         }
         if unified:
-            from persona_runtime.unified import create
+            from persona_runtime.dialogue.unified import create
             create(db,record)
         if live is not None:
             record["live"]=live
@@ -298,7 +298,7 @@ def add_input(db, event, route):
     )
     if route and route.entry == "minecraft":
         route.record(db, event)
-    from persona_runtime.unified import record_input
+    from persona_runtime.dialogue.unified import record_input
     record_input(db,event,route)
 
 
@@ -368,11 +368,11 @@ def local_output(db, pub):
 
 
 def settle(db, tid, publication_id, unit_id, state, now, event=None, *, proof=None):
-    from persona_runtime.unified import receipt
+    from persona_runtime.dialogue.unified import receipt
     receipt(db,publication_id,state,now,proof)
     from persona_runtime.channels.desktop import desktop_recovery
-    from persona_runtime.call_limits import finish, turn_scope
-    from persona_runtime.progress import record
+    from persona_runtime.foundation.call_limits import finish, turn_scope
+    from persona_runtime.operations.progress import record
 
     require((state == "relayed" and event) or (state == "unknown" and not event), "local_receipt_conflict")
     if not event:
@@ -413,14 +413,14 @@ class Relay:
         return self.route.check(db, self.config, self.engine.private_reply.ordinary.providers)
 
     def check_read(self):
-        from persona_runtime.owner_timeline import read_pair
+        from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 
         with read_pair(self.store) as db:
             return self.check(db)
 
     def submit(self, request_id, text):
         from persona_runtime.channels.desktop.desktop_recovery import issue_intent
-        from persona_runtime.owner_timeline import read_pair
+        from persona_runtime.dialogue.sessions.owner_timeline import read_pair
         from persona_runtime.channels.desktop.tk_notice import CONTRACT
 
         route = self.route
@@ -473,7 +473,7 @@ class Relay:
         return row, dest
 
     def status(self, request_id):
-        from persona_runtime.owner_timeline import read_pair
+        from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 
         with read_pair(self.store) as db:
             row, dest = self._locate(db, request_id)

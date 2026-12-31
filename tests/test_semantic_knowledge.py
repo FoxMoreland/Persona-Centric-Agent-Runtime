@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from persona_runtime.characters import character_embedding
 from persona_runtime.retrieval import knowledge_study, local_knowledge, semantic_knowledge
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests import test_knowledge_study as study_tests, test_knowledge_revisions as revision_tests
 
 
@@ -55,7 +55,7 @@ class SemanticRoute(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.out.offer(self.pid,self.sid,unit['id'],plan['id'],plan['revision'],0,'902')['state'],'stopped')
 
     async def test_checklist_presets_are_not_used_on_new_vector_turns(self):
-        from persona_runtime.private_reply_output import FACT_REVIEW_VERSION
+        from persona_runtime.dialogue.replies.private_reply_output import FACT_REVIEW_VERSION
         del self.providers.semantic_lookup  # The normal local-first entry defaults to semantic recall.
         self.providers.structured_study=True
         self.providers.output_contract_version=FACT_REVIEW_VERSION
@@ -176,11 +176,11 @@ class SemanticEligibility(unittest.TestCase):
         # Use the same public store and persona fixture as the revision reader.
         from tempfile import TemporaryDirectory
         from pathlib import Path
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.persistence.storage import Store
-        from persona_runtime.service import RuntimeService
-        from persona_runtime.models import PersonaSpec
+        from persona_runtime.dialogue.service import RuntimeService
+        from persona_runtime.foundation.models import PersonaSpec
         directory=TemporaryDirectory();self.addCleanup(directory.cleanup)
         paths=RuntimePaths(Path(directory.name));config=ConfigStore(paths);config.initialize()
         self.store=Store(paths);self.store.initialize()

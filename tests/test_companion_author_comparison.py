@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from experiments import companion_author_comparison as run
 from experiments import companion_c2 as replay
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from tests import test_companion_c2 as fixture
 from tests import test_companion_boundary_adoption as author_fixture
 
@@ -77,8 +77,8 @@ class AuthorComparison(unittest.IsolatedAsyncioTestCase):
             run.cleanup_targets(root)
 
     async def test_saved_author_pair_enters_both_normal_c2_copies(self):
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.foundation.config import ConfigStore
         helper = author_fixture.BoundaryAdoption('test_exact_single_field_save_copy_and_idempotency')
         with patch.object(RuntimePaths, 'from_environment', return_value=RuntimePaths(self.home)):
             helper.setUp()

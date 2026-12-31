@@ -2,9 +2,9 @@
 import json
 
 from persona_runtime.persistence.archive import encoded,scope
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,require_text,timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,require_text,timestamp
 from persona_runtime.channels.qq.qq_native_reply import configured
-from persona_runtime.sessions import owned
+from persona_runtime.dialogue.sessions.sessions import owned
 
 
 def _key(session_id):
@@ -53,6 +53,6 @@ def opening_material(db, turn):
                      (entry['event_id'],turn['session_id'],turn['persona_id'])).fetchone()
     if not row:
         return None
-    from persona_runtime.message_origin import event_origins
+    from persona_runtime.dialogue.message_origin import event_origins
     return {'id':row['id'],'role':'assistant','text':row['text'],'time':row['created_at'],
             'message_origin':event_origins(db,[row['id']])[row['id']]}

@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 import re
 
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from .core import build_messages, decode_output
 from .runner import fingerprint, load, report, verify_frozen
 

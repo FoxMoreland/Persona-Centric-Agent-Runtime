@@ -9,7 +9,7 @@ from pathlib import Path
 import stat
 import threading
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 MODEL_ID = 'BAAI/bge-small-zh-v1.5'
 DIMENSION = 512
@@ -21,7 +21,7 @@ _loaded = None
 
 @lru_cache(maxsize=4)
 def provider_for(paths):
-    from persona_runtime.installation import SOURCE_ROOT, read_json
+    from persona_runtime.operations.installation import SOURCE_ROOT, read_json
     identity=read_json(SOURCE_ROOT/'model-assets.json')['character_embedding']['fingerprint']
     return CharacterEmbeddingProvider(paths,paths.home/'models/character-embedding'/identity)
 
@@ -207,7 +207,7 @@ class CharacterEmbeddingProvider:
     def embed_query(self, members):
         if not isinstance(members, (list, tuple)) or not 1 <= len(members) <= 20:
             raise SemanticFailure('embedding_invalid_members')
-        from persona_runtime.message_origin import encoder_text
+        from persona_runtime.dialogue.message_origin import encoder_text
         parts=[]
         model_text=[]
         for index,member in enumerate(members):

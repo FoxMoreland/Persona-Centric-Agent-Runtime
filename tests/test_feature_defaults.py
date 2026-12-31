@@ -6,9 +6,9 @@ from unittest.mock import patch
 
 from tests import test_persona_management as management_base
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.context_policy import initialize
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona, identifier, RuntimeErrorBase
+from persona_runtime.dialogue.context_policy import initialize
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona, identifier, RuntimeErrorBase
 
 
 class FeatureDefaultsTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class FeatureDefaultsTests(unittest.TestCase):
             self.assertEqual(p['character_retrieval']['mode'],'hybrid')
             self.assertEqual(p['companion']['version'],'companion-runtime-v8')
             self.assertEqual(p['delivery']['source'],'default')
-            from persona_runtime.companion import restore_available
+            from persona_runtime.dialogue.companion.companion import restore_available
             self.assertTrue(restore_available(p))
             self.assertEqual(json.loads(p['data_json'])['expression']['mode'],'context_full')
 
@@ -126,7 +126,7 @@ class FeatureDefaultsTests(unittest.TestCase):
             self.ingress.update_policy('missing','qq','natural_batch',None,identifier(),expected_selected=self.a)
 
     def test_accepted_batch_keeps_frozen_defaults_and_switch_requires_resolution(self):
-        from persona_runtime.chat import ChatEngine
+        from persona_runtime.dialogue.chat import ChatEngine
         engine=ChatEngine(self.store,self.cfg)
         self.addCleanup(engine.cognitive.characters.close)
         ingress=IngressService(engine)

@@ -13,7 +13,7 @@ from experiments.expression_e1.maibot_components import normalize_selected_ids
 from experiments.expression_e1.runner import (fingerprint, public_model, report, run, sha)
 from experiments.expression_e1.transport import ExpressionCallFailure, ExpressionHTTPClient
 from experiments.expression_e1.review import view, candidate
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.providers.provider_compat import build_request
 
 

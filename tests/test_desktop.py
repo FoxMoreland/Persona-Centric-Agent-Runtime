@@ -9,11 +9,11 @@ import unittest
 from unittest.mock import Mock, patch
 
 from persona_runtime.channels.desktop.desktop import Workbench
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.lifecycle import ServiceController
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.operations.lifecycle import ServiceController
 from persona_runtime.persistence.storage import Store
-from persona_runtime.service import RuntimeService
-from persona_runtime.models import generic_persona
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona
 from persona_runtime.characters.profile import ProfileService
 
 
@@ -336,7 +336,7 @@ class DesktopTests(unittest.TestCase):
 
     def test_edit_actions_visible_at_four_scales_and_minimum_size(self):
         window = self.window()
-        from persona_runtime.models import CATEGORIES
+        from persona_runtime.foundation.models import CATEGORIES
         for scale in (1, 1.25, 1.5, 2):
             window.tk.call("tk", "scaling", 96/72*scale)
             for title, categories, label in (("人工笔记", None, "保存"), ("关系说明", None, "保存"),
@@ -527,25 +527,25 @@ class DesktopTests(unittest.TestCase):
             self.assertIn(label,labels)
 
     def test_external_service_and_stale_pid_are_never_stopped(self):
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         ConfigStore(self.paths).initialize()
         controller = ServiceController(self.paths)
         with patch.object(controller, "owned", return_value=False), patch.object(controller, "health", return_value={"state": "外部程序占用"}):
             with self.assertRaises(ValueError):
                 controller.stop("service")
         saved = {"instance_id": controller.config.load()["instance_id"], "host": {"ProcessId": 123, "Created": "old", "ExecutablePath": "python.exe"}}
-        with patch.object(controller, "record", return_value=saved), patch("persona_runtime.lifecycle.process_info", return_value={"ProcessId": 123, "Created": "new", "ExecutablePath": "python.exe"}):
+        with patch.object(controller, "record", return_value=saved), patch("persona_runtime.operations.lifecycle.process_info", return_value={"ProcessId": 123, "Created": "new", "ExecutablePath": "python.exe"}):
             self.assertFalse(controller.owned("service"))
 
     def test_dashboard_opens_with_stale_bridge_heartbeat_but_checks_listener(self):
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         ConfigStore(self.paths).initialize()
         controller = ServiceController(self.paths)
         identity = {"ProcessId": 123, "Created": "current", "ExecutablePath": "python.exe"}
         with patch.object(controller, "owned", return_value=True), \
              patch.object(controller, "record", return_value={"host": identity}), \
              patch.object(controller, "health", return_value={"state": "等待验证", "owned": True}) as health, \
-             patch("persona_runtime.lifecycle.listener", return_value=identity) as listening:
+             patch("persona_runtime.operations.lifecycle.listener", return_value=identity) as listening:
             self.assertEqual(controller.management_url("astrbot"), "http://127.0.0.1:6285")
             health.assert_not_called()
             listening.return_value = identity | {"Created": "reused-pid"}
@@ -555,7 +555,7 @@ class DesktopTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "尚未监听"):
                 controller.management_url("astrbot")
         with patch.object(controller, "owned", return_value=False), \
-             patch("persona_runtime.lifecycle.listener") as listening:
+             patch("persona_runtime.operations.lifecycle.listener") as listening:
             with self.assertRaisesRegex(ValueError, "属于本项目"):
                 controller.management_url("astrbot")
             listening.assert_not_called()
@@ -670,7 +670,7 @@ class DesktopTests(unittest.TestCase):
         entered=threading.Event();release=threading.Event()
         def stop():
             entered.set();release.wait(2);return {'processes_released':True}
-        with patch.object(window.controller,'shutdown',side_effect=stop) as shutdown, patch('persona_runtime.emergency.force_stop_all_elevated') as broad, patch.object(window,'destroy_console') as destroy:
+        with patch.object(window.controller,'shutdown',side_effect=stop) as shutdown, patch('persona_runtime.operations.emergency.force_stop_all_elevated') as broad, patch.object(window,'destroy_console') as destroy:
             window.close_window();self.assertTrue(entered.wait(1));self.assertTrue(window.winfo_exists())
             window.finish_console_shutdown();destroy.assert_not_called()
             release.set();self.pump(window,lambda:window.shutdown_result is not None)
@@ -679,7 +679,7 @@ class DesktopTests(unittest.TestCase):
 
     def test_managed_console_denied_stop_keeps_window_for_automatic_retry(self):
         window=self.window();window.managed_lifecycle=True
-        with patch.object(window.controller,'shutdown',side_effect=[RuntimeError('permission denied'),{'processes_released':True}]) as shutdown, patch('persona_runtime.emergency.force_stop_all_elevated') as broad, patch.object(window,'destroy_console') as destroy:
+        with patch.object(window.controller,'shutdown',side_effect=[RuntimeError('permission denied'),{'processes_released':True}]) as shutdown, patch('persona_runtime.operations.emergency.force_stop_all_elevated') as broad, patch.object(window,'destroy_console') as destroy:
             window.close_window();self.pump(window,lambda:'自动复查' in window.notice.get())
             destroy.assert_not_called()
             self.assertTrue(window.shutdown_started);self.assertTrue(window.winfo_exists())

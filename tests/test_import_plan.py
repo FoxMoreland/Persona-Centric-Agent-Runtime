@@ -24,7 +24,7 @@ class ImportPlanCases(unittest.TestCase):
         from tempfile import TemporaryDirectory
         from persona_runtime.imports.import_history import source_detail
         from persona_runtime.imports.import_library import ImportLibrary
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
 
         raw = b"## X [2026-02-28T10:00+08:00]\n101\n## Y [2026-02-31 10:01]\n201\n## X\n102"
         rows = parse_source(raw)["rows"]

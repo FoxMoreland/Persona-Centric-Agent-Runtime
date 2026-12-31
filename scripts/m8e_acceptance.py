@@ -8,11 +8,11 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import identifier
-from persona_runtime.deployment import onebot_config
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.paths import RuntimePaths, DEFAULT_HOME
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import identifier
+from persona_runtime.operations.deployment import onebot_config
 from persona_runtime.characters.character_embedding import private_directory
 
 

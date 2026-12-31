@@ -1,7 +1,7 @@
 """Visible app status and explicit reminders; normal refresh never creates work."""
 import tkinter as tk
 from tkinter import ttk,messagebox
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 def connection_status_text(states):

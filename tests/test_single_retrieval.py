@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 
 from persona_runtime.characters import persona_world
 from persona_runtime.retrieval import private_lookup, semantic_knowledge, single_retrieval as retrieval
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from tests import test_public_lookup as fixture
 
 
@@ -91,11 +91,11 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(i['tool']=='not_dispatched' and i['result']=='complete' for i in rows))
 
     async def test_bound_qq_can_read_the_desktop_acquired_world_passages_locally(self):
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         from persona_runtime.persistence.archive import encoded
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.models import identifier
-        from persona_runtime.sessions import select
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.foundation.models import identifier
+        from persona_runtime.dialogue.sessions.sessions import select
 
         self.answers = {'701':'701 711','702':'702 712'}
         desktop_turn = await self.cold()
@@ -346,8 +346,8 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
                          [('complete','not_dispatched'),('missing','empty')])
 
     async def test_known_unsent_item_reuses_received_sibling(self):
-        from persona_runtime.chat import ModelError
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.dialogue.ingress import IngressService
 
         original=self.providers.retrieve
         failed=[]
@@ -493,8 +493,8 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(answers(raw,{1,2,3,4}),{1:'allow',2:'uncertain',3:'outside',4:'uncertain'})
 
     async def test_quoted_reply_stays_with_its_original_question_in_retrieval_history(self):
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.models import identifier
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.foundation.models import identifier
 
         self.providers.route='none'
         prior=await self.submit('741')
@@ -523,8 +523,8 @@ class SingleRetrieval(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(retrieval.references(packet)[quote['ref']]['kind'],'message')
 
     async def test_v2_focus_keeps_bound_topic_and_its_adjacent_clarification(self):
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.models import identifier
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.foundation.models import identifier
 
         self.providers.bundle={'translation_manifest':True}
         self.providers.route='none'

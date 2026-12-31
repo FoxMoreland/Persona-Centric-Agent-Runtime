@@ -10,13 +10,13 @@ import time
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
-from persona_runtime.ingress import IngressService
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 VERSION='failed-slot-retry-v1'
 
@@ -121,7 +121,7 @@ class RetryQueue:
             receipt=ingress.lookup('desktop',entry['request_id'])
             with patch.object(engine,'_schedule'):
                 if receipt is None:
-                    from persona_runtime.sessions import SessionService
+                    from persona_runtime.dialogue.sessions.sessions import SessionService
                     engine.service.use_persona(canonical['persona_id'])
                     active=SessionService(store).current(canonical['persona_id'])
                     if not active['session_id'] or active['session_id']==old['session_id']:engine.service.create_session()

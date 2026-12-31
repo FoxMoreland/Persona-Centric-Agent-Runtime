@@ -4,7 +4,7 @@ from unittest.mock import patch
 from tests import test_m761_api as api_base
 from tests import test_m761_desktop as ui_base
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 class API(api_base.API):

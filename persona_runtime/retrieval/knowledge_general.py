@@ -2,7 +2,7 @@
 import ipaddress,json,re
 from urllib.parse import urlsplit,urlunsplit
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 # Existing conversation records retain their format identifier.
 PROFILE='conversational_web_v1'
@@ -105,7 +105,7 @@ class IndependentWebTools:
 def attach(messages,details,result,turn):
     from copy import deepcopy
     from persona_runtime.retrieval.knowledge_handoff import completed_blocks,VERSION as HANDOFF
-    from persona_runtime.prompt_assembly import PromptBlock,assemble
+    from persona_runtime.dialogue.prompt_assembly import PromptBlock,assemble
     details=deepcopy(details)
     remaining=json.loads(turn['model_snapshot'])['max_input_chars']-sum(len(m['content']) for m in messages)
     blocks=completed_blocks(messages,details,result,turn)

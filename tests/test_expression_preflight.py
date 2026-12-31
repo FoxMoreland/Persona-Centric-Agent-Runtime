@@ -18,11 +18,11 @@ class ExpressionPreflightTests(unittest.TestCase):
     def test_source_checkout_newlines_are_portable_and_code_drift_is_detected(self):
         with tempfile.TemporaryDirectory() as folder:
             repo = Path(folder)
-            path = repo / 'persona_runtime/chat.py'
+            path = repo / 'persona_runtime/dialogue/chat.py'
             path.parent.mkdir()
             path.write_bytes(b'answer = 1\r\n')
             baseline = {'commit': 'fixed', 'allowed_new_core_files_e0': [],
-                        'files': [{'path': 'persona_runtime/chat.py', 'sha256': source_digest(b'answer = 1\n')}]}
+                        'files': [{'path': 'persona_runtime/dialogue/chat.py', 'sha256': source_digest(b'answer = 1\n')}]}
             self.assertTrue(check_core(repo, baseline)['passed'])
             path.write_bytes(b'answer = 2\r\n')
             self.assertEqual(check_core(repo, baseline)['errors'][0]['code'], 'frozen_core_changed')

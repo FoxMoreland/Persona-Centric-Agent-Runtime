@@ -26,11 +26,11 @@ if str(ROOT) not in sys.path:
 
 from experiments.companion_trial import load_trial, configure, configure_policy, copy_weights
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store
@@ -314,7 +314,7 @@ class CapturingClient:
 
 
 async def run_pcar(root, position_id, fake=False):
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lease = InstanceLock(Path(root).resolve() / 'comparison-execution.lock')
     try:
         return await _run_pcar_locked(root, position_id, fake=fake)

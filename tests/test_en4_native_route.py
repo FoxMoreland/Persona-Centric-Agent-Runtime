@@ -6,7 +6,7 @@ from unittest.mock import patch
 from persona_runtime.providers.deepseek_native_contract import build_request
 from persona_runtime.retrieval.web.knowledge_native import RETRIEVAL_PROFILE, request_model
 from persona_runtime.retrieval.web.knowledge_native_route import flash_model, for_new_work, PERMISSION, ROUTE
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.private_personas import PrivatePersonas, provider_identity
 from tests import test_m9r_native_retrieval as native
 
@@ -58,7 +58,7 @@ class NativePro(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(for_new_work(db,accepted,'conversation_native'),ROUTE)
             self.assertIsNone(for_new_work(db,accepted|{'channel':'qq'},'conversation_native'))
             self.assertIsNone(for_new_work(db,accepted|{'reply_mode_snapshot':'legacy_full'},'conversation_native'))
-            with patch('persona_runtime.dialogue_generation.enabled',return_value=True):
+            with patch('persona_runtime.dialogue.dialogue_generation.enabled',return_value=True):
                 self.assertIsNone(for_new_work(db,accepted,'conversation_native'))
             with patch('persona_runtime.learning.expression_runtime.enabled',return_value=True):
                 self.assertIsNone(for_new_work(db,accepted,'conversation_native'))
@@ -93,7 +93,7 @@ class NativePro(unittest.IsolatedAsyncioTestCase):
         original=self.main.complete
         async def fail_main(model,messages):
             if '_search_notice_profile' in model:return await original(model,messages)
-            from persona_runtime.chat import ModelError
+            from persona_runtime.dialogue.chat import ModelError
             raise ModelError('provider_http_400')
         self.main.complete=fail_main
         turn=await self.ask('ID-RETRY',public={'question':'ID-PUBLIC'})

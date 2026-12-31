@@ -4,12 +4,12 @@ import json
 import unittest
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.dialogue_context import SharedEvidence, EVIDENCE_VERSION, FIELDS, parse_joint
-from persona_runtime.communication_consumption import (
+from persona_runtime.dialogue.dialogue_context import SharedEvidence, EVIDENCE_VERSION, FIELDS, parse_joint
+from persona_runtime.dialogue.research.communication_consumption import (
     VERSION, UNDERSTANDING_VERSION, CommunicativeSpecV2, joint_messages_v2,
     parse_joint_v2, projection_v2, decision_input_v2,
 )
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 POOL = {'payload': {'roots': {'lore': [], 'example': []}, 'groups': {}, 'sources': []}}
@@ -272,8 +272,8 @@ class Contracts(unittest.TestCase):
 
 class ContextInputConflict(unittest.TestCase):
     def test_dual_experimental_inputs_raise_model_error_not_unbound_local(self):
-        from persona_runtime.chat import ModelError
-        from persona_runtime.context_m4 import build_context
+        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.dialogue.context_m4 import build_context
         with self.assertRaisesRegex(ModelError, 'experimental_context_conflict'):
             build_context(None, None, None, experimental_context='x', experimental_blocks=('y',))
 

@@ -44,7 +44,7 @@ def outbound_proxy(url):
         pass
     value = configured_proxy(parsed.scheme)
     if value is None:
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         raise ModelError("system_proxy_required", diagnostics={
             "request_headers_sent": False, "network_route": "system_proxy_unavailable"})
     return value
@@ -64,7 +64,7 @@ class _SystemProxyHandler(urllib.request.ProxyHandler):
         if parsed.scheme != "http":
             # urllib cannot provide HTTPS-over-HTTPS proxy transport here.
             # Fail explicitly instead of downgrading or connecting directly.
-            from persona_runtime.chat import ModelError
+            from persona_runtime.dialogue.chat import ModelError
             raise ModelError("system_proxy_protocol_unsupported", diagnostics={
                 "request_headers_sent": False, "network_route": "system_proxy_unavailable"})
         request.set_proxy(parsed.netloc, "http")
@@ -79,7 +79,7 @@ class _WebRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 def _web_url(url):
     if urlsplit(url).scheme not in ("http", "https"):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         raise ModelError("network_url_scheme_invalid", diagnostics={"request_headers_sent": False})
 
 

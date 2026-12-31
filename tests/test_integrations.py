@@ -8,11 +8,11 @@ import sys
 import tempfile
 import unittest
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.deployment import REPO, child_environment
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.operations.deployment import REPO, child_environment
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.paths import RuntimePaths
 
 SDK_PYTHON = Path("D:/Persona-Centric Agent Runtime/components/astrbot/.venv/Scripts/python.exe")
 

@@ -4,18 +4,18 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.characters.disposition import decision_sources
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.retrieval import source_plan, three_way_route as route, single_retrieval
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.retrieval.knowledge_routing import configured_model
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests import test_search_v2_knowledge as fixtures
 
 
 class EvidenceBudgetTests(unittest.TestCase):
     def test_literal_parent_is_one_earlier_readable_message_in_the_same_session(self):
-        from persona_runtime.message_window import quoted_parents
+        from persona_runtime.dialogue.message_window import quoted_parents
         def original(seq,body,session='1'):
             return {'seq':seq,'id':'event:'+str(seq),'event_id':str(seq),'text':body,'session_id':session,
                     'digest':fingerprint(body),'recorded_at':'2026-12-01T09:00:00+08:00'}
@@ -103,9 +103,9 @@ class SourcePlanFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_recent_history_uses_first_intake_even_after_a_previous_answer_arrives(self):
         from datetime import datetime, timedelta
-        from persona_runtime import ordinary_materials, writer_history
+        from persona_runtime.dialogue.replies import ordinary_materials, writer_history
         from persona_runtime.persistence.transcript import intake_boundary, read_messages
-        from persona_runtime.turn_input import speaking_members
+        from persona_runtime.dialogue.turn_input import speaking_members
         from tests.m71_fixtures import seed_turn
 
         previous = await self.submit('811')
@@ -196,8 +196,8 @@ class SourcePlanFlow(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn(text,json.dumps(packets))
 
     async def test_unknown_private_decision_survives_restart_without_search(self):
-        from persona_runtime.chat import ModelError
-        from persona_runtime.ordinary_reply import unconfirmed_dispatch
+        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.dialogue.replies.ordinary_reply import unconfirmed_dispatch
         self.choices['31']=ModelError('jev_transport_unconfirmed',diagnostics={'request_headers_sent':True})
         tid=await self.submit('831')
         count=len(self.wires)

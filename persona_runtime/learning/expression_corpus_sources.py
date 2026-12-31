@@ -8,7 +8,7 @@ from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_learning import CorpusLearning
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
 from persona_runtime.learning.expression_assets import authority, normalized_scope, policy
-from persona_runtime.models import timestamp
+from persona_runtime.foundation.models import timestamp
 from persona_runtime.providers.provider_policy import require_generation_provider
 
 

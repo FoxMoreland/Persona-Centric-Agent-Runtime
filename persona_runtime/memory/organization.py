@@ -5,9 +5,9 @@ import json
 import time
 import unicodedata
 
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, require_text, timestamp
-from persona_runtime.service import RuntimeService
-from persona_runtime.turn_input import load_turn_sources
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, require_text, timestamp
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.turn_input import load_turn_sources
 from persona_runtime.memory.memory_policy import exclude_sources, exclude_memory, project_capacity_used
 from persona_runtime.memory.organization_output import OutputError
 from persona_runtime.imports import import_memory_scope as history_scope
@@ -100,7 +100,7 @@ class CandidateService:
 
     @staticmethod
     def related(conn, candidate):
-        from persona_runtime.chat import terms
+        from persona_runtime.dialogue.chat import terms
         query = terms(candidate["text"])
         return [{"id": r["id"], "revision": r["revision"], "text": r["text"]} for r in conn.execute(
             "SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' AND category=?", (candidate["persona_id"], candidate["category"]))
@@ -225,7 +225,7 @@ class OrganizationEngine:
 
     def model_fingerprint(self):
         model=self.model()
-        from persona_runtime.security import unprotect
+        from persona_runtime.foundation.security import unprotect
         import hmac
         secret=model.get('encrypted_key','')
         if secret:
@@ -251,7 +251,7 @@ class OrganizationEngine:
         previous = latest_summary(conn, session_id) if mode != "candidates" and not rebuild else None
         model = self.model()
         memory_enabled = self.automatic and self.automatic.is_enabled(conn,persona_id)
-        from persona_runtime.models import ROLEPLAY, persona_chat_mode
+        from persona_runtime.foundation.models import ROLEPLAY, persona_chat_mode
         if persona_chat_mode(conn, persona_id) == ROLEPLAY and not memory_enabled:
             raise RuntimeErrorBase("roleplay_story_memory_required")
         if previous and (previous.get('source_refs_json') or not history_scope.allowed_summary(conn,previous,model,memory_enabled)):
@@ -286,7 +286,7 @@ class OrganizationEngine:
                                        (event_id,persona_id)).fetchone()
                     if not event:continue
                     events.append({"id": event["id"], "role": event["role"], "text": event["text"], "turn": turn["ordinal"]})
-            from persona_runtime.message_origin import attach
+            from persona_runtime.dialogue.message_origin import attach
             events=attach(conn,events)
             payload = {"persona_id": persona_id, "user_id": LOCAL_USER_ID, "session_id": session_id,
                        "channel": channel, "mode": mode, "events": events,
@@ -297,7 +297,7 @@ class OrganizationEngine:
             payload['coverage_gaps'] = coverage_gaps(conn, session_id, covered)
             payload['coverage_status'] = 'degraded' if payload['coverage_gaps'] else 'complete'
             payload['output_contract'] = VERSION
-            from persona_runtime.chat import terms
+            from persona_runtime.dialogue.chat import terms
             query = terms(" ".join(e["text"] for e in events if e["role"] == "user"))
             payload["existing_memories"] = [dict(m) for m in conn.execute("SELECT id,text,category,revision FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' ORDER BY updated_at DESC", (persona_id,))
                                             if query.intersection(terms(m["text"])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]

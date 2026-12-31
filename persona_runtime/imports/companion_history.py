@@ -3,13 +3,13 @@
 import json
 from dataclasses import dataclass, field
 
-from persona_runtime import unified
+from persona_runtime.dialogue import unified
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.persistence.chat_record_ingest import MESSAGE_FIELDS
 from persona_runtime.persistence.chat_record_metadata import decorate
 from persona_runtime.channels.local.local_relay import require
-from persona_runtime.message_origin import binding, source_time
-from persona_runtime.models import LOCAL_USER_ID, identifier, timestamp
+from persona_runtime.dialogue.message_origin import binding, source_time
+from persona_runtime.foundation.models import LOCAL_USER_ID, identifier, timestamp
 
 CHANNEL = "deepseek"
 
@@ -409,7 +409,7 @@ def batches(work):
 def revoke(work, *, window):
     with work.store.connection(write=True) as db:
         work.transport("desktop").check(db)
-        from persona_runtime.companion_identity import idle
+        from persona_runtime.dialogue.companion.companion_identity import idle
 
         idle(work, db)
         item = db.execute(
@@ -433,7 +433,7 @@ def revoke(work, *, window):
 
 
 def batch_material(work, batch):
-    from persona_runtime.companion_identity import current
+    from persona_runtime.dialogue.companion.companion_identity import current
 
     card = current(work)
     with work.store.connection() as db:

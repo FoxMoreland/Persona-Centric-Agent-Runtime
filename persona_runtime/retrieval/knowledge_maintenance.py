@@ -1,5 +1,5 @@
 """Legacy learning is frozen. Current retrieval caches useful notes directly."""
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 class KnowledgeMaintenance:
     def __init__(self,engine):self.engine=engine;self.service=engine.chat.knowledge;self.service.maintenance=self
     def defaults(self):return {'enabled':False,'daily_scan':False,'provider':None}

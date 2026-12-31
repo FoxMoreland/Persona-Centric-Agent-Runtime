@@ -13,10 +13,10 @@ from experiments import companion_workbench_trial as workbench
 from experiments.companion_workbench_check import NetworkFence
 from persona_runtime.characters.character_embedding import SemanticFailure
 from persona_runtime.characters.character_runtime import CharacterRuntime
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.persistence.storage import Store
 from tests import test_companion_expression_adoption as adoption_fixture
 
@@ -164,7 +164,7 @@ class C2ChatTests(unittest.TestCase):
         runtime = self.runtime(model)
         async def no_delay(seconds):
             self.assertEqual(seconds, 1)
-        with patch('persona_runtime.generation_retry.retry_delay', no_delay), NetworkFence() as fence, runtime:
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', no_delay), NetworkFence() as fence, runtime:
             fence.port = runtime.port
             client = LocalClient(ConfigStore(self.paths))
             row = self.wait_turn(client, self.submit(client, 'Artificial retry input.'))
@@ -178,7 +178,7 @@ class C2ChatTests(unittest.TestCase):
         runtime = self.runtime(model)
         delays = []
         async def no_delay(seconds): delays.append(seconds)
-        with patch('persona_runtime.generation_retry.retry_delay', no_delay), NetworkFence() as fence, runtime:
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', no_delay), NetworkFence() as fence, runtime:
             fence.port = runtime.port
             client = LocalClient(ConfigStore(self.paths))
             row = self.wait_turn(client, self.submit(client, 'Artificial exhausted input.'))

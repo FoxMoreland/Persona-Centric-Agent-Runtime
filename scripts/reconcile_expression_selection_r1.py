@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.expression_selection_r1 import OUT, read, sha, Store, RuntimePaths, ConfigStore, ChatEngine, NoDispatch
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def main():

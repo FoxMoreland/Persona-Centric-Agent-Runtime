@@ -2,11 +2,11 @@
 
 import unittest
 
-from persona_runtime.bubble_limits import (
+from persona_runtime.dialogue.replies.bubble_limits import (
     BubbleLimitError, display_bubbles, limit_ranges, save_display_boundaries,
 )
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.scene_style import short_frames
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.scene_style import short_frames
 
 
 class BubbleLimits(unittest.TestCase):

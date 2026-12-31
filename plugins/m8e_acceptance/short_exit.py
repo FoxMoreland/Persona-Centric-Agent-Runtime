@@ -8,12 +8,12 @@ import time
 
 import psutil
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.instance import process_identity_alive
-from persona_runtime.lifecycle import ServiceController, read_console
-from persona_runtime.models import timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
-from persona_runtime.runtime_control import exit_application
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.instance import process_identity_alive
+from persona_runtime.operations.lifecycle import ServiceController, read_console
+from persona_runtime.foundation.models import timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.operations.runtime_control import exit_application
 from .finish import backup_audit, business_audit, native_totals, snapshot_processes
 from .runtime import EVIDENCE, core_hashes, read
 

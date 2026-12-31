@@ -7,12 +7,12 @@ from pathlib import Path
 
 from aiohttp import web
 import webview
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import select
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import select
 from persona_runtime.persistence.storage import Store
 from persona_runtime.channels.desktop.workbench_webview import DesktopControls,workbench_html
 from tests.test_desktop_recovery import Completion

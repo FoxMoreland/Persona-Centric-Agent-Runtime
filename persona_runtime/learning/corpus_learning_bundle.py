@@ -38,7 +38,7 @@ def child(root, name):
 def source_clocks(db, parse_id):
     """Use each corpus message's original clock, independent of the containing fragment."""
     from datetime import datetime, timezone
-    from persona_runtime.message_origin import ZONE
+    from persona_runtime.dialogue.message_origin import ZONE
     return {ident:datetime.fromtimestamp(epoch,timezone.utc).astimezone(ZONE).isoformat()
             for ident,epoch in db.execute('SELECT id,created_epoch FROM corpus_messages WHERE parse_id=?',(parse_id,))
             if type(epoch) in (int,float)}

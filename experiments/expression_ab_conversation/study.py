@@ -9,19 +9,19 @@ import shutil
 import sqlite3
 import time
 
-from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelError
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatEngine,ChatCompletionsClient,ModelError
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.providers.deepseek_native_response import NativeResponse
 from persona_runtime.learning.expression_persona_draft import PROFILE
 from persona_runtime.learning.expression_runtime import ExpressionRuntime
 from persona_runtime.learning.expression_transport import ExpressionHTTPClient
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import PersonaSpec,generic_persona,identifier,timestamp
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import PersonaSpec,generic_persona,identifier,timestamp
 from persona_runtime.memory.organization import OrganizationEngine
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.security import protect,unprotect
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.security import protect,unprotect
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from experiments.expression_e3_review.common import read,sha,digest,write_once
 from experiments.expression_e3_review.runner import credentials,error_code

@@ -3,7 +3,7 @@ from collections import Counter
 import json
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 
 INPUT = """
 SELECT e.id AS event_id,e.seq AS event_seq,e.created_at AS event_created,e.session_id,e.persona_id,e.user_id,
@@ -44,7 +44,7 @@ def _trigger(db,name,when,table,kind,expr,condition=None):
 
 
 def install(db):
-    from persona_runtime.output_history import OUTPUTS_SQL
+    from persona_runtime.dialogue.replies.output_history import OUTPUTS_SQL
     from persona_runtime.persistence.schema.transcript_schema import DELIVERY_AUDIT
     db.execute(DELIVERY_AUDIT)
     db.execute('CREATE VIEW chat_input_admissions AS '+INPUT)
@@ -138,7 +138,7 @@ def accept_local_user(db,event_id):
 
 
 def _save(db,rows,*,positions=None):
-    from persona_runtime.message_origin import receipt_origins
+    from persona_runtime.dialogue.message_origin import receipt_origins
     from persona_runtime.persistence.chat_record_metadata import decorate
     counts=Counter(r['event_id'] for r in rows)
     origins=receipt_origins(db,counts,output_source='main.chat_output_admissions')
@@ -189,7 +189,7 @@ def _save(db,rows,*,positions=None):
         db.execute('DELETE FROM chatlog.unresolved_originals WHERE event_id=?',(eid,))
         actor=None
         if eid.startswith('imported.') and row['role']=='user':
-            from persona_runtime.message_origin import document_sender
+            from persona_runtime.dialogue.message_origin import document_sender
             meta=db.execute('SELECT origin_json FROM turns WHERE id=? AND session_id=?',(eid.split('.')[1],row['session_id'])).fetchone()
             actor=document_sender(json.loads(meta[0] or '{}'),eid) if meta else None
         decorate(db,row,source,sender_account=actor)
@@ -197,7 +197,7 @@ def _save(db,rows,*,positions=None):
             from persona_runtime.persistence.chat_record_links import link_new_output
             link_new_output(db,row)
             if not existing and db.execute("SELECT 1 FROM conversations WHERE transport_id=?", (row["session_id"],)).fetchone():
-                from persona_runtime.unified import record_reply
+                from persona_runtime.dialogue.unified import record_reply
                 record_reply(db, row)
 
 
@@ -337,9 +337,9 @@ def receive_group(store,pid,bot,group,author,platform_id,platform_time,received,
     """Intake for already-authorized group text events. The window and the actual sender are distinct coordinates."""
     from persona_runtime.persistence import chat_record_store
     from persona_runtime.persistence.chat_record_metadata import decorate
-    from persona_runtime.message_origin import binding,source_time
-    from persona_runtime.models import LOCAL_USER_ID
-    from persona_runtime.sessions import select
+    from persona_runtime.dialogue.message_origin import binding,source_time
+    from persona_runtime.foundation.models import LOCAL_USER_ID
+    from persona_runtime.dialogue.sessions.sessions import select
     if (not all(isinstance(v,str) and v for v in (pid,bot,group,author,platform_id,body))
             or author==bot or not source_time(received)):
         raise RuntimeErrorBase('chat_record_group_receipt_invalid')

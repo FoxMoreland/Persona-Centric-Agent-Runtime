@@ -28,7 +28,7 @@ def main():
         record = {'base_commit': BASE, 'artificial_only': True, 'fixed_time': '2026-11-01T00:00:00+00:00',
                   'scenarios_hash': fingerprint(results), 'scenarios': results}
         with FIXTURE.open('x', encoding='utf-8', newline='\n') as f: json.dump(record, f, ensure_ascii=False, indent=2)
-        original = subprocess.check_output(['git', 'show', BASE+':persona_runtime/context_m4.py'], cwd=ROOT)
+        original = subprocess.check_output(['git', 'show', BASE+':persona_runtime/dialogue/context_m4.py'], cwd=ROOT)
         (EVIDENCE/'original-context_m4.py').write_bytes(original)
         (EVIDENCE/'baseline.json').write_bytes(FIXTURE.read_bytes())
         (EVIDENCE/'baseline-integrity.json').write_text(json.dumps({'base_commit': BASE,

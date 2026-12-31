@@ -26,19 +26,19 @@ from experiments.companion_formulaic import offline, sha, error_code
 from experiments.companion_trial import configure, copy_weights
 from experiments.companion_workbench_trial import configure_local
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine, ChatCompletionsClient
-from persona_runtime.companion import choose
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.ingress import IngressService
-from persona_runtime.instance import InstanceLock
-from persona_runtime.lifecycle import ServiceController, port_open
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine, ChatCompletionsClient
+from persona_runtime.dialogue.companion.companion import choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.operations.lifecycle import ServiceController, port_open
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, provider_identity, safe
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message
 from persona_runtime.qq_testing import QQTesting
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-qq-channel-v1'
@@ -87,7 +87,7 @@ def execution_freeze(out):
 
 def stage_launcher(paths):
     """Small independent host venv; dependencies stay in the already-owned copy."""
-    from persona_runtime.deployment import child_environment
+    from persona_runtime.operations.deployment import child_environment
     target = paths.home / '.venv'
     require(not target.exists(), 'launcher_already_present')
     subprocess.run([sys.executable, '-B', '-m', 'venv', '--without-pip', str(target)],
@@ -209,7 +209,7 @@ def prepare(out=OUT, source_home=DEFAULT_HOME, *, fixture=False, stage_component
         identity_kwargs = ({'daily_bot':test['daily_bot'],'test_bot':test['test_bot']}
                            if test['version']==2 else {})
         q.configure(test['daily_peer'], test['test_peer'], **identity_kwargs)
-        with patch('persona_runtime.lifecycle.port_open', side_effect=port_bound):
+        with patch('persona_runtime.operations.lifecycle.port_open', side_effect=port_bound):
             q.enter(pid)
         if not fixture:
             copy_weights(RuntimePaths(source_home), paths)
@@ -225,7 +225,7 @@ def prepare(out=OUT, source_home=DEFAULT_HOME, *, fixture=False, stage_component
                 require((source_venv / 'Scripts/python.exe').is_file(), 'installed_astrbot_missing')
                 shutil.copytree(source_venv, paths.home / 'components/astrbot/.venv',
                                 ignore=shutil.ignore_patterns('__pycache__'))
-                from persona_runtime.deployment import prepare as components
+                from persona_runtime.operations.deployment import prepare as components
                 components(paths, install=False, source=source_home / 'components/napcat')
                 stage_launcher(paths)
         owner.update(persona_id=pid, status='prepared', source_config_hash=fingerprint(source),
@@ -442,7 +442,7 @@ async def simulation(out=OUT):
     cfg.update({'bot_qq': '456', 'owner_qq': '123', 'model': {'base_url': 'https://offline.invalid', 'name': 'deepseek-flash', 'hourly_limit': 0}})
     store = Store(paths); store.initialize()
     runtime = RuntimeService(store)
-    pid = runtime.create_persona(__import__('persona_runtime.models', fromlist=['generic_persona']).generic_persona())['id']
+    pid = runtime.create_persona(__import__('persona_runtime.foundation.models', fromlist=['generic_persona']).generic_persona())['id']
     runtime.use_persona(pid)
     calls = []
     class Client:
@@ -454,7 +454,7 @@ async def simulation(out=OUT):
     engine = ChatEngine(store, cfg, Client())
     from unittest.mock import patch
     from persona_runtime.characters.character_embedding import SemanticFailure
-    from persona_runtime.delivery import DeliveryService
+    from persona_runtime.dialogue.replies.delivery import DeliveryService
     result = []
     ingress = IngressService(engine)
     previous = ingress.current_policy(pid, 'qq')
@@ -571,7 +571,7 @@ class Runtime:
         self.lock = None
 
     async def start(self):
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         require(not any(unresolved(self.paths).values()), 'unfinished_no_automatic_resume')
         with Store(self.paths).connection() as db:
             before = db.execute('SELECT count(*) FROM attempts').fetchone()[0]

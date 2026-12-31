@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 from persona_runtime.persistence import chat_record_store
 from persona_runtime.channels.desktop.local_workbench import Workbench, create
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from tests.test_local_minecraft import MC, GameCase
 
 CHANNELS = ("desktop", "codex", MC, "qq")

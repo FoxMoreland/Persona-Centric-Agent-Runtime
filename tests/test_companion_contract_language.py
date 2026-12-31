@@ -12,11 +12,11 @@ from unittest.mock import patch
 from experiments import companion_block_order as order
 from experiments import companion_contract_language as language
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.dialogue_voice import bubble_contract, freeze as voice_profile
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.dialogue_voice import bubble_contract, freeze as voice_profile
+from persona_runtime.foundation.paths import DEFAULT_HOME
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import ReplySchemaError, validate_reply
+from persona_runtime.dialogue.replies.reply_batch import ReplySchemaError, validate_reply
 
 
 class ContractTransform(unittest.TestCase):
@@ -137,8 +137,8 @@ class ArtificialPackages(unittest.TestCase):
         setting.start(); self.addCleanup(setting.stop)
 
     def test_prepare_verify_are_readonly_offline_and_have_no_private_or_generation_dependency(self):
-        with patch('persona_runtime.config.ConfigStore.load', side_effect=AssertionError('private-config-forbidden')), \
-             patch('persona_runtime.chat.ChatCompletionsClient.complete', side_effect=AssertionError('generation-forbidden')):
+        with patch('persona_runtime.foundation.config.ConfigStore.load', side_effect=AssertionError('private-config-forbidden')), \
+             patch('persona_runtime.dialogue.chat.ChatCompletionsClient.complete', side_effect=AssertionError('generation-forbidden')):
             root = language.prepare()
             before = {p.name:p.read_bytes() for p in root.iterdir()}
             result = language.verify(root)

@@ -6,22 +6,23 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from persona_runtime.characters import character
-from persona_runtime import context_policy, scene_policy
+from persona_runtime.dialogue import context_policy
+from persona_runtime.dialogue.replies import scene_policy
 from persona_runtime.channels.desktop import tk_notice
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import identifier
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import identifier
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.imports.import_card_publish import CardPublisher
 from persona_runtime.imports.import_library import ImportLibrary, require
 from persona_runtime.imports.import_style import REVOKED
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.prompt_assembly import PromptBlock, assemble
-from persona_runtime.scene_voice import SCENES, decision, jev_request, project
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.prompt_assembly import PromptBlock, assemble
+from persona_runtime.dialogue.replies.scene_voice import SCENES, decision, jev_request, project
 from persona_runtime.persistence.storage import Store
-from persona_runtime.security import protect
+from persona_runtime.foundation.security import protect
 
 
 class Materials:

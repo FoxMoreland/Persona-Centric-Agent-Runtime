@@ -9,7 +9,7 @@ from pathlib import Path
 import statistics
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from scripts.acceptance_m64 import MODES, automatic_checks
 
 AXES = ('relevance', 'tone', 'repetition', 'questions', 'completeness')

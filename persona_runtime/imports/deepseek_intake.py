@@ -6,10 +6,10 @@ from pathlib import Path
 import re
 import stat
 
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.imports.deepseek_export import SESSION_ID
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase
 from uuid import uuid4
 
 

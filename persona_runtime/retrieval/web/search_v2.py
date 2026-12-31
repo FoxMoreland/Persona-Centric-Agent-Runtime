@@ -7,7 +7,7 @@ import json
 import math
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelError
+from persona_runtime.dialogue.chat import ModelError
 from persona_runtime.providers.deepseek_native_contract import official_endpoint
 from persona_runtime.retrieval.web.knowledge_web_transport import official_json_post
 from persona_runtime.providers.provider_compat import usage_fields

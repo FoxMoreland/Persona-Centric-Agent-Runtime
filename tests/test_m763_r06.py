@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from scripts.m763_r04 import model_identity
 from scripts.m763_r06 import validate_provider,RunState
 
@@ -23,11 +23,11 @@ class Protections(unittest.TestCase):
     def test_resume_requires_exact_tool_evidence_without_changing_labels_or_models(self):
         from copy import deepcopy
         from scripts.m763_r06 import validate_repair
-        old={'source_hashes':{'persona_runtime/chat.py':'original'},'runner_hash':'old','fixture_hash':'frozen','prepared_hash':'prepared','models':{'model':'approved'}}
+        old={'source_hashes':{'persona_runtime/dialogue/chat.py':'original'},'runner_hash':'old','fixture_hash':'frozen','prepared_hash':'prepared','models':{'model':'approved'}}
         identity=deepcopy(old)|{'runner_hash':'new','provider_gate_hash':'gate'}
         tests={'passed':True,'source_hashes':identity['source_hashes'],'runner_hash':'new','provider_gate_hash':'gate'}
         validate_repair(old,identity,tests)
-        for item in (identity|{'fixture_hash':'changed'},identity|{'source_hashes':{'persona_runtime/chat.py':'changed'}},identity|{'provider_gate_hash':'untested'}):
+        for item in (identity|{'fixture_hash':'changed'},identity|{'source_hashes':{'persona_runtime/dialogue/chat.py':'changed'}},identity|{'provider_gate_hash':'untested'}):
             with self.assertRaisesRegex(ValueError,'Repair evidence'):validate_repair(old,item,tests)
 
     def test_terminal_failure_keeps_its_slot_and_does_not_replay_or_block_others(self):

@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import choose, checked, read, freeze_model, GENERATION_PROFILE
-from persona_runtime.models import identifier, RuntimeErrorBase
+from persona_runtime.dialogue.companion.companion import choose, checked, read, freeze_model, GENERATION_PROFILE
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
 from tests import test_m753 as fixture
 
 
@@ -208,7 +208,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'only_queued_can_cancel'):await self.engine.cancel(t['id'])
 
     async def test_structural_single_main_actual_hash_and_distinct_renderer(self):
-        from persona_runtime.companion_contract import REMOVALS,RENDERER
+        from persona_runtime.dialogue.companion.companion_contract import REMOVALS,RENDERER
         self.enable('minimal_structural');t=await self.turn('书店只整理了一排，先去吃饭。')
         with patch.object(self.rt,'_hybrid',side_effect=self.hybrid), \
              patch.object(self.engine.selector,'prepare',new=AsyncMock(side_effect=AssertionError('cloud selector'))), \
@@ -230,9 +230,9 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(manifest['prompt_assembly']['effective']['format'],RENDERER)
 
     async def test_structural_changes_only_protocol_no_material_or_wire_refill(self):
-        from persona_runtime.companion_contract import structural_contract,REMOVALS
+        from persona_runtime.dialogue.companion.companion_contract import structural_contract,REMOVALS
         from persona_runtime.providers.provider_compat import build_request
-        from persona_runtime.reply_batch import bubble_prompt
+        from persona_runtime.dialogue.replies.reply_batch import bubble_prompt
         from tests.m71_fixtures import seed_turn
         data=deepcopy(self.data);data['lorebook'][0]['text']+=REMOVALS[0][1];self.save(data)
         with self.store.connection(write=True) as db:
@@ -291,7 +291,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.model.calls)
 
     async def test_structural_final_recheck_preserves_contract_and_rejects_foreign_source(self):
-        from persona_runtime.companion_contract import RENDERER
+        from persona_runtime.dialogue.companion.companion_contract import RENDERER
         self.enable('minimal_structural');t=await self.turn('书店')
         with patch.object(self.rt,'_hybrid',side_effect=self.hybrid):p=self.engine.cognitive.prepare(t['id'])
         p['guard']='force source recheck'

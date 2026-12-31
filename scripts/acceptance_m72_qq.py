@@ -4,8 +4,8 @@ import json
 import re
 import time
 from scripts.acceptance_m72 import Acceptance
-from persona_runtime.config import atomic_json
-from persona_runtime.quotas import QuotaService
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.quotas import QuotaService
 
 
 def plain(text):

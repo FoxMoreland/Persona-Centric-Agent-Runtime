@@ -13,9 +13,9 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from aiohttp import web
 from aiohttp.test_utils import TestServer
-from persona_runtime.chat import ChatCompletionsClient,ModelError
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.config import atomic_json
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelError
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.foundation.config import atomic_json
 from scripts.diagnose_r1_provider import DIAG,OUT,HOME,SUPPLEMENT,ReceiptLedger,read,sha,guard,content_stats,ROOT
 
 

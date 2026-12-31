@@ -11,7 +11,7 @@ from persona_runtime.characters import persona_world
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.characters.character_embedding import SemanticFailure, private_directory, provider_for, safe_path
 from persona_runtime.retrieval.knowledge_store import SOURCE_POLICY
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 
 _encoder_lock=Lock()
 PASSAGE_LIMIT = 6
@@ -240,7 +240,7 @@ def _rank(paths, question, rows, encoder, limit, minimum_score=None, one_per_doc
         checkpoint()
     encoder=encoder or provider_for(paths)
     model=encoder.identity()['fingerprint']
-    from persona_runtime.message_origin import encoder_text
+    from persona_runtime.dialogue.message_origin import encoder_text
     if query_messages:
         query_parts=[]
         for message in query_messages:

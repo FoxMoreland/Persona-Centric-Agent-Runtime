@@ -1,7 +1,7 @@
 """Public retrieval settings and historical source records, without truth gates."""
 import copy,json,threading
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase,require_text
+from persona_runtime.foundation.models import RuntimeErrorBase,require_text
 
 POLICY={'enabled':False,'channels':['desktop']}
 REGISTRY={'active':None,'previous':None,'packages':{}}

@@ -8,7 +8,7 @@ from unittest.mock import patch
 from tests import test_m761 as fixtures
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission, capsule, VERSION
-from persona_runtime.models import identifier, RuntimeErrorBase
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
 
 
 class M762(unittest.IsolatedAsyncioTestCase):

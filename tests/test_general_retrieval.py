@@ -1,7 +1,7 @@
 """Native default contracts and shared public fixtures; retired High tests removed."""
 import asyncio,copy,json,unittest
-from persona_runtime.chat import ModelCompletion,ModelError
-from persona_runtime.models import RuntimeErrorBase,identifier
+from persona_runtime.dialogue.chat import ModelCompletion,ModelError
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier
 from tests import test_m4 as fixtures
 
 class Main:
@@ -33,8 +33,8 @@ class GeneralTests(unittest.IsolatedAsyncioTestCase):
         pid=self.persona['id'];reader=self.chat.knowledge.current_policy(pid);processing=self.org.processing.policy(pid);web=self.org.web.policy(pid)
         self.org.processing.enable_for_persona(pid,True,reader['revision'],processing['revision'],web['revision'],'general-enable')
         self.provider=self.org.client=NativeProvider();self.main=self.chat.client=Main();self.tools=[]
-        from persona_runtime.config import atomic_json
-        from persona_runtime.security import protect
+        from persona_runtime.foundation.config import atomic_json
+        from persona_runtime.foundation.security import protect
         atomic_json(self.paths.home/'private/knowledge-router/config.json',{'base_url':'https://decision.fixture.invalid/v1','name':'jev-test','encrypted_key':protect('jev-fixture')})
         self.need_web=True;self.decisions=[];self.org.routing.transport=self.decision_transport
         self.org.processing.tools.transport=self.transport;self.worker=asyncio.create_task(self.org.worker())

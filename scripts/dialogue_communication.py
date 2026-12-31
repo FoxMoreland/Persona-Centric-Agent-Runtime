@@ -13,19 +13,19 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.persistence.storage import Store
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.characters.character import CharacterService, empty_character
 from persona_runtime.characters.character_policy import choose
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.dialogue_pipeline import DialoguePipeline, collect
-from persona_runtime.dialogue_context import route, SharedEvidence, SYSTEM
-from persona_runtime.dialogue_communication_pipeline import CommunicationPipeline, VERSION, check_execution
-from persona_runtime.communication_consumption import SYSTEM as SYSTEM_V2
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.dialogue.research.dialogue_pipeline import DialoguePipeline, collect
+from persona_runtime.dialogue.dialogue_context import route, SharedEvidence, SYSTEM
+from persona_runtime.dialogue.research.dialogue_communication_pipeline import CommunicationPipeline, VERSION, check_execution
+from persona_runtime.dialogue.research.communication_consumption import SYSTEM as SYSTEM_V2
 from persona_runtime.private_personas import safe
 from scripts import dialogue_context as base
 from scripts.dialogue_refactor import offline, close, NoDispatch

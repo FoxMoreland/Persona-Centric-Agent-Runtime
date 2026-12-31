@@ -4,9 +4,9 @@ import json
 import sqlite3
 import unittest
 from unittest.mock import AsyncMock,patch
-from persona_runtime import generation_retry as retry
-from persona_runtime.chat import ModelError
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies import generation_retry as retry
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.memory.memory_policy import project_calls
 from tests import test_m754r2 as fixture
 
@@ -82,7 +82,7 @@ class AuditedRetry(unittest.IsolatedAsyncioTestCase):
 class RuntimeRetry(fixture.SelectorTests):
     async def test_desktop_selector_terminal_retry_keeps_first_receipt(self):
         from persona_runtime.channels.desktop import desktop_turn_retry
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         self.enable()
         turn=await self.turn('书店')
         tid=turn['id']
@@ -150,7 +150,7 @@ class RuntimeRetry(fixture.SelectorTests):
                 if counts[kind]==1:raise ModelError('provider_timeout')
                 return json.dumps({'schema_version':1,'lore_ids':[],'example_ids':[]}),{'total_tokens':1}
             return '主回复',{'total_tokens':1}
-        from persona_runtime.call_limits import pending,decide
+        from persona_runtime.foundation.call_limits import pending,decide
         with patch.object(self.rt,'local_pool',side_effect=self.pool),patch.object(self.model,'complete',side_effect=complete):
             job=asyncio.create_task(self.engine._run(turn['id']))
             async with asyncio.timeout(5):

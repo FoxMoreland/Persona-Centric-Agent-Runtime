@@ -11,8 +11,8 @@ import unittest
 from unittest.mock import AsyncMock,MagicMock,patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelCompletion
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.dialogue.chat import ModelCompletion
+from persona_runtime.foundation.models import RuntimeErrorBase
 from scripts import dialogue_context_real as real
 
 
@@ -237,7 +237,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('encrypted_key',ledger.rows[0]['reserve']['model'])
 
     async def test_sampling_change_rejected_before_real_transport(self):
-        from persona_runtime.dialogue_voice import freeze
+        from persona_runtime.dialogue.dialogue_voice import freeze
         expected=deepcopy(MODEL)|{'_dialogue_profile':freeze('cr21-unit-seed',['人工闲聊'],version='natural-dialogue-v2')}
         approved=deepcopy(expected)|{'encrypted_key':'synthetic-dpapi-cipher'}
         changed=deepcopy(expected)

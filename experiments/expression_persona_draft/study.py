@@ -11,14 +11,14 @@ import sqlite3
 import time
 from contextlib import closing
 
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.expression_transport import ExpressionHTTPClient
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase,identifier,timestamp
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier,timestamp
 from persona_runtime.providers.network_proxy import outbound_proxy
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request,usage_fields
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.security import unprotect
 
 from .protocol import PROFILE,TASK,REQUEST_LIMIT,build_messages,canonical,decode_output,voice_card
 

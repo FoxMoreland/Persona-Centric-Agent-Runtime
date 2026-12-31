@@ -9,17 +9,17 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from persona_runtime.imports import import_history
-from persona_runtime import scene_policy
+from persona_runtime.dialogue.replies import scene_policy
 from persona_runtime.persistence.archive import binding, encoded, scope
 from persona_runtime.memory.automatic_memory_schedule import scan_sessions
 from persona_runtime.characters.character_pack import CharacterPacks, stage_input, stage_path
-from persona_runtime.config import ConfigStore
-from persona_runtime.context_builders import memory_usable, summary_usable
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.context_builders import memory_usable, summary_usable
 from persona_runtime.imports.import_history_service import must_prepare
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, generic_persona, identifier, timestamp
 from persona_runtime.memory.organization import latest_summary
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.channels.desktop.workbench_timeline import save_session_title, selection
 
@@ -160,12 +160,12 @@ class CharacterPackTests(unittest.TestCase):
             receipt = db.execute('SELECT source_hash,disposition FROM memory_coverage WHERE turn_id=?', (turn['id'],)).fetchone()
             replay = binding(import_history.group(db, turn, scope(pid, 'desktop'), {'kind': 'turn', 'id': turn['id']}))
             self.assertEqual(tuple(receipt), (replay['hash'], 'processed'))
-            with patch('persona_runtime.ordinary_materials.full_revision', return_value=1):
+            with patch('persona_runtime.dialogue.replies.ordinary_materials.full_revision', return_value=1):
                 self.assertFalse(scan_sessions(db, pid, {'memory_backfill': True},
                                                {'encrypted_key': '1'}, self.receiver)[0][1])
 
         async def restart():
-            from persona_runtime.server import create_app
+            from persona_runtime.dialogue.server import create_app
 
             app = create_app(self.receiver.paths, client=object(), foreground_only=True)
             try:
@@ -236,7 +236,7 @@ class CharacterPackTests(unittest.TestCase):
 
     def test_ten_thousand_visible_messages(self):
         with self.sender.connection(write=True) as db:
-            from persona_runtime.sessions import select
+            from persona_runtime.dialogue.sessions.sessions import select
             sid = select(db, self.pid, 'desktop')
             now = timestamp()
             db.executemany('INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES (?,?,?,?,?,?,?)',
@@ -247,8 +247,8 @@ class CharacterPackTests(unittest.TestCase):
         self.assertEqual(import_history.page(self.receiver, copied['id'], copied['session_id'], query='9999')['rows'][0]['text'], '9999')
 
     def test_first_submitted_turn_uses_published_memory_and_exact_citation(self):
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.channels.desktop.tk_notice import CONTRACT
         from tests.test_history_continuation import ReplyDouble
 

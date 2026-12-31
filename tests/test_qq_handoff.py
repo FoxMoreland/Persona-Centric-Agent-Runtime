@@ -9,11 +9,11 @@ from pathlib import Path
 from threading import Barrier
 from unittest.mock import patch
 
-from persona_runtime import owner_timeline
+from persona_runtime.dialogue.sessions import owner_timeline
 from persona_runtime.characters import role_authority
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase
 from persona_runtime.channels.qq.qq_handoff import Ledger
 from tests.owner_platform import Event, Loopback
 from tests.test_owner_dialogue import PairFixture
@@ -450,7 +450,7 @@ class Handoff(PairFixture):
         self.assertIsNone(self.ledger.transfer(new.ticket, new.endpoint, self.b.endpoint)[0])
 
     def test_pending_scheduled_notice_legacy_queue_and_halt_are_counted(self):
-        from persona_runtime.models import LOCAL_USER_ID, timestamp
+        from persona_runtime.foundation.models import LOCAL_USER_ID, timestamp
 
         a = self.a
         pid = a.home.pid

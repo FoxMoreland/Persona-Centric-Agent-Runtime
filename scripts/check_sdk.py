@@ -15,9 +15,9 @@ sys.path.insert(0, str(REPO))
 
 
 async def main(home):
-    from persona_runtime.paths import RuntimePaths
-    from persona_runtime.config import ConfigStore
-    from persona_runtime.deployment import child_environment
+    from persona_runtime.foundation.paths import RuntimePaths
+    from persona_runtime.foundation.config import ConfigStore
+    from persona_runtime.operations.deployment import child_environment
     paths = RuntimePaths(home)
     cfg = ConfigStore(paths)
     cfg.initialize()
@@ -39,7 +39,7 @@ async def main(home):
     subprocess.run([sys.executable, "-B", "-m", "persona_runtime.host", "--role", "configure"],
                    env=env, cwd=bot, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # Real SDK config rendering must also produce a consumer-compatible OneBot timeout.
-    from persona_runtime.deployment import onebot_config, validate_onebot_config
+    from persona_runtime.operations.deployment import onebot_config, validate_onebot_config
     validate_onebot_config(onebot_config(cfg.load(), "offline-probe"))
     plugin_dir = bot / "data/plugins/astrbot_plugin_persona_runtime"
     shutil.copytree(REPO / "integrations/astrbot/astrbot_plugin_persona_runtime", plugin_dir, dirs_exist_ok=True)

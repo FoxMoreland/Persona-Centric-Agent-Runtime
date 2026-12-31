@@ -5,9 +5,9 @@ import re
 from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
 from persona_runtime.persistence.archive_query import lexical, normal
 from persona_runtime.learning.corpus_files import digest
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.characters.profile import encode
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 
 VERSION = 'en5-style-factors-v1'
@@ -90,7 +90,7 @@ def weak_persona_match(group, targets, terms, literals, recent_terms, explicit):
 
 
 def filter_history(db, turn, items, evidence, references):
-    from persona_runtime.context_builders import query_terms
+    from persona_runtime.dialogue.context_builders import query_terms
     terms,literals,_=query_terms(load_turn_input(db,turn))
     terms=set(terms)
     recent=set()
@@ -121,9 +121,9 @@ def verify_dispatch(engine, db, turn, details, messages):
     require(Store.current(db,required=False)==turn['persona_id'] and head(db,turn['persona_id'])['id']==cfg['character_version'],
             'authority_changed')
     from persona_runtime.characters.profile import source_blocked
-    from persona_runtime.turn_input import render_input, input_text
+    from persona_runtime.dialogue.turn_input import render_input, input_text
     from persona_runtime.retrieval.references import prepare as verify_references
-    from persona_runtime.context_policy import current
+    from persona_runtime.dialogue.context_policy import current
     require(current(db,turn['persona_id'],turn['channel']).get(KEY)==cfg,'policy_withdrawn')
     require(not source_blocked(db,[m['id'] for m in load_turn_input(db,turn)]),'input_withdrawn')
     verify_references(db,turn)

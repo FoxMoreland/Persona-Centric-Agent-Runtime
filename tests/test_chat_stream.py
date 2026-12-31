@@ -10,9 +10,9 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatCompletionsClient, ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelError
 from persona_runtime.providers.chat_stream import ChatStream
-from persona_runtime.generation_retry import audited_complete, GenerationRetriesExhausted
+from persona_runtime.dialogue.replies.generation_retry import audited_complete, GenerationRetriesExhausted
 from persona_runtime.providers.provider_compat import build_request, describe_request
 
 
@@ -133,7 +133,7 @@ class LocalStreaming(unittest.IsolatedAsyncioTestCase):
     async def test_no_timeout_at_transport_or_retry_and_actual_wire_hash(self):
         self.delay=.04;captured=[];saved=[];original=aiohttp.ClientSession
         def session(**kw):captured.append(kw['timeout']);return original(**kw)
-        with patch('persona_runtime.chat.aiohttp.ClientSession',side_effect=session):
+        with patch('persona_runtime.dialogue.chat.aiohttp.ClientSession',side_effect=session):
             result=await audited_complete(ChatCompletionsClient(allow_loopback_fixture=True, ),self.model,self.messages,
                 validate=lambda _:None,save=lambda value:saved.append(deepcopy(value)),before_attempt=lambda _:None)
         timeout=captured[0]

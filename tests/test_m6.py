@@ -14,12 +14,12 @@ from aiohttp.test_utils import TestServer
 
 from persona_runtime.characters.character import CharacterService, empty_character, validate_character, read_fact
 from persona_runtime.characters.character_context import select_context, render_parts
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store, SCHEMA, SCHEMA2, SCHEMA3, SCHEMA4, SCHEMA5, SCHEMA6, execute_schema
 
 
@@ -205,7 +205,7 @@ class CaptureModel:
     async def complete(self,model,messages):
         self.calls.append(messages);self.started.set();await self.gate.wait()
         if self.fail:
-            from persona_runtime.chat import ModelError
+            from persona_runtime.dialogue.chat import ModelError
             raise ModelError('provider_timeout')
         return '离线角色回答',None
 

@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.retrieval.knowledge_general import public_url
 from persona_runtime.retrieval.knowledge_service import POLICY, SOURCES, read
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 from persona_runtime.retrieval import knowledge_revisions as revisions
 
 

@@ -12,12 +12,12 @@ from threading import RLock, Thread
 import time
 from urllib.parse import unquote
 
-from persona_runtime.app_runtime import AppRuntime
-from persona_runtime.config import atomic_json
+from persona_runtime.operations.app_runtime import AppRuntime
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 from persona_runtime.channels.desktop.workbench_appearance import ACCENT, APPEARANCE_FILE, APPEARANCE_MODES, appearance_settings
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.channels.desktop.workbench_errors import report_failure
 from persona_runtime.channels.desktop.workbench_instance import acquire_or_wake, next_wakeup, wait_for_previous_components
 

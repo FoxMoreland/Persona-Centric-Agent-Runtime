@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from persona_runtime.imports.deepseek_intake import DeepSeekInbox
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.providers.network_proxy import configured_proxy
 
 
@@ -274,7 +274,7 @@ class ExportBrowser:
     def _download(self, sender, args):
         from pathlib import Path
         from uuid import uuid4
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.channels.desktop.desktop_activation import DesktopActivation
         from persona_runtime.imports.deepseek_intake import MAX_ARCHIVE_BYTES
 

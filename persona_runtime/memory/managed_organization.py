@@ -4,10 +4,10 @@ import hashlib
 import json
 import time
 
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
 from persona_runtime.memory.organization import encoded,digest
 from persona_runtime.private_personas import provider_identity,guard_cloud_dispatch
-from persona_runtime.instance import current_process_identity,process_identity_alive
+from persona_runtime.operations.instance import current_process_identity,process_identity_alive
 
 VERSION='organization-contract-v1'
 MEMORY_DEFAULTS={'memory_automation':True,'memory_backfill':True}
@@ -176,7 +176,7 @@ class ManagedOrganization:
                 model=model_for_task(db,payload['persona_id'],spec,self.engine.config)
             model=processing_model(model,spec,config=self.engine.config)
         if payload.get('proactive'):
-            from persona_runtime.companion import choose,GENERATION_PROFILE
+            from persona_runtime.dialogue.companion.companion import choose,GENERATION_PROFILE
             model=self.engine.config.load()['model']|{'_companion_profile':choose('minimal_im'),'_generation_profile':GENERATION_PROFILE}
         db.execute('INSERT INTO organization_tasks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
             (ident,request_id,payload['persona_id'],LOCAL_USER_ID,payload.get('session_id'),payload.get('channel'),payload['mode'],int(automatic),
@@ -246,13 +246,13 @@ class ManagedOrganization:
                    (encoded(contract['data']),contract['policy_id'],contract['task_id']))
 
     def check(self,db,task,contract,payload,check_sources=True):
-        from persona_runtime.ordinary_materials import memory_access
+        from persona_runtime.dialogue.replies.ordinary_materials import memory_access
         with memory_access(self.store,db,payload,json.loads(task['model_snapshot'])):
             return self._check(db,task,contract,payload,check_sources)
 
     def _check(self,db,task,contract,payload,check_sources):
         if contract['data']['cancel_requested']:raise RuntimeErrorBase('cancelled_by_user')
-        from persona_runtime.models import ROLEPLAY, persona_chat_mode
+        from persona_runtime.foundation.models import ROLEPLAY, persona_chat_mode
         if persona_chat_mode(db, task['persona_id']) == ROLEPLAY and task['mode'] != 'test':
             from persona_runtime.characters.disposition.roleplay_prompts import story_memory_contract
             story = (payload.get('automatic_memory') or {}).get('story_prompts')
@@ -273,7 +273,7 @@ class ManagedOrganization:
             record=require_role(self.engine.config,payload)
             if model!=model_snapshot(self.engine.config,record):
                 raise RuntimeErrorBase('memory_specialist_binding_changed')
-            from persona_runtime.message_origin import organization_input
+            from persona_runtime.dialogue.message_origin import organization_input
             bound=organization_input(db,payload)
             try:
                 check_wire(record,model,self.engine.messages(bound))
@@ -305,7 +305,7 @@ class ManagedOrganization:
             if model_contract(model)!=model_contract(expected):raise RuntimeErrorBase('organization_model_changed')
         else:
             current_model=self.engine.model()
-            from persona_runtime.config import same_credential
+            from persona_runtime.foundation.config import same_credential
             if (not payload.get('proactive') and contract['data'].get('phase')!='received'
                     and not same_credential(model.get('encrypted_key'),current_model.get('encrypted_key'))):
                 raise RuntimeErrorBase('organization_account_changed')
@@ -332,7 +332,7 @@ class ManagedOrganization:
             if selected['channel']=='qq' and (selected['bot'],selected['peer'])!=(p['qq']['bot'],p['qq']['peer']):
                 raise RuntimeErrorBase('organization_scope_mismatch')
             spec=payload['knowledge_processing']
-            from persona_runtime.dialogue_generation import enabled as direct_enabled
+            from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
             direct_notice=spec.get('stage')=='conversation_search_notice' and direct_enabled(db,spec['root_turn_id'])
             if not direct_notice:
                 from persona_runtime.retrieval.web.knowledge_native_route import PERMISSION
@@ -439,7 +439,7 @@ class ManagedOrganization:
                 AND NOT EXISTS(SELECT 1 FROM organization_foreground_execution WHERE task_id=organization_reservations.task_id)""")
 
     def cancel(self,tid):
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         with self.store.connection(write=True) as db:
             task=RuntimeService._owned(db,'organization_tasks',tid,self.store.current(db))
             if task['status']=='completed':raise RuntimeErrorBase('task_already_completed')
@@ -481,7 +481,7 @@ class ManagedOrganization:
     def retry(self,tid):
         from persona_runtime.persistence.migration import ensure_cloud_ready
         ensure_cloud_ready(self.store.paths)
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         with self.store.connection(write=True) as db:
             task=dict(RuntimeService._owned(db,'organization_tasks',tid,self.store.current(db)))
             if task.get('error_code')=='migration_requires_review':raise RuntimeErrorBase('迁移前任务保持暂停，请核对已有回执后发起新的请求。')
@@ -543,7 +543,7 @@ class ManagedOrganization:
         from persona_runtime.channels.local.local_repair import require_open,RepairInProgress
         try:require_open(self.store.paths)
         except RepairInProgress:return False
-        from persona_runtime.maintenance import require_writable_storage
+        from persona_runtime.operations.maintenance import require_writable_storage
         try:require_writable_storage(self.store.paths)
         except RuntimeErrorBase:return False
         with self.store.connection() as db:
@@ -560,7 +560,7 @@ class ManagedOrganization:
         if needs_recovery:self.recover()
         elif not waiting:return False
         task=None;aid=None;generation=None;received=None;direct_notice=None;meter=None
-        from persona_runtime import call_limits
+        from persona_runtime.foundation import call_limits
         with self.store.connection(write=True) as db:
             active_turns = {row[0] for row in db.execute("""SELECT DISTINCT t.status FROM turns t WHERE t.status IN ('queued','running')
                 AND NOT EXISTS(SELECT 1 FROM knowledge_control w WHERE w.key='desktop.wait.'||t.id
@@ -604,7 +604,7 @@ class ManagedOrganization:
                         (m["presentation_wait"],t["id"])).fetchone()
                     if visible and not visible["closed_at"] and not visible["cancelled_at"] and visible["state"] not in ("complete","closed"):
                         continue
-                from persona_runtime.generation_retry import automatic_organization
+                from persona_runtime.dialogue.replies.generation_retry import automatic_organization
                 if not background_allowed(self.store.paths) and automatic_organization(t):continue
                 if t['status']=='waiting_quota' and not m.get('quota_scope') and not automatic_organization(t):m['next_epoch']=0
                 if t['status']=='waiting_quota' and m.get('quota_signature')!=quota_signature:m['next_epoch']=0
@@ -640,7 +640,7 @@ class ManagedOrganization:
                 received=db.execute('SELECT * FROM organization_receipts WHERE attempt_id=?',(last['id'],)).fetchone();aid=last['id']
                 if not received:raise RuntimeErrorBase('organization_receipt_missing')
             else:
-                from persona_runtime.quotas import reserve_organization
+                from persona_runtime.foundation.quotas import reserve_organization
                 try:require_open(self.store.paths)
                 except RepairInProgress:return False
                 reservation,next_epoch=reserve_organization(db,e.config,task,self.clock(),waived=call_limits.granted(db,scope))
@@ -667,7 +667,7 @@ class ManagedOrganization:
                     db.execute("UPDATE organization_reservations SET state='released' WHERE id=?",(reservation,))
                     db.execute("UPDATE organization_tasks SET status='failed',error_code='provider_retries_exhausted' WHERE id=?",(task['id'],));return True
                 model=json.loads(task['model_snapshot'])
-                from persona_runtime.message_origin import organization_input
+                from persona_runtime.dialogue.message_origin import organization_input
                 messages=[{'role':'user','content':'Reply with OK.'}] if task['mode']=='test' else e.messages(organization_input(db,payload))
                 native_request_meta=None
                 notice_context=None
@@ -723,7 +723,7 @@ class ManagedOrganization:
                     with self.store.connection() as db:
                         load_receipt(db,task,aid,expected_hash=audit.get('native_receipt_sha256'))
             else:
-                from persona_runtime.generation_retry import _one
+                from persona_runtime.dialogue.replies.generation_retry import _one
                 if payload.get('knowledge_processing',{}).get('stage') in ('conversation_web_decision',):
                     value=await e.routing.execute(model,payload)
                 elif payload.get('knowledge_processing',{}).get('stage') in ('conversation_search','conversation_fetch'):
@@ -734,7 +734,7 @@ class ManagedOrganization:
                     else:
                         value=await _one(e.chat.client,model,messages,'provider_timeout',paths=self.store.paths)
                 elif payload.get('knowledge_processing',{}).get('stage')=='conversation_native':
-                    from persona_runtime.chat import ChatCompletionsClient
+                    from persona_runtime.dialogue.chat import ChatCompletionsClient
                     client=e.client
                     if isinstance(client,ChatCompletionsClient):
                         from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient
@@ -748,12 +748,12 @@ class ManagedOrganization:
                 else:
                     if {'copy_session_revision','session_privacy_revision'} & (payload.get('automatic_memory') or {}).keys():
                         from persona_runtime.copy_session_memory import check_task
-                        from persona_runtime.ordinary_materials import memory_access
+                        from persona_runtime.dialogue.replies.ordinary_materials import memory_access
                         with self.store.connection() as db, memory_access(self.store,db,payload,model):
                             check_task(self.store,db,task,payload,model)
                     value=await _one(e.client,model|{'_json_output':task['mode'] not in ('test','proactive')},messages,'provider_timeout',paths=self.store.paths)
                 reply,usage=value;audit=receipt(reply);audit['status']='received'
-                from persona_runtime.generation_retry import safe_diagnostics
+                from persona_runtime.dialogue.replies.generation_retry import safe_diagnostics
                 audit['provider']=safe_diagnostics(getattr(value,'diagnostics',{}))
                 with self.store.connection(write=True) as db:
                     db.execute('UPDATE organization_attempts SET usage_json=? WHERE id=?',(encoded(usage),aid))
@@ -801,7 +801,7 @@ class ManagedOrganization:
                 db.execute("UPDATE organization_tasks SET status='completed',updated_at=? WHERE id=?",(timestamp(),task['id']))
                 c['data']['phase']='committed';self.save(db,c)
         except BaseException as error:
-            from persona_runtime.generation_retry import safe_diagnostics
+            from persona_runtime.dialogue.replies.generation_retry import safe_diagnostics
             from persona_runtime.providers.provider_compat import usage_fields
             code=str(error) if isinstance(error,RuntimeErrorBase) else 'organization_failed'
             cancelled=isinstance(error,asyncio.CancelledError)
@@ -825,7 +825,7 @@ class ManagedOrganization:
                     save_receipt(db,task,aid,error.native)
                 c=self.contract(db,task['id']);count=db.execute("SELECT count(*) FROM organization_attempts WHERE task_id=? AND coalesce(error_code,'') NOT IN ('organization_network_wait','organization_storage_wait')",(task['id'],)).fetchone()[0]
                 has_receipt=db.execute('SELECT 1 FROM organization_receipts WHERE attempt_id=?',(aid,)).fetchone()
-                from persona_runtime.generation_retry import pause_before_send
+                from persona_runtime.dialogue.replies.generation_retry import pause_before_send
                 pause=pause_before_send(code,diagnostics,usage)
                 if not has_receipt and not cancelled and not c['data']['cancel_requested'] and pause:
                     retries=c['data'].get('connection_waits',0)+1

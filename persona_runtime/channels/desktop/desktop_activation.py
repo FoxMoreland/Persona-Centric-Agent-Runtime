@@ -9,9 +9,9 @@ import ssl
 import aiohttp
 import certifi
 
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.security import unprotect
 
 
 BASE = "https://api.deepseek.com"
@@ -32,7 +32,7 @@ def _binding(cfg):
 
 
 async def validate_key(key):
-    from persona_runtime.chat import ModelError
+    from persona_runtime.dialogue.chat import ModelError
     from persona_runtime.providers.network_proxy import outbound_proxy
     try:
         proxy = outbound_proxy(BALANCE)
@@ -108,7 +108,7 @@ class DesktopActivation:
             return {"state": "missing", "has_key": False}
 
     async def verify(self, store, key="", confirm=None):
-        from persona_runtime.session_privacy import connection
+        from persona_runtime.dialogue.sessions.session_privacy import connection
         if not isinstance(key, str) or len(key) > 512 or any(c.isspace() for c in key):
             return {"state": "invalid_key"}
         async with self.verification:
@@ -159,7 +159,7 @@ def locked():
 
 def admit():
     if locked():
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         raise ModelError(ERROR, diagnostics={"request_headers_sent": False})
 
 

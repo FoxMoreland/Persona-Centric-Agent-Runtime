@@ -15,7 +15,7 @@ import time
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 MODES = ('legacy_full', 'context_full', 'context_structured')
 SEED = 64024
@@ -192,10 +192,10 @@ def main():
         return
     if not args.execute_real or not 1 <= args.limit <= 72:
         parser.error('live execution requires --execute-real and limit 1..72')
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     from persona_runtime.channels.desktop.desktop_client import LocalClient
-    from persona_runtime.paths import RuntimePaths
-    from persona_runtime.quotas import QuotaService
+    from persona_runtime.foundation.paths import RuntimePaths
+    from persona_runtime.foundation.quotas import QuotaService
     from persona_runtime.persistence.storage import Store
     paths = RuntimePaths.from_environment()
     config = ConfigStore(paths)

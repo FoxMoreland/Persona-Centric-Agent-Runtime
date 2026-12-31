@@ -3,7 +3,7 @@ import unittest
 from scripts import r4_expression_realization as common
 from scripts import r4_history_validation as runner
 from tests.r4_history_fixture import fixture,rubric
-from persona_runtime.dialogue_voice import render,VERSION
+from persona_runtime.dialogue.dialogue_voice import render,VERSION
 
 class Contracts(unittest.TestCase):
     def test_two_roles_only_differ_in_six_expression_examples(self):

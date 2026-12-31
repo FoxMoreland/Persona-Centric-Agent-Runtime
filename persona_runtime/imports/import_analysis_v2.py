@@ -1,5 +1,5 @@
 """Run frozen private import batches using separately reviewed extraction and merge requests."""
-from persona_runtime.call_limits import resume_on_limit, external_gate, workflow
+from persona_runtime.foundation.call_limits import resume_on_limit, external_gate, workflow
 import asyncio
 import json
 
@@ -10,7 +10,7 @@ from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
 from persona_runtime.imports.import_admission_v2 import InvalidObservation, admit_extraction, admit_merge
 from persona_runtime.imports.import_library import FIELDS, encode, require
 from persona_runtime.imports.import_prompts import contract_source, has_release_permission, release_model
-from persona_runtime.models import timestamp
+from persona_runtime.foundation.models import timestamp
 from persona_runtime.providers.provider_compat import build_request, describe_request, usage_fields
 from persona_runtime.providers.provider_policy import require_generation_provider
 
@@ -88,7 +88,7 @@ class ImportAnalysisV2:
         return safe_path(root.parent.parent, root / name)
 
     def _configuration(self, mode=None):
-        from persona_runtime.models import PRIVATE_CHAT, ROLEPLAY
+        from persona_runtime.foundation.models import PRIVATE_CHAT, ROLEPLAY
         mode = mode or PRIVATE_CHAT
         raw, release = contract_source(self.library, "profile", mode)
         if raw is None:

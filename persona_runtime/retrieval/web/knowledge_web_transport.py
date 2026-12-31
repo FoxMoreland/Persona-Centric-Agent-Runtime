@@ -4,8 +4,8 @@ from decimal import Decimal
 import json
 import time
 import aiohttp
-from persona_runtime.chat import ModelError,model_tls_context,ModelCompletion
-from persona_runtime.security import unprotect
+from persona_runtime.dialogue.chat import ModelError,model_tls_context,ModelCompletion
+from persona_runtime.foundation.security import unprotect
 
 
 async def official_json_post(stage,args,model,*,external=False):

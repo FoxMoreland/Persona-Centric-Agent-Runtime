@@ -7,7 +7,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 OUT=Path('D:/Persona-Centric Agent Runtime/exports/acceptance/PCAR-dialogue-refactor/CR3-A.1-real-consumption-ablation')
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))

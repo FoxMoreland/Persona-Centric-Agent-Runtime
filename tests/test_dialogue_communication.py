@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from scripts import dialogue_communication_audit as seal
 
 
@@ -27,7 +27,7 @@ async def instant(*_):
 
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.enterContext(patch('persona_runtime.dialogue_pipeline.HOME', _test_root().parent))
+        self.enterContext(patch('persona_runtime.dialogue.research.dialogue_pipeline.HOME', _test_root().parent))
         asyncio.get_running_loop().slow_callback_duration = 100
         self.temp = tempfile.TemporaryDirectory(dir=_test_root(), prefix='cr3-runtime-test-')
         self.root = Path(self.temp.name).resolve()
@@ -43,7 +43,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 statuses = [dict(r) for r in db.execute("SELECT id,status,error_code FROM turns WHERE id NOT LIKE 'cr2-%'")]
             folder = os.environ.get('CR3_TEST_EVIDENCE_DIR')
             if folder:
-                from persona_runtime.config import atomic_json
+                from persona_runtime.foundation.config import atomic_json
                 dest = Path(folder).resolve()
                 allowed = Path('D:/Persona-Centric Agent Runtime/exports/acceptance/PCAR-dialogue-refactor/CR3-A-communication-consumption').resolve()
                 self.assertTrue(dest.is_relative_to(allowed))
@@ -56,11 +56,11 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def make(self, ident='G08', fault=None, *, members=None):
         from persona_runtime.persistence.archive import fingerprint
         from persona_runtime.characters.character import CharacterService, empty_character
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.config import DEFAULTS
-        from persona_runtime.dialogue_communication_pipeline import CommunicationPipeline
-        from persona_runtime.models import generic_persona, identifier
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.foundation.config import DEFAULTS
+        from persona_runtime.dialogue.research.dialogue_communication_pipeline import CommunicationPipeline
+        from persona_runtime.foundation.models import generic_persona, identifier
+        from persona_runtime.dialogue.service import RuntimeService
         from persona_runtime.persistence.storage import Store
         from scripts import dialogue_communication as tool
         from scripts import dialogue_context as base
@@ -95,7 +95,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         return engine, attachment, pipeline, client, ledger
 
     async def test_direct_preserves_old_request_and_one_call(self):
-        from persona_runtime.dialogue_pipeline import DialoguePipeline
+        from persona_runtime.dialogue.research.dialogue_pipeline import DialoguePipeline
         e, a, p, c, ledger = await self.make('G01')
         new = await p.prepare(e, a['turn_id'])
         old = await DialoguePipeline(a, json.loads(p.pool_json)).prepare(e, a['turn_id'])
@@ -123,12 +123,12 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(db.execute('SELECT count(*) FROM situation_observation_attempts').fetchone()[0], 0)
 
     async def test_aux_success_main_retry_does_not_replay_aux(self):
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.foundation.models import RuntimeErrorBase
         def fault(kind, count, messages):
             if kind == 'main' and count == 1:
                 raise RuntimeErrorBase('provider_timeout')
         e, a, p, c, ledger = await self.make(fault=fault)
-        with patch('persona_runtime.generation_retry.retry_delay', new=instant):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', new=instant):
             await e._run(a['turn_id'])
         self.assertEqual(e.get(a['turn_id'])['status'], 'completed')
         self.assertEqual(c.counts, {'joint': 1, 'main': 2})
@@ -136,11 +136,11 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ledger.rows[1]['request_hash'], ledger.rows[2]['request_hash'])
 
     async def test_three_retries_exhaust_then_no_main(self):
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.foundation.models import RuntimeErrorBase
         def fault(*_):
             raise RuntimeErrorBase('provider_timeout')
         e, a, p, c, ledger = await self.make(fault=fault)
-        with patch('persona_runtime.generation_retry.retry_delay', new=instant):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', new=instant):
             await e._run(a['turn_id'])
         self.assertEqual(e.get(a['turn_id'])['status'], 'failed')
         self.assertEqual(c.counts, {'joint': 4})
@@ -156,7 +156,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(e.get(a['turn_id'])['status'], 'failed')
 
     async def test_withdrawn_foreword_after_aux_stops_main(self):
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         e, a, p, c, ledger = await self.make()
         def fault(kind, count, messages):
             if kind == 'joint':
@@ -171,7 +171,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_reference_rejected_before_dispatch(self):
         e, a, p, c, ledger = await self.make('G10')
         with e.store.connection(write=True) as db:
-            from persona_runtime.models import LOCAL_USER_ID
+            from persona_runtime.foundation.models import LOCAL_USER_ID
             db.execute('INSERT INTO source_exclusions VALUES(?,?,?,?,?)',
                        ('cr2-G10-process-h0-e1', a['persona_id'], LOCAL_USER_ID, 'test', '2026-11-03T00:00:00+00:00'))
         await e._run(a['turn_id'])
@@ -179,7 +179,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(e.get(a['turn_id'])['status'], 'failed')
 
     async def test_legal_reference_without_duplicate_history_completes_both_arms(self):
-        from persona_runtime.dialogue_pipeline import DialoguePipeline, collect
+        from persona_runtime.dialogue.research.dialogue_pipeline import DialoguePipeline, collect
         for arm in ('control', 'candidate'):
             with self.subTest(arm=arm):
                 e, a, p, c, ledger = await self.make('G10')
@@ -205,14 +205,14 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(all(reference['text'].count(q) == 1 for q in quoted))
 
     async def test_expired_state_invalidates_frame_and_spec(self):
-        from persona_runtime.dialogue_pipeline import collect, current
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.dialogue.research.dialogue_pipeline import collect, current
+        from persona_runtime.foundation.models import RuntimeErrorBase
         from persona_runtime.characters.profile import append_version
         e, a, p, c, ledger = await self.make()
         with e.store.connection(write=True) as db:
             append_version(db, a['persona_id'], 'state', {'text': '临时专注', 'expires_at': '2099-01-01T00:00:00+00:00'})
         gathered = collect(e, a['turn_id'], a)
-        with patch('persona_runtime.cognitive.active_state', return_value=False), e.store.connection() as db:
+        with patch('persona_runtime.dialogue.cognitive.active_state', return_value=False), e.store.connection() as db:
             with self.assertRaisesRegex(RuntimeErrorBase, 'source_changed'):
                 p.recheck(e, db, current(e, a['turn_id'], a, db), gathered)
         self.assertEqual(c.counts, {})
@@ -224,7 +224,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(e.get(a['turn_id'])['status'], 'failed')
 
     async def test_contract_change_and_unknown_version_never_dispatch(self):
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         from scripts import dialogue_communication as tool
         e, a, p, c, ledger = await self.make()
         value = tool.execution_contract(); value['conditions']['candidate'] = 'unknown'
@@ -320,7 +320,7 @@ class OfflineTests(unittest.TestCase):
             with socket.socket() as sock, self.assertRaisesRegex(StopRun, 'external_network_forbidden'):
                 sock.connect(('203.0.113.1', 443))
             async def call():
-                from persona_runtime.chat import ChatCompletionsClient
+                from persona_runtime.dialogue.chat import ChatCompletionsClient
                 with self.assertRaisesRegex(StopRun, 'real_client_forbidden'):
                     await ChatCompletionsClient(allow_loopback_fixture=True, ).complete({}, [])
             asyncio.run(call())

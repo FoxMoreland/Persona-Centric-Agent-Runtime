@@ -6,13 +6,13 @@ import unittest
 
 from experiments.en5_experience_report import assess, checked_paint, collect, digest, export, make_report, model_estimate, summarize
 from experiments.en5_experience_setup import bind_sessions
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.en5_display import _store
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.research.en5_display import _store
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -128,7 +128,7 @@ class ReportDecision(unittest.TestCase):
         from experiments.en5_experience_report import web_calls,web_provenance
         from persona_runtime.providers.deepseek_native_contract import VERSION
         from persona_runtime.retrieval.web.knowledge_native_store import save_receipt
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         turn={'id':'T','persona_id':'P','session_id':'S'}
         model={'name':'deepseek-flash','base_url':'https://api.deepseek.com','_native_web_profile':{'mode':'deep'}}
         text='ID-RETURN'

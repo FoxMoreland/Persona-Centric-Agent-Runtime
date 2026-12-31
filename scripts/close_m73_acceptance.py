@@ -5,8 +5,8 @@ import json
 import time
 from pathlib import Path
 from scripts.acceptance_m73 import Acceptance
-from persona_runtime.config import atomic_json
-from persona_runtime.lifecycle import ServiceController
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.lifecycle import ServiceController
 
 
 def digest(value):

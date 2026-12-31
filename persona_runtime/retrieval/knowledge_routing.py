@@ -1,12 +1,12 @@
 """Jev decides only whether new web access is needed."""
 import hashlib,json
 from urllib.parse import urlsplit
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.web.knowledge_web_decision import VERSION,request,execute
 
 def configured_model(paths):
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     try:value=json.loads((paths.home/'private/knowledge-router/config.json').read_text(encoding='utf-8'))
     except (OSError,ValueError):raise RuntimeErrorBase('jev_configuration_required') from None
     try:

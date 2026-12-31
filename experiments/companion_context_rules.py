@@ -9,10 +9,10 @@ from experiments import companion_c2 as replay
 from experiments import companion_author_comparison as author
 from experiments.companion_persona_purpose import artificial_persona
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import choose
-from persona_runtime.companion_consumption import consume, FIELD
-from persona_runtime.config import atomic_json
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.companion.companion import choose
+from persona_runtime.dialogue.companion.companion_consumption import consume, FIELD
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.persistence.storage import Store
 

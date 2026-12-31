@@ -7,13 +7,13 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
 from persona_runtime.imports.import_memory_scope import source_group
 from persona_runtime.persistence.archive import turn_scope
@@ -81,9 +81,9 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         return item['body']
 
     def configure_native_qq(self, *, consent=True):
-        from persona_runtime.config import atomic_json
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.sessions import select
+        from persona_runtime.foundation.config import atomic_json
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.dialogue.sessions.sessions import select
 
         self.config.update({'qq_backend': 'snowluma', 'bot_qq': '456', 'owner_qq': '123'})
         cfg = self.config.load()
@@ -222,10 +222,10 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(QQNativeDelivery(self.store,self.config,self.out).next('301'), {'state':'empty'})
 
     async def test_full_local_qq_runs_reviewed_route_and_keeps_knowledge_disabled(self):
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         from persona_runtime.memory.organization import OrganizationEngine
         from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
-        from persona_runtime.private_reply_entry import RESEARCH
+        from persona_runtime.dialogue.replies.private_reply_entry import RESEARCH
         from persona_runtime.retrieval import private_lookup
         from tests.test_m8d import Model
 
@@ -319,7 +319,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         from types import SimpleNamespace
         from unittest.mock import AsyncMock
         from persona_runtime.persistence.archive import fingerprint
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         from persona_runtime.channels.qq.qq_opening_archive import record_confirmed
 
         sid = self.configure_native_qq(consent=False)
@@ -416,7 +416,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_qq_http_requires_bridge_and_acknowledges_only_the_leased_fragment(self):
         from aiohttp.test_utils import TestClient, TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         sid = self.configure_native_qq()
         tid = await self.submit_native_qq(sid)
         self.assertGreater(len(self.out.list(self.pid,sid,tid)), 0)
@@ -448,8 +448,8 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.chat.get(tid)['reply_event_id'])
 
     async def test_delivery_times_follow_each_confirmed_fragment_after_reopen(self):
-        from persona_runtime import message_time
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue import message_time
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.channels.desktop.workbench_timeline import page
         ingress = IngressService(self.chat)
         policy = ingress.current_policy(self.pid, 'desktop')
@@ -510,7 +510,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.get(tid)['status'],'completed')
 
     async def test_restart_consumes_saved_review_without_calling_again(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         with patch.object(self.chat.private_reply.ordinary,'publish',side_effect=asyncio.CancelledError()):
             tid=await self.submit()
         self.assertFalse(self.out.list(self.pid,self.sid,tid))
@@ -537,7 +537,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.chat.get(tid)['reply'])
 
     async def test_retired_unknown_review_does_not_block_saved_body(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         with patch.object(self.chat.private_reply.ordinary,'publish',side_effect=asyncio.CancelledError()):
             tid=await self.submit()
         with self.store.connection(write=True) as db:
@@ -598,7 +598,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_imported_explicit_reference_under_session_consent(self):
         from persona_runtime.imports.import_history import restore
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.channels.desktop.desktop_recovery import intent_binding
         self.consent(True)
         with self.store.connection(write=True) as db:
@@ -733,7 +733,7 @@ class OrdinaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(native_calls[0]['questions']),{'J1'})
 
     async def test_fresh_messages_stay_held_until_manual_confirmation(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         ingress=IngressService(self.chat)
         policy=ingress.current_policy(self.pid,'desktop')
         ingress.update_policy(self.pid,'desktop','natural_batch',policy['id'],identifier(),manual_confirmation=True)

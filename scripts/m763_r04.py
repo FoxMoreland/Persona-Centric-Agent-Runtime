@@ -9,16 +9,16 @@ import time
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine, ChatCompletionsClient
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.chat import ChatEngine, ChatCompletionsClient
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
 from persona_runtime.characters.disposition.disposition import DispositionService
 from persona_runtime.characters.disposition.disposition_compile import parse_output
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.quotas import QuotaService
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.quotas import QuotaService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 REPO=Path(__file__).resolve().parents[1]
@@ -129,7 +129,7 @@ class OnlyObservation:
             if row is None or row['status']!='running':raise ValueError('Committed observation attempt required')
             frozen=json.loads(row['model_snapshot'])
             if model_identity(frozen)!=self.binding:raise ValueError('Frozen model binding changed')
-            from persona_runtime.situation_observation import timeout_for,policy_for
+            from persona_runtime.dialogue.situation_observation import timeout_for,policy_for
             owner=dict(db.execute('SELECT * FROM turns WHERE id=?',(self.turn_id,)).fetchone())
             allowed=frozen|{'timeout':timeout_for(frozen,policy_for(owner)),'_disposition_compile':True,
                             '_situation_observation':True,'_request_deadline':model.get('_request_deadline')}
@@ -162,7 +162,7 @@ class OnlyObservation:
             return body,usage
         except BaseException as exc:
             trace.update(state='response_unknown',failure_type=type(exc).__name__)
-            from persona_runtime.situation_observation import provider_error_code
+            from persona_runtime.dialogue.situation_observation import provider_error_code
             from persona_runtime.characters.disposition.disposition_compile import safe_diagnostics
             trace.update(error_code=provider_error_code(exc),transport=safe_diagnostics(getattr(exc,'diagnostics',None)))
             raise
@@ -209,7 +209,7 @@ async def recover_audit(engine,slot,case):
     """Recover paid results with local work only, never re-enter the observer."""
     tid=slot['turn_id']
     if slot['state']=='completed_observation_audit_pending':
-        from persona_runtime.situation_observation import receipt
+        from persona_runtime.dialogue.situation_observation import receipt
         with engine.store.connection() as db:
             observed=receipt(db.execute('SELECT * FROM situation_observation_attempts WHERE id=?',(slot['observed_attempt_id'],)).fetchone())
         prepared=await asyncio.to_thread(engine.cognitive.prepare,tid,observation=observed)

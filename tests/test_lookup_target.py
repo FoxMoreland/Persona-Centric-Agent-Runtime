@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.retrieval import lookup_target, private_lookup, semantic_knowledge
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from tests import test_knowledge_study as study
 
 
@@ -115,7 +115,7 @@ class TargetRoute(unittest.IsolatedAsyncioTestCase):
         self.show(tid,'search_notice')
         await self.continue_turn(tid)
         self.show(tid,'main')
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         self.resolve.side_effect=ModelError('provider_network_error',diagnostics={
             'request_headers_sent':False,'response_headers_received':False})
         tid=await self.submit('721')
@@ -125,7 +125,7 @@ class TargetRoute(unittest.IsolatedAsyncioTestCase):
                                         (tid,lookup_target.NODE)).fetchone())
         self.resolve.side_effect=None
         self.reopen()
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         self.chat.recover()
         ingress=IngressService(self.chat)
         ingress.recover()
@@ -329,7 +329,7 @@ class TargetRoute(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(lookup_target.quoted_selection({'repeat':'S1'},{'fields':fields},aliases,['2'])[0],'701 702')
 
     def test_connection_change_binds_model_and_account_to_session_consent(self):
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         self.consent(True)
         args=(self.store,self.config,'lookup_target','https://api.deepseek.com','deepseek-v4-flash','712')
         pre=session_privacy.connection(*args)
@@ -342,7 +342,7 @@ class TargetRoute(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(session_privacy.status(self.store,self.config,self.pid,self.sid)['enabled'])
 
     def test_dedicated_target_hourly_allowance(self):
-        from persona_runtime import call_limits
+        from persona_runtime.foundation import call_limits
         self.config.update({'lookup_target_model':{'base_url':'https://api.deepseek.com',
                             'name':'deepseek-v4-flash','api_key':'713','hourly_limit':1}})
         with self.store.connection(write=True) as db:

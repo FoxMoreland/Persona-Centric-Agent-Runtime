@@ -3,8 +3,8 @@ import json
 from datetime import datetime, timezone
 
 from persona_runtime.persistence.archive import fingerprint,scope
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.sessions import owned
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.sessions.sessions import owned
 
 
 FIXED_WINDOW_PREFIX = 'qq.native.fixed_window.'
@@ -19,7 +19,7 @@ def keeps_session_open(paths, row):
     """A bound internal QQ window must keep the Session named by its grant."""
     if row['channel'] != 'qq' or not full_local_required(paths):
         return False
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     cfg = ConfigStore(paths).load()
     if (row['persona_id'],row['bot'],row['peer']) != (cfg['runtime']['qq_persona_id'],cfg['bot_qq'],cfg['owner_qq']):
         return False

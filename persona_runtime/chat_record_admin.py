@@ -8,8 +8,8 @@ import sqlite3
 
 from persona_runtime.persistence import chat_record_store as archive
 from persona_runtime.characters.character_embedding import safe_path
-from .models import RuntimeErrorBase
-from .paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 
 

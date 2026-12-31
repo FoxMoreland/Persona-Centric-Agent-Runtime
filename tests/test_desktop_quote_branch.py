@@ -2,12 +2,12 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.channels.desktop import desktop_messages
-from persona_runtime import quote_context
-from persona_runtime.context_m4 import collect_context_materials
+from persona_runtime.dialogue import quote_context
+from persona_runtime.dialogue.context_m4 import collect_context_materials
 from persona_runtime.imports.import_history import page as history_page
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 from persona_runtime.retrieval.references import prepare, ReferenceError
-from persona_runtime.sessions import SessionService
+from persona_runtime.dialogue.sessions.sessions import SessionService
 from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 from tests import test_desktop_recovery as fixture, test_workbench_continuity as workbench
 from tests import test_search_v2_knowledge as search, test_single_retrieval as retrieval
@@ -24,7 +24,7 @@ class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
         return {'kind': 'desktop_message', 'id': f'event-{80000+n}', 'index': index}
 
     def accept(self, ref, sid=None, request='901'):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.channels.desktop.desktop_recovery import issue_intent
         ingress = IngressService(self.chat)
         payload = {'channel': 'desktop', 'request_id': request, 'text': '901',
@@ -47,7 +47,7 @@ class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(window['anchor']['id'], 'event-80030')
             for key, start, end in [('before', 10, 30), ('after', 31, 51), ('latest', 80, 90)]:
                 self.assertEqual([r['id'] for r in window[key]], [f'event-{80000+n}' for n in range(start, end)])
-            with patch('persona_runtime.context_memory.rank_memories', side_effect=AssertionError), \
+            with patch('persona_runtime.dialogue.context_memory.rank_memories', side_effect=AssertionError), \
                     patch('persona_runtime.memory.recall_runtime.selection', side_effect=AssertionError):
                 material = collect_context_materials(self.chat, db, turn)
             self.assertEqual(material['history'], [])
@@ -81,7 +81,7 @@ class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
                            (ident,self.pid,LOCAL_USER_ID,'{}','94','95',None,None,'91' if i!=3 else None,'{}'))
         turn=self.accept(self.anchor(1))
         with self.store.connection() as db:
-            from persona_runtime.context_m4 import build_context
+            from persona_runtime.dialogue.context_m4 import build_context
             messages,details=build_context(self.chat,db,turn)
             self.assertEqual([row['id'] for row in details['memories']],['931','930'])
             self.assertTrue(any('931' in m['content'] and '930' in m['content'] for m in messages))
@@ -148,7 +148,7 @@ class DesktopQuoteBranch(unittest.IsolatedAsyncioTestCase):
 
     def test_branch_cut_uses_exact_fragment_not_remainder_of_reply(self):
         self.seed(2)
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         with self.store.connection(write=True) as db:
             reply = identifier()
             db.execute("INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES(?,?,?,?,'persona',?,?)",

@@ -3,10 +3,10 @@ from copy import deepcopy
 import unittest
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import choose, checked, read, freeze_model
-from persona_runtime.companion_contract import VERSION, REMOVALS, structural_contract
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.reply_batch import bubble_prompt, expression_snapshot
+from persona_runtime.dialogue.companion.companion import choose, checked, read, freeze_model
+from persona_runtime.dialogue.companion.companion_contract import VERSION, REMOVALS, structural_contract
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.reply_batch import bubble_prompt, expression_snapshot
 
 
 class Contract(unittest.TestCase):

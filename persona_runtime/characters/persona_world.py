@@ -7,9 +7,9 @@ from persona_runtime.retrieval import local_knowledge as library
 from persona_runtime.retrieval.web import public_lookup as public
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.retrieval.knowledge_revisions import canonical_url
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.scene_policy import read, save
-from persona_runtime.session_privacy import PROTOCOL, _public_key
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.scene_policy import read, save
+from persona_runtime.dialogue.sessions.session_privacy import PROTOCOL, _public_key
 
 VERSION = 'persona-world-v1'
 PREFIX = 'private.persona_world.v1.'
@@ -90,9 +90,9 @@ def has_withdrawals(db, instance, pid):
 
 
 def _live_privacy(db, instance):
-    from persona_runtime import session_privacy
-    from persona_runtime.config import ConfigStore
-    from persona_runtime.paths import RuntimePaths
+    from persona_runtime.dialogue.sessions import session_privacy
+    from persona_runtime.foundation.config import ConfigStore
+    from persona_runtime.foundation.paths import RuntimePaths
     path = Path(db.execute('PRAGMA database_list').fetchone()[2])
     if not path.is_absolute() or path.parts[-3:] != ('data', 'database', 'runtime.sqlite3'):
         return None
@@ -107,7 +107,7 @@ def _live_privacy(db, instance):
 
 
 def _live_grant(db, live, pid, sid, revision, recipient_hash, public_scope=None):
-    from persona_runtime import session_privacy
+    from persona_runtime.dialogue.sessions import session_privacy
     config, cfg, recipients = live
     try:
         current = session_privacy.current(db, config, cfg, pid, sid, recipients)

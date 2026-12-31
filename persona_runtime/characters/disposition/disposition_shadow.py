@@ -11,8 +11,8 @@ from persona_runtime.characters.disposition.disposition import (SHADOW_VERSION, 
     status_for, version, DispositionService, fail, CONTEXT_ADAPTER)
 from persona_runtime.disposition_core.contracts import VERSION,validate_input
 from persona_runtime.disposition_core.engine import interpret,select_dispositions,decide,load_policy
-from persona_runtime.models import LOCAL_USER_ID,identifier,timestamp,RuntimeErrorBase
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.foundation.models import LOCAL_USER_ID,identifier,timestamp,RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 HEALTH=deque(maxlen=128)
 
@@ -86,7 +86,7 @@ class ShadowService:
         if assist:
             self.validate_assist(turn,selected)
             if context.get('disposition_mode')!=selected.get('mode'):
-                from persona_runtime.chat import ModelError
+                from persona_runtime.dialogue.chat import ModelError
                 raise ModelError('assist_snapshot_invalid')
         try:
             context=json.loads(turn.get('context_policy_snapshot') or '{}')
@@ -104,21 +104,21 @@ class ShadowService:
                 value=self.future.result(timeout=max(0,.150-(time.monotonic()-overall)))
                 if time.monotonic()-overall>.150:return result|{'status':'timeout'}
                 if assist and value['status'] in ('snapshot_invalid','source_invalid'):
-                    from persona_runtime.chat import ModelError
+                    from persona_runtime.dialogue.chat import ModelError
                     raise ModelError('assist_snapshot_invalid')
                 return value|{'preparation_ms':round((time.monotonic()-overall)*1000,3),**({'mode':context['disposition_mode']} if assist else {})}
             except FutureTimeout:return result|{'status':'timeout'}
         except Exception as exc:
             if assist:
-                from persona_runtime.chat import ModelError
+                from persona_runtime.dialogue.chat import ModelError
                 if isinstance(exc,ModelError):raise
-                from persona_runtime.models import RuntimeErrorBase
+                from persona_runtime.foundation.models import RuntimeErrorBase
                 if isinstance(exc,RuntimeErrorBase):raise ModelError('assist_source_invalid') from None
             gap('shadow_prepare_failed')
             return {'id':identifier(),'version_id':None,'status':'snapshot_invalid','record':None,'applied_to_prompt':False,'policy':SHADOW_VERSION,**({'mode':context['disposition_mode']} if assist else {})}
 
     def validate_assist(self,turn,snapshot):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         from persona_runtime.characters.disposition.decision_capsule import require_admission,VERSION as RENDERER
         require_admission(self.engine,turn['persona_id'],'live') if isinstance(snapshot,dict) and snapshot.get('mode')=='live' else require_admission(self.engine,turn['persona_id'])
         keys={'mode','policy','kernel','compiler','version_id','status','document_hash','renderer'}|({'adapter'} if isinstance(snapshot,dict) and 'adapter' in snapshot else set())
@@ -135,7 +135,7 @@ class ShadowService:
     def recheck(self,conn,turn,prepared):
         if prepared is None:return None
         if prepared.get('mode') in ('assist','live'):
-            from persona_runtime.chat import ModelError
+            from persona_runtime.dialogue.chat import ModelError
             snap=self.validate_assist(turn,json.loads(turn['context_policy_snapshot']).get('disposition'))
             if snap.get('version_id'):
                 v=version(conn,turn['persona_id'],snap['version_id'])
@@ -212,7 +212,7 @@ def persist_shadow(conn,turn,manifest,attempt_id):
     except Exception:
         conn.execute('ROLLBACK TO shadow_audit');conn.execute('RELEASE shadow_audit')
         if strict:
-            from persona_runtime.chat import ModelError
+            from persona_runtime.dialogue.chat import ModelError
             raise ModelError('decision_record_storage_failed') from None
         gap('shadow_record_failed');reference.update(record_id=None,status='record_failed',persisted=False)
     manifest['shadow']=reference

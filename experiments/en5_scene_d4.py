@@ -7,17 +7,17 @@ from pathlib import Path
 import time
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelCompletion, ModelError
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ModelCompletion, ModelError
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient
-from persona_runtime.dialogue_receipt import parse_receipt
+from persona_runtime.dialogue.dialogue_receipt import parse_receipt
 from persona_runtime.retrieval.web.knowledge_native import public_task
 from persona_runtime.retrieval.web.knowledge_native_route import flash_model
 from persona_runtime.retrieval.knowledge_routing import binding as provider_binding, configured_model
 from persona_runtime.retrieval.web.knowledge_web_decision import request as web_request
 from persona_runtime.retrieval.web.knowledge_web_transport import request as web_tool
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store

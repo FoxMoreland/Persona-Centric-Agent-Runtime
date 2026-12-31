@@ -4,8 +4,8 @@ import json
 from unittest.mock import patch
 import time
 import unittest
-from persona_runtime.chat import ModelError
-from persona_runtime.situation_observation import (VERSION,CONFIGURED_VERSION,LEGACY_VERSION,timeout_for,policy_for,provider_error_code,prompt_for,LEGACY_PROMPT)
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.dialogue.situation_observation import (VERSION,CONFIGURED_VERSION,LEGACY_VERSION,timeout_for,policy_for,provider_error_code,prompt_for,LEGACY_PROMPT)
 from tests import test_m763_repair as fixtures
 
 
@@ -67,7 +67,7 @@ class VersionedTimeout(unittest.IsolatedAsyncioTestCase):
             model['_generation_profile']={'version':'chat-stream-unlimited-v1'}
             db.execute('UPDATE turns SET observation_model_snapshot=? WHERE id=?',(json.dumps(model),tid))
         original=asyncio.wait
-        with patch('persona_runtime.situation_observation.asyncio.wait',wraps=original) as waiting:
+        with patch('persona_runtime.dialogue.situation_observation.asyncio.wait',wraps=original) as waiting:
             result=await self.engine.observer.prepare(tid)
         self.assertEqual(result['status'],'completed')
         self.assertIsNone(waiting.call_args.kwargs['timeout'])

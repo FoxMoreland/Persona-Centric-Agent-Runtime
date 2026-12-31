@@ -21,11 +21,11 @@ from scripts.expression_selection_r1 import (HOME,ARMS,FROZEN,read,sha,confined,
 from scripts.retry_expression_selection_r1 import write_once,StopRun
 from scripts.grok47_r1_retry import RetryReceipts
 from scripts.verify_prompt_assembly_r0 import formal_hashes
-from persona_runtime.config import atomic_json
-from persona_runtime.chat import ChatCompletionsClient,ModelCompletion
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelCompletion
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.characters.character_selector_protocol import parse_output
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 from tests.example_calibration_fixture import VERSION,fixture,labels,rubric
 from tests.example_calibration_responses import response_plan,reply
 from scripts.example_calibration_analysis import validate_labels,material_row,statistics,pair_difference
@@ -145,7 +145,7 @@ async def prepare(root):
                 try:
                     identity_guard(store,cfg,pid,root,[p['persona_id'] for p in people.values()])
                     ids=iter(uuid5(NAMESPACE_URL,'pcar-r2/'+pair+'/'+str(n)) for n in range(300))
-                    with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+                    with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                         ingress=new_policy(engine,pid,ARMS[arm]);receipts=[]
                         for n,text in enumerate(case['members']):
                             payload={'persona_id':pid,'session_id':sid,'text':text,'request_id':'r2-'+pair+'-'+str(n)}
@@ -327,7 +327,7 @@ def main():
     p.add_argument('--batch',default='batch-001');args=p.parse_args()
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}',args.batch):p.error('invalid batch name')
     root=OUT/args.batch;confined(root,OUT)
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'r2-offline.lock')
     try:
         with offline() as network:

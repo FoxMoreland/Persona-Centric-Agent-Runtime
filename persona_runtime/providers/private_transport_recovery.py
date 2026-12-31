@@ -1,9 +1,9 @@
 """Park a candidate request only on positive before-send evidence."""
 import time
 
-from persona_runtime.generation_retry import pause_before_send
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.scene_policy import read, save
+from persona_runtime.dialogue.replies.generation_retry import pause_before_send
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.scene_policy import read, save
 
 
 class PrivateTransportParked(RuntimeErrorBase):

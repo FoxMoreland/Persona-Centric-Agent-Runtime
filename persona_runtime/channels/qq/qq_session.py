@@ -6,8 +6,8 @@ import urllib.request
 import threading
 from uuid import UUID
 
-from persona_runtime.config import atomic_json
-from persona_runtime.models import identifier, RuntimeErrorBase
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
 
 # Local WebUI credentials remain in RAM. Re-authenticating every heartbeat
 # would consume the vendor's per-IP login limit, including the user's browser.
@@ -41,7 +41,7 @@ def session_request(paths, record, action, *, timeout=8):
 
 def web_call(paths, action, *, timeout=2, credential=None):
     """Caller verifies the retained project QQ identity before opening this port."""
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     cfg=ConfigStore(paths).load()
     payload={}
     if credential is None:
@@ -59,8 +59,8 @@ def web_call(paths, action, *, timeout=2, credential=None):
 
 
 def logout_verified(paths,record,*,timeout=10):
-    from persona_runtime.lifecycle import listener,same_process
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.operations.lifecycle import listener,same_process
+    from persona_runtime.foundation.config import ConfigStore
     deadline=time.monotonic()+timeout
     identity=record.get('qq_listener')
     actual=listener(ConfigStore(paths).load()['napcat_port'])
@@ -82,8 +82,8 @@ def logout_verified(paths,record,*,timeout=10):
 
 def login_status_verified(paths,record,*,timeout=2):
     """Read the owned native session; cached OneBot identity is not login proof."""
-    from persona_runtime.lifecycle import listener,same_process
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.operations.lifecycle import listener,same_process
+    from persona_runtime.foundation.config import ConfigStore
     cfg=ConfigStore(paths).load();identity=record.get('qq_listener')
     if record.get('instance_id')!=cfg['instance_id'] or record.get('bot')!=cfg['bot_qq']:
         raise RuntimeErrorBase('qq_session_identity_mismatch')

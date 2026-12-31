@@ -26,8 +26,8 @@ from urllib.parse import urlsplit, urlunsplit
 import aiohttp
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelCompletion, ModelError, model_tls_context
-from persona_runtime.security import unprotect
+from persona_runtime.dialogue.chat import ModelCompletion, ModelError, model_tls_context
+from persona_runtime.foundation.security import unprotect
 
 VERSION = 'anthropic-messages-uncapped-v1'
 STREAM_VERSION = 'anthropic-messages-stream-v1'
@@ -109,7 +109,7 @@ def build_messages_request(model, messages, contract=None):
     if system:
         payload['system'] = system
     if model.get('_dialogue_profile') is not None:
-        from persona_runtime.dialogue_voice import read
+        from persona_runtime.dialogue.dialogue_voice import read
         payload['temperature'] = read({'model_snapshot': model})['temperature']
     wire = {'version': contract['version'], 'profile': 'anthropic-messages-v1',
             'max_tokens_mode': 'omit', 'timeout_policy': contract['timeout_policy'],

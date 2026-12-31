@@ -8,7 +8,7 @@ import re
 import sqlite3
 
 from persona_runtime.characters.character_embedding import safe_path
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.retrieval.knowledge_package import file_digest, utc_now
 
 

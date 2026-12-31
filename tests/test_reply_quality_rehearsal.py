@@ -10,12 +10,12 @@ from experiments.en5_decision_tool import MODE
 from experiments.reply_quality_rehearsal import PlannerRequiredEngine
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.characters.profile import snapshot
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import select
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import select
 from persona_runtime.persistence.storage import Store
 from tests.test_en5_d3_desktop import LocalDecision, LocalMain
 

@@ -11,9 +11,9 @@ import subprocess
 import sys
 from unittest.mock import patch
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from tests.test_private_reply_stage3 import ResearchProviders
 from tests.workbench_daily_cycle import port, wait
@@ -21,9 +21,9 @@ from tests.workbench_import_v2_smoke import Screen
 
 
 def setup(home, *, persona_spec=None):
-    from persona_runtime import session_privacy
-    from persona_runtime.service import RuntimeService
-    from persona_runtime.sessions import select
+    from persona_runtime.dialogue.sessions import session_privacy
+    from persona_runtime.dialogue.service import RuntimeService
+    from persona_runtime.dialogue.sessions.sessions import select
     if home.exists():raise ValueError('expected a fresh rehearsal directory')
     paths=RuntimePaths(home);cfg=ConfigStore(paths);cfg.initialize()
     cfg.update({'service_port':port(),'model':{'name':'deepseek-v4-pro','base_url':'https://api.deepseek.com','api_key':'731'}})
@@ -42,8 +42,8 @@ def setup(home, *, persona_spec=None):
 
 
 def local_service(module):
-    from persona_runtime import server
-    from persona_runtime.chat import ModelError
+    from persona_runtime.dialogue import server
+    from persona_runtime.dialogue.chat import ModelError
     home=RuntimePaths.from_environment().home
     assert (home/'cycle.json').is_file()
     def only_loopback(event,args):
@@ -100,10 +100,10 @@ def local_service(module):
 
 def desktop(home, phase, exercise_case=None):
     from persona_runtime.channels.desktop import workbench_webview as gui
-    from persona_runtime.app_processes import AppProcesses
-    from persona_runtime.lifecycle import ServiceController,port_open
+    from persona_runtime.operations.app_processes import AppProcesses
+    from persona_runtime.operations.lifecycle import ServiceController,port_open
     from persona_runtime.channels.desktop.workbench_import import WorkbenchData
-    from persona_runtime.session_privacy import status
+    from persona_runtime.dialogue.sessions.session_privacy import status
     paths=RuntimePaths(home);store=Store(paths);cfg=ConfigStore(paths)
     identity=json.loads((home/'cycle.json').read_text())
     pid,sid=identity['persona'],identity['session']

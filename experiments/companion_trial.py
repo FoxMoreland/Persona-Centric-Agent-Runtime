@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths, DEFAULT_HOME
 from persona_runtime.private_personas import PrivatePersonas, safe, provider_identity
 from persona_runtime.persistence.storage import Store
 
@@ -80,8 +80,8 @@ def copy_weights(source_paths, paths):
 
 
 def configure_policy(store, config, persona_id, mode, *, background_prepare=True):
-    from persona_runtime.chat import ChatEngine
-    from persona_runtime.ingress import IngressService
+    from persona_runtime.dialogue.chat import ChatEngine
+    from persona_runtime.dialogue.ingress import IngressService
     previous_callback = getattr(store, 'character_committed', None)
     engine = ChatEngine(store, config)
     ingress = IngressService(engine)
@@ -110,7 +110,7 @@ def candidate_retrieval_ready(engine, persona_id, *, build):
 
 
 def prepare_candidate_retrieval(store, config, persona_id):
-    from persona_runtime.chat import ChatEngine
+    from persona_runtime.dialogue.chat import ChatEngine
     engine = ChatEngine(store, config)
     try:
         return candidate_retrieval_ready(engine, persona_id, build=True)
@@ -175,7 +175,7 @@ def prepare(source_home=DEFAULT_HOME, *, private=False, approve_current_provider
                 paths = RuntimePaths(root / label)
                 store = Store(paths)
                 store.initialize()
-                from persona_runtime.service import RuntimeService
+                from persona_runtime.dialogue.service import RuntimeService
                 service = RuntimeService(store)
                 pid = service.create_persona(generic_persona())['id']
                 service.use_persona(pid)
@@ -231,9 +231,9 @@ class TrialWorker:
 
     def run(self):
         asyncio.set_event_loop(self.loop)
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.instance import InstanceLock
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.operations.instance import InstanceLock
         lock = None
         try:
             lock = InstanceLock(self.paths.home / 'runtime/service.lock')

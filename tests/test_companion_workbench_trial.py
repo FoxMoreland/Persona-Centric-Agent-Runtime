@@ -14,10 +14,10 @@ from experiments.companion_trial import configure, configure_policy
 from experiments.companion_workbench_check import NetworkFence
 from persona_runtime.characters.character_embedding import SemanticFailure
 from persona_runtime.characters.character_runtime import CharacterRuntime
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths, DEFAULT_HOME
 from persona_runtime.private_personas import provider_identity
 from persona_runtime.persistence.storage import Store
 from tests import test_companion_expression_adoption as adoption_fixture
@@ -97,8 +97,8 @@ class WorkbenchTrialTests(unittest.TestCase):
         self.assertEqual(len(model.calls), 1)
 
     def test_unfinished_input_refused_before_recovery_or_generation(self):
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.dialogue.ingress import IngressService
         engine = ChatEngine(Store(self.paths), ConfigStore(self.paths), ArtificialModel())
         try:
             IngressService(engine).accept({'channel': 'desktop', 'persona_id': self.pid,

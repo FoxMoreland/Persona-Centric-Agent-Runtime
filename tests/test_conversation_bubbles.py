@@ -1,7 +1,7 @@
 import unittest
 
-from persona_runtime.conversation_bubbles import frames
-from persona_runtime.private_reply_output import limits, assess
+from persona_runtime.dialogue.conversation_bubbles import frames
+from persona_runtime.dialogue.replies.private_reply_output import limits, assess
 
 
 class ConversationBubbles(unittest.TestCase):
@@ -22,7 +22,7 @@ class ConversationBubbles(unittest.TestCase):
             self.assertTrue(any(cluster in chunk for chunk in chunks))
             self.assertLessEqual(max(map(len,chunks)),75)
         self.assertEqual(self.pieces('甲。\n乙。'), ['甲。\n','乙。'])
-        from persona_runtime.im_punctuation import outbound_bubbles
+        from persona_runtime.dialogue.replies.im_punctuation import outbound_bubbles
         for padding in ('\n\n','\r\n\r\n','\n  \n'):
             body='701。'+padding+'702。'
             plan=frames(body)
@@ -61,7 +61,7 @@ class ConversationBubbles(unittest.TestCase):
 
     def test_partwise_reply_retains_sources_then_splits_complete_text(self):
         import json
-        from persona_runtime.partwise_reply import prepare,assemble
+        from persona_runtime.dialogue.replies.partwise_reply import prepare,assemble
         facts=[{'id':'731','text':'731'},{'id':'732','text':'732'}]
         items=[{'id':i,'question':str(i),'result':'partial','facts':[f['id']]} for i,f in enumerate(facts,1)]
         packet={'phase':'main','action':'respond','mode':'short_answer','evidence':[],

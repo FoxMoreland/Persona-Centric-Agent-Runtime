@@ -1,6 +1,6 @@
 """结构33。兼容副本保留两个模块的完整表集，再升级时原地校验。"""
 from persona_runtime.persistence.schema import schema_dialogue_generation, schema_dialogue_sources
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 TABLES = (*schema_dialogue_sources.TABLES, *schema_dialogue_generation.TABLES)
 

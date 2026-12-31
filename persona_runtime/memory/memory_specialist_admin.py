@@ -6,12 +6,12 @@ from pathlib import Path
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory, safe_path
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.memory.memory_specialist import ROLES, validate_record
 from persona_runtime.persistence.migration import _offline
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.session_privacy import status
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.sessions.session_privacy import status
 from persona_runtime.persistence.storage import Store
 
 

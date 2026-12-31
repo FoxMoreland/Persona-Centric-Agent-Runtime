@@ -24,9 +24,9 @@ def parent_files(repo):
 
 
 def inspect(repo):
-    from persona_runtime.config import DEFAULTS
-    from persona_runtime.context_policy import new_persona_defaults
-    from persona_runtime.dialogue_generation import DEFAULTS as direct
+    from persona_runtime.foundation.config import DEFAULTS
+    from persona_runtime.dialogue.context_policy import new_persona_defaults
+    from persona_runtime.dialogue.dialogue_generation import DEFAULTS as direct
     from persona_runtime.learning.expression_runtime import DEFAULTS as expression
     repo=repo.resolve()
     commit,core,evidence=parent_files(repo)

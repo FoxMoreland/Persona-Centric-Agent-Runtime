@@ -10,8 +10,8 @@ import subprocess
 import sys
 from unittest.mock import patch
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from tests.workbench_daily_cycle import port,wait
 from tests.workbench_import_v2_smoke import Screen
@@ -51,8 +51,8 @@ def local_service(module):
 
 def phase(home,reopen):
     from persona_runtime.channels.desktop import workbench_webview as desktop
-    from persona_runtime.app_processes import AppProcesses
-    from persona_runtime.lifecycle import ServiceController
+    from persona_runtime.operations.app_processes import AppProcesses
+    from persona_runtime.operations.lifecycle import ServiceController
     from persona_runtime.channels.desktop.workbench_import import WorkbenchData
     paths=RuntimePaths(home)
     pid,sid,tid,uid=json.loads((home/"joint-presentation.json").read_text())

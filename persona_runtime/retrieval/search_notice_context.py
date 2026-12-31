@@ -1,6 +1,6 @@
 """Reviewed, turn-local context for the short speech before public lookup."""
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 VERSION = 'search-notice-context-v1'
 CURRENT_LIMIT = 3
@@ -32,7 +32,7 @@ def valid_profiles(preset, persona_ids):
 
 
 def _valid_excerpt(row, roles, limit):
-    from persona_runtime.message_origin import valid
+    from persona_runtime.dialogue.message_origin import valid
     return (isinstance(row,dict) and set(row)=={'role','text','message_origin'} and row['role'] in roles
             and valid(row['message_origin'],row['role'])
             and isinstance(row['text'],str) and row['text'].strip() and len(row['text'])<=limit)
@@ -90,7 +90,7 @@ def _excerpt(row, intervals, limit, *, whole):
 
 
 def _context(material, target, order):
-    from persona_runtime.message_origin import spoken
+    from persona_runtime.dialogue.message_origin import spoken
     catalog=material['catalog']
     intervals={}
     for pin in order['pins']:

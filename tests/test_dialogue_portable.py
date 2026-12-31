@@ -8,9 +8,9 @@ import sqlite3
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.dialogue_assembly import DialogueAssembly
-from persona_runtime.dialogue_generation import DialogueGeneration
-from persona_runtime.dialogue_portable import PROFILE, adapt_bundle, review_manifest
+from persona_runtime.dialogue.dialogue_assembly import DialogueAssembly
+from persona_runtime.dialogue.dialogue_generation import DialogueGeneration
+from persona_runtime.dialogue.dialogue_portable import PROFILE, adapt_bundle, review_manifest
 from persona_runtime.learning.corpus_files import CorpusError
 
 
@@ -44,7 +44,7 @@ class Portable(unittest.TestCase):
         self.manifest = review_manifest(manifest, KEYS[:2], {KEYS[2]:'source_speaker_state'})
         src = bundle()
         src._bundles['X'] = self.manifest, assets
-        with patch('persona_runtime.dialogue_assembly.load_bundle',return_value=src):
+        with patch('persona_runtime.dialogue.dialogue_assembly.load_bundle',return_value=src):
             self.direct = DialogueGeneration(None).load_assembly(None, 'P', 'X')
         self.turn = {'id':'T','persona_id':'P','session_id':'S'}
         self.messages = [{'role':'system','content':'Z0'}, {'role':'user','content':'U1'},
@@ -129,8 +129,8 @@ class Portable(unittest.TestCase):
         add('d','S','P','running',False)
         db.execute("INSERT INTO turns VALUES('T','P','S','running',NULL)")
         def freeze(usable=True):
-            with patch('persona_runtime.dialogue_portable.turn_scope',return_value={}), \
-                    patch('persona_runtime.dialogue_portable.read_exact',return_value={'usable':usable}), \
+            with patch('persona_runtime.dialogue.dialogue_portable.turn_scope',return_value={}), \
+                    patch('persona_runtime.dialogue.dialogue_portable.read_exact',return_value={'usable':usable}), \
                     patch.object(DialogueAssembly,'_freeze',return_value=self.material):
                 return self.direct._freeze(db,self.turn,'X',{},[],'main',{})['recent_projection_ids']
         self.assertEqual(freeze(),[[KEYS[0]]])
@@ -153,7 +153,7 @@ class DesktopPortable(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         from persona_runtime.learning.expression_corpus_sources import approval_fields, document, register_bundle, scope_record
         from persona_runtime.learning.corpus_files import digest
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         await self.fixtures.ReviewedIngress.asyncSetUp(self)
         self.need_web = False
         # Use the actual loader; both authorities and the transport below stay in this temporary fixture.
@@ -187,8 +187,8 @@ class DesktopPortable(unittest.IsolatedAsyncioTestCase):
         self.client = self.g.client = MarkerTransport()
 
     async def test_confirmed_selection_cools_down_in_batched_desktop_session(self):
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.models import identifier
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.foundation.models import identifier
         turn = await self.chat.submit('desktop','ID-U1',identifier())
         uid = await self.wait_for_plan(turn,'main')
         spoken = self.present(turn,uid)

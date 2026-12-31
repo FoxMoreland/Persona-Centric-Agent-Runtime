@@ -6,10 +6,10 @@ import unittest
 import os
 from unittest.mock import patch
 
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.host import qq_data_environment
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 class QQDataEnvironmentTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class QQDataEnvironmentTests(unittest.TestCase):
             with self.subTest(change=change),self.assertRaises(RuntimeErrorBase):qq_data_environment(self.paths,{})
 
     def test_repeated_component_prepare_preserves_independent_data_contract(self):
-        from persona_runtime.deployment import prepare
+        from persona_runtime.operations.deployment import prepare
         for name in ('native','node_modules','static','worker'):(self.file.parent/name).mkdir()
         python=self.paths.home/'components/astrbot/.venv/Scripts/python.exe';python.parent.mkdir(parents=True);python.touch()
         atomic_json(self.paths.home/'runtime/deployment.json',self.manifest)

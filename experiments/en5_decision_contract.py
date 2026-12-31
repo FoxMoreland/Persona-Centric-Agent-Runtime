@@ -5,7 +5,7 @@ import re
 import time
 from dataclasses import dataclass
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.providers.provider_policy import require_generation_provider
 

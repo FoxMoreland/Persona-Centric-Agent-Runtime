@@ -3,12 +3,12 @@ from dataclasses import asdict
 import json
 
 from persona_runtime.persistence.archive import fingerprint, turn_scope
-from persona_runtime.bubble_limits import BubbleLimitError, LIMIT_VIOLATION, MAX_BUBBLE_CHARS, limit_ranges
+from persona_runtime.dialogue.replies.bubble_limits import BubbleLimitError, LIMIT_VIOLATION, MAX_BUBBLE_CHARS, limit_ranges
 from persona_runtime.learning.expression_assets import ExpressionAssetError, text
 from persona_runtime.learning.expression_contract import (InteractionRef, CallReceipt, MainDraftReceipt, ExpressionArtifact,
     ProtectedSpan, BubbleRange, PresentationPlan, validate_plan, text_hash)
 from persona_runtime.learning.expression_sources import protected
-from persona_runtime.models import identifier, timestamp, LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.models import identifier, timestamp, LOCAL_USER_ID, RuntimeErrorBase
 
 
 class ExpressionPublication:
@@ -16,7 +16,7 @@ class ExpressionPublication:
 
     def _direct_main(self, turn_id):
         with self.store.connection() as db:
-            from persona_runtime.dialogue_generation import enabled
+            from persona_runtime.dialogue.dialogue_generation import enabled
             if not enabled(db,turn_id):return None
             row=db.execute("SELECT id FROM expression_speech_units WHERE turn_id=? AND phase='main' AND source_kind='dialogue_reply'",(turn_id,)).fetchone()
             return row[0] if row else None
@@ -60,7 +60,7 @@ class ExpressionPublication:
         else:
             db.execute('INSERT INTO expression_publications VALUES(?,?,?,?,?,?,?,?,?)',(pub_id,turn['id'],revision,kind,producer_id,'pending',reason,None,timestamp()))
         db.execute('INSERT INTO expression_publication_versions VALUES(?,?,?,?,?)',(pub_id,revision,kind,producer_id,json.dumps(asdict(plan),ensure_ascii=False)))
-        from persona_runtime.output_history import ensure_event
+        from persona_runtime.dialogue.replies.output_history import ensure_event
         ensure_event(db,pub_id)
         for ordinal,bubble in enumerate(plan.bubbles):
             part=body[bubble.start:bubble.end]
@@ -68,12 +68,12 @@ class ExpressionPublication:
               (id,publication_id,revision,ordinal,text,content_hash,kind,required,delay_ms,state)
               VALUES(?,?,?,?,?,?,?,?,?,'pending')''',(bubble.utterance_id,pub_id,revision,ordinal,part,text_hash(part),bubble.kind,int(bubble.required),bubble.delay_ms))
         db.execute('UPDATE turns SET status=\'completed\',error_code=NULL,usage_json=?,updated_at=? WHERE id=?',(draft['usage_json'],timestamp(),turn['id']))
-        from persona_runtime.progress import record
+        from persona_runtime.operations.progress import record
         record(db,turn['id'],'desktop_publication_changed')
         return dict(db.execute('SELECT * FROM expression_publications WHERE id=?',(pub_id,)).fetchone())
 
     def fallback(self, turn_id, reason):
-        from persona_runtime.dialogue_generation import enabled
+        from persona_runtime.dialogue.dialogue_generation import enabled
         with self.store.connection() as db:
             if enabled(db,turn_id):raise ExpressionAssetError('dialogue_direct_fallback_unavailable')
         try:
@@ -236,7 +236,7 @@ class ExpressionPublication:
     def cancel(self, turn_id, reason='cancelled_by_user'):
         uid=self._direct_main(turn_id)
         if uid:return self.runtime.outlet.direct.publication.cancel(uid,reason)
-        from persona_runtime.dialogue_generation import enabled
+        from persona_runtime.dialogue.dialogue_generation import enabled
         with self.store.connection() as db:direct=enabled(db,turn_id)
         if direct:
             self.runtime.outlet.direct.generation.cancel_root(turn_id,reason)

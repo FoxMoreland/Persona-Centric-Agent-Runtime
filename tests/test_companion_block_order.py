@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 from experiments import companion_block_order as order
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
-from persona_runtime.config import atomic_json
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.dialogue.companion.companion import MINIMAL_INSTRUCTION, choose
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.paths import DEFAULT_HOME
 from persona_runtime.providers.provider_compat import build_request
 
 
@@ -106,8 +106,8 @@ class ArtificialPackages(unittest.TestCase):
         setting.start();self.addCleanup(setting.stop)
 
     def test_prepare_and_verify_need_no_private_config_generation_or_network(self):
-        with patch('persona_runtime.config.ConfigStore.load', side_effect=AssertionError('formal_config_read')), \
-             patch('persona_runtime.chat.ChatCompletionsClient.complete', side_effect=AssertionError('generation_forbidden')):
+        with patch('persona_runtime.foundation.config.ConfigStore.load', side_effect=AssertionError('formal_config_read')), \
+             patch('persona_runtime.dialogue.chat.ChatCompletionsClient.complete', side_effect=AssertionError('generation_forbidden')):
             root=order.prepare()
             before={p.name:p.read_bytes() for p in root.iterdir()}
             result=order.verify(root)

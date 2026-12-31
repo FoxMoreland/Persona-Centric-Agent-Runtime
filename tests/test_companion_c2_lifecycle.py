@@ -6,11 +6,11 @@ from experiments import companion_c2_chat as trial
 from experiments import companion_c2_lifecycle as lifecycle
 from experiments import companion_workbench_trial as workbench
 from experiments.companion_workbench_check import NetworkFence
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from pathlib import Path
 from persona_runtime.persistence.storage import Store
 from tests import test_companion_c2_chat as fixture
@@ -112,7 +112,7 @@ class LifecycleTests(unittest.TestCase):
     def test_retry_recovery_is_auditable_and_not_replayed(self):
         model=FixtureClient(failures=1)
         async def no_delay(seconds):self.assertEqual(seconds,1)
-        with patch('persona_runtime.generation_retry.retry_delay',no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',no_delay):
             self.segment(model,'Artificial retry first half.')
         self.segment(model,'Artificial second half.',True)
         self.assertEqual(len(model.calls),3)
@@ -138,7 +138,7 @@ class LifecycleTests(unittest.TestCase):
         model=FixtureClient(failures=4);runtime=self.runtime(model)
         delays=[]
         async def no_delay(seconds):delays.append(seconds)
-        with patch('persona_runtime.generation_retry.retry_delay',no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',no_delay):
             with self.assertRaisesRegex(RuntimeErrorBase,'request_requires_review'):
                 with NetworkFence() as fence,runtime:
                     fence.port=runtime.port

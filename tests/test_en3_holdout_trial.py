@@ -150,7 +150,7 @@ class HoldoutTrial(unittest.IsolatedAsyncioTestCase):
             contract={'version':'en3-ling-holdout-inputs-v1','root':str(root),'persona':'ID-REVIEWED-PERSONA',
                       'branches':list(BRANCHES),'split':'final_holdout','online_retrieval':False}
             save_once(root/'input-contract.private.json',contract)
-            with patch('persona_runtime.config.ConfigStore.load',side_effect=AssertionError), self.assertRaises(CorpusError):
+            with patch('persona_runtime.foundation.config.ConfigStore.load',side_effect=AssertionError), self.assertRaises(CorpusError):
                 await run(root)
             self.assertFalse((root/'calls.sqlite3').exists())
             self.assertFalse((root/'candidate-runtime').exists())

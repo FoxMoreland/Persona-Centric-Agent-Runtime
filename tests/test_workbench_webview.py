@@ -8,10 +8,10 @@ import unittest
 from unittest.mock import Mock, patch
 
 from persona_runtime.__main__ import parser
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.desktop.workbench_instance import acquire_or_wake, next_wakeup
 from persona_runtime.channels.desktop.workbench_webview import (
     APPEARANCE_FILE, DesktopControls, WebViewHost, local_document_matches, read_appearance, workbench_html,

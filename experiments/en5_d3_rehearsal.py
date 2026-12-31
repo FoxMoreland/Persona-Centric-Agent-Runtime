@@ -15,16 +15,16 @@ from aiohttp import web
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.chat import ModelCompletion
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ModelCompletion
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import generic_persona
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.characters.profile import snapshot
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import select
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import select
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private,save_once
 from .corpus_reply_trial_report import save_text_once
@@ -204,7 +204,7 @@ async def run(root,show=False):
         return
     repo=Path(__file__).resolve().parents[1]
     inputs=('experiments/en5_d3_rehearsal.py','experiments/en5_d3_desktop.py','experiments/en5_d3_presentation.py',
-            'experiments/en5_decision_contract.py','persona_runtime/chat.py','persona_runtime/channels/desktop/desktop.py','persona_runtime/server.py')
+            'experiments/en5_decision_contract.py','persona_runtime/dialogue/chat.py','persona_runtime/channels/desktop/desktop.py','persona_runtime/dialogue/server.py')
     versions={name:digest((repo/name).read_bytes().replace(b'\r\n',b'\n')) for name in inputs}
     folder=root/'d3/workbench'/fingerprint(versions)[:12]
     with closing(InstanceLock(folder/'run.lock')):

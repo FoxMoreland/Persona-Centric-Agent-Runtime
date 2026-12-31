@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from scripts.prepare_m763_review import PACKAGE, copy_for_review, validate_reviews, validate_context_replay
 
 

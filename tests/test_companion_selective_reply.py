@@ -7,13 +7,13 @@ import unittest
 from unittest.mock import patch
 
 from experiments import companion_selective_reply as run
-from persona_runtime.companion import choose, checked, read, GENERATION_PROFILE
-from persona_runtime.companion_im import GUIDANCE as OLD_GUIDANCE
-from persona_runtime.companion_selective_reply import GUIDANCE, INSTRUCTION_VERSION
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.companion.companion import choose, checked, read, GENERATION_PROFILE
+from persona_runtime.dialogue.companion.companion_im import GUIDANCE as OLD_GUIDANCE
+from persona_runtime.dialogue.companion.companion_selective_reply import GUIDANCE, INSTRUCTION_VERSION
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from tests.prompt_baseline_fixture import capture
 from tests.test_companion_im_chat import builder
 from tests import test_companion_c2_chat as fixture
@@ -124,7 +124,7 @@ class Comparison(unittest.IsolatedAsyncioTestCase):
                 return await super().complete(model,messages)
         client = Once(); delays=[]
         async def sleep(n): delays.append(n)
-        with patch('persona_runtime.generation_retry.retry_delay',sleep):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',sleep):
             result = await run.execute(self.out,simulated=True,client=client)
         self.assertEqual((result['simulated_calls'],client.count,delays),(13,13,[1]))
 
@@ -133,7 +133,7 @@ class Comparison(unittest.IsolatedAsyncioTestCase):
             async def complete(self,*args): raise RuntimeErrorBase('provider_network_error')
         delays=[]
         async def sleep(n): delays.append(n)
-        with patch('persona_runtime.generation_retry.retry_delay',sleep):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',sleep):
             with self.assertRaisesRegex(Exception,'provider_retries_exhausted'):
                 await run.execute(self.out,simulated=True,client=Failed())
         folder=self.out/'simulation/positions/R01-v8'

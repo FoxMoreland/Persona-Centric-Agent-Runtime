@@ -6,10 +6,10 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.chat import ModelError
-from persona_runtime.config import atomic_json
-from persona_runtime.generation_retry import audited_complete, GenerationRetriesExhausted
-from persona_runtime.reply_batch import validate_reply, expression_snapshot
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.replies.generation_retry import audited_complete, GenerationRetriesExhausted
+from persona_runtime.dialogue.replies.reply_batch import validate_reply, expression_snapshot
 from scripts import dialogue_diagnosis_real as real
 from scripts import dialogue_diagnosis_analysis as analysis
 from scripts.dialogue_refactor import offline

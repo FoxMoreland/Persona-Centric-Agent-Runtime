@@ -6,14 +6,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import companion_card as cards
-from persona_runtime.community_action_tool import choices, wire
+from persona_runtime.dialogue.companion import companion_card as cards
+from persona_runtime.dialogue.companion.community_action_tool import choices, wire
 from persona_runtime.community_launch import initialize, open_work, own_texts, private
-from persona_runtime.companion_identity import current, revise
+from persona_runtime.dialogue.companion.companion_identity import current, revise
 from persona_runtime.imports.companion_intake import Intake
 from persona_runtime.persistence.conversation_backup import backup, restore
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from tests.test_community_200 import Recording
 from tests.test_companion_history import batch, pack
 
@@ -112,7 +112,7 @@ class Drafts(unittest.IsolatedAsyncioTestCase):
         w = self.open()
         old = current(w)
         with patch(
-            "persona_runtime.companion_identity.authority",
+            "persona_runtime.dialogue.companion.companion_identity.authority",
             side_effect=[True, RuntimeErrorBase("failure")],
         ):
             with self.assertRaisesRegex(RuntimeErrorBase, "failure"):

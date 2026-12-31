@@ -9,10 +9,10 @@ import subprocess
 import time
 
 from .runtime import ROOT,EVIDENCE,read,core_hashes
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
-from persona_runtime.lifecycle import ServiceController,read_console,port_open
-from persona_runtime.instance import process_identity_alive
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.operations.lifecycle import ServiceController,read_console,port_open
+from persona_runtime.operations.instance import process_identity_alive
 
 ATTEMPT=os.environ.get('PCAR_M8E_COMPONENT_ATTEMPT','v1')
 if ATTEMPT not in ('v1','v2'):raise RuntimeError('Unregistered native probe attempt')
@@ -62,13 +62,13 @@ def prepare():
     cfg['runtime']['components']={'service':False,'astrbot':False,'napcat':False}
     atomic_json(config.file,cfg)
     from persona_runtime.persistence.storage import Store
-    from persona_runtime.service import RuntimeService
-    from persona_runtime.models import generic_persona
+    from persona_runtime.dialogue.service import RuntimeService
+    from persona_runtime.foundation.models import generic_persona
     store=Store(paths);store.initialize();service=RuntimeService(store)
     role=service.create_persona(replace(generic_persona(),name='M8.E 原生组件隔离角色',
         introduction='人工初始化，零聊天、零模型调用；仅核对 QQ 组件路径和生命周期。'))
     service.use_persona(role['id']);cfg=config.load();cfg['runtime']['qq_persona_id']=role['id'];atomic_json(config.file,cfg)
-    from persona_runtime.deployment import prepare as provision,render_components
+    from persona_runtime.operations.deployment import prepare as provision,render_components
     os.environ['PCAR_ASTRBOT_PYTHON']=str(SDK)
     provision(paths,install=False,source=source);render_components(paths)
     file=HOME/'components/napcat/config'/('onebot11_'+cfg['bot_qq']+'.json');onebot=read(file)
@@ -82,7 +82,7 @@ def prepare():
 def launch():
     paths,cfg,owner=validate()
     if ServiceController(paths).has_resident_processes():raise RuntimeError('Probe already running')
-    from persona_runtime.deployment import child_environment
+    from persona_runtime.operations.deployment import child_environment
     env=child_environment(paths);env.update(PCAR_PYTHON=str(DEFAULT_HOME/'.venv/Scripts/python.exe'),
         PCAR_ASTRBOT_PYTHON=str(SDK),NAPCAT_QQ_DATA_DIR=str(HOME/'data/qq'),
         NAPCAT_WORKDIR=str(HOME/'components/napcat'),PCAR_M8E_COMPONENT_ATTEMPT=ATTEMPT)
@@ -142,8 +142,8 @@ def status():
 def observe():
     """One authorized session, up to two active hours, then normal app exit."""
     from .processes import owned_processes
-    from persona_runtime.runtime_control import exit_application
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.operations.runtime_control import exit_application
+    from persona_runtime.foundation.models import RuntimeErrorBase
     paths,cfg,owner=validate();controller=ServiceController(paths);lease=read_console(paths)
     if not lease or not process_identity_alive(lease['process']):raise RuntimeError('Probe workbench not alive')
     identity=lease['process'];initial=controller.health('napcat')
@@ -182,7 +182,7 @@ def observe():
     # Same session: observe before normal logout, avoiding an extra scan.
     processes=owned_processes(paths,identity) if process_identity_alive(identity) else []
     retained=[]
-    from persona_runtime.instance import ProcessIdentityHandle
+    from persona_runtime.operations.instance import ProcessIdentityHandle
     for process in processes:
         try:
             handle=ProcessIdentityHandle(process.pid)
@@ -222,7 +222,7 @@ def guarded_observe():
             'probe_passed':False,'model_calls':0,'qq_messages':0})
         current=read_console(paths)
         if lease and current and current['token']==lease['token'] and process_identity_alive(lease['process']):
-            from persona_runtime.runtime_control import exit_application
+            from persona_runtime.operations.runtime_control import exit_application
             exit_application(paths,cfg['instance_id'],'m8e-component-probe-error-close')
         raise
 

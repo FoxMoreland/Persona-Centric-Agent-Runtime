@@ -4,9 +4,9 @@ import time
 from datetime import datetime
 
 from persona_runtime.persistence.archive import encoded, fingerprint, scope
-from persona_runtime.chat import terms
+from persona_runtime.dialogue.chat import terms
 from persona_runtime.memory.memory_specialist import MAX_ITEMS, MAX_SOURCE_CHARS, recall, source_fields
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.persistence.transcript import read_messages
 from persona_runtime.persistence import chat_record_links
 
@@ -156,9 +156,9 @@ class MemoryRecall:
                        channel='desktop', bot='', peer=''):
         """Retract a derived fact and invalidate its dependants, preserving the user's source words."""
         from persona_runtime.memory.automatic_memory import supersede_fact
-        from persona_runtime.models import timestamp
+        from persona_runtime.foundation.models import timestamp
         from persona_runtime.private_personas import guard_acceptance_write
-        from persona_runtime.sessions import owned
+        from persona_runtime.dialogue.sessions.sessions import owned
         if not isinstance(operation_id,str) or not 0<len(operation_id)<=200 or type(expected_revision) is not int:
             raise RuntimeErrorBase('memory_correction_invalid')
         key=scope(persona_id,channel,bot,peer)
@@ -186,7 +186,7 @@ class MemoryRecall:
     def prepare(self, persona_id, session_id, question_id, channel='desktop', bot='', peer='', *, question_ranges=None,memory_focus=None):
         key=scope(persona_id,channel,bot,peer)
         with self.store.connection() as db:
-            from persona_runtime.owner_window import for_question
+            from persona_runtime.dialogue.sessions.owner_window import for_question
             window=for_question(db,key,session_id,question_id)
             q=window.resolve(question_id) if window else _exact(db,key,session_id,question_id)
             if q['role']!='user' or (not window and q['session_id']!=session_id):
@@ -292,7 +292,7 @@ class MemoryRecall:
 
     @staticmethod
     def _packet(db,binding):
-        from persona_runtime.owner_window import for_receipt
+        from persona_runtime.dialogue.sessions.owner_window import for_receipt
         window=for_receipt(db,binding)
         key,sid=binding['scope'],binding['session']
         if window:
@@ -331,11 +331,11 @@ class MemoryRecall:
 
     async def select(self, receipt, persona_id, session_id, channel='desktop', bot='', peer=''):
         """Single reviewed physical selection, with no replay after an uncertain send."""
-        from persona_runtime import call_limits
+        from persona_runtime.foundation import call_limits
         from persona_runtime.memory import memory_specialist
-        from persona_runtime import session_privacy
-        from persona_runtime.chat import ChatCompletionsClient
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.dialogue.sessions import session_privacy
+        from persona_runtime.dialogue.chat import ChatCompletionsClient
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.private_personas import guard_cloud_dispatch
         config=ConfigStore(self.store.paths)
         key=scope(persona_id,channel,bot,peer)
@@ -348,7 +348,7 @@ class MemoryRecall:
             data=self._packet(db,binding)
             model=memory_specialist.model_snapshot(config,record)
             cfg=config.load()
-            from persona_runtime.owner_window import for_receipt
+            from persona_runtime.dialogue.sessions.owner_window import for_receipt
             window=for_receipt(db,binding)
             sessions=set(window.scopes) if window else {session_id}
             for mid,_ in binding['sources']:

@@ -3,7 +3,7 @@ import hashlib
 import re
 
 from experiments import companion_c2 as replay
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def render(root):

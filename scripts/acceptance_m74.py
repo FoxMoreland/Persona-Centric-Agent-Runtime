@@ -6,12 +6,12 @@ import random
 import time
 from pathlib import Path
 
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import generic_persona
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.quotas import QuotaService
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.quotas import QuotaService
 from persona_runtime.persistence.storage import Store
 
 CASES = [

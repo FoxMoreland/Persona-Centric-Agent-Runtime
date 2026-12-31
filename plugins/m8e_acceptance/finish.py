@@ -17,11 +17,11 @@ import psutil
 
 from .runtime import ROOT,EVIDENCE,read,core_hashes
 from .processes import owned_processes
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.instance import InstanceLock,current_process_identity,process_identity_alive,ProcessIdentityHandle
-from persona_runtime.lifecycle import ServiceController,read_console
-from persona_runtime.models import timestamp,RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.operations.instance import InstanceLock,current_process_identity,process_identity_alive,ProcessIdentityHandle
+from persona_runtime.operations.lifecycle import ServiceController,read_console
+from persona_runtime.foundation.models import timestamp,RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
 
 LOCAL=timezone(timedelta(hours=8))
 
@@ -92,7 +92,7 @@ def native_totals():
 
 
 def close_and_clean(paths,identity,processes):
-    from persona_runtime.runtime_control import exit_application
+    from persona_runtime.operations.runtime_control import exit_application
     cfg=ConfigStore(paths).load();lease=read_console(paths)
     assert lease['process']==identity
     exit_application(paths,cfg['instance_id'],'m8e-N1-observation-complete')

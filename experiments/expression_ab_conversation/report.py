@@ -5,7 +5,7 @@ import html
 import json
 import statistics
 
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from persona_runtime.retrieval.web.knowledge_search_notice import read as notice
 from .study import load

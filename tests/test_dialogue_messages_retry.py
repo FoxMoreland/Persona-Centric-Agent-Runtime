@@ -7,9 +7,9 @@ import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelCompletion, ModelError
-from persona_runtime.generation_retry import GenerationRetriesExhausted
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.dialogue.chat import ModelCompletion, ModelError
+from persona_runtime.dialogue.replies.generation_retry import GenerationRetriesExhausted
+from persona_runtime.foundation.models import RuntimeErrorBase
 from scripts import dialogue_messages_retry as retry
 from tests import test_m754r2 as fixture
 

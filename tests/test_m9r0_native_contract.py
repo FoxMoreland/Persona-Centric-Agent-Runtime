@@ -6,12 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.chat import ChatCompletionsClient, ModelCompletion, ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelCompletion, ModelError
 from persona_runtime.providers.deepseek_native_contract import (
     VERSION, ReplayScope, branch, official_endpoint, protocol_packet, replay,
     supplement, tool_accounting)
-from persona_runtime.generation_retry import audited_complete
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.replies.generation_retry import audited_complete
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request, usage_fields
 from experiments import m9r_native_probe as probe
 
@@ -221,7 +221,7 @@ class AuditBoundary(unittest.IsolatedAsyncioTestCase):
     async def test_native_profile_is_never_sent_through_the_old_text_only_path(self):
         # M9R.1 now supplies the dedicated transport; retain M9R.0's isolation
         # invariant without requiring the historical temporary rejection.
-        with patch('persona_runtime.chat.unprotect', side_effect=AssertionError('old credential path')), \
+        with patch('persona_runtime.dialogue.chat.unprotect', side_effect=AssertionError('old credential path')), \
                 patch('persona_runtime.providers.deepseek_native_transport.DeepSeekNativeClient.complete',
                       new_callable=AsyncMock, return_value=ModelCompletion('public', None, {}, native={'test': True})) as dispatch:
             value = await ChatCompletionsClient(allow_loopback_fixture=True, ).complete(model(), [{'role': 'user', 'content': 'public'}])
@@ -261,7 +261,7 @@ class AuditBoundary(unittest.IsolatedAsyncioTestCase):
             root = Path(folder)
             with self.assertRaises(ValueError): probe.evidence_root(probe.REPO / 'tmp')
             plan = {'version': probe.PROBE_VERSION, 'positions': probe.POSITIONS, 'source_hashes': probe.source_hashes()}
-            from persona_runtime.config import atomic_json
+            from persona_runtime.foundation.config import atomic_json
             from persona_runtime.persistence.archive import fingerprint
             atomic_json(root / 'plan.json', plan)
             atomic_json(root / 'plan-fingerprint.json', {'sha256': fingerprint(plan)})

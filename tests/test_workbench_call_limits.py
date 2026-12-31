@@ -2,11 +2,11 @@ import asyncio
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import call_limits
-from persona_runtime.config import atomic_json
-from persona_runtime.models import identifier
+from persona_runtime.foundation import call_limits
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import identifier
 from persona_runtime.memory.organization import OrganizationEngine
-from persona_runtime.quotas import QuotaService,FIELDS
+from persona_runtime.foundation.quotas import QuotaService,FIELDS
 from tests import test_desktop_recovery as desktop
 from tests import test_m9r_native_retrieval as native, test_m8d as memory
 
@@ -158,7 +158,7 @@ class Scheduling(unittest.IsolatedAsyncioTestCase):
         async def transport(model,messages):
             if model.get('_native_web_profile'):return await provider(model,messages)
             entered.set();await held.wait()
-            from persona_runtime.chat import ModelCompletion
+            from persona_runtime.dialogue.chat import ModelCompletion
             return ModelCompletion('908',{}, {})
         self.provider.complete=transport
         self.org.foreground_only=False
@@ -195,7 +195,7 @@ class Scheduling(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.org.maintenance_status['daily']['state'],'ready')
 
     async def test_single_execution_slot_holds_foreground_until_existing_call_returns(self):
-        from persona_runtime.chat import ModelCompletion
+        from persona_runtime.dialogue.chat import ModelCompletion
         self.cfg.update({'organization_parallel_tasks':1})
         self.enable()
         self.worker.cancel();await asyncio.gather(self.worker,return_exceptions=True)

@@ -11,11 +11,11 @@ import unittest
 from unittest.mock import patch
 
 from tests import test_m4 as fixtures
-from persona_runtime.app_processes import AppProcesses
-from persona_runtime.config import atomic_json
-from persona_runtime.delivery import DeliveryService
-from persona_runtime.instance import current_process_identity
-from persona_runtime.models import RuntimeErrorBase,identifier
+from persona_runtime.operations.app_processes import AppProcesses
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.replies.delivery import DeliveryService
+from persona_runtime.operations.instance import current_process_identity
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier
 from persona_runtime.memory.organization import encoded
 from persona_runtime.persistence.storage import Store
 
@@ -100,7 +100,7 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
         delivery=DeliveryService(self.store)
         with self.store.connection() as db:bid=db.execute('SELECT id FROM reply_batches').fetchone()[0]
         view=delivery.by_batch(bid);part=view['parts'][0]
-        with patch('persona_runtime.delivery.time.time',return_value=self.now+601):
+        with patch('persona_runtime.dialogue.replies.delivery.time.time',return_value=self.now+601):
             result=delivery.claim(view['id'],part['id'],view['revision'],identifier())
         self.assertFalse(result['claimed']);self.assertEqual(result['state'],'skipped');self.assertFalse(self.model.calls)
 
@@ -185,7 +185,7 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(late['state'],'sent');self.assertEqual(delivery.get(view['id'])['parts'][1]['state'],'pending')
 
     async def test_runtime_operation_recovers_config_write_failure_idempotently(self):
-        from persona_runtime import runtime_control
+        from persona_runtime.operations import runtime_control
         cfg=self.cfg.load();revision=cfg['runtime']['revision'];instance=cfg['instance_id']
         original=runtime_control.atomic_json
         def fail(path,value):
@@ -209,15 +209,15 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'runtime settings'):self.cfg.load()
 
     async def test_storage_pause_and_safe_probe_resume(self):
-        from persona_runtime.maintenance import mark_write_fault,require_writable_storage,inspect_disk
+        from persona_runtime.operations.maintenance import mark_write_fault,require_writable_storage,inspect_disk
         directory=self.paths.home/'runtime';mark_write_fault(self.paths,directory)
         with self.assertRaisesRegex(RuntimeErrorBase,'storage_write_fault'):require_writable_storage(self.paths)
         self.assertFalse(inspect_disk(self.paths)['blocked']);require_writable_storage(self.paths)
-        with patch('persona_runtime.maintenance.shutil.disk_usage',return_value=__import__('types').SimpleNamespace(free=1024)):
+        with patch('persona_runtime.operations.maintenance.shutil.disk_usage',return_value=__import__('types').SimpleNamespace(free=1024)):
             with self.assertRaisesRegex(RuntimeErrorBase,'storage_low'):require_writable_storage(self.paths)
 
     async def test_backup_retains_seven_owned_files_and_preserves_manual(self):
-        from persona_runtime.maintenance import automatic_backup
+        from persona_runtime.operations.maintenance import automatic_backup
         manual=self.paths.home/'backups/manual.sqlite3';manual.write_bytes(b'manual backup sentinel')
         for i in range(9):automatic_backup(self.paths,1000000+i*86401)
         root=self.paths.home/'backups/workbench-automatic'
@@ -230,14 +230,14 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(ProactiveService.quiet({'quiet_start':23,'quiet_end':8},datetime(2026,11,9,0,tzinfo=LOCAL).timestamp()))
         self.assertFalse(ProactiveService.quiet({'quiet_start':23,'quiet_end':8},datetime(2026,11,9,12,tzinfo=LOCAL).timestamp()))
         self.prepare();self.rule();self.proactive.tick(self.now)
-        from persona_runtime.models import generic_persona
+        from persona_runtime.foundation.models import generic_persona
         second=self.service.create_persona(generic_persona());self.service.use_persona(second['id'])
         await self.org.run_next()
         with self.store.connection() as db:
             self.assertEqual(db.execute('SELECT persona_id FROM reply_batches').fetchone()[0],self.pid)
 
     async def test_native_identity_retains_full_filetime_and_refuses_reused_pid(self):
-        from persona_runtime.lifecycle import process_info,same_process
+        from persona_runtime.operations.lifecycle import process_info,same_process
         record=process_info(__import__('os').getpid());self.assertTrue(same_process(record))
         changed=dict(record,native=record['native']|{'created':record['native']['created']+1})
         self.assertFalse(same_process(changed))
@@ -312,21 +312,21 @@ class M8ETests(unittest.IsolatedAsyncioTestCase):
 class ProcessJobTests(unittest.TestCase):
     def test_exit_metadata_storage_failure_still_releases_owned_jobs(self):
         import tempfile
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.lifecycle import ServiceController
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.operations.lifecycle import ServiceController
         with tempfile.TemporaryDirectory(prefix='m8e-exit-write-',dir='D:/Persona-Centric Agent Runtime/tmp') as folder:
             paths=RuntimePaths(Path(folder));ConfigStore(paths).initialize();controller=ServiceController(paths);controller.start_console()
-            with patch('persona_runtime.lifecycle.atomic_json',side_effect=OSError('injected storage failure')):
+            with patch('persona_runtime.operations.lifecycle.atomic_json',side_effect=OSError('injected storage failure')):
                 result=controller.shutdown()
             self.assertTrue(result['processes_released']);self.assertIn('exit_report_write_failed',result['errors'])
             self.assertIsNone(controller.app_processes);self.assertIsNone(controller.console_lease)
 
     def test_stale_logout_receipt_cannot_confirm_a_different_console(self):
         import tempfile
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.lifecycle import ServiceController
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.operations.lifecycle import ServiceController
         with tempfile.TemporaryDirectory(prefix='m8e-stale-logout-',dir='D:/Persona-Centric Agent Runtime/tmp') as folder:
             paths=RuntimePaths(Path(folder));cfg=ConfigStore(paths);value=cfg.initialize();value['bot_qq']='12345';atomic_json(cfg.file,value)
             atomic_json(paths.home/'runtime/console.json',{'state':'closed','token':'actual-prior-console','process':{'pid':999999999,'created':0}})
@@ -334,7 +334,7 @@ class ProcessJobTests(unittest.TestCase):
             controller=ServiceController(paths)
             try:
                 lease=controller.start_console();self.assertTrue(lease['login_confirmation_required'])
-                from persona_runtime.runtime_control import current
+                from persona_runtime.operations.runtime_control import current
                 self.assertFalse(current(paths)['last_exit']['logout_confirmed'])
             finally:controller.end_console()
 
@@ -344,8 +344,8 @@ class ProcessJobTests(unittest.TestCase):
             code='''
 import sys
 from pathlib import Path
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.persistence.storage import Store
 from persona_runtime import desktop
 p=RuntimePaths(Path(sys.argv[1]));c=ConfigStore(p);cfg=c.initialize()
@@ -369,20 +369,20 @@ desktop.Workbench=Hidden;desktop.run(p)
 
     def test_component_prepare_reuses_own_assets_without_reading_another_project(self):
         import tempfile,os
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.deployment import prepare
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.operations.deployment import prepare
         with tempfile.TemporaryDirectory(prefix='m8e-中文 路径-',dir='D:/Persona-Centric Agent Runtime/tmp') as folder:
             paths=RuntimePaths(Path(folder));paths.initialize()
             for name in ('native','node_modules','static','worker'):(paths.home/'components/napcat'/name).mkdir(parents=True)
             interpreter=paths.home/'components/astrbot/.venv/Scripts/python.exe';interpreter.parent.mkdir(parents=True);interpreter.touch()
-            with patch.dict(os.environ,{'PCAR_NAPCAT_SOURCE':''}),patch('persona_runtime.deployment.shutil.copytree',side_effect=AssertionError('must reuse owned assets')):
+            with patch.dict(os.environ,{'PCAR_NAPCAT_SOURCE':''}),patch('persona_runtime.operations.deployment.shutil.copytree',side_effect=AssertionError('must reuse owned assets')):
                 # Empty environment overrides are treated as absent.
                 self.assertTrue(prepare(paths,install=False)['prepared'])
 
     def test_missing_component_source_requests_explicit_choice(self):
         import tempfile,os
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.deployment import prepare
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.operations.deployment import prepare
         with tempfile.TemporaryDirectory(prefix='m8e-missing-source-',dir='D:/Persona-Centric Agent Runtime/tmp') as folder:
             with patch.dict(os.environ,{'PCAR_NAPCAT_SOURCE':''}):
                 with self.assertRaisesRegex(RuntimeErrorBase,'PCAR_NAPCAT_SOURCE'):prepare(RuntimePaths(Path(folder)),install=False)
@@ -393,8 +393,8 @@ desktop.Workbench=Hidden;desktop.run(p)
             code='''
 import sys,time
 from pathlib import Path
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.persistence.storage import Store
 from persona_runtime import desktop
 p=RuntimePaths(Path(sys.argv[1]));c=ConfigStore(p);cfg=c.initialize()
@@ -439,8 +439,8 @@ desktop.Workbench=Hidden;desktop.run(p)
     def test_normal_start_does_not_consume_persisted_fault_restart_budget(self):
         import tempfile,threading
         from types import SimpleNamespace
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.app_runtime import AppRuntime
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.operations.app_runtime import AppRuntime
         with tempfile.TemporaryDirectory(prefix='m8e-cold-start-',dir='D:/Persona-Centric Agent Runtime/tmp') as folder:
             state={'state':'已停止'};now=[1000]
             controller=SimpleNamespace(paths=RuntimePaths(Path(folder)),ensure_binding=lambda:None,closing=threading.Event(),
@@ -488,8 +488,8 @@ desktop.Workbench=Hidden;desktop.run(p)
     def test_recovery_deadline_and_reason_survive_reopen(self):
         import tempfile
         from types import SimpleNamespace
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.app_runtime import AppRuntime
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.operations.app_runtime import AppRuntime
         with tempfile.TemporaryDirectory(prefix='m8e-recovery-',dir='D:/Persona-Centric Agent Runtime/tmp') as folder:
             paths=RuntimePaths(Path(folder));controller=SimpleNamespace(paths=paths)
             first=AppRuntime(controller);first.restarts={'service':[100,105]};first.next={'service':110};first.last_errors={'service':'TransportUnknown'}
@@ -513,7 +513,7 @@ desktop.Workbench=Hidden;desktop.run(p)
             marker=Path(folder)/'should-not-exist'
             jobs=AppProcesses()
             try:
-                with patch('persona_runtime.app_processes.Job.assign',side_effect=RuntimeErrorBase('injected assign failure')):
+                with patch('persona_runtime.operations.app_processes.Job.assign',side_effect=RuntimeErrorBase('injected assign failure')):
                     with self.assertRaises(RuntimeErrorBase):jobs.start('probe',[sys.executable,'-B','-c','from pathlib import Path;import sys;Path(sys.argv[1]).write_text("bad")',str(marker)],cwd=Path.cwd(),env=dict(__import__('os').environ))
                 self.assertFalse(marker.exists())
             finally:jobs.close()
@@ -530,11 +530,11 @@ desktop.Workbench=Hidden;desktop.run(p)
 
     def test_owner_process_death_reclaims_its_job(self):
         import tempfile,os
-        from persona_runtime.instance import process_identity_alive
+        from persona_runtime.operations.instance import process_identity_alive
         with tempfile.TemporaryDirectory(prefix='m8e-owner-death-',dir='D:/Persona-Centric Agent Runtime/tmp') as folder:
             record=Path(folder)/'child.json'
-            code=('import os,sys,json,time;from pathlib import Path;from persona_runtime.app_processes import AppProcesses;'
-                'from persona_runtime.instance import ProcessIdentityHandle;'
+            code=('import os,sys,json,time;from pathlib import Path;from persona_runtime.operations.app_processes import AppProcesses;'
+                'from persona_runtime.operations.instance import ProcessIdentityHandle;'
                 'j=AppProcesses();c=j.start("probe",[sys.executable,"-B","-c","import time;time.sleep(60)"],cwd=Path.cwd(),env=dict(os.environ));'
                 'h=ProcessIdentityHandle(c.pid);Path(sys.argv[1]).write_text(json.dumps(h.identity));time.sleep(60)')
             owner=subprocess.Popen([sys.executable,'-B','-c',code,str(record)],cwd=Path.cwd(),creationflags=subprocess.CREATE_NO_WINDOW)

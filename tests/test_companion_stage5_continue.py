@@ -100,13 +100,13 @@ class Continue(unittest.IsolatedAsyncioTestCase):
                 if self.count == 1:
                     raise base.ModelError('provider_network_error')
                 return await super().complete(model, messages)
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         async def fast(_):
             pass
         client = Once()
         # Keep the fixture error type local without changing runtime behavior.
         self.enterContext(patch.object(base, 'ModelError', ModelError, create=True))
-        with patch('persona_runtime.generation_retry.retry_delay', fast):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', fast):
             result = await run.execute(self.out, simulated=True, client=client)
         self.assertEqual((result['completed_new'], result['physical_calls'], client.count), (40, 41, 41))
 

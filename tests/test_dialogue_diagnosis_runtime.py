@@ -9,13 +9,13 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.persistence.archive import encoded
-from persona_runtime.chat import ModelError
-from persona_runtime.config import ConfigStore
-from persona_runtime.generation_retry import audited_complete, GenerationRetriesExhausted
-from persona_runtime.models import generic_persona
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.reply_batch import validate_reply, expression_snapshot
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.replies.generation_retry import audited_complete, GenerationRetriesExhausted
+from persona_runtime.foundation.models import generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.reply_batch import validate_reply, expression_snapshot
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from scripts import dialogue_diagnosis_runtime as runtime
 from scripts.dialogue_refactor import offline, NoDispatch, close

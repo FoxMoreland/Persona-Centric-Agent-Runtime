@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelError
-from persona_runtime.generation_retry import retryable
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.dialogue.replies.generation_retry import retryable
 from scripts import dialogue_responses_transport as transport
 from tests.test_dialogue_anthropic_transport import FakeContent, FakeResponse, FakeSession, MODEL, MESSAGES
 

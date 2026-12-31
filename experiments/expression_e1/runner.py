@@ -11,8 +11,8 @@ import re
 import time
 import uuid
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.providers.provider_policy import require_generation_provider
 from scripts.pcar_expression_preflight import inspect

@@ -12,15 +12,15 @@ from uuid import UUID
 
 from persona_runtime.persistence.archive import fingerprint, scope
 from persona_runtime.characters.character import empty_character
-from persona_runtime.context_m4 import build_context
-from persona_runtime.dialogue_voice import freeze
+from persona_runtime.dialogue.context_m4 import build_context
+from persona_runtime.dialogue.dialogue_voice import freeze
 from persona_runtime.characters.disposition.decision_capsule import capsule
-from persona_runtime.models import generic_persona, LOCAL_USER_ID
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import generic_persona, LOCAL_USER_ID
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.characters.profile import snapshot, append_version
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import expression_snapshot
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_turn, insert
 
@@ -68,8 +68,8 @@ def cases():
 def capture(case, builder=build_context):
     ids = count(100)
     with ExitStack() as stack:
-        stack.enter_context(patch('persona_runtime.models.uuid4', side_effect=lambda: UUID(int=next(ids))))
-        stack.enter_context(patch('persona_runtime.models.datetime', FixedTime))
+        stack.enter_context(patch('persona_runtime.foundation.models.uuid4', side_effect=lambda: UUID(int=next(ids))))
+        stack.enter_context(patch('persona_runtime.foundation.models.datetime', FixedTime))
         stack.enter_context(patch('persona_runtime.characters.profile.datetime', FixedTime))
         root = stack.enter_context(tempfile.TemporaryDirectory(prefix='r0-artificial-'))
         store = Store(RuntimePaths(Path(root))); store.initialize()

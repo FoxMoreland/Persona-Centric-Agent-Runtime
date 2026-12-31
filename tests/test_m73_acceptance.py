@@ -5,13 +5,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from aiohttp.test_utils import TestServer
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.models import generic_persona,identifier
-from persona_runtime.server import create_app
-from persona_runtime.chat import ChatEngine
-from persona_runtime.delivery import DeliveryService
+from persona_runtime.foundation.models import generic_persona,identifier
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.dialogue.replies.delivery import DeliveryService
 from scripts.acceptance_m73 import Acceptance
 from tests.test_m73 import Model
 

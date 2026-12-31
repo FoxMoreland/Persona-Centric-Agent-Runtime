@@ -3,7 +3,7 @@ import tkinter as tk
 import json
 from tkinter import messagebox, scrolledtext, ttk
 
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 class DeliveryUI:

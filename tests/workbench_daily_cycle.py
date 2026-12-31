@@ -12,9 +12,9 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from persona_runtime.chat import ChatCompletionsClient,ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 
 
@@ -28,7 +28,7 @@ def fixture_service(module):
                 (paths.home/'probe-entered').touch()
                 await asyncio.Event().wait()
             return await super().route_reachable(model)
-    with patch('persona_runtime.chat.ChatCompletionsClient',lambda:LocalTransport(allow_loopback_fixture=True)):
+    with patch('persona_runtime.dialogue.chat.ChatCompletionsClient',lambda:LocalTransport(allow_loopback_fixture=True)):
         runpy.run_module(module,run_name='__main__')
 
 
@@ -77,9 +77,9 @@ class Provider:
 
 
 def setup(home):
-    from persona_runtime.ingress import IngressService
-    from persona_runtime.models import PersonaSpec,identifier
-    from persona_runtime.service import RuntimeService
+    from persona_runtime.dialogue.ingress import IngressService
+    from persona_runtime.foundation.models import PersonaSpec,identifier
+    from persona_runtime.dialogue.service import RuntimeService
     if home.exists() and any(home.iterdir()):raise ValueError("验收需要新的隔离目录。")
     paths=RuntimePaths(home);cfg=ConfigStore(paths);cfg.initialize()
     (home/'cycle-fixture').touch()
@@ -101,7 +101,7 @@ def setup(home):
 def desktop(home,phase):
     import webview
     import persona_runtime.channels.desktop.workbench_webview as desktop_module
-    from persona_runtime.app_processes import AppProcesses
+    from persona_runtime.operations.app_processes import AppProcesses
     from tests.workbench_import_v2_smoke import Screen
     if home!=RuntimePaths.from_environment().home or not (home/'cycle-fixture').is_file():
         raise ValueError("验收目录与子进程实例不一致。")
@@ -271,11 +271,11 @@ def desktop(home,phase):
             desktop_module.run(paths)
     finally:provider.stop()
     if errors:raise errors[0]
-    from persona_runtime.lifecycle import ServiceController
+    from persona_runtime.operations.lifecycle import ServiceController
     assert not ServiceController(paths).has_resident_processes()
     exit_report=json.loads((home/'runtime/last-exit.json').read_text(encoding='utf8'))
     assert exit_report['processes_released'] and exit_report['console_token']==results['console']
-    from persona_runtime.lifecycle import port_open
+    from persona_runtime.operations.lifecycle import port_open
     assert not port_open(ConfigStore(paths).load()['service_port'])
     results['all_services_released']=True
     (home/(phase+'.json')).write_text(json.dumps(results),encoding='utf8')
@@ -289,8 +289,8 @@ if __name__=='__main__':
         joint=sys.argv[2]=='--joint-loss'
         during_probe=joint or sys.argv[2]=='--crash-in-probe'
         if joint:
-            from persona_runtime.models import PersonaSpec
-            from persona_runtime.service import RuntimeService
+            from persona_runtime.foundation.models import PersonaSpec
+            from persona_runtime.dialogue.service import RuntimeService
             svc=RuntimeService(Store(RuntimePaths(home)))
             other=svc.create_persona(PersonaSpec(1,'792','792',['792'],'792',['792'],'792'))['id']
             svc.use_persona(json.loads((home/'ids.json').read_text())[0])
@@ -300,7 +300,7 @@ if __name__=='__main__':
         cmd=[sys.executable,'-B','-m','tests.workbench_daily_cycle',str(home)]
         crashed=subprocess.run(cmd+['power_loss'],env=env,timeout=100)
         assert crashed.returncode==73 and (home/'before-loss.json').is_file()
-        from persona_runtime.lifecycle import ServiceController,port_open
+        from persona_runtime.operations.lifecycle import ServiceController,port_open
         ctl=ServiceController(RuntimePaths(home))
         wait(lambda:not ctl.has_resident_processes() and not port_open(ctl.config.load()['service_port']),15)
         if joint:

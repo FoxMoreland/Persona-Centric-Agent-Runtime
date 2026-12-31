@@ -316,8 +316,8 @@ def main(argv=None):
             value,state=verify_prepared(corpus,learning,args.envelope);result={'passed':True,'frozen_positions':len(value['positions']),'prepared_positions':len(state['jobs'])}
         elif args.action=='report':result=export_coverage(corpus,learning,args.envelope,args.output)
         else:
-            from persona_runtime.config import ConfigStore
-            from persona_runtime.paths import RuntimePaths
+            from persona_runtime.foundation.config import ConfigStore
+            from persona_runtime.foundation.paths import RuntimePaths
             credentials=ConfigStore(RuntimePaths(args.credential_home.resolve())).load()['model']
             def record(position,status):
                 print(json.dumps({'position':position,'state':status['state'],'http_status':status['http_status'],

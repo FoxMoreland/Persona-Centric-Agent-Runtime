@@ -4,14 +4,14 @@ import json
 import unittest
 
 from persona_runtime.imports import import_history
-from persona_runtime import scene_policy
+from persona_runtime.dialogue.replies import scene_policy
 from persona_runtime.persistence.archive import scope
 from persona_runtime.imports.import_markdown import assign
 from persona_runtime.imports.import_plan import parse_source
 from persona_runtime.persistence.migration import _sanitize_database
-from persona_runtime.models import LOCAL_USER_ID, identifier
+from persona_runtime.foundation.models import LOCAL_USER_ID, identifier
 from persona_runtime.memory.session_organization import SessionOrganization
-from persona_runtime.sessions import SessionService
+from persona_runtime.dialogue.sessions.sessions import SessionService
 from tests import test_m4
 from tests.test_m8d import Model
 
@@ -262,7 +262,7 @@ class HistoryMemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(not row["text"] in ("101","102") for row in self.service.search_memories()))
 
     async def test_unknown_extraction_keeps_original_request_after_reauthorization(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         sid=self.restore()
         calls=[]
         async def unknown(model,messages):

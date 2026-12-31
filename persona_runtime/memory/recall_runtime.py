@@ -1,7 +1,7 @@
 """Recall integration: frozen role policy, canonical source guards and local work."""
 import json,time
 from persona_runtime.persistence.archive import fingerprint,turn_scope
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.memory.recall_support import RecallSupport,encoded,tokens
 from persona_runtime.memory.recall_sources import scan,epoch
 
@@ -89,7 +89,7 @@ def validate(db,turn,meta):
 
 def render(items,db=None,*,delivery_times=False):
     if not items:return ''
-    from persona_runtime.message_origin import event_origins
+    from persona_runtime.dialogue.message_origin import event_origins
     origins=event_origins(db,(i['source_id'] for i in items if i['kind']=='dialogue')) if db is not None else {}
     lines=['\n本轮相关的既有资料（按其来源理解，不把人物自己的发言当作用户事实）：']
     for item in items:
@@ -100,7 +100,7 @@ def render(items,db=None,*,delivery_times=False):
         if item['kind']=='dialogue' and item['source_id'] in origins:
             lines.append(encoded({'message_origin':origins[item['source_id']]}))
         if db is not None and delivery_times and item['kind']=='dialogue':
-            from persona_runtime.message_time import event_times, wire_times
+            from persona_runtime.dialogue.message_time import event_times, wire_times
             eid = item['source_id']
             entries = event_times(db, [eid]).get(eid)
             if entries:
@@ -195,18 +195,18 @@ class RecallRuntime:
 
     def prepare(self,turn):
         with self.store.connection() as db:
-            from persona_runtime.quote_context import in_batch
+            from persona_runtime.dialogue.quote_context import in_batch
             if in_batch(db, turn.get('input_batch_id')):
                 return None
             if not check_policy(db,turn):return None
         self.maintain(turn['persona_id'],pages=6)
         with self.store.connection() as db:
             if db.execute("SELECT 1 FROM recall_runtime_dirty WHERE persona_id=? AND source_id='*'",(turn['persona_id'],)).fetchone():return None
-            from persona_runtime.turn_input import input_text
+            from persona_runtime.dialogue.turn_input import input_text
             question=input_text(db,turn);original_chars=len(question)
             query_head=question if len(question)<=8192 else question[:4096]+'\n'+question[-4096:]
             parts=[query_head]
-            from persona_runtime.context_builders import policy_for
+            from persona_runtime.dialogue.context_builders import policy_for
             config=policy_for(turn);cross=config['cross_session'] and config['context_mode']=='working_set'
             if cross and turn['channel'] == 'desktop':
                 from persona_runtime.channels.desktop.desktop_messages import branch

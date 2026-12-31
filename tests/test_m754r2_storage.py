@@ -5,8 +5,8 @@ from pathlib import Path
 from unittest.mock import patch
 from tests.test_m72 import old_database
 from persona_runtime.persistence import storage
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 
 class StorageTests(unittest.TestCase):
     def test_versions_one_to_fourteen_and_repeat(self):

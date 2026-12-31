@@ -13,18 +13,18 @@ from experiments import companion_prompt_light_materials as fixture
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.chat import ChatEngine
-from persona_runtime.companion import MINIMAL_INSTRUCTION, choose
-from persona_runtime.companion_chat_contract import chat_contract
-from persona_runtime.companion_prompt_light import render_blocks
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.dialogue.companion.companion import MINIMAL_INSTRUCTION, choose
+from persona_runtime.dialogue.companion.companion_chat_contract import chat_contract
+from persona_runtime.dialogue.companion.companion_prompt_light import render_blocks
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity, safe
 from persona_runtime.characters.profile import ProfileService
-from persona_runtime.prompt_assembly import PromptBlock
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.prompt_assembly import PromptBlock
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-prompt-light-v1'

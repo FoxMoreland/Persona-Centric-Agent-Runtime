@@ -10,9 +10,9 @@ from experiments.en5_decision_contract import ACTIONS,STATES,UNDETERMINED,pro_wi
 from experiments.en5_decision_d2 import body_request,grant_file,interpret,materials
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
-from persona_runtime.dialogue_receipt import parse_receipt
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.dialogue_receipt import parse_receipt
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch
 from persona_runtime.persistence.storage import Store
 

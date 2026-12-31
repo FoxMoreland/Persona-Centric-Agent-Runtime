@@ -6,11 +6,11 @@ from pathlib import Path
 import sys
 import time
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from persona_runtime.chat import ChatCompletionsClient
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatCompletionsClient
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request,describe_request,endpoint
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 from persona_runtime.characters.character_selector_protocol import parse_output
 from scripts.expression_selection_r1 import HOME,OUT,read,sha,safe_model,fingerprint,timestamp
 from scripts.retry_expression_selection_r1 import ReceiptLedger,write_once,StopRun
@@ -109,7 +109,7 @@ async def run():
 
 
 def main():
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'r1-execution.lock')
     try:asyncio.run(run())
     except (StopRun,Exception) as exc:

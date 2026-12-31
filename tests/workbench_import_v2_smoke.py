@@ -13,17 +13,17 @@ from unittest.mock import patch
 
 from aiohttp import web
 
-from persona_runtime.chat import ModelCompletion
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ModelCompletion
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_card_job import CardJobs
 from persona_runtime.imports.import_prompts import BUNDLE_PATH, prompt_bundle_status
-from persona_runtime.scene_voice import SCENES
+from persona_runtime.dialogue.replies.scene_voice import SCENES
 from persona_runtime.imports.import_library import FIELDS, ImportLibrary
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import SCHEMA_VERSION, Store
 from persona_runtime.channels.desktop.workbench_webview import DesktopControls, workbench_html
 
@@ -629,8 +629,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 from persona_runtime.imports.import_history import page
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 store = Store(RuntimePaths(Path(sys.argv[2])))
 people = RuntimeService(store).list_personas()

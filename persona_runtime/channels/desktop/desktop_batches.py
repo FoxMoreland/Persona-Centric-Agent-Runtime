@@ -1,9 +1,9 @@
 """Structured workbench controls for durable input and explicit policy changes."""
 import tkinter as tk
 from tkinter import ttk,messagebox,scrolledtext
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from persona_runtime.channels.desktop.desktop_context import companion_candidate
-from persona_runtime.companion import CHAT_VERSION
+from persona_runtime.dialogue.companion.companion import CHAT_VERSION
 
 BATCH_LABELS={'collecting':'收集中','awaiting_confirmation':'暂存，等待确认发送','sealed_waiting_capacity':'已封存，等待队列容量','interrupted_buffer':'中断，待继续或取消','cancelled':'已取消','queued':'排队中','running':'正在生成','completed':'生成完成','failed':'生成失败','interrupted':'请求中断'}
 REPLY_LABELS={'legacy_full':'兼容全文','context_full':'情境全文','context_structured':'情境结构回复','natural_structured':'自然私聊（可省略余段）'}

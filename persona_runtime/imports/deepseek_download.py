@@ -11,7 +11,7 @@ from uuid import UUID
 from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.imports.deepseek_export import inspect
 from persona_runtime.imports.deepseek_intake import DeepSeekInbox, archive_identity
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 EXPORT_NAME = re.compile(r"deepseek_data(?:-[^/\\]+)?\.zip", re.IGNORECASE)

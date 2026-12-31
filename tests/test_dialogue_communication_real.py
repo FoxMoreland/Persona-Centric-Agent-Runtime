@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 from scripts import dialogue_communication_real as t
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.communication_consumption import parse_joint_v2
-from persona_runtime.dialogue_context import SharedEvidence
-from persona_runtime.dialogue_communication_pipeline import CommunicationPipeline
-from persona_runtime.chat import ModelCompletion
+from persona_runtime.dialogue.research.communication_consumption import parse_joint_v2
+from persona_runtime.dialogue.dialogue_context import SharedEvidence
+from persona_runtime.dialogue.research.dialogue_communication_pipeline import CommunicationPipeline
+from persona_runtime.dialogue.chat import ModelCompletion
 
 
 class Structural(unittest.TestCase):
@@ -63,7 +63,7 @@ class Adapter(unittest.IsolatedAsyncioTestCase):
         e=t.engine_for(self.p,self.item,name,self.ledger);self.engines.append(e);return e
 
     async def views(self):
-        from persona_runtime.dialogue_pipeline import collect
+        from persona_runtime.dialogue.research.dialogue_pipeline import collect
         e=self.engine('view-source');c=collect(e,self.item['attachment']['turn_id'],self.item['attachment'])
         return parse_joint_v2(self.raw,c['shared'],self.item['pool'])
 

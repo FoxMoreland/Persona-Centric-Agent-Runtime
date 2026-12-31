@@ -10,12 +10,12 @@ from unittest.mock import patch
 
 from experiments import companion_qq_acceptance as run
 from persona_runtime.characters.character_embedding import SemanticFailure
-from persona_runtime.chat import ChatEngine, ModelError
-from persona_runtime.config import ConfigStore
-from persona_runtime.delivery import DeliveryService
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import identifier
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine, ModelError
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.replies.delivery import DeliveryService
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import identifier
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.qq_testing import QQTesting
 from persona_runtime.persistence.storage import Store
 
@@ -197,7 +197,7 @@ class Channel(unittest.IsolatedAsyncioTestCase):
                 if outer.calls == 1: raise ModelError('provider_empty_response')
                 return '收到。', {'total_tokens': 1, 'mock': True}
         ingress = self.start_engine(Client())
-        with patch('persona_runtime.generation_retry.retry_delay', return_value=None):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', return_value=None):
             tid = self.accept(ingress, run.cases()[0]); await self.engine.wait()
         await self.deliver(tid)
         row = self.recorder.settle()
@@ -211,7 +211,7 @@ class Channel(unittest.IsolatedAsyncioTestCase):
                 outer.calls += 1
                 raise ModelError('provider_empty_response')
         ingress = self.start_engine(Client())
-        with patch('persona_runtime.generation_retry.retry_delay', return_value=None):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', return_value=None):
             self.accept(ingress, run.cases()[0]); await self.engine.wait()
         row = self.recorder.settle()
         self.assertFalse(row['coverage_passed'])

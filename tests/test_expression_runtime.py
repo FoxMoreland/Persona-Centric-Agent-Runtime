@@ -7,14 +7,14 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import scope
-from persona_runtime.chat import ChatEngine, ModelError
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatEngine, ModelError
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
 from persona_runtime.learning.expression_runtime import ExpressionRuntime
 from persona_runtime.learning.expression_publication import ExpressionPublication
-from persona_runtime.models import generic_persona,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -112,7 +112,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.publisher.cancel(next_turn['id'])
 
     async def test_webview_new_input_closes_prior_and_only_reads_confirmed_prefix(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.channels.desktop.tk_notice import CONTRACT
         prior=await self.submit()
         self.acknowledge(prior,0)
@@ -147,7 +147,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.publisher.cancel(turn["id"])
 
     async def test_webview_new_input_settles_prior_with_only_saved_draft(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.channels.desktop.tk_notice import CONTRACT
         async def interrupted(*args):raise RuntimeError("812")
         with patch.object(self.runtime,"execute",side_effect=interrupted):
@@ -164,7 +164,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.main.calls),2)
 
     async def test_reopen_can_present_saved_webview_reply_without_new_model_call(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.channels.desktop.tk_notice import CONTRACT
         ingress=IngressService(self.chat)
         async def interrupted(*args):raise RuntimeError("814")
@@ -322,7 +322,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.all_visible(turn)
 
     async def seed_memory(self):
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         source=self.all_visible(await self.submit('我喜欢山岚乌龙茶。'))
         mid=identifier()
         with self.store.connection(write=True) as db:
@@ -414,7 +414,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
     async def test_management_api_is_admin_only_and_never_releases_draft_as_status(self):
         from aiohttp import ClientSession
         from aiohttp.test_utils import TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         turn=await self.submit();app=create_app(self.paths,self.main);app['engine'].expression=self.runtime
         async with TestServer(app) as server,ClientSession() as client:
             async def manage(action,args,role='admin',status=200):

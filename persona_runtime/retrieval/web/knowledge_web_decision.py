@@ -3,7 +3,7 @@ import json
 import math
 import time
 import aiohttp
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 VERSION='jev-web-switch-v1'
 STAGE='conversation_web_decision'
@@ -16,8 +16,8 @@ def dialogue_input(db,processing):
     values=processing['input']
     if 'question' not in values:
         return values
-    from persona_runtime.turn_input import input_text,speaking_members
-    from persona_runtime.message_origin import spoken
+    from persona_runtime.dialogue.turn_input import input_text,speaking_members
+    from persona_runtime.dialogue.message_origin import spoken
     root=db.execute('SELECT * FROM turns WHERE id=?',(processing.get('root_turn_id'),)).fetchone()
     if root is None or input_text(db,dict(root))!=values['question']:
         raise RuntimeErrorBase('message_origin_source_changed')
@@ -76,9 +76,9 @@ def usage(value):
 async def execute(model,body):
     from persona_runtime.channels.desktop.desktop_activation import admit, unauthorized
     admit()
-    from persona_runtime.chat import ModelCompletion,ModelError,model_tls_context
+    from persona_runtime.dialogue.chat import ModelCompletion,ModelError,model_tls_context
     from persona_runtime.providers.network_proxy import outbound_proxy
-    from persona_runtime.security import unprotect
+    from persona_runtime.foundation.security import unprotect
     url=model['base_url'].rstrip('/')+'/systemone';proxy=outbound_proxy(url)
     sent=False;status=None;started=time.monotonic()
     trace=aiohttp.TraceConfig()

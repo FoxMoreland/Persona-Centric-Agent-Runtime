@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from scripts.dialogue_context_audit import compare
 
 def record(content):

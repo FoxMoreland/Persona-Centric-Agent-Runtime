@@ -3,9 +3,9 @@ import argparse,asyncio,json,ssl,sys,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import aiohttp,certifi
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.security import unprotect
 from scripts.m763_r04 import model_identity
 from persona_runtime.providers.provider_compat import endpoint
 

@@ -8,7 +8,7 @@ import sqlite3
 from uuid import UUID
 
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.private_personas import safe
 
 

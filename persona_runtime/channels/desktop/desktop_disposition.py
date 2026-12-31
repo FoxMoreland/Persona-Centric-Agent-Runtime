@@ -3,7 +3,7 @@ from copy import deepcopy
 import tkinter as tk
 from tkinter import ttk,messagebox,scrolledtext
 
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.disposition_core.contracts import ACTIONS,CATEGORIES
 from persona_runtime.channels.desktop.desktop_context import companion_candidate

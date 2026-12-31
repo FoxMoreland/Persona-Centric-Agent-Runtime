@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from persona_runtime.channels.desktop.desktop import run
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.desktop.workbench_errors import report_failure
 
 
@@ -38,7 +38,7 @@ class WorkbenchStartupTests(unittest.TestCase):
         self.window_type = stack.enter_context(patch('persona_runtime.channels.desktop.desktop.Workbench'))
         self.window = self.window_type.return_value
         self.window.shutdown_started = True
-        self.force = stack.enter_context(patch('persona_runtime.emergency.force_stop_all_elevated', return_value={'success': True}))
+        self.force = stack.enter_context(patch('persona_runtime.operations.emergency.force_stop_all_elevated', return_value={'success': True}))
         self.exit_process = stack.enter_context(patch('os._exit'))
 
     def test_diagnostic_omits_exception_text_locals_and_source_lines(self):

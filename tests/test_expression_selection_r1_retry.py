@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from scripts.retry_expression_selection_r1 import ReceiptLedger,RetryClient,StopRun,lenient_labels
-from persona_runtime.chat import ModelError
-from persona_runtime.reply_batch import expression_snapshot
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
 from tests.expression_selection_fixture import fixture
 
 

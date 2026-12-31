@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from experiments.expression_persona_draft import study,continuation
 from experiments.expression_persona_draft.review import report
-from persona_runtime.im_punctuation import GUIDANCE,EXPRESSION_PROFILE
+from persona_runtime.dialogue.replies.im_punctuation import GUIDANCE,EXPRESSION_PROFILE
 from tests import test_expression_persona_draft as fixtures
 
 

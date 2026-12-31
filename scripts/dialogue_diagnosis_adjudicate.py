@@ -14,8 +14,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.dialogue_frame import require
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.research.dialogue_frame import require
 from scripts import dialogue_diagnosis_analysis as analysis
 from scripts import dialogue_diagnosis_real as real
 from scripts.dialogue_refactor import offline

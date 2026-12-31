@@ -1,7 +1,7 @@
 """Offline protected compatibility snapshot. The live database is never replaced."""
 from contextlib import closing, ExitStack
 import hashlib,json,sqlite3,uuid
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 def _rows(db):
     result={}

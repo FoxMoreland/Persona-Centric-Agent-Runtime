@@ -22,13 +22,13 @@ from contextlib import closing
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from persona_runtime.app_processes import AppProcesses
+from persona_runtime.operations.app_processes import AppProcesses
 from persona_runtime.characters.character_embedding import safe_path
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import ProcessIdentityHandle
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import ProcessIdentityHandle
 from persona_runtime.retrieval.knowledge_package import DATA_REVISION, PROGRAM, PackageInstaller, file_digest, utc_now
-from persona_runtime.lifecycle import listener
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.lifecycle import listener
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class MemoryCounters(ctypes.Structure):

@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.emergency import force_stop_related, select_targets, select_qq_targets, force_stop_qq_processes
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.emergency import force_stop_related, select_targets, select_qq_targets, force_stop_qq_processes
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 def process(pid, name, command="", executable="", parent=0):
@@ -88,7 +88,7 @@ class EmergencyTests(unittest.TestCase):
             if pid == 10:
                 live[11] = process(11, "QQ.exe")
             return True
-        with patch("persona_runtime.emergency.owned_processes",side_effect=lambda _:list(live)):
+        with patch("persona_runtime.operations.emergency.owned_processes",side_effect=lambda _:list(live)):
             result = force_stop_related(self.paths, snapshot=snapshot, kill=kill, pause=lambda _: None)
         self.assertEqual(killed, [10, 11])
         self.assertTrue(result["success"])
@@ -98,7 +98,7 @@ class EmergencyTests(unittest.TestCase):
 
     def test_permission_failure_is_reported_instead_of_success(self):
         rows = [process(10, "QQ.exe")]
-        with patch("persona_runtime.emergency.owned_processes",return_value=(10,)):
+        with patch("persona_runtime.operations.emergency.owned_processes",return_value=(10,)):
             result = force_stop_related(self.paths, snapshot=lambda: rows, kill=lambda _: False, pause=lambda _: None)
         self.assertFalse(result["success"])
         self.assertEqual(result["remaining"][0]["pid"], 10)
@@ -110,11 +110,11 @@ class EmergencyTests(unittest.TestCase):
             force_stop_related(self.paths, snapshot=broken, pause=lambda _: None)
 
     def test_emergency_does_not_require_owned_or_service_api(self):
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.lifecycle import ServiceController
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.operations.lifecycle import ServiceController
         ConfigStore(self.paths).initialize()
         controller = ServiceController(self.paths)
-        with patch("persona_runtime.emergency.force_stop_all_elevated", return_value={"success": True}), \
+        with patch("persona_runtime.operations.emergency.force_stop_all_elevated", return_value={"success": True}), \
                 patch.object(controller, "owned", side_effect=AssertionError("ownership must not be consulted")):
             controller.force_stop_all()
         self.assertEqual(controller.stop_generation, 1)
@@ -191,11 +191,11 @@ class EmergencyTests(unittest.TestCase):
         self.assertEqual({p['pid'] for p in select_qq_targets(rows, self.paths.home, 100)}, {10, 11, 12})
 
     def test_qq_emergency_never_uses_ownership_or_stops_other_roles(self):
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.lifecycle import ServiceController
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.operations.lifecycle import ServiceController
         ConfigStore(self.paths).initialize()
         controller = ServiceController(self.paths)
-        with patch('persona_runtime.emergency.force_stop_qq_elevated', return_value={'success': True}) as force, \
+        with patch('persona_runtime.operations.emergency.force_stop_qq_elevated', return_value={'success': True}) as force, \
                 patch.object(controller, 'owned', side_effect=AssertionError('no ownership gate')), \
                 patch.object(controller, 'stop', side_effect=AssertionError('no other stop')):
             controller.force_stop_qq()
@@ -203,12 +203,12 @@ class EmergencyTests(unittest.TestCase):
         self.assertFalse(controller.force_stopping.is_set())
 
     def test_qq_admin_path_has_elevation_and_cancelled_uac_is_not_success(self):
-        from persona_runtime.emergency import force_stop_qq_elevated
-        with patch('persona_runtime.emergency.is_administrator', return_value=True), \
-                patch('persona_runtime.emergency.force_stop_qq_processes', return_value={'success': True}):
+        from persona_runtime.operations.emergency import force_stop_qq_elevated
+        with patch('persona_runtime.operations.emergency.is_administrator', return_value=True), \
+                patch('persona_runtime.operations.emergency.force_stop_qq_processes', return_value={'success': True}):
             self.assertTrue(force_stop_qq_elevated(self.paths)['elevated'])
-        with patch('persona_runtime.emergency.is_administrator', return_value=False), \
-                patch('persona_runtime.emergency.subprocess.run') as run:
+        with patch('persona_runtime.operations.emergency.is_administrator', return_value=False), \
+                patch('persona_runtime.operations.emergency.subprocess.run') as run:
             with self.assertRaisesRegex(RuntimeError, '管理员授权被取消'):
                 force_stop_qq_elevated(self.paths)
             import base64

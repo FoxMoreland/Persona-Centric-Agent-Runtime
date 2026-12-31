@@ -9,12 +9,12 @@ import tempfile
 import time
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import RuntimeErrorBase,generic_persona,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import SessionService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import RuntimeErrorBase,generic_persona,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import SessionService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.characters.topics import TopicService
 from persona_runtime.memory.memory_policy import exclude_sources

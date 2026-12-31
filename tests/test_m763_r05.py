@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class Ledger(unittest.TestCase):

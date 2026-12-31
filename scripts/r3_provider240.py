@@ -19,11 +19,11 @@ from scripts.r3_selector_prerequisites import (HOME,OUT as R3,offline,configure 
 from scripts.grok47_r1_retry import RetryReceipts
 from scripts.verify_prompt_assembly_r0 import formal_hashes
 from scripts.report_expression_selection_r1 import body_without_character
-from persona_runtime.chat import ChatCompletionsClient,ModelCompletion,ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelCompletion,ModelError
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.characters.character_selector_protocol import parse_output
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.config import atomic_json
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.foundation.config import atomic_json
 
 OLD=HOME/'exports/acceptance/M7.6.3-R3.1-frozen-real-comparison'
 OUT=HOME/'exports/acceptance/M7.6.3-R3.1-provider240-continuation'
@@ -126,7 +126,7 @@ async def prepare(root,real):
             identity_guard(store,cfg,item['persona_id'],root,[p['persona_id'] for p in old['people'].values()])
             with store.connection() as db:sid=db.execute('SELECT id FROM sessions WHERE persona_id=? ORDER BY rowid DESC',(item['persona_id'],)).fetchone()[0]
             ids=iter(uuid5(NAMESPACE_URL,'pcar-r3/'+item['pair']+'/'+str(n)) for n in range(300))
-            with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+            with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                 ingress=new_policy(engine,item['persona_id'],ARMS[item['arm']]);receipts=[]
                 for n,text in enumerate(case['members']):
                     payload={'persona_id':item['persona_id'],'session_id':sid,'text':text,'request_id':'r3-'+item['pair']+'-'+str(n)}
@@ -285,7 +285,7 @@ class Capture:
         return value
 
 
-from persona_runtime.generation_retry import audited_complete as original_audited_complete
+from persona_runtime.dialogue.replies.generation_retry import audited_complete as original_audited_complete
 async def guarded_complete(client,model,messages,**kwargs):
     prior=kwargs['before_attempt']
     def preflight(state):
@@ -315,7 +315,7 @@ async def execute(root,real):
         try:
             check_item(root,item,engine)
             try:
-                with patch('persona_runtime.generation_retry.audited_complete',guarded_complete):await engine._run(item['turn_id'])
+                with patch('persona_runtime.dialogue.replies.generation_retry.audited_complete',guarded_complete):await engine._run(item['turn_id'])
             finally:
                 value=collect(engine,item);value.pop('simulation',None);value['real']=real
                 write_once(root/'results'/(item['key']+'.json'),value)
@@ -339,7 +339,7 @@ async def execute(root,real):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('prepare','simulate','run','report','verify'));args=parser.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'execution.lock');action=args.action
     try:
         if action in ('prepare','simulate','run') and (OUT/'blocked.json').exists():raise StopRun('batch_blocked')

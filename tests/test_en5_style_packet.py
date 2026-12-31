@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.dialogue_receipt import parse_receipt
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.dialogue_receipt import parse_receipt
 from experiments.corpus_reply_study import read_private,save_once
 from experiments.en5_style_packet import STUDY,assemble,file_hash,inputs_page
 from experiments.en5_style_trial import authorized,blind_key,order,run,scope

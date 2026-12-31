@@ -17,18 +17,18 @@ from persona_runtime.characters.character import CharacterService,empty_characte
 from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.characters.character_policy import choose
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
 from persona_runtime.characters.disposition.disposition import DispositionService
 from persona_runtime.characters.disposition.disposition_compile import parse_output
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
 from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec,identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec,identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.characters.profile import append_version
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -129,7 +129,7 @@ async def prepare(home,out,fixture_path,*,prompt_v2=False):
             for arm in 'ABC':
                 paths=RuntimePaths(case_dir/arm);store=copy_database(base,paths);cfg=configure(paths,approved)
                 if prompt_v2 and arm=='C':
-                    from persona_runtime.dialogue_voice import freeze
+                    from persona_runtime.dialogue.dialogue_voice import freeze
                     value=cfg.load();value['model']['_dialogue_profile']=freeze(case['id'],case['members']);atomic_json(cfg.file,value)
                 grant=AssistAdmission(paths.home,cfg.load()['instance_id'],frozenset((pid,)),home)
                 engine=ChatEngine(store,cfg,NoDispatch(),assist_admission=grant);engines[arm]=engine

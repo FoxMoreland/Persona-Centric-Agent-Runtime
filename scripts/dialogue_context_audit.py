@@ -12,8 +12,8 @@ import hashlib
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.dialogue_context import require
-from persona_runtime.config import atomic_json
+from persona_runtime.dialogue.dialogue_context import require
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.providers.provider_compat import build_request
 from scripts.dialogue_context import OUT,read,sha,verify_freeze
 
@@ -23,17 +23,17 @@ VERSION='cr2-postrun-audit-v1'
 def legacy_replay(root,item,saved):
     """Run the sealed pre-change renderer against the same artificial authority, no dispatch/index."""
     from persona_runtime.persistence.storage import Store
-    from persona_runtime.paths import RuntimePaths
-    from persona_runtime.config import ConfigStore
-    from persona_runtime.chat import ChatEngine
+    from persona_runtime.foundation.paths import RuntimePaths
+    from persona_runtime.foundation.config import ConfigStore
+    from persona_runtime.dialogue.chat import ChatEngine
     from persona_runtime.persistence.archive import read_exact,turn_scope
-    from persona_runtime.context_builders import pool
+    from persona_runtime.dialogue.context_builders import pool
     from persona_runtime.persistence.archive_query import Budget
     from persona_runtime.characters.character_selector_protocol import apply_selection
-    from persona_runtime.turn_input import load_turn_input
+    from persona_runtime.dialogue.turn_input import load_turn_input
     from scripts.dialogue_refactor import close,NoDispatch
     with zipfile.ZipFile(OUT.parent/'CR1-oracle-diagnosis/source-CR1-final.zip') as archive:
-        text=archive.read('persona_runtime/context_m4.py')
+        text=archive.read('persona_runtime/dialogue/context_m4.py')
     module=types.ModuleType('persona_runtime._cr2_prechange_renderer');module.__package__='persona_runtime'
     exec(compile(text,'<sealed CR1 context_m4>','exec'),module.__dict__)
     store=Store(RuntimePaths(root/'runtime'/(item['key']+'-legacy')))
@@ -113,7 +113,7 @@ def audit(root):
                 require(term['status']=='completed' and term['reservation_hash']==fingerprint(row),'cr2_terminal_binding')
                 require(term['retry_attempt']['request_hash']==row['request_hash'],'cr2_runtime_receipt_difference')
             store=__import__('persona_runtime.persistence.storage',fromlist=['Store']).Store(
-                __import__('persona_runtime.paths',fromlist=['RuntimePaths']).RuntimePaths(root/'runtime'/(key+'-'+arm)))
+                __import__('persona_runtime.foundation.paths',fromlist=['RuntimePaths']).RuntimePaths(root/'runtime'/(key+'-'+arm)))
             with store.connection() as db:
                 active=db.execute("SELECT count(*) FROM quota_reservations WHERE state='active'").fetchone()[0]
                 running=db.execute("SELECT count(*) FROM attempts WHERE status='running'").fetchone()[0]

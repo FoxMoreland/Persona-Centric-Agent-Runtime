@@ -9,7 +9,7 @@ from scripts.grok47_r1_gate import EVIDENCE,GATE
 from scripts.expression_selection_r1 import read,sha,Store,RuntimePaths,ARMS,fingerprint
 from scripts.retry_expression_selection_r1 import ReceiptLedger
 from scripts.report_expression_selection_r1 import report as full_report,body_without_character
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def usage(rows):

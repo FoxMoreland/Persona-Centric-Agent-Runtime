@@ -18,12 +18,12 @@ from experiments.companion_trial import configure, configure_policy, copy_weight
 from experiments.companion_comparison import local_retrieval_ready
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.chat import ChatEngine, ChatCompletionsClient
-from persona_runtime.companion import choose
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.generation_retry import audited_complete
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine, ChatCompletionsClient
+from persona_runtime.dialogue.companion.companion import choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.replies.generation_retry import audited_complete
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity, safe
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store

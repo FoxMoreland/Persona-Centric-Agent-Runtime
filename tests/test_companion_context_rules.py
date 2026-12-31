@@ -5,12 +5,12 @@ from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import companion_consumption as consumer
+from persona_runtime.dialogue.companion import companion_consumption as consumer
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import choose, checked, read
-from persona_runtime.companion_chat_contract import chat_contract
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.prompt_assembly import bounded
+from persona_runtime.dialogue.companion.companion import choose, checked, read
+from persona_runtime.dialogue.companion.companion_chat_contract import chat_contract
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.prompt_assembly import bounded
 from experiments import companion_context_rules as run
 from experiments import companion_c2 as replay
 from tests import test_companion_chat_contract as runtime_fixture
@@ -147,7 +147,7 @@ class NormalRuntime(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(final['manifest']['prompt_assembly']['character_consumption']['final_input_hash'],fingerprint(final['messages']))
 
     async def test_upgrade_keeps_initial_restore_and_restores_through_normal_policy(self):
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         before=self.ingress.current_policy(self.pid,'desktop')
         self.enable('minimal_chat');saved=json.loads(self.ingress.current_policy(self.pid,'desktop')['data_json'])['companion_restore']
         self.enable('minimal_context_rules_off');current=self.ingress.current_policy(self.pid,'desktop')

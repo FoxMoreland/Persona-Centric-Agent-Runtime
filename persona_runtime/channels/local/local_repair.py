@@ -6,9 +6,9 @@ import math
 import time
 from uuid import UUID
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.instance import InstanceLock, process_identity_alive
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.instance import InstanceLock, process_identity_alive
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 
 ACTIVE={"executing","verifying","read_only"}
 ACTIONS={"restart_service","check_storage"}
@@ -72,14 +72,14 @@ def public(value):
 
 
 def require_open(paths,instance=None):
-    from persona_runtime.maintenance import storage_fault_pending
+    from persona_runtime.operations.maintenance import storage_fault_pending
     value=read(paths,instance)
     if (value and value['phase'] in ACTIVE) or storage_fault_pending(paths):raise RepairInProgress()
 
 
 def require_dispatch(paths):
-    from persona_runtime.maintenance import require_writable_storage
-    from persona_runtime.lifecycle import closing_console
+    from persona_runtime.operations.maintenance import require_writable_storage
+    from persona_runtime.operations.lifecycle import closing_console
     if closing_console(paths):raise RepairInProgress()
     require_open(paths)
     try:require_writable_storage(paths)
@@ -89,7 +89,7 @@ def require_dispatch(paths):
 
 
 async def wait_until_open(store):
-    from persona_runtime.call_limits import check_draining
+    from persona_runtime.foundation.call_limits import check_draining
     while True:
         check_draining(store)
         try:require_dispatch(store.paths);return
@@ -134,7 +134,7 @@ class LocalRepair:
 
     def external_service(self,stopping):
         """Record foreign ownership without sending a request to that listener."""
-        from persona_runtime.lifecycle import require_console
+        from persona_runtime.operations.lifecycle import require_console
         if stopping():return
         old=read(self.paths,action='restart_service')
         if old and old.get('reason') in ('external_owner','repair_state_unavailable'):return
@@ -154,7 +154,7 @@ class LocalRepair:
     def run(self,action,verify,perform,stopping,*,admit=None):
         """Revalidate the actual condition before repeating an interrupted action."""
         if action not in ACTIONS:raise RuntimeErrorBase("unsupported_repair")
-        from persona_runtime.lifecycle import require_console
+        from persona_runtime.operations.lifecycle import require_console
         try:lock=InstanceLock(self.paths.home/"runtime/local-repair.lock")
         except RuntimeErrorBase:return False
         try:

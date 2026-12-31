@@ -13,10 +13,10 @@ import aiohttp
 
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.channels.local.local_relay import require
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 from persona_runtime.providers.network_proxy import outbound_proxy
 from persona_runtime.providers.provider_policy import TYPESAFE_JEV_MODEL, TYPESAFE_JEV_URL
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.security import unprotect
 
 DS_URL = "https://api.deepseek.com"
 DS_NAME = "deepseek-flash"
@@ -138,7 +138,7 @@ def proxy_target():
 
 def session_pins(config, cfg, *, desktop_only=False, community=False):
     from persona_runtime.retrieval.knowledge_routing import configured_model
-    from persona_runtime.session_privacy import destination
+    from persona_runtime.dialogue.sessions.session_privacy import destination
 
     main = cfg["model"]
     if community:
@@ -244,7 +244,7 @@ class Transport:
                     diagnostics=lambda *_: None,
                 )
             else:
-                from persona_runtime.chat import model_tls_context
+                from persona_runtime.dialogue.chat import model_tls_context
 
                 if self.ds is None or self.ds.closed:
                     self.ds = aiohttp.ClientSession(
@@ -276,7 +276,7 @@ class Transport:
                 require(obj.get("model") == model, "winefox_provider_mismatch")
                 result = parse_choices(raw, payload)
             elif is_tool:
-                from persona_runtime.community_action_tool import choices
+                from persona_runtime.dialogue.companion.community_action_tool import choices
 
                 result = choices(obj, self.texts.rules, payload)
             else:
@@ -301,7 +301,7 @@ class Transport:
 
             questions = options(self.texts.maid, frame)
         if self.community and self.jev is None:
-            from persona_runtime.community_action_tool import wire
+            from persona_runtime.dialogue.companion.community_action_tool import wire
 
             return await self.request("body_tool", tid, wire(self.config.load()["model"], frame, questions))
         return await self.request("decision", tid, {"model": self.jev.model["name"] if self.community else JEV, "state": frame, "questions": questions})

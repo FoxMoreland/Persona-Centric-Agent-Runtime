@@ -6,12 +6,12 @@ import tempfile
 import unittest
 
 from persona_runtime.characters.character import empty_character
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.presentation import render,violations,CONTRACT,batch_view,assert_transport
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.models import generic_persona,identifier,RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.presentation import render,violations,CONTRACT,batch_view,assert_transport
 from persona_runtime.private_personas import PrivatePersonas,publication_scan,install_hook
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -65,7 +65,7 @@ class PlainTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'private_copy_embedding_setup_order'):configure_embedding(runtime,'store',formal)
 
     def test_displayed_persona_must_match_send_target(self):
-        from persona_runtime.presentation import chat_target_matches
+        from persona_runtime.dialogue.replies.presentation import chat_target_matches
         rows=[{'id':'new'}]
         self.assertFalse(chat_target_matches('old',rows,0))
         self.assertTrue(chat_target_matches('new',rows,0))
@@ -133,7 +133,7 @@ class PrivateTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'private_original_changed'):self.private.package(r)
 
     def test_original_acceptance_rejected_and_selection_guard(self):
-        from persona_runtime.quotas import QuotaService
+        from persona_runtime.foundation.quotas import QuotaService
         r=self.private.import_original(self.store,self.rec['id']);self.service.use_persona(r['persona_id'])
         quota=QuotaService(self.store,self.cfg)
         with self.assertRaisesRegex(RuntimeErrorBase,'private_persona_acceptance_forbidden'):quota.begin_acceptance()
@@ -173,7 +173,7 @@ class PrivateTests(unittest.TestCase):
     def test_scoped_main_grant_does_not_spread_to_root_sibling_or_auxiliary(self):
         from persona_runtime.characters.persona_management import PersonaManagement
         from persona_runtime.private_personas import guard_cloud_dispatch,provider_identity
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         root=self.private.import_original(self.store,self.rec['id'])['persona_id']
         manager=PersonaManagement(self.store)
         clone=lambda pid:manager.clone(pid,manager.inspect(pid)['versions'],self.service.show_persona()['id'],identifier())['id']
@@ -216,7 +216,7 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
     async def test_four_modes_two_channels(self):
         from tests.test_m63 import M63Tests
         await M63Tests.asyncSetUp(self)
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         policies=IngressService(self.engine)
         for channel in ('desktop','qq'):
             # This test covers historical reply modes, independently of the current v8 default.

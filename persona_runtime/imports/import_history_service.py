@@ -8,12 +8,12 @@ from persona_runtime.imports.import_history import META, configured_providers, h
 from persona_runtime.imports.import_library import require
 from persona_runtime.imports.import_markdown import SYSTEM, assign
 from persona_runtime.imports.import_plan import parse_source
-from persona_runtime.models import LOCAL_USER_ID, ROLEPLAY, persona_chat_mode, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, ROLEPLAY, persona_chat_mode, timestamp
 from persona_runtime.characters.persona_management import active
 from persona_runtime.private_personas import guard_acceptance_write
-from persona_runtime.scene_policy import read, save
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import blockers, build_manifest, owned, seal_locked
+from persona_runtime.dialogue.replies.scene_policy import read, save
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import blockers, build_manifest, owned, seal_locked
 
 OP = "persona.history.commit."
 SAVED = "persona.history.saved."
@@ -303,7 +303,7 @@ class HistoryService:
                 policy=db.execute("SELECT data_json FROM organization_policies WHERE persona_id=? ORDER BY revision DESC LIMIT 1",(persona_id,)).fetchone()
                 from persona_runtime.memory.managed_organization import MEMORY_DEFAULTS
                 data={"enabled":True,"channels":["desktop","qq"],**MEMORY_DEFAULTS} | (json.loads(policy[0]) if policy else {})
-                from persona_runtime.config import ConfigStore
+                from persona_runtime.foundation.config import ConfigStore
                 cfg=ConfigStore(self.store.paths).load()
                 org=cfg["organization"]
                 model=cfg["model"] if org["reuse_chat"] else org["model"]

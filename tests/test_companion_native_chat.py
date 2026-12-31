@@ -5,15 +5,15 @@ from unittest.mock import patch
 import json
 
 from experiments import companion_c2_chat as trial
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request, request_timeout
-from persona_runtime.companion import checked, choose
-from persona_runtime.reply_batch import expression_snapshot
-from persona_runtime.companion_native import consume, FORMAT_VERSION
-from persona_runtime.companion_prompt_light import INSTRUCTION, CONTRACT
+from persona_runtime.dialogue.companion.companion import checked, choose
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
+from persona_runtime.dialogue.companion.companion_native import consume, FORMAT_VERSION
+from persona_runtime.dialogue.companion.companion_prompt_light import INSTRUCTION, CONTRACT
 from tests import test_companion_c2_chat as fixture
 
 
@@ -92,8 +92,8 @@ class NativeChat(fixture.C2ChatTests):
         self.assertEqual(len(parts), 3)
 
     def test_structured_snapshot_cannot_be_used_as_native(self):
-        from persona_runtime.companion import read, GENERATION_PROFILE
-        from persona_runtime.reply_batch import expression_snapshot
+        from persona_runtime.dialogue.companion.companion import read, GENERATION_PROFILE
+        from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
         profile = choose('minimal_native')
         turn = {'model_snapshot': {'_companion_profile': profile, '_generation_profile': GENERATION_PROFILE},
                 'context_policy_snapshot': {'companion': profile, 'character_retrieval': {'mode': 'hybrid'}},
@@ -106,8 +106,8 @@ class NativeChat(fixture.C2ChatTests):
 class ActualInputs(fixture.unittest.TestCase):
     def test_same_budget_material_history_except_examples_and_protocol(self):
         from tests.prompt_baseline_fixture import capture
-        from persona_runtime.context_m4 import build_context
-        from persona_runtime.companion import freeze_model
+        from persona_runtime.dialogue.context_m4 import build_context
+        from persona_runtime.dialogue.companion.companion import freeze_model
         from copy import deepcopy
         def builder(mode):
             def render(engine, db, turn, **kwargs):

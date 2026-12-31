@@ -6,11 +6,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from aiohttp.test_utils import TestServer
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.models import generic_persona
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.models import generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_turn
 from tests.test_m4 import OrganizerModel
@@ -23,7 +23,7 @@ class MockProvider:
         if messages[0]['content'].startswith('整理所给对话'):return await self.organizer.complete(model,messages)
         self.major+=1
         if model.get('_reply_mode')=='natural_structured':
-            from persona_runtime.reply_batch import expression_version
+            from persona_runtime.dialogue.replies.reply_batch import expression_version
             return json.dumps({'schema_version':3 if expression_version(model.get('_expression_snapshot'))==3 else 2,'behavior_intent':'respond','messages':[{'content':'离线模拟回复','content_kind':'chat','cancel_if_new_input':False}]},ensure_ascii=False),{'total_tokens':1}
         return '离线模拟回复',{'total_tokens':1}
 

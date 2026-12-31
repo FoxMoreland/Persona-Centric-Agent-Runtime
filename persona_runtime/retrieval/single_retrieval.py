@@ -2,15 +2,15 @@
 import asyncio
 import json
 
-from persona_runtime import ordinary_materials
+from persona_runtime.dialogue.replies import ordinary_materials
 from persona_runtime.characters import persona_world
 from persona_runtime.retrieval.web import public_lookup
 from persona_runtime.retrieval import semantic_knowledge as semantic
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.retrieval.knowledge_service import turn_usable
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.turn_input import speaking_members
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import speaking_members
 
 CONTEXT_VERSION = 'retrieval-context-25-v1'
 HISTORY_TURNS = 25
@@ -111,7 +111,7 @@ def reference_history(db,turn,material):
 def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False,version=CONTEXT_VERSION,base=None):
     unified = version == CONTEXT_VERSION
     turn=dict(turn)
-    from persona_runtime.message_origin import spoken
+    from persona_runtime.dialogue.message_origin import spoken
     current=speaking_members(db,turn)
     packet={'as_of':turn['created_at'],'current':[],'history':[],'references':[]}
     events={} if event_refs is None else event_refs
@@ -151,7 +151,7 @@ def translation_input(db,turn,material,limit,*,event_refs=None,public_only=False
         complete_history = True
     elif public_only or not history_limit:
         return packet
-    from persona_runtime.output_history import source_sql
+    from persona_runtime.dialogue.replies.output_history import source_sql
     history=db.execute(f"""SELECT t.id FROM turns t WHERE persona_id=? AND session_id=? AND channel=?
         AND (status='completed' OR EXISTS(SELECT 1 FROM {source_sql(db)} o WHERE o.turn_id=t.id))
         AND cancelled_at IS NULL AND rowid<(SELECT rowid FROM turns WHERE id=?)
@@ -391,7 +391,7 @@ async def decide(flow,turn,base,material,target,web_allowed):
     with flow.store.connection() as db:
         plan=saved(db,tid,'plan')
     if plan is None:
-        from persona_runtime.call_limits import CallLimitPending
+        from persona_runtime.foundation.call_limits import CallLimitPending
         try:
             if typed:
                 queries=span_queries(packet)

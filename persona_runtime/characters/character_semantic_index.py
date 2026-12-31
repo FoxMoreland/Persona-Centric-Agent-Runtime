@@ -9,8 +9,8 @@ from contextlib import closing
 from persona_runtime.characters.character import CharacterService, validate_character
 from persona_runtime.characters.character_embedding import (SemanticFailure, CHUNKING, DIMENSION, digest,
                                   safe_path, private_directory, numpy_module, checked_vectors)
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 
 TEMPLATE_VERSION = 'character-source-v1'
 CACHE_SCHEMA = 1

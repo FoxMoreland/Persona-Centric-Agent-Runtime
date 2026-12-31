@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from persona_runtime.memory import recall_policy
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 
 SCHEMA = """
 CREATE TABLE web_filing_settings(
@@ -320,7 +320,7 @@ def request_now(store):
                 "UPDATE web_filing_passages SET state='pending' WHERE "
                 + RETRYABLE_PASSAGES
             ).rowcount
-            from persona_runtime.config import ConfigStore
+            from persona_runtime.foundation.config import ConfigStore
             from persona_runtime.retrieval.knowledge_filing_worker import contract
             try:
                 paused = None if contract(store, ConfigStore(store.paths)) else "等待整合模型输入登记"

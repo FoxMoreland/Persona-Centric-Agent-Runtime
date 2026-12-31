@@ -13,12 +13,12 @@ import time
 
 import psutil
 
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.instance import current_process_identity, process_identity_alive
-from persona_runtime.lifecycle import ServiceController, read_console
-from persona_runtime.paths import RuntimePaths, DEFAULT_HOME
-from persona_runtime.runtime_control import exit_application
+from persona_runtime.operations.instance import current_process_identity, process_identity_alive
+from persona_runtime.operations.lifecycle import ServiceController, read_console
+from persona_runtime.foundation.paths import RuntimePaths, DEFAULT_HOME
+from persona_runtime.operations.runtime_control import exit_application
 from .processes import owned_processes
 from .runtime import core_hashes, read
 

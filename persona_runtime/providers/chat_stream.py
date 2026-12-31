@@ -25,7 +25,7 @@ class ChatStream:
         self.openrouter_accounted=False
 
     def error(self, code):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         # A stream without terminal evidence has no final usage receipt.
         usage=self.usage if self.done or self.terminal_error else None
         raise ModelError(code,usage=usage,diagnostics=self.diagnostics())
@@ -148,7 +148,7 @@ class ChatStream:
 
 async def read_stream(response,model,diagnostic,*,started=None):
     """Read full SSE under the caller's transport policy; never accept JSON fallback."""
-    from persona_runtime.chat import ModelCompletion, ModelError
+    from persona_runtime.dialogue.chat import ModelCompletion, ModelError
     content_type=response.headers.get('Content-Type','').split(';',1)[0].strip().lower()
     if content_type!='text/event-stream':
         raise ModelError('provider_stream_expected',diagnostics=diagnostic())

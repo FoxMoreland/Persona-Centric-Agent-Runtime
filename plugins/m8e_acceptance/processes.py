@@ -1,8 +1,8 @@
 """Read only the Workbench and its verified components, not opened browsers."""
 import psutil
 
-from persona_runtime.instance import ProcessIdentityHandle
-from persona_runtime.lifecycle import ServiceController
+from persona_runtime.operations.instance import ProcessIdentityHandle
+from persona_runtime.operations.lifecycle import ServiceController
 
 
 def owned_processes(paths,identity):

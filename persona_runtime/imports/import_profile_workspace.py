@@ -6,7 +6,7 @@ import json
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.imports.import_library import encode, require
 from persona_runtime.imports.import_analysis_v2 import ImportAnalysisV2, VERSION
-from persona_runtime.models import timestamp
+from persona_runtime.foundation.models import timestamp
 
 
 def plan_status(db, ident):
@@ -227,7 +227,7 @@ class ProfileWorkspace:
     def start(self, ident, revision, plan_id, confirmed, *, cached_only=False):
         require(confirmed is True, "需要确认所选计划及其分析用途。")
         plan = self.load(ident, plan_id)
-        from persona_runtime.models import ROLEPLAY
+        from persona_runtime.foundation.models import ROLEPLAY
         if plan["settings"].get("chat_mode") == ROLEPLAY:
             require(self.engine.settings(ROLEPLAY)[0] == plan["settings"] and plan["settings"]["configured"],
                     "角色扮演提炼模板待审阅，或模型连接已变化。")

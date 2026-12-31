@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
 from persona_runtime.characters.character import FIELDS, MAX_BYTES, validate_character
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 LABELS = {
  'identity':('身份扩展',{'aliases':'别名（每行一项）','species':'物种','gender':'性别设定','pronouns':'称谓'}),

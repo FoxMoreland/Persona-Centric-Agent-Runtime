@@ -21,21 +21,21 @@ if str(ROOT) not in sys.path:
 
 from experiments import companion_block_order as order
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.companion_contract import REMOVALS, structural_contract
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.companion.companion_contract import REMOVALS, structural_contract
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME
 from persona_runtime.private_personas import safe
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import bubble_prompt
+from persona_runtime.dialogue.replies.reply_batch import bubble_prompt
 
 VERSION = 'companion-contract-language-v1'
 EVIDENCE_PARENT = DEFAULT_HOME / 'exports/acceptance/PCAR-companion-rebuild/stage-3-contract-language'
 SOURCE_FILES = (Path(__file__), ROOT / 'experiments/companion_block_order.py',
                 ROOT / 'experiments/companion_private_reference.py',
-                ROOT / 'persona_runtime/companion.py', ROOT / 'persona_runtime/companion_contract.py',
+                ROOT / 'persona_runtime/dialogue/companion/companion.py', ROOT / 'persona_runtime/dialogue/companion/companion_contract.py',
                 ROOT / 'persona_runtime/providers/provider_compat.py',
-                ROOT / 'persona_runtime/reply_batch.py', ROOT / 'persona_runtime/bubble_contract.py',
+                ROOT / 'persona_runtime/dialogue/replies/reply_batch.py', ROOT / 'persona_runtime/dialogue/replies/bubble_contract.py',
                 ROOT / 'persona_runtime/persistence/archive.py')
 offline_guard = order.offline_guard
 

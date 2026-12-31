@@ -17,7 +17,7 @@ def pause(db):
     if 'expression_runtime_policies' in tables:result.update(pause_runtime(db))
     if 'expression_speech_units' in tables:result.update(pause_speech(db))
     if 'knowledge_control' in tables:
-        from persona_runtime.scene_policy import pause as pause_scene
+        from persona_runtime.dialogue.replies.scene_policy import pause as pause_scene
         result['scene_policies_paused']=pause_scene(db)
         db.execute("""UPDATE knowledge_control SET value=json_set(value,'$.enabled',json('false'),
             '$.revision',json_extract(value,'$.revision')+1) WHERE key GLOB 'persona.import_style.*'
@@ -29,7 +29,7 @@ def pause(db):
 
 
 def pause_speech(db, *, scene_persona=None):
-    from persona_runtime.models import timestamp
+    from persona_runtime.foundation.models import timestamp
     from persona_runtime.learning.expression_utterance_publication import project_notice
     sql = """SELECT p.* FROM expression_speech_publications p JOIN expression_speech_units u
              ON u.id=p.utterance_id WHERE p.state NOT IN ('closed','complete')"""
@@ -64,7 +64,7 @@ def pause_speech(db, *, scene_persona=None):
 
 
 def pause_runtime(db):
-    from persona_runtime.models import identifier,timestamp,LOCAL_USER_ID
+    from persona_runtime.foundation.models import identifier,timestamp,LOCAL_USER_ID
     for pid,revision,raw in db.execute('SELECT persona_id,revision,data_json FROM expression_runtime_policies').fetchall():
         value=json.loads(raw);value['enabled']=False
         db.execute('UPDATE expression_runtime_policies SET revision=?,data_json=? WHERE persona_id=?',(revision+1,json.dumps(value),pid))

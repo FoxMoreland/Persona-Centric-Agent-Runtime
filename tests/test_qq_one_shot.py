@@ -15,8 +15,8 @@ from unittest.mock import patch
 from aiohttp import web
 
 from persona_runtime.channels.qq import qq_one_shot as acceptance
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class QQOneShotTests(unittest.IsolatedAsyncioTestCase):
@@ -237,7 +237,7 @@ class QQOneShotTests(unittest.IsolatedAsyncioTestCase):
             "import asyncio, json, sys; from pathlib import Path; "
             "sys.path[:] = json.loads(sys.argv[2]); "
             "from persona_runtime.channels.qq.qq_one_shot import run_online; "
-            "from persona_runtime.paths import RuntimePaths; "
+            "from persona_runtime.foundation.paths import RuntimePaths; "
             "asyncio.run(run_online(RuntimePaths(Path(sys.argv[1])), 'send', 'local-test'))"
         )
         # On Windows the venv executable can be a redirector with a child

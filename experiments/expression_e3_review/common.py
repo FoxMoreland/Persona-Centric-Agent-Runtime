@@ -6,7 +6,7 @@ import random
 import secrets
 import shutil
 
-from persona_runtime.models import RuntimeErrorBase,timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase,timestamp
 
 VERSION='expression-E3-expanded-review-v1'
 REPO=Path(__file__).resolve().parents[2]

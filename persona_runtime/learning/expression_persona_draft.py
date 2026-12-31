@@ -3,7 +3,7 @@ import json
 
 from persona_runtime.learning.expression_protocol import ExpressionPayloadError,_unique_object,protected_in_expression,map_sentences,bubble_plan
 from persona_runtime.learning.expression_sources import protected
-from persona_runtime.im_punctuation import EXPRESSION_PROFILE,GUIDANCE
+from persona_runtime.dialogue.replies.im_punctuation import EXPRESSION_PROFILE,GUIDANCE
 
 PROFILE=EXPRESSION_PROFILE
 VOICE_LIMIT=1200

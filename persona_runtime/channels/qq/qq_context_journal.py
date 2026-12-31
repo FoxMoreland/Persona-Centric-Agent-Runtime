@@ -4,8 +4,8 @@ import json
 import sqlite3
 import time
 
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.security import protect, unprotect
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.security import protect, unprotect
 
 
 def configured_journal(paths, cfg, *, timestamp_floor=None):

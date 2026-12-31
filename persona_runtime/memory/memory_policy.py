@@ -1,12 +1,12 @@
 """Shared correction policy used by CLI, review, and conversation services."""
 import json
-from persona_runtime.models import LOCAL_USER_ID, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, timestamp
 
 
 def exclude_sources(conn, persona_id, event_ids, reason, *, expand_turns=True):
     expanded = set(event_ids)
     if expand_turns:
-        from persona_runtime.turn_input import load_turn_sources
+        from persona_runtime.dialogue.turn_input import load_turn_sources
         for row in conn.execute("SELECT * FROM turns WHERE persona_id=?",(persona_id,)):
             ids=set(load_turn_sources(conn,dict(row)))
             if expanded.intersection(ids):expanded.update(ids)
@@ -37,7 +37,7 @@ def exclude_memory(conn, memory, reason):
 
 
 def project_calls(conn, since):
-    from persona_runtime.generation_retry import call_count
+    from persona_runtime.dialogue.replies.generation_retry import call_count
     return sum(call_count(conn,table,since) for table in ('attempts','organization_attempts',
         'character_selection_attempts','disposition_compile_attempts','situation_observation_attempts'))
 
@@ -52,5 +52,5 @@ def project_capacity_used(conn, since, exclude_turn=None):
 
 
 def automatic_calls(conn,since):
-    from persona_runtime.generation_retry import call_count
+    from persona_runtime.dialogue.replies.generation_retry import call_count
     return sum(call_count(conn,t,since,automatic_only=True) for t in ('organization_attempts','character_selection_attempts','situation_observation_attempts'))

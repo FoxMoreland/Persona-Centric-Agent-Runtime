@@ -6,7 +6,7 @@ import json
 import re
 import sqlite3
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def _retention_triggers(db):
@@ -139,8 +139,8 @@ def _archive_cache(store, pid):
 
 
 def _drafts(paths, pid):
-    from persona_runtime.config import atomic_json
-    from persona_runtime.security import protect, unprotect
+    from persona_runtime.foundation.config import atomic_json
+    from persona_runtime.foundation.security import protect, unprotect
     from persona_runtime.learning.evaluation.submissions import SubmissionJournal
     from persona_runtime.private_personas import safe
     journal = SubmissionJournal(paths,'webview')
@@ -168,7 +168,7 @@ def _drafts(paths, pid):
 def reclaim(store, pid, sessions, config, cfg):
     from persona_runtime.persistence.archive_query import SearchFailure
     from persona_runtime.private_personas import safe
-    from persona_runtime.session_privacy import _witness
+    from persona_runtime.dialogue.sessions.session_privacy import _witness
     from persona_runtime.channels.desktop.workbench_appearance import IMAGE_TYPES
     ok = True
     try:

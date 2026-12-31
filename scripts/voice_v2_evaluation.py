@@ -10,10 +10,10 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.instance import InstanceLock
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
 from scripts.m763_provider_gate import DirectoryGate
 from scripts.m763_r06 import run,PACKAGE
 from scripts.m763_cohorts import save_once

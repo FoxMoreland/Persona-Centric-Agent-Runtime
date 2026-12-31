@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from persona_runtime.models import PersonaSpec,generic_persona
+from persona_runtime.foundation.models import PersonaSpec,generic_persona
 
 ROOT=Path(__file__).resolve().parent
 REPO=ROOT.parents[1]
@@ -149,7 +149,7 @@ def build():
             selected=[a for a in role['assets'] if a['id'].split('-')[-1] in scene['preview_asset_suffixes']]
             previews.append(make_preview(role,scene,selected))
     prompts={name:prompt(name) for name in ('understanding','replyer','search_notice')}
-    paths=[ROOT/'materials.json',*sorted(ROOT.glob('*.py')),*[ROOT/'prompts'/(n+'.prompt') for n in prompts],original_path,REPO/'persona_runtime/models.py',
+    paths=[ROOT/'materials.json',*sorted(ROOT.glob('*.py')),*[ROOT/'prompts'/(n+'.prompt') for n in prompts],original_path,REPO/'persona_runtime/foundation/models.py',
            REPO/'experiments/expression_ab_conversation/study.py',REPO/'docs/archive/expr/EXPR-005-回复链路与资料归属/E阶段重构-人物回复链路开发指导.md']
     sources={p.relative_to(REPO).as_posix():sha(p.read_bytes()) for p in paths}
     bundle={'version':VERSION,'date':'2026-11-17','status':'pending_author_review','authoring':catalog['authorship'],

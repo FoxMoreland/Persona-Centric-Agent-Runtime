@@ -13,12 +13,12 @@ import tempfile
 import unittest
 import zipfile
 
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.persistence.migration import export_instance, import_instance, rollback_instance
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.memory.recall_rollback import prepare_snapshot
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store, SCHEMA_VERSION
 
 
@@ -108,11 +108,11 @@ class DialogueMigration(unittest.TestCase):
             z.extractall(old)
         program = """import asyncio,json,sys
 from pathlib import Path
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import generic_persona,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import generic_persona,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store,SCHEMA_VERSION
 p=RuntimePaths(Path(sys.argv[1]))
 s=Store(p)

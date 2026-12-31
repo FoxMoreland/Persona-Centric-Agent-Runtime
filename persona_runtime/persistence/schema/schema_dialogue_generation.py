@@ -1,7 +1,7 @@
 """Structure 33 freezes each desktop turn's generation policy and first stage receipts."""
 import json
 
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 from persona_runtime.persistence.storage import execute_schema
 
 

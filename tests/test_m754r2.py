@@ -11,8 +11,8 @@ lore=prior.lore
 from persona_runtime.characters.character_embedding import SemanticFailure
 from persona_runtime.characters.character_retrieval import load_config
 from persona_runtime.characters.character_selector_protocol import candidates,parse_output,messages,PROMPT_VERSION
-from persona_runtime.models import identifier
-from persona_runtime.quotas import QuotaService
+from persona_runtime.foundation.models import identifier
+from persona_runtime.foundation.quotas import QuotaService
 
 class SelectorTests(prior.IntegrationTests):
     # Reuse setup/helpers without inheriting historical test collection below.
@@ -101,7 +101,7 @@ class SelectorTests(prior.IntegrationTests):
             except asyncio.CancelledError:await gate.wait()
             return '{"schema_version":1,"lore_ids":["book"],"example_ids":[]}',{'total_tokens':7}
         with patch.object(self.model,'complete',side_effect=stubborn):
-            from persona_runtime.models import RuntimeErrorBase
+            from persona_runtime.foundation.models import RuntimeErrorBase
             start=time.monotonic()
             with self.assertRaisesRegex(RuntimeErrorBase,'provider_cancellation_unsettled'):
                 await self.engine.selector._call(self.pid,self.raw(t['id']),model,messages(pool,['书店'],'',2,48000,prompt_version=PROMPT_VERSION),pool,2)
@@ -141,7 +141,7 @@ class SelectorTests(prior.IntegrationTests):
         self.assertEqual(self.config.load()['character_selector']['name'],name)
         quota=QuotaService(self.store,self.config);before=quota.current()['limits'];quota.begin_acceptance();quota.end_acceptance()
         self.assertEqual(quota.current()['limits'],before)
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         atomic_json(quota.journal,{'status':'active','restore_limits':{'project_hourly':7,'background_hourly':2,'background_daily':3}})
         quota.end_acceptance();self.assertEqual(quota.current()['limits']['project_hourly'],7)
         self.assertEqual(quota.current()['limits']['selector_daily'],0)
@@ -160,7 +160,7 @@ class SelectorTests(prior.IntegrationTests):
     async def test_api_permissions_health_and_probe_record_lookup(self):
         from aiohttp import ClientSession
         from aiohttp.test_utils import TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         self.enable();ready=asyncio.Event();gate=asyncio.Event()
         async def slow(*args):ready.set();await gate.wait();return '{"schema_version":1,"lore_ids":["probe"],"example_ids":[]}',{}
         with patch.object(self.model,'complete',side_effect=slow):

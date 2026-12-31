@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
-from persona_runtime.companion import choose
+from persona_runtime.dialogue.companion.companion import choose
 from persona_runtime.channels.desktop.desktop_batches import BatchUI
 
 

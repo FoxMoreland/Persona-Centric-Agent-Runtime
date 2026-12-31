@@ -48,7 +48,7 @@ PROMPTS = {'character-selector-v1': SYSTEM, 'character-selector-v2': SYSTEM_V2,
 
 
 def prompt_for(version):
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     if not isinstance(version, str) or version not in PROMPTS:
         raise RuntimeErrorBase('invalid_character_policy_snapshot')
     return PROMPTS[version]
@@ -88,7 +88,7 @@ def candidates(version, members, semantic, config, scenario=()):
 
 
 def messages(pool, members, references, example_limit, max_chars, *, prompt_version='character-selector-v1'):
-    from persona_runtime.message_origin import spoken
+    from persona_runtime.dialogue.message_origin import spoken
     body={'members':[{'index':i,**spoken(row if isinstance(row,dict) else {'text':row},role='user')}
                      for i,row in enumerate(members)],
           'references':references,'candidates':pool['payload'],'example_limit':example_limit}

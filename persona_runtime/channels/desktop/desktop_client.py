@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 
 
@@ -89,7 +89,7 @@ class LocalClient:
                 snapshot = json.loads(snapshot)
             except ValueError:
                 snapshot = {}
-        from persona_runtime.companion import checked
+        from persona_runtime.dialogue.companion.companion import checked
         try:
             companion = checked(snapshot.get('companion'))
         except (RuntimeErrorBase, AttributeError):

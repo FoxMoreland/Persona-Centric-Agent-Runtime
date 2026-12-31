@@ -15,13 +15,13 @@ from plugins.m8d_acceptance import runner as acceptance
 from scripts.stage7_deploy import idle
 from scripts.verify_m761_migration import snapshot
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.chat import ChatEngine,ChatCompletionsClient,ModelError
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import identifier,timestamp
+from persona_runtime.dialogue.chat import ChatEngine,ChatCompletionsClient,ModelError
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import identifier,timestamp
 from persona_runtime.memory.organization import OrganizationEngine
-from persona_runtime.paths import DEFAULT_HOME,RuntimePaths
+from persona_runtime.foundation.paths import DEFAULT_HOME,RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch,provider_identity,safe
 from persona_runtime.qq_testing import QQTesting
 from persona_runtime.persistence.storage import Store
@@ -128,7 +128,7 @@ def host(out):
     wait_for_formal_window(out)
     controller=ServiceController(paths);require(not controller.has_resident_processes(),'resident_hosts')
     loop=asyncio.new_event_loop();thread=threading.Thread(target=loop.run_forever,daemon=True);thread.start();state={}
-    from persona_runtime.server import create_app
+    from persona_runtime.dialogue.server import create_app
     async def start():
         app=create_app(paths,FormalClient(out));state['app']=app;runner=web.AppRunner(app,access_log=None);state['runner']=runner;await runner.setup();site=web.TCPSite(runner,'127.0.0.1',cfg.load()['service_port']);await site.start()
     with ExitStack() as stack:

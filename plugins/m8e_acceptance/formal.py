@@ -8,11 +8,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from .runtime import ROOT,EVIDENCE,read,core_hashes
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
-from persona_runtime.models import identifier,timestamp
-from persona_runtime.lifecycle import ServiceController,port_open
-from persona_runtime.instance import InstanceLock
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.foundation.models import identifier,timestamp
+from persona_runtime.operations.lifecycle import ServiceController,port_open
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.characters.character_embedding import private_directory
 
 

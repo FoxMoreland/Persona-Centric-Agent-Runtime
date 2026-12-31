@@ -6,7 +6,7 @@ import sqlite3
 from persona_runtime.retrieval import local_knowledge as library, knowledge_revisions as revisions
 from persona_runtime.retrieval.web.knowledge_native_memory import state_for_source
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def _family(row,spec):
@@ -26,7 +26,7 @@ def _readable(db,row,spec,config):
     pid,sid=row['persona_id'],row['session_id']
     if row['withdrawn']:return False
     if row['consent_revision']:
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         cfg=config.load()
         consent=session_privacy.current(db,config,cfg,pid,sid,session_privacy.recipients(config,cfg))
         if not consent['enabled'] or consent['revision']!=row['consent_revision']:return False

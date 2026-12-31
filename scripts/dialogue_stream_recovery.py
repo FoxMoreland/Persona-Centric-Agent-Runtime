@@ -34,11 +34,11 @@ from scripts.dialogue_anthropic_transport import (build_messages_request, Anthro
     stream_transport_contract, messages_endpoint, STREAM_VERSION)
 from scripts.dialogue_messages_retry import audited_messages_complete
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.config import atomic_json,ConfigStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import atomic_json,ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.characters.character_embedding import private_directory
 from persona_runtime.private_personas import guard_cloud_dispatch
-from persona_runtime.generation_retry import safe_diagnostics
+from persona_runtime.dialogue.replies.generation_retry import safe_diagnostics
 
 HOME=old.HOME
 OUT=HOME/'exports/acceptance/PCAR-dialogue-refactor/CR3-A.1-real-consumption-ablation-stream-4'

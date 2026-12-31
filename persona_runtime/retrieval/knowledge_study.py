@@ -1,8 +1,8 @@
 """Commit receipt-bound material to the scoped semantic index."""
 from persona_runtime.retrieval import semantic_knowledge as semantic
 from persona_runtime.persistence.archive import encoded
-from persona_runtime.models import timestamp
-from persona_runtime.progress import record
+from persona_runtime.foundation.models import timestamp
+from persona_runtime.operations.progress import record
 
 
 def _commit(db,tid):

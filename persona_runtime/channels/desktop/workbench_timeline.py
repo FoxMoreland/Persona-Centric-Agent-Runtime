@@ -3,9 +3,9 @@ import json
 from contextlib import nullcontext
 import re
 
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 from persona_runtime.characters.persona_management import active
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 
 
 PAGE_SIZE = 60
@@ -71,7 +71,7 @@ def selection(store, persona_id):
 
 
 def input_buffer(db, pid, sid=None):
-    from persona_runtime.ingress import PARAMS, buffer_policy, manual_pending
+    from persona_runtime.dialogue.ingress import PARAMS, buffer_policy, manual_pending
     policy=db.execute("""SELECT p.id,p.mode,p.data_json FROM interaction_heads h
         JOIN interaction_policies p ON p.id=h.version_id
         WHERE h.persona_id=? AND h.user_id=? AND h.channel='desktop'""",(pid,LOCAL_USER_ID)).fetchone()
@@ -103,12 +103,12 @@ def visible_reference(db,pid,sid,event_id,store=None):
                    (event_id,sid,pid,LOCAL_USER_ID)).fetchone()
     if not row or row["role"]=="note":
         return None
-    from persona_runtime.ingress import unconfirmed_event
+    from persona_runtime.dialogue.ingress import unconfirmed_event
     if unconfirmed_event(db,event_id):
         return None
     if event_id.startswith("imported."):
         from persona_runtime.imports.import_history import history_allowed
-        from persona_runtime.ordinary_materials import main_history_access
+        from persona_runtime.dialogue.replies.ordinary_materials import main_history_access
         with main_history_access(store,db,pid,sid):
             if not history_allowed(db,sid,"dialogue"):
                 return None
@@ -150,7 +150,7 @@ def latest_status(store,db,pid,sid):
     error=public_error(row["error_code"])
     needs_connection=False
     if error in ("provider_http_401","provider_http_403","model_not_configured"):
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         current=ConfigStore(store.paths).load()["model"]
         original=json.loads(db.execute("SELECT model_snapshot FROM turns WHERE id=?",(row["id"],)).fetchone()[0] or "{}")
         if error=="model_not_configured":
@@ -161,8 +161,8 @@ def latest_status(store,db,pid,sid):
 
 
 def turn_card(db,row,store=None):
-    from persona_runtime.turn_input import load_turn_input
-    from persona_runtime.scene_publication import ScenePublication
+    from persona_runtime.dialogue.turn_input import load_turn_input
+    from persona_runtime.dialogue.replies.scene_publication import ScenePublication
     from persona_runtime.retrieval.web.knowledge_search_notice import read as read_notice
     from persona_runtime.retrieval.knowledge_service import turn_usable
     from persona_runtime.channels.desktop.desktop_messages import visible_legacy_reply
@@ -170,7 +170,7 @@ def turn_card(db,row,store=None):
     tid=turn["id"]
     members=load_turn_input(db,turn)
     card={k:turn[k] for k in ("id","status","reply_event_id","position")}
-    from persona_runtime.message_time import event_times
+    from persona_runtime.dialogue.message_time import event_times
     times = event_times(db, [m['id'] for m in members])
     card["input_members"] = [{"id":m["id"], "text":m["text"], "timestamp":next(iter(times.get(m["id"], ())), None)}
                              for m in members]
@@ -194,7 +194,7 @@ def turn_card(db,row,store=None):
         card['status'] = 'failed'
         card['stage_retry'] = retry
         card['error_code'] = retry['reason']
-    from persona_runtime.private_reply_entry import candidate,RESEARCH
+    from persona_runtime.dialogue.replies.private_reply_entry import candidate,RESEARCH
     route=candidate(db,tid)
     if store and route and card['error_code']=='desktop_presentation_unknown' and not turn['cancelled_at']:
         from persona_runtime.retrieval.private_lookup import recovered_main
@@ -211,7 +211,7 @@ def turn_card(db,row,store=None):
         if progress:=research_contract.progress(db,turn):
             card['research_progress']=progress
         if turn['status'] in ('queued','running') and research_contract.active(db,tid):
-            from persona_runtime.call_limits import turn_scope
+            from persona_runtime.foundation.call_limits import turn_scope
             wait=db.execute("""SELECT reason,next_epoch FROM model_call_waits
                 WHERE scope=? AND state IN ('waiting','deferred')""",(turn_scope(turn),)).fetchone()
             if wait:
@@ -242,7 +242,7 @@ def turn_card(db,row,store=None):
                 card['role_long_detail']=bool(result['detail'])
                 attribution=public_lookup.saved(db,'private.reply.attribution.'+result['id'])
                 research=json.loads(result['contract_json'])['ordinary'].get('research') or {}
-                from persona_runtime.reply_provenance import literal_citations
+                from persona_runtime.dialogue.replies.reply_provenance import literal_citations
                 card['used_sources']=bool(attribution and (attribution.get('bindings') or
                     literal_citations(db,tid,result['body'],result['detail'],research)))
                 if research.get('retained_read'):
@@ -336,7 +336,7 @@ def retrieved_notes(store,pid,sid,tid):
 
 def page(store,pid,sid,version=None,before=None,after=None,anchor=None):
     from persona_runtime.channels.desktop.tk_notice import waiting
-    from persona_runtime.scene_policy import read
+    from persona_runtime.dialogue.replies.scene_policy import read
     from persona_runtime.imports.import_history import META
     for value in (version,before,after,anchor):
         if value is not None and (type(value) is not int or not 0<=value<2**63):
@@ -349,7 +349,7 @@ def page(store,pid,sid,version=None,before=None,after=None,anchor=None):
         meta=read(db,META+sid) or {}
         excluded=db.execute("SELECT coalesce(max(rowid),0) FROM source_exclusions").fetchone()[0]
         from persona_runtime.imports.import_history import history_allowed
-        from persona_runtime.ordinary_materials import main_history_access
+        from persona_runtime.dialogue.replies.ordinary_materials import main_history_access
         with main_history_access(store,db,pid,sid) if meta else nullcontext():
             permitted=history_allowed(db,sid,"dialogue") if meta else False
         lifecycle=db.execute("SELECT state,revision FROM session_lifecycle WHERE session_id=?",(sid,)).fetchone()
@@ -362,11 +362,11 @@ def page(store,pid,sid,version=None,before=None,after=None,anchor=None):
                   "session_revision":lifecycle["revision"] if lifecycle else 0,
                    "sealed":bool(lifecycle and lifecycle["state"]=="sealed"),"input_buffer":input_buffer(db,pid,sid),
                    **({'branch': branch_info} if branch_info else {})}
-        from persona_runtime.private_reply_entry import selected,RESEARCH
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.dialogue.replies.private_reply_entry import selected,RESEARCH
+        from persona_runtime.foundation.config import ConfigStore
         config=ConfigStore(store.paths);cfg=config.load()
         response['long_reply_available']=selected(db,cfg['instance_id'],pid)==RESEARCH
-        from persona_runtime.owner_timeline import available
+        from persona_runtime.dialogue.sessions.owner_timeline import available
         if response['presentable'] and available(db,pid,sid):
             response['owner_history']=True
         delta=version is not None and version<=latest and all(v is None for v in (before,after,anchor))

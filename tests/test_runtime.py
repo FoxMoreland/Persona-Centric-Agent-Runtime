@@ -11,9 +11,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, generic_persona
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

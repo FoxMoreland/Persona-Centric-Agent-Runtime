@@ -7,7 +7,7 @@ from persona_runtime.memory import recall_policy as p
 from persona_runtime.memory.recall_support import RecallSupport
 from persona_runtime.memory.recall_sources import epoch
 from persona_runtime.persistence.archive import scope,fingerprint
-from persona_runtime.models import identifier,LOCAL_USER_ID
+from persona_runtime.foundation.models import identifier,LOCAL_USER_ID
 from tests import test_m4 as fixture
 
 class Policy(unittest.TestCase):

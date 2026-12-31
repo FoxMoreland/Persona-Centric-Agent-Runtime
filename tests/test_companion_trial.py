@@ -11,10 +11,10 @@ import unittest
 from unittest.mock import patch
 
 from experiments import companion_trial as trial
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -98,7 +98,7 @@ class TrialTests(unittest.TestCase):
     def test_normal_ingress_worker_delivers_decoded_reply_and_closes(self):
         import asyncio
         events = queue.Queue()
-        with patch('persona_runtime.chat.ChatCompletionsClient', return_value=FakeClient()):
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient', return_value=FakeClient()):
             worker = trial.TrialWorker(self.paths.home, events)
             try:
                 self.assertTrue(worker.ready.wait(10))
@@ -122,7 +122,7 @@ class TrialTests(unittest.TestCase):
 
     def test_worker_cancels_collecting_input_without_generation(self):
         import asyncio
-        with patch('persona_runtime.chat.ChatCompletionsClient', return_value=FakeClient()):
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient', return_value=FakeClient()):
             worker = trial.TrialWorker(self.paths.home, queue.Queue())
             try:
                 self.assertTrue(worker.ready.wait(10))
@@ -140,7 +140,7 @@ class TrialTests(unittest.TestCase):
 
     def test_lock_failure_reports_terminal_state_instead_of_hanging_window(self):
         events = queue.Queue()
-        with patch('persona_runtime.instance.InstanceLock', side_effect=RuntimeError('busy')):
+        with patch('persona_runtime.operations.instance.InstanceLock', side_effect=RuntimeError('busy')):
             worker = trial.TrialWorker(self.paths.home, events)
             self.assertTrue(worker.ready.wait(5))
             worker.thread.join(5)
@@ -192,8 +192,8 @@ class TrialTests(unittest.TestCase):
         self.assertGreater(remaining.total_seconds(), 6 * 24 * 3600)
         self.assertEqual(self.config.file.read_bytes(), source_before)
         candidate_paths = RuntimePaths(Path(manifest['arms']['C']['home']))
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.dialogue.ingress import IngressService
         engine = ChatEngine(Store(candidate_paths), ConfigStore(candidate_paths))
         try:
             policy = IngressService(engine).current_policy(manifest['arms']['C']['persona_id'], 'desktop')
@@ -258,7 +258,7 @@ class TrialTests(unittest.TestCase):
             if not release.wait(10):
                 raise RuntimeError('test_warmup_wait_expired')
             return {'status': 'ready'}
-        with patch('persona_runtime.chat.ChatCompletionsClient', return_value=client), \
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient', return_value=client), \
                 patch.object(trial, 'candidate_retrieval_ready', side_effect=warmup) as ready, \
                 patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             worker = trial.TrialWorker(self.paths.home, events)
@@ -284,7 +284,7 @@ class TrialTests(unittest.TestCase):
     def test_candidate_worker_local_dependency_failure_is_terminal_without_generation(self):
         self._configure_candidate()
         client, events = FakeClient(), queue.Queue()
-        with patch('persona_runtime.chat.ChatCompletionsClient', return_value=client), \
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient', return_value=client), \
                 patch.object(trial, 'candidate_retrieval_ready', side_effect=RuntimeErrorBase('embedding_busy')), \
                 patch('persona_runtime.characters.character_runtime.CharacterRuntime.notify') as notify:
             worker = trial.TrialWorker(self.paths.home, events)
@@ -302,7 +302,7 @@ class TrialTests(unittest.TestCase):
     def test_candidate_generation_uses_accepted_v2_snapshot_and_cancels_buffer(self):
         self._configure_candidate()
         client = FakeClient()
-        with patch('persona_runtime.chat.ChatCompletionsClient', return_value=client), \
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient', return_value=client), \
                 patch.object(trial, 'candidate_retrieval_ready', return_value={'status': 'ready'}):
             worker = trial.TrialWorker(self.paths.home, queue.Queue())
             try:
@@ -342,7 +342,7 @@ class TrialTests(unittest.TestCase):
                 finally:
                     exited.set()
         client = WaitingClient()
-        with patch('persona_runtime.chat.ChatCompletionsClient', return_value=client), \
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient', return_value=client), \
                 patch.object(trial, 'candidate_retrieval_ready', return_value={'status': 'ready'}):
             worker = trial.TrialWorker(self.paths.home, queue.Queue())
             try:
@@ -376,7 +376,7 @@ class TrialTests(unittest.TestCase):
     def test_close_cancels_pending_batch_and_restart_does_not_generate(self):
         import asyncio
         events = queue.Queue()
-        with patch('persona_runtime.chat.ChatCompletionsClient', return_value=FakeClient()):
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient', return_value=FakeClient()):
             worker = trial.TrialWorker(self.paths.home, events)
             self.assertTrue(worker.ready.wait(10))
             async def accept():

@@ -9,12 +9,12 @@ from unittest.mock import patch
 
 from experiments import companion_expression_adoption as adoption
 from persona_runtime.characters.character import CharacterService, empty_character
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas
 from persona_runtime.characters.profile import ProfileService
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

@@ -6,7 +6,7 @@ import time
 import unicodedata
 
 from persona_runtime.persistence.archive import scope
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 TOKENIZER_VERSION = 'nfkc-casefold-bigram-v1'
 MAX_DOCUMENTS = 10000

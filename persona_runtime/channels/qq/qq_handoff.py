@@ -11,9 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.instance import current_process_identity, process_identity_alive
-from persona_runtime.models import identifier
-from persona_runtime.owner_timeline import read_pair
+from persona_runtime.operations.instance import current_process_identity, process_identity_alive
+from persona_runtime.foundation.models import identifier
+from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 from persona_runtime.channels.qq.qq_handoff_checks import Endpoint, require
 
 

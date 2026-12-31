@@ -10,18 +10,18 @@ from uuid import uuid4
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
-from persona_runtime.dialogue_assembly import load_bundle
-from persona_runtime.dialogue_generation import GenerationHTTPClient
-from persona_runtime.dialogue_receipt import parse_receipt
+from persona_runtime.dialogue.dialogue_assembly import load_bundle
+from persona_runtime.dialogue.dialogue_generation import GenerationHTTPClient
+from persona_runtime.dialogue.dialogue_receipt import parse_receipt
 from persona_runtime.learning.expression_corpus_sources import approval_fields, register_bundle, scope_record
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.private_personas import guard_cloud_dispatch
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en3_holdout_packet import ReplayAssembly, first_request
@@ -365,7 +365,7 @@ async def run(root):
     from .en3_holdout_material import verify_materials
     from .en3_holdout_packet import VERSION, assembly_sources
     from .en3_holdout_blind import freeze
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     root = outside_repository(root)
     with closing(InstanceLock(root/'run.lock')):
         contract = read_private(root/'input-contract.private.json')

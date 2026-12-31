@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock,patch
 
 from scripts import r3_provider240 as run
 from scripts.r3_provider240_report import classification,report
-from persona_runtime import generation_retry as retry
+from persona_runtime.dialogue.replies import generation_retry as retry
 from tests.r3_prerequisite_fixture import fixture
 from tests.r3_prerequisite_annotations import labels
 from tests.r3_real_evaluation import evaluation
@@ -187,8 +187,8 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
 
 
 from tests import test_m754r2 as selector_fixture
-from persona_runtime.config import ConfigStore,DEFAULTS,SELECTOR_TIMEOUT_MAX
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.config import ConfigStore,DEFAULTS,SELECTOR_TIMEOUT_MAX
+from persona_runtime.foundation.models import RuntimeErrorBase
 import time
 
 class TimeoutConfigurationTests(unittest.TestCase):

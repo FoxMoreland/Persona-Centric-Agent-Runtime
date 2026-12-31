@@ -2,7 +2,7 @@
 import asyncio,json,time,unittest
 from persona_runtime.memory.recall_runtime import RecallRuntime
 from persona_runtime.memory.recall_sources import epoch
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from tests import test_recall_support as fixture
 
 class Integration(unittest.IsolatedAsyncioTestCase):
@@ -135,7 +135,7 @@ class Integration(unittest.IsolatedAsyncioTestCase):
     async def test_management_api_uses_persona_id_and_idempotent_policy_update(self):
         from aiohttp import ClientSession
         from aiohttp.test_utils import TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         app=create_app(self.paths,self.chat.client)
         async with TestServer(app) as server,ClientSession() as client:
             headers={'Authorization':'Bearer '+self.cfg.token()}

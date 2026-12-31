@@ -10,13 +10,13 @@ from unittest.mock import patch
 
 from persona_runtime.persistence import storage
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,generic_persona,identifier,timestamp
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import SessionService,OrganizationDecisionProvider
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase,generic_persona,identifier,timestamp
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import SessionService,OrganizationDecisionProvider
 from persona_runtime.characters.topics import TopicService
 from persona_runtime.memory.organization import OrganizationEngine
 from persona_runtime.memory.session_organization import SessionOrganization
@@ -34,7 +34,7 @@ class Model:
             candidates=[{'category':'preference','text':'用户偏好蓝色','sources':[{'source_id':e['id'],'quote':e['text']}],'conflicts':[]}]
             return json.dumps({'format_version':2,'summary':summary if source['mode']!='candidates' else [],'candidates':candidates if source['mode']!='summary' else []},ensure_ascii=False),{'total_tokens':2}
         if model.get('_reply_mode')=='natural_structured':
-            from persona_runtime.reply_batch import expression_version
+            from persona_runtime.dialogue.replies.reply_batch import expression_version
             return json.dumps({'schema_version':3 if expression_version(model.get('_expression_snapshot'))==3 else 2,'behavior_intent':'respond','messages':[{'content':'离线纯文本确认','content_kind':'chat','cancel_if_new_input':False}]},ensure_ascii=False),{'total_tokens':1}
         return '离线纯文本确认',{'total_tokens':1}
 
@@ -114,13 +114,13 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 
     def test_atomic_package_write_failure(self):
         self.seed()
-        with patch('persona_runtime.sessions.event',side_effect=sqlite3.OperationalError('disk full')):
+        with patch('persona_runtime.dialogue.sessions.sessions.event',side_effect=sqlite3.OperationalError('disk full')):
             with self.assertRaises(sqlite3.Error):self.seal()
         self.assertEqual(self.show()['state'],'active')
         with self.store.connection() as db:self.assertEqual(db.execute('SELECT count(*) FROM session_packages').fetchone()[0],0)
 
     def test_seal_racing_new_event_rejects_old_snapshot(self):
-        self.seed();from persona_runtime.sessions import build_manifest
+        self.seed();from persona_runtime.dialogue.sessions.sessions import build_manifest
         def race(db,row):
             value=build_manifest(db,row)
             # The read transaction must close before competing commit (SQLite rollback journal).
@@ -232,7 +232,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeErrorBase,'too_long'):self.organize.preview(self.sid,self.pid)
 
     async def test_qq_actual_sent_source_and_legacy_disposition(self):
-        from persona_runtime.delivery import DeliveryService
+        from persona_runtime.dialogue.replies.delivery import DeliveryService
         r=await self.turn(channel='qq',bot='12345',sender='67890',platform_message_id='p1');sid=r['session_id'];selected={'channel':'qq','bot':'12345','peer':'67890'}
         turn=self.engine.get(r['turn_id']);delivery=DeliveryService(self.store);stream=delivery.by_batch(turn['reply_batch']['id'])
         self.assertEqual(self.seal(sid,**selected)['state'],'blocked')
@@ -289,7 +289,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
     def test_source_mutation_cannot_win_seal_cas(self):
         from concurrent.futures import ThreadPoolExecutor
         import threading
-        from persona_runtime.sessions import build_manifest
+        from persona_runtime.dialogue.sessions.sessions import build_manifest
         from contextlib import contextmanager
         original=self.store.connection;ready=threading.Event();written=threading.Event()
         def writer():
@@ -312,7 +312,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
     async def test_http_management_scope_permissions_and_zero_side_effect_preview(self):
         from aiohttp.test_utils import TestServer
         from aiohttp import ClientSession
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         self.seed();self.seal();app=create_app(self.paths,self.model)
         admin={'Authorization':'Bearer '+self.config.token()};bridge={'Authorization':'Bearer '+self.config.token('bridge')}
         def counts():

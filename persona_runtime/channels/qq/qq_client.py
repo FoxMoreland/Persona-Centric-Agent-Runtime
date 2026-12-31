@@ -1,7 +1,7 @@
 """The owner-only text transport shared by the two OneBot clients."""
 import asyncio
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 async def probe_client(client, cfg):

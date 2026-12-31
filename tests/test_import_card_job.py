@@ -11,15 +11,15 @@ from aiohttp.payload import JsonPayload
 
 from experiments.import_card_request_review import export_review
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
 from persona_runtime.imports.import_analysis_v2 import VERSION as PROFILE_VERSION
 from persona_runtime.imports.import_card_job import CardJobs, VERSION
 from persona_runtime.imports.import_library import ImportLibrary, encode
 from persona_runtime.imports.import_profile_workspace import blank_drafts
-from persona_runtime.models import timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class Double:
@@ -221,7 +221,7 @@ class CardJobTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.double.sent, [])
 
     async def test_cancel_while_waiting_for_user_quota_never_sends(self):
-        from persona_runtime import call_limits
+        from persona_runtime.foundation import call_limits
         from persona_runtime.persistence.storage import Store
         store=Store(self.paths);store.initialize()
         self.config.update({'call_limits':{'enabled':True,'hourly':1,'daily':0}})

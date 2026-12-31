@@ -2,7 +2,7 @@
 import json
 
 from persona_runtime.providers.deepseek_native_contract import MODEL as NATIVE_MODEL, official_endpoint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 ROUTE = 'v8-pro-public-native-flash-v1'
@@ -18,7 +18,7 @@ def for_new_work(db, turn, stage):
     if base.get('name') != SPEECH_MODEL or base.get('_companion_profile', {}).get('version') != 'companion-runtime-v8':
         return None
     from persona_runtime.learning.expression_runtime import enabled as expression_enabled
-    from persona_runtime.dialogue_generation import enabled as direct_enabled
+    from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
     if expression_enabled(db,turn['id']) or direct_enabled(db,turn['id']):
         return None
     return ROUTE

@@ -6,7 +6,7 @@ import unittest
 from experiments.m9r_comparison import PrimaryExecution
 from experiments.m9r_comparison_materials import SPEC,SCENARIOS
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import choose,GENERATION_PROFILE
+from persona_runtime.dialogue.companion.companion import choose,GENERATION_PROFILE
 from persona_runtime.providers.provider_compat import build_request
 
 

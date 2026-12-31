@@ -2,7 +2,7 @@
 import json
 
 from persona_runtime.providers.deepseek_reply_decision import BASE, MODEL, PROFILE, VERSION, build_request, parse_receipt
-from persona_runtime.dialogue_generation import GenerationHTTPClient
+from persona_runtime.dialogue.dialogue_generation import GenerationHTTPClient
 from persona_runtime.providers.provider_policy import require_generation_provider
 from .en3_holdout_trial import FirstReceipts
 from .en5_decision_contract import ACTIONS, STATES, UNDETERMINED, join_blocks, require

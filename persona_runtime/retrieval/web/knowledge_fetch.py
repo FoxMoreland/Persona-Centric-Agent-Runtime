@@ -10,7 +10,7 @@ import urllib.parse
 import certifi
 import aiohttp
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 class FetchError(RuntimeErrorBase):

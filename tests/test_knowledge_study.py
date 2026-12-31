@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.retrieval import knowledge_study as study, local_knowledge as knowledge, private_lookup
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.private_reply_output import FACT_REVIEW_VERSION, SEMANTIC_REVIEW_VERSION, VERSION
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.private_reply_output import FACT_REVIEW_VERSION, SEMANTIC_REVIEW_VERSION, VERSION
 from tests import test_private_reply_stage3 as fixture
 
 
@@ -206,8 +206,8 @@ class Study(unittest.IsolatedAsyncioTestCase):
         self.assertFalse([p for _,p in self.providers.bodies if p['phase']=='main'])
 
     async def test_before_send_failure_wakes_on_same_scope(self):
-        from persona_runtime.chat import ModelError
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.dialogue.ingress import IngressService
         original=self.providers.organize
         async def offline(*args):
             raise ModelError('provider_network_error',diagnostics={'request_headers_sent':False})
@@ -299,7 +299,7 @@ class Study(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(study.selection_groups([before],q),{'insufficient':[]})
 
     async def test_insufficient_reread_remains_bound_after_restart(self):
-        from persona_runtime.ordinary_reply import OrdinaryReply
+        from persona_runtime.dialogue.replies.ordinary_reply import OrdinaryReply
         self.extract=lambda sources:[]
         tid=await self.submit('帮我查一下测试甲属性乙');self.show(tid,'search_notice')
         with patch.object(OrdinaryReply,'publish',side_effect=asyncio.CancelledError),self.assertRaises(asyncio.CancelledError):

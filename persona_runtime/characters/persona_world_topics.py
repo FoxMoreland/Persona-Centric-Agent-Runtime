@@ -72,7 +72,7 @@ def fields(db, turn, consent):
 def referenced_passages(db,turn,base,question):
     """Resolve one explicitly linked public resource for a local continuation of an older topic."""
     from persona_runtime.retrieval import local_knowledge as library
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     raw=set(re.findall(r'https?://[^\s，。；！？）)]+',question))
     if len(raw)!=1 or not persona_world.active(db,turn,base):
         return []

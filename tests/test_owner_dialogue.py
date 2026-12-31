@@ -10,24 +10,27 @@ from pathlib import Path
 from unittest.mock import patch
 
 from persona_runtime.persistence import chat_record_store
-from persona_runtime import conversation_actions
+from persona_runtime.dialogue import conversation_actions
 from persona_runtime.characters.disposition import decision_sources
-from persona_runtime import dialogue_continuity, owner_dialogue, owner_window, reply_presentation
+from persona_runtime.dialogue import dialogue_continuity
+from persona_runtime.dialogue.sessions import owner_dialogue, owner_window
+from persona_runtime.dialogue.replies import reply_presentation
 from persona_runtime.characters import role_authority
-from persona_runtime import session_privacy, sessions, writer_history
+from persona_runtime.dialogue.sessions import session_privacy, sessions
+from persona_runtime.dialogue.replies import writer_history
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
-from persona_runtime.ingress import IngressService
+from persona_runtime.dialogue.ingress import IngressService
 from persona_runtime.memory.memory_recall import MemoryRecall
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE, QQNativeDelivery
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.persistence.transcript import TranscriptService
-from persona_runtime.turn_input import speaking_members
+from persona_runtime.dialogue.turn_input import speaking_members
 
 
 class NumericProvider:
@@ -774,7 +777,7 @@ class OwnerConsent(PairFixture):
         self.assertEqual(len(self.providers.packets), 1)
 
     async def test_unrelated_qq_history_and_same_text_do_not_share_a_source(self):
-        from persona_runtime.models import timestamp
+        from persona_runtime.foundation.models import timestamp
         from tests.m71_fixtures import seed_turn
 
         with self.store.connection(write=True) as db:
@@ -982,7 +985,7 @@ class History(PairFixture):
         q = self.send("qq", "982")
         tid = await self.finish(q)
         from persona_runtime.retrieval import single_retrieval
-        from persona_runtime import source_evidence
+        from persona_runtime.dialogue import source_evidence
 
         with (
             self.store.connection(write=True) as db,

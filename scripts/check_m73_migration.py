@@ -7,8 +7,8 @@ from contextlib import closing
 from pathlib import Path
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

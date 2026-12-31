@@ -1,6 +1,6 @@
 """Independently authored protocol fixtures, never derived from evaluation labels."""
 from persona_runtime.persistence.archive import encoded
-from persona_runtime.dialogue_context import FIELDS
+from persona_runtime.dialogue.dialogue_context import FIELDS
 
 def selection(case_id):
     # Empty is legal; S01 may legitimately be a poor stylistic selection in variants.

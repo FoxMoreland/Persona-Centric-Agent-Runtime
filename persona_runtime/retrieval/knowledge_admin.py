@@ -43,5 +43,5 @@ def overview(service,persona_id):
             'known_estimated_amount_cny':str(cny),'price_version':'deepseek-cny-2026-11-15','actual_billed_amount_cny':None},
         'principle':'多看不同来源，由人物综合判断。没有来源权威、逐数字或日期裁决门槛。'}
 def rollback(*args,**kwargs):
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     raise RuntimeErrorBase('legacy_retrieval_frozen')

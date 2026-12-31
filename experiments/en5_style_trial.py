@@ -9,14 +9,14 @@ from secrets import SystemRandom
 import sqlite3
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.dialogue_generation import GenerationHTTPClient
-from persona_runtime.instance import InstanceLock
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.dialogue_generation import GenerationHTTPClient
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en3_holdout_trial import FirstReceipts

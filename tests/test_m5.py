@@ -10,13 +10,13 @@ from unittest.mock import patch
 
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
-from persona_runtime.chat import ChatEngine,ModelError
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import generic_persona,RuntimeErrorBase,LOCAL_USER_ID
+from persona_runtime.dialogue.chat import ChatEngine,ModelError
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import generic_persona,RuntimeErrorBase,LOCAL_USER_ID
 from persona_runtime.characters.profile import ProfileService,active_state
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
-from persona_runtime.server import create_app
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.persistence.storage import Store,SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,execute_schema
 
 

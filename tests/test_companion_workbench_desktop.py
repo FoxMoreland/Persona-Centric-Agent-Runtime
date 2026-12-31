@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.companion import choose, capture_restore
+from persona_runtime.dialogue.companion.companion import choose, capture_restore
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests import test_desktop as base
 from tests import test_m72_desktop as context_fixture
 

@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.prompt_assembly import (PromptBlock, assemble, bounded, fit_manifest,
+from persona_runtime.dialogue.prompt_assembly import (PromptBlock, assemble, bounded, fit_manifest,
                                             byte_size, DIAGNOSTIC_BYTES, MANIFEST_BYTES)
 from tests.prompt_baseline_fixture import capture, capture_all
 from tests.companion_persona_fixture import legacy_generic_persona
@@ -15,7 +15,7 @@ from tests import test_m762 as fixture
 
 class AssemblyTests(unittest.TestCase):
     def test_budget_prunes_examples_history_memory_and_summary(self):
-        from persona_runtime import context_m4
+        from persona_runtime.dialogue import context_m4
         for summary in (False,True):
             result=capture({'limit':1190,'summary':summary},builder=context_m4.build_context)
             self.assertNotIn('error_code',result)
@@ -31,7 +31,7 @@ class AssemblyTests(unittest.TestCase):
         header=next(line for line in legacy.splitlines() if line.startswith('角色创作者设定（'))
         with patch('persona_runtime.characters.character_context.HEADER','\n'+header+'\n'), \
                 patch('tests.prompt_baseline_fixture.generic_persona',side_effect=legacy_generic_persona), \
-                patch('persona_runtime.context_m4.model_persona_data',side_effect=lambda data: data):
+                patch('persona_runtime.dialogue.context_m4.model_persona_data',side_effect=lambda data: data):
             actual=capture_all()
         self.assertEqual(set(actual),set(saved['scenarios']))
         for key,value in actual.items():
@@ -115,10 +115,10 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
         with self.store.connection() as db:return self.engine.cognitive.finalize(db,self.raw(tid),prepared)
 
     async def test_optional_attach_preserves_old_fields_and_bounded_summary(self):
-        from persona_runtime.prompt_assembly import attach
+        from persona_runtime.dialogue.prompt_assembly import attach
         tid=await self.queued();prepared=self.engine.cognitive.prepare(tid);turn=self.raw(tid)
-        with self.store.connection() as db,patch('persona_runtime.cognitive.identifier',return_value='fixed-context'),patch('persona_runtime.cognitive.timestamp',return_value='fixed-time'):
-            with patch('persona_runtime.prompt_assembly.attach',side_effect=lambda m,t,d,*args:m):
+        with self.store.connection() as db,patch('persona_runtime.dialogue.cognitive.identifier',return_value='fixed-context'),patch('persona_runtime.dialogue.cognitive.timestamp',return_value='fixed-time'):
+            with patch('persona_runtime.dialogue.prompt_assembly.attach',side_effect=lambda m,t,d,*args:m):
                 old=self.engine.cognitive._manifest(db,turn,prepared['messages'],prepared['details'])
             new=self.engine.cognitive._manifest(db,turn,prepared['messages'],prepared['details'])
         self.assertEqual({k:v for k,v in new.items() if k!='prompt_assembly'},old)
@@ -164,8 +164,8 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(info['effective']['capsule']['reason'],'capsule_budget_unavailable')
 
     async def test_v2_snapshot_does_not_claim_all_components_v2(self):
-        from persona_runtime.dialogue_voice import freeze
-        from persona_runtime.reply_batch import expression_snapshot
+        from persona_runtime.dialogue.dialogue_voice import freeze
+        from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
         tid=await self.queued()
         with self.store.connection(write=True) as db:
             model=json.loads(self.raw(tid)['model_snapshot']);model['_dialogue_profile']=freeze('r0',['hello'])
@@ -183,7 +183,7 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
     async def test_expired_state_and_blocked_relationship_rebuild_final_diagnostic(self):
         from datetime import datetime,timedelta,timezone
         from persona_runtime.characters.profile import append_version
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         from tests.m71_fixtures import insert
         tid=await self.queued();event=self.raw(tid)['user_event_id'];expiry=datetime.now(timezone.utc)+timedelta(minutes=1)
         with self.store.connection(write=True) as db:

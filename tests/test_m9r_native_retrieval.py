@@ -3,9 +3,9 @@ import copy
 import json
 import unittest
 
-from persona_runtime.chat import ModelError
+from persona_runtime.dialogue.chat import ModelError
 from persona_runtime.providers.deepseek_native_response import NativeResponse
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from tests import test_general_retrieval as general_fixture
 from tests.test_m9r0_native_contract import response
 
@@ -17,7 +17,7 @@ class Main(general_fixture.Main):
     async def complete(self,model,messages):
         if '_search_notice_profile' in model:
             self.notice_calls.append((copy.deepcopy(model),copy.deepcopy(messages)))
-            from persona_runtime.chat import ModelCompletion
+            from persona_runtime.dialogue.chat import ModelCompletion
             return ModelCompletion('等我翻翻看，这个我想查清楚再跟你说。',{'total_tokens':1},{'finish_reason':'stop'})
         return await super().complete(model,messages)
 

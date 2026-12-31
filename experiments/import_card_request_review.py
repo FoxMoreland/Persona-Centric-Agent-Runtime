@@ -8,12 +8,12 @@ import sqlite3
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory, safe_path
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.imports.import_card_job import CardJobs
 from persona_runtime.imports.import_library import ImportLibrary, require
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.imports.import_prompts import contract_source
 
 

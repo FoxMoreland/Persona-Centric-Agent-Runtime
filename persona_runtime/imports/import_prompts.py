@@ -6,7 +6,7 @@ from tempfile import NamedTemporaryFile
 from persona_runtime.characters.character_embedding import private_directory, safe_path
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_library import require
-from persona_runtime.models import PRIVATE_CHAT, ROLEPLAY, RuntimeErrorBase
+from persona_runtime.foundation.models import PRIVATE_CHAT, ROLEPLAY, RuntimeErrorBase
 
 VERSION = "pcar-import-prompts-v1"
 BUNDLE_PATH = (Path(__file__).resolve().parents[1] / "import_prompt_assets") / (VERSION + ".json")

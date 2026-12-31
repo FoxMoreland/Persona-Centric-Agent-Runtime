@@ -7,9 +7,9 @@ from datetime import datetime
 from pathlib import Path
 
 from scripts.acceptance_m74 import Acceptance
-from persona_runtime.config import atomic_json
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.quotas import QuotaService
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.quotas import QuotaService
 
 
 def snapshot(driver):

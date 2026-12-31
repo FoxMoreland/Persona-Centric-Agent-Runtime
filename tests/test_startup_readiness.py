@@ -6,10 +6,10 @@ import time
 import unittest
 from unittest.mock import Mock,patch
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class StartupReadinessTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class StartupReadinessTests(unittest.TestCase):
     def ready(self, state=None, listening=None):
         with patch.object(self.ctl, 'owned', return_value=True), \
                 patch.object(self.ctl, 'record', return_value=self.record), \
-                patch('persona_runtime.lifecycle.listener', return_value=self.identity) as listeners:
+                patch('persona_runtime.operations.lifecycle.listener', return_value=self.identity) as listeners:
             if listening is not None:
                 listeners.side_effect = listening
             return self.ctl._start_ready('astrbot', self.waiting if state is None else state)
@@ -50,12 +50,12 @@ class StartupReadinessTests(unittest.TestCase):
         def health(role):
             started_roles.append(role)
             return self.waiting.copy() if role == 'astrbot' else {'state': '运行', 'owned': True}
-        with patch('persona_runtime.lifecycle.require_console', return_value={'token': 'console'}), \
+        with patch('persona_runtime.operations.lifecycle.require_console', return_value={'token': 'console'}), \
                 patch.object(self.ctl, 'health', side_effect=health), \
                 patch.object(self.ctl, 'owned', return_value=True), \
                 patch.object(self.ctl, 'record', return_value=self.record), \
-                patch('persona_runtime.lifecycle.listener', return_value=self.identity), \
-                patch('persona_runtime.lifecycle.subprocess.Popen') as spawn:
+                patch('persona_runtime.operations.lifecycle.listener', return_value=self.identity), \
+                patch('persona_runtime.operations.lifecycle.subprocess.Popen') as spawn:
             result = self.ctl.start_all()
         self.assertEqual(started_roles, ['service', 'astrbot', 'napcat', 'astrbot'])
         self.assertEqual(result['state'], '等待验证')
@@ -70,15 +70,15 @@ class StartupReadinessTests(unittest.TestCase):
         self.ctl.console_lease={'token':'console'}
         self.ctl.app_processes=Mock()
         stopped = {'state': '已停止', 'owned': False, 'port': self.cfg['astrbot_port']}
-        with patch('persona_runtime.lifecycle.require_console', return_value={'token': 'console'}), \
+        with patch('persona_runtime.operations.lifecycle.require_console', return_value={'token': 'console'}), \
                 patch.object(self.ctl, 'health', side_effect=[stopped, self.waiting]), \
                 patch.object(self.ctl, 'owned', return_value=True), \
                 patch.object(self.ctl, 'record', return_value=self.record), \
-                patch('persona_runtime.lifecycle.listener', return_value=self.identity), \
-                patch('persona_runtime.lifecycle.port_open', return_value=False), \
-                patch('persona_runtime.lifecycle.render_components'), \
-                patch('persona_runtime.lifecycle.time.sleep'), \
-                patch('persona_runtime.lifecycle.time.monotonic', side_effect=[0, 1]):
+                patch('persona_runtime.operations.lifecycle.listener', return_value=self.identity), \
+                patch('persona_runtime.operations.lifecycle.port_open', return_value=False), \
+                patch('persona_runtime.operations.lifecycle.render_components'), \
+                patch('persona_runtime.operations.lifecycle.time.sleep'), \
+                patch('persona_runtime.operations.lifecycle.time.monotonic', side_effect=[0, 1]):
             result = self.ctl.start('astrbot')
         self.assertEqual(result, self.waiting)
         spawn=self.ctl.app_processes.start
@@ -137,15 +137,15 @@ class StartupReadinessTests(unittest.TestCase):
                        self.record | {'host': self.identity | {'Created': ''}}):
             with self.subTest(record=record), patch.object(self.ctl, 'owned', return_value=True), \
                     patch.object(self.ctl, 'record', return_value=record), \
-                    patch('persona_runtime.lifecycle.listener') as listener:
+                    patch('persona_runtime.operations.lifecycle.listener') as listener:
                 self.assertFalse(self.ctl._start_ready('astrbot', self.waiting))
                 listener.assert_not_called()
 
     def test_current_error_health_remains_unknown_after_successful_readiness_check(self):
         with patch.object(self.ctl, 'owned', return_value=True), \
                 patch.object(self.ctl, 'record', return_value=self.record), \
-                patch('persona_runtime.lifecycle.port_open', return_value=True), \
-                patch('persona_runtime.lifecycle.listener', return_value=self.identity):
+                patch('persona_runtime.operations.lifecycle.port_open', return_value=True), \
+                patch('persona_runtime.operations.lifecycle.listener', return_value=self.identity):
             state = self.ctl.health('astrbot')
             self.assertTrue(self.ctl._start_ready('astrbot', state))
             after = self.ctl.health('astrbot')
@@ -160,11 +160,11 @@ class StartupReadinessTests(unittest.TestCase):
         def health(role):
             calls.append(role)
             return self.waiting.copy() if role == 'astrbot' else {'state': '运行', 'owned': True}
-        with patch('persona_runtime.lifecycle.require_console', return_value={'token': 'console'}), \
+        with patch('persona_runtime.operations.lifecycle.require_console', return_value={'token': 'console'}), \
                 patch.object(self.ctl, 'health', side_effect=health), \
                 patch.object(self.ctl, 'owned', return_value=True), \
                 patch.object(self.ctl, 'record', return_value=self.record), \
-                patch('persona_runtime.lifecycle.subprocess.Popen') as spawn:
+                patch('persona_runtime.operations.lifecycle.subprocess.Popen') as spawn:
             with self.assertRaises(RuntimeErrorBase):
                 self.ctl.start_all()
         self.assertEqual(calls, ['service', 'astrbot'])

@@ -12,12 +12,12 @@ from persona_runtime.persistence.archive import scope
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_learning import CorpusLearning
-from persona_runtime.dialogue_assembly import DialogueAssembly, load_bundle, load_offline_bundle
+from persona_runtime.dialogue.dialogue_assembly import DialogueAssembly, load_bundle, load_offline_bundle
 from persona_runtime.learning.expression_assets import asset, ExpressionAssetError
 from persona_runtime.learning.expression_corpus_sources import approval_fields, document, REPLAY, register_bundle, revoke_bundle, scope_record
-from persona_runtime.models import generic_persona, identifier, PersonaSpec, RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona, identifier, PersonaSpec, RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from tests import test_dialogue_outlet as outlet
 from tests import test_m9r_native_retrieval as native
@@ -161,7 +161,7 @@ class ReviewedIngress(unittest.IsolatedAsyncioTestCase):
         actual = self.present(turn,main)
         await self.chat.wait()
         self.need_web = False
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         ingress = IngressService(self.chat)
         for text in self.texts[1:3]:
             batch = ingress.accept({'text':text,'request_id':identifier(),'channel':'desktop',

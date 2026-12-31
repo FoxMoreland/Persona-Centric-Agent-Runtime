@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 import urllib.request
 
-from persona_runtime.chat import ModelError
+from persona_runtime.dialogue.chat import ModelError
 from persona_runtime.providers.network_proxy import _SystemProxyHandler, system_urlopen
 
 

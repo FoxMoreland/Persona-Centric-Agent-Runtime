@@ -4,11 +4,11 @@ import json
 import sqlite3
 import unittest
 
-from persona_runtime import dialogue_continuity as context, dialogue_stance as stance
+from persona_runtime.dialogue import dialogue_continuity as context, dialogue_stance as stance
 from persona_runtime.characters import role_authority
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests import test_qq_writer_role as role_fixture
 
 
@@ -67,7 +67,7 @@ class ContextLinks(unittest.TestCase):
             self.assertFalse(context.accepts_link(action,True))
 
     def test_only_bound_optional_attempt_can_degrade_without_resending(self):
-        from persona_runtime import ordinary_reply
+        from persona_runtime.dialogue.replies import ordinary_reply
         from persona_runtime.retrieval import single_retrieval
         db=sqlite3.connect(':memory:')
         self.addCleanup(db.close)

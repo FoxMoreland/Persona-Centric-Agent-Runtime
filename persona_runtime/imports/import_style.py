@@ -6,7 +6,7 @@ import re
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import SemanticFailure, provider_for
 from persona_runtime.imports.import_library import ImportLibrary, encode, require
-from persona_runtime.scene_policy import read, save
+from persona_runtime.dialogue.replies.scene_policy import read, save
 
 KEY = "import_style"
 PREFIX = "persona.import_style."
@@ -140,14 +140,14 @@ def project(engine, db, turn, messages, details):
     if not binding or turn.get("_search_notice") or turn.get("channel")!="desktop":
         return messages,details
     pid=turn["persona_id"]
-    from persona_runtime.turn_input import speaking_members
+    from persona_runtime.dialogue.turn_input import speaking_members
     current_messages=speaking_members(db,turn)
     query="\n".join(r['text'] for r in current_messages)
     details=details | {KEY:{"version":binding["version"],"ids":[],"act":intent(query)}}
     if binding!=snapshot(db,pid) or binding["instance"]!=str(engine.store.paths.home.resolve()):
         return messages,details
     library=ImportLibrary(engine.store.paths)
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     try:
         contract,checksum=library.contract("style")
         model=json.loads(turn["model_snapshot"])

@@ -2,8 +2,8 @@
 import json
 import tkinter as tk
 from tkinter import ttk,messagebox
-from persona_runtime.models import identifier
-from persona_runtime.generation_retry import MAX_RETRIES
+from persona_runtime.foundation.models import identifier
+from persona_runtime.dialogue.replies.generation_retry import MAX_RETRIES
 
 class SelectorUI:
     def build_selector(self,parent):

@@ -7,7 +7,7 @@ STUDY_TABLES = ('knowledge_study_commits','knowledge_study_reads')
 
 
 def migrate_study(db):
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     existing={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if existing.intersection(STUDY_TABLES) and not set(STUDY_TABLES).issubset(existing):
         raise RuntimeErrorBase('knowledge_study_schema_incomplete')
@@ -34,7 +34,7 @@ def migrate_study(db):
 
 
 def migrate(db):
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     existing={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     expected=set((*TABLES, INDEX))
     if existing & expected and not expected.issubset(existing):

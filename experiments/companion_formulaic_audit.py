@@ -12,7 +12,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import digest
 from persona_runtime.characters.character_policy import read as read_policy
 from persona_runtime.characters.character_runtime import validate_snapshot
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 VERSION = 'companion-formulaic-audit-v1'
 

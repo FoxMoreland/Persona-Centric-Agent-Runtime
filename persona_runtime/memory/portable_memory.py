@@ -1,6 +1,6 @@
 """Portable business history is reviewable data, never executable authorization."""
 import json
-from persona_runtime.models import LOCAL_USER_ID,PersonaSpec,RuntimeErrorBase,identifier,timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID,PersonaSpec,RuntimeErrorBase,identifier,timestamp
 from persona_runtime.memory.organization import digest,encoded
 
 

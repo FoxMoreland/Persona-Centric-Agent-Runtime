@@ -3,15 +3,15 @@ import argparse,json,platform,sys,time
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.characters.disposition.disposition import DispositionService,accepted_snapshot
 from persona_runtime.characters.disposition.disposition_compile import parse_output
 from persona_runtime.characters.disposition.disposition_shadow import ShadowService
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission,capsule,VERSION
-from persona_runtime.models import generic_persona,identifier
+from persona_runtime.foundation.models import generic_persona,identifier
 from tests.m71_fixtures import seed_turn
 
 

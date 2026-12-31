@@ -9,9 +9,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 from persona_runtime.channels.local.bridge_health import heartbeat_loop
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class BridgeHealthTests(unittest.IsolatedAsyncioTestCase):
@@ -73,7 +73,7 @@ class BridgeHealthTests(unittest.IsolatedAsyncioTestCase):
             atomic_json(paths.home/'runtime/astrbot-health.json',{'at':time.time()-300,'pid':123,
                         'instance_id':cfg['instance_id'],'online':True,'verified':True})
             ctl=ServiceController(paths)
-            with patch.object(ctl,'owned',return_value=True),patch('persona_runtime.lifecycle.port_open',return_value=True), \
+            with patch.object(ctl,'owned',return_value=True),patch('persona_runtime.operations.lifecycle.port_open',return_value=True), \
                     patch.object(ctl,'record',return_value={'host':{'ProcessId':123}}):
                 result=ctl.health('astrbot')
             self.assertTrue(result['heartbeat_stale']);self.assertIsNone(result['login']);self.assertIsNone(result['onebot'])

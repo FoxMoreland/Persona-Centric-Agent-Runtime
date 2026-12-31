@@ -5,8 +5,8 @@ import json
 import time
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase, timestamp
-from persona_runtime.progress import record
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
+from persona_runtime.operations.progress import record
 
 
 FIRST_REPLY_SECONDS = 180
@@ -40,7 +40,7 @@ def initialize(db):
 
 
 def admission_scope(db, config, pid, sid):
-    from persona_runtime import session_privacy
+    from persona_runtime.dialogue.sessions import session_privacy
     cfg = config.load()
     destinations = session_privacy.recipients(config,cfg)
     consent = session_privacy.current(db,config,cfg,pid,sid,destinations)
@@ -219,7 +219,7 @@ def retry(store, pid, sid, tid, expected, op):
             db.execute("UPDATE desktop_retry_clicks SET state='accepted' WHERE operation=?",(op,))
             return {'state':'accepted'}
         checkpoint = db.execute('SELECT contract_hash FROM desktop_turn_checkpoints WHERE turn_id=?',(tid,)).fetchone()
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         if not checkpoint or checkpoint[0]!=admission_scope(db,ConfigStore(store.paths),pid,sid):
             raise RuntimeErrorBase('private_lookup_scope_changed')
         current = failure(db,turn)
@@ -236,7 +236,7 @@ def retry(store, pid, sid, tid, expected, op):
         slot = db.execute(f'SELECT * FROM {table} WHERE turn_id=? AND {column}=?',(tid,expected)).fetchone()
         if (row['stage']=='writer' and slot and slot['phase']=='main'
                 and json.loads(turn['model_snapshot']).get('_main_reply') and row['outcome']=='terminal'):
-            from persona_runtime.generation_retry import MAX_RETRIES
+            from persona_runtime.dialogue.replies.generation_retry import MAX_RETRIES
             error = json.loads(slot['usage_json'] or '{}').get('transport_error',{})
             count = db.execute("SELECT count(*) FROM desktop_stage_attempts WHERE turn_id=? AND stage='writer' AND binding=?",
                                (tid,row['binding'])).fetchone()[0]
@@ -279,7 +279,7 @@ def retry(store, pid, sid, tid, expected, op):
             db.execute('UPDATE desktop_stage_attempts SET archived=?,operation=? WHERE attempt_id=?',
                        (encoded(receipt),op,aid))
             if row['stage']=='generation':
-                from persona_runtime.scene_policy import save
+                from persona_runtime.dialogue.replies.scene_policy import save
                 recovery = contract(db,turn)
                 if not recovery or recovery.get('attempt') != aid:
                     raise RuntimeErrorBase('desktop_retry_stale')

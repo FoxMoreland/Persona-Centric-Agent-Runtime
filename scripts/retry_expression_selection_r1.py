@@ -20,8 +20,8 @@ from scripts.expression_selection_r1 import (OUT,HOME,ARMS,FROZEN,StopRun,read,s
     verify,execution_sources,ChatEngine,ChatCompletionsClient,RuntimePaths,Store,
     ConfigStore,identifier,fingerprint,build_request,encoded,timestamp,load_turn_input,
     references,resolve_behavior,selector_messages)
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.reply_protocol import response_format
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.dialogue.replies.reply_protocol import response_format
 from scripts.verify_prompt_assembly_r0 import formal_hashes
 
 ORIGINAL=OUT/'experiment'
@@ -155,7 +155,7 @@ async def prepare(root):
             with store.connection() as db:sid=db.execute('SELECT id FROM sessions WHERE persona_id=? ORDER BY rowid DESC',(item['persona_id'],)).fetchone()[0]
             ids=iter(uuid5(NAMESPACE_URL,'pcar-r1/'+item['pair']+'/'+str(i)) for i in range(200))
             case=cases[item['case']]
-            with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+            with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                 ingress=new_policy(engine,item['persona_id'],ARMS[item['arm']]);receipts=[]
                 for n,text in enumerate(case['members']):
                     payload={'persona_id':item['persona_id'],'session_id':sid,'text':text,'request_id':'r1-'+item['pair']+'-'+str(n)}
@@ -288,7 +288,7 @@ async def run(root,real):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=('prepare','simulate','run'));args=parser.parse_args()
     root=SUPPLEMENT/('simulation' if args.action=='simulate' else 'real')
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'r1-execution.lock')
     try:
         if args.action in ('prepare','simulate') and not (root/'prepared.json').exists():asyncio.run(prepare(root))

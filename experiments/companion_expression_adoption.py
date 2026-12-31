@@ -18,14 +18,14 @@ if str(ROOT) not in sys.path:
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService, head as character_head, validate_character
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.characters.persona_management import PersonaManagement
 from persona_runtime.private_personas import PrivatePersonas, canonical, safe
 from persona_runtime.characters.profile import ProfileService, head as profile_head
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-expression-adoption-v1'

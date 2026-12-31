@@ -4,8 +4,8 @@ from unittest.mock import patch
 import unittest
 
 from persona_runtime.channels.desktop import workbench_timeline as timeline
-from persona_runtime.models import RuntimeErrorBase, LOCAL_USER_ID, timestamp
-from persona_runtime.progress import record
+from persona_runtime.foundation.models import RuntimeErrorBase, LOCAL_USER_ID, timestamp
+from persona_runtime.operations.progress import record
 from persona_runtime.channels.desktop.workbench_import import WorkbenchData
 from tests import test_desktop_recovery as fixture
 
@@ -20,7 +20,7 @@ class ContinuityTests(unittest.IsolatedAsyncioTestCase):
 
     def test_browsing_another_role_has_no_business_writes(self):
         person=self.chat.service.show_persona(self.pid)
-        from persona_runtime.models import PersonaSpec
+        from persona_runtime.foundation.models import PersonaSpec
         other=self.chat.service.create_persona(PersonaSpec.from_dict(person["spec"]))["id"]
         sid=self.chat.session(persona_id=other)["session_id"]
         selection=timeline.selection(self.store,other)
@@ -31,7 +31,7 @@ class ContinuityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.service.show_persona()["id"],self.pid)
 
     def test_blank_role_is_readable_before_first_session(self):
-        from persona_runtime.models import PersonaSpec
+        from persona_runtime.foundation.models import PersonaSpec
         other=self.chat.service.create_persona(PersonaSpec(1,"801","801",["801"],"801",["801"],"801"))["id"]
         self.assertEqual(timeline.selection(self.store,other)["sessions"],[])
         self.assertEqual(self.bridge().live_draft(other,"")["text"],"")
@@ -94,7 +94,7 @@ class ContinuityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reopened.live_draft(self.pid,self.sid,draft)["sequence"],saved["sequence"])
 
     def test_wrong_instance_is_not_a_successful_probe(self):
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         from persona_runtime.channels.desktop.desktop_client import LocalAPIError
         bridge=self.bridge()
         with patch.object(bridge._client,"call",return_value={"service":"persona-runtime","instance_id":"814"}):
@@ -141,8 +141,8 @@ class ContinuityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(timeline.page(self.store,self.pid,self.sid,after=0)["turns"][0]["id"],"80000")
 
     def test_sealed_and_qq_sessions_keep_separate_authority(self):
-        from persona_runtime.models import PersonaSpec
-        from persona_runtime.sessions import select
+        from persona_runtime.foundation.models import PersonaSpec
+        from persona_runtime.dialogue.sessions.sessions import select
         second=self.chat.service.create_persona(PersonaSpec(1,"824","824",["824"],"824",["824"],"824"))["id"]
         desktop=self.chat.session(persona_id=second)["session_id"]
         other=self.chat.session(persona_id=second,fresh=True)["session_id"]

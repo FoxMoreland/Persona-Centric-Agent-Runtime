@@ -8,8 +8,8 @@ import re
 
 from persona_runtime.characters.character import FIELDS as CHARACTER_FIELDS, empty_character, validate_character
 from persona_runtime.imports.import_library import FIELDS, require
-from persona_runtime.models import PERSONA_REQUIRED_FIELDS
-from persona_runtime.scene_voice import SCENES
+from persona_runtime.foundation.models import PERSONA_REQUIRED_FIELDS
+from persona_runtime.dialogue.replies.scene_voice import SCENES
 
 ROLES = ("A", "B")
 LIST_SPEC = ("core_traits", "values_and_boundaries")
@@ -559,7 +559,7 @@ def validate_edit(card, previous, resolved_fields=()):
 
 def ordinary_preview(spec, *, sparse=False, relationship=""):
     """Native persona_expression block for a new ordinary v8 desktop character."""
-    from persona_runtime.companion_im import INSTRUCTION
+    from persona_runtime.dialogue.companion.companion_im import INSTRUCTION
     from persona_runtime.characters.profile import RELATIONSHIP_PREFIX, persona_prompt_fields
     require(isinstance(spec, dict) and set(spec) == {"format_version", "name", *FIELDS}
             and type(spec["format_version"]) is int and spec["format_version"] == 1, "人设字段无效。")

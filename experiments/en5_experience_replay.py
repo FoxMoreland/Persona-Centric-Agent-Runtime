@@ -10,10 +10,10 @@ import time
 from uuid import UUID
 
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
-from persona_runtime.en5_display import read_receipts
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.research.en5_display import read_receipts
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from .corpus_reply_study import read_private, save_once
 
 

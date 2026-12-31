@@ -29,17 +29,17 @@ from experiments.companion_block_order import transform_request
 from experiments.companion_comparison import local_retrieval_ready, public_model
 from experiments.companion_trial import configure, configure_policy, copy_weights
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.generation_retry import audited_complete
-from persona_runtime.ingress import IngressService
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.replies.generation_retry import audited_complete
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, guard_cloud_dispatch, provider_identity, safe
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-order-real-v1'
@@ -468,8 +468,8 @@ async def _run_locked(root, position_id, *, fake, client):
                     'reply': batch.text, 'decoded_segments': segments, 'usage': completion[1],
                     'diagnostics': completion.diagnostics})
         if _plan_kind(plan) == 'contract_language':
-            from persona_runtime.chat_display import bubble_plan
-            from persona_runtime.bubble_contract import V3
+            from persona_runtime.dialogue.chat_display import bubble_plan
+            from persona_runtime.dialogue.replies.bubble_contract import V3
             displayed = bubble_plan(segments)
             result.update(display='\n\n'.join(message['text'] for message in displayed),
                           display_messages=displayed, display_projection=V3.presentation,

@@ -10,9 +10,9 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.communication_spec import CommunicativeSpec
-from persona_runtime.config import atomic_json
-from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Statement, consumer_input
+from persona_runtime.dialogue.research.communication_spec import CommunicativeSpec
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.research.dialogue_frame import DialogueEvidence, DialogueFrame, Statement, consumer_input
 from scripts import dialogue_refactor as cr0
 from tests.dialogue_refactor_fixture import fixture
 
@@ -116,7 +116,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
     def test_source_withdrawal_invalidates_old_semantics(self):
         with self.engine.store.connection(write=True) as db:
             from tests.m71_fixtures import insert
-            from persona_runtime.models import LOCAL_USER_ID
+            from persona_runtime.foundation.models import LOCAL_USER_ID
             insert(db, 'source_exclusions', {'event_id': 'cr0-history-0-e1', 'persona_id': json.loads(self.ev.scope_json)['persona_id'],
                                             'user_id': LOCAL_USER_ID, 'reason': 'artificial withdrawal', 'created_at': '2026-11-02'})
         fresh, *_ = cr0.collect(self.engine, self.tid)
@@ -147,7 +147,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
             evidence, *_ = cr0.collect(engine, tid)
             self.assertTrue(evidence.references)
             from tests.m71_fixtures import insert
-            from persona_runtime.models import LOCAL_USER_ID
+            from persona_runtime.foundation.models import LOCAL_USER_ID
             with engine.store.connection(write=True) as db:
                 insert(db, 'source_exclusions', {'event_id': 'cr0-history-0-e1', 'persona_id': cr0.raw_turn(engine, tid)['persona_id'],
                                                 'user_id': LOCAL_USER_ID, 'reason': 'artificial', 'created_at': '2026-11-02'})
@@ -282,10 +282,10 @@ class OfflineAndPrivacy(unittest.TestCase):
     def test_synthetic_private_lifecycle_lock_boundary_and_complete_cleanup(self):
         from persona_runtime.private_personas import PrivatePersonas
         from persona_runtime.characters.character import empty_character
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.models import generic_persona
-        from persona_runtime.instance import InstanceLock
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.foundation.models import generic_persona
+        from persona_runtime.operations.instance import InstanceLock
         with tempfile.TemporaryDirectory(dir=cr0.HOME / 'tmp', prefix='cr0-cleanup-') as temp:
             home = Path(temp); paths = RuntimePaths(home)
             ConfigStore(paths).initialize()

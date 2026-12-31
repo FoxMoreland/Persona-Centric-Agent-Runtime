@@ -16,7 +16,7 @@ from experiments.expression_e1.repair_protocol import (
 )
 from experiments.expression_e1.runner import fingerprint, load, sha
 from experiments.expression_e1.transport import ExpressionCallFailure
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.providers.provider_compat import build_request
 from tests.test_expression_e1 import FIXTURES, REPO, material
 

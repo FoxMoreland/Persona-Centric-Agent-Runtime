@@ -15,12 +15,12 @@ CASES = ("空白 实例", "旧历史 实例", "导入历史 实例")
 
 async def worker(home, phase):
     import persona_runtime
-    from persona_runtime.chat import ChatEngine, ModelCompletion
-    from persona_runtime.config import ConfigStore
-    from persona_runtime.ingress import IngressService
-    from persona_runtime.models import PersonaSpec
-    from persona_runtime.paths import RuntimePaths
-    from persona_runtime.service import RuntimeService
+    from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+    from persona_runtime.foundation.config import ConfigStore
+    from persona_runtime.dialogue.ingress import IngressService
+    from persona_runtime.foundation.models import PersonaSpec
+    from persona_runtime.foundation.paths import RuntimePaths
+    from persona_runtime.dialogue.service import RuntimeService
     from persona_runtime.persistence.storage import Store
 
     assert Path(persona_runtime.__file__).resolve().parents[1]==Path.cwd().resolve()

@@ -12,10 +12,10 @@ import time
 import math
 
 import aiohttp
-from persona_runtime.chat import model_tls_context
-from persona_runtime.config import atomic_json
+from persona_runtime.dialogue.chat import model_tls_context
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.private_personas import safe
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.security import unprotect
 from scripts.m763_r04 import model_identity
 from persona_runtime.providers.provider_compat import endpoint
 

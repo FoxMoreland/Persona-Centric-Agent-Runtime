@@ -20,11 +20,11 @@ from scripts.example_calibration_analysis import pair_difference
 from scripts.retry_expression_selection_r1 import write_once,StopRun
 from scripts.grok47_r1_retry import RetryReceipts
 from scripts.verify_prompt_assembly_r0 import formal_hashes
-from persona_runtime.config import atomic_json
-from persona_runtime.chat import ModelCompletion
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.chat import ModelCompletion
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.characters.character_selector_protocol import parse_output,prompt_for
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 from scripts.r3_prerequisite_analysis import ARMS,validate_labels,material_row,statistics
 from tests.r3_prerequisite_fixture import VERSION,fixture
 from tests.r3_prerequisite_annotations import labels
@@ -32,7 +32,7 @@ from tests.r3_prerequisite_responses import response_plan,reply
 
 OUT=HOME/'exports/acceptance/M7.6.3-R3-selector-prerequisites'
 OLD=OUT.parent/'M7.6.3-R2.1-frozen-real-comparison'
-ALLOWED_CHANGES={'persona_runtime/characters/character_selector_protocol.py','persona_runtime/prompt_assembly.py',
+ALLOWED_CHANGES={'persona_runtime/characters/character_selector_protocol.py','persona_runtime/dialogue/prompt_assembly.py',
  'persona_runtime/__init__.py','pyproject.toml','uv.lock','AGENTS.md','README.md','docs/HANDOFF.md',
  'docs/STATUS.md','docs/acceptance/README.md','docs/archive/core/CORE-001-工程规划与协作/pcar_project_plan_zh.md','docs/archive/core/CORE-001-工程规划与协作/后续开发指导与规划衔接.md'}
 
@@ -123,7 +123,7 @@ async def prepare(root):
                 try:
                     identity_guard(store,cfg,pid,root,[p['persona_id'] for p in people.values()])
                     ids=iter(uuid5(NAMESPACE_URL,'pcar-r3/'+pair+'/'+str(n)) for n in range(300))
-                    with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+                    with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                         ingress=new_policy(engine,pid,ARMS[arm]);receipts=[]
                         for n,text in enumerate(case['members']):
                             payload={'persona_id':pid,'session_id':sid,'text':text,'request_id':'r3-'+pair+'-'+str(n)}
@@ -290,7 +290,7 @@ def verify(root):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','simulate','report','verify'));args=p.parse_args()
     root=OUT/'batch-001';confined(root,OUT)
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'r3-offline.lock')
     try:
         with offline() as network:

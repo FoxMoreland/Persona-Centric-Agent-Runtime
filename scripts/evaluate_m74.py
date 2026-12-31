@@ -3,8 +3,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from persona_runtime.reply_batch import validate_reply,ReplySchemaError
-from persona_runtime.reply_transport import render_parts
+from persona_runtime.dialogue.replies.reply_batch import validate_reply,ReplySchemaError
+from persona_runtime.dialogue.replies.reply_transport import render_parts
 
 
 def evaluate():

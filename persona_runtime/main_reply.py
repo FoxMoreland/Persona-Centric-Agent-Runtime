@@ -3,8 +3,8 @@ import json
 import re
 
 from persona_runtime.persistence.archive import fingerprint
-from .models import RuntimeErrorBase
-from .security import protect
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.security import protect
 
 DS = 'ds_pro'
 HYDROGEN = 'openrouter_hydrogen'
@@ -82,7 +82,7 @@ def validate_assembly(config, cfg, digest):
 
 
 def update(config, cfg, change):
-    from .config import same_credential
+    from persona_runtime.foundation.config import same_credential
     keys = {'active', 'enabled', 'api_key', 'reviewed_bundle'}
     if not isinstance(change,dict) or not set(change) <= keys:
         raise RuntimeErrorBase('main_reply_configuration_invalid')
@@ -161,8 +161,8 @@ def cli():
     import getpass
     import warnings
     from pathlib import Path
-    from .config import ConfigStore
-    from .paths import RuntimePaths
+    from persona_runtime.foundation.config import ConfigStore
+    from persona_runtime.foundation.paths import RuntimePaths
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--home',required=True,type=Path)
     parser.add_argument('--key',action='store_true',help='Read the candidate key from a masked local prompt.')
@@ -187,7 +187,7 @@ def cli():
     if args.authorize_persona:
         from .private_personas import PrivatePersonas, OPENROUTER_WRITER_PERMISSION, provider_identity
         from persona_runtime.persistence.storage import Store
-        from .models import identifier
+        from persona_runtime.foundation.models import identifier
         cfg=config.load()
         binding(config,cfg)
         PrivatePersonas(config.paths).authorize_model(Store(config.paths),args.authorize_persona,

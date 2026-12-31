@@ -8,11 +8,11 @@ from persona_runtime.retrieval import local_knowledge as knowledge
 from persona_runtime.retrieval import semantic_knowledge as semantic
 from persona_runtime.retrieval import lookup_target, research_contract
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 
 
 def query(db,turn,target):
-    from persona_runtime.turn_input import dialogue_input
+    from persona_runtime.dialogue.turn_input import dialogue_input
     members=dialogue_input(db,dict(turn))
     selected=[item for item in members if item['id']==target] or members
     return '\n'.join(item['text'] for item in selected)
@@ -157,7 +157,7 @@ async def decide(flow,turn,base,material,target):
         if queries and permitted and not base.get('knowledge_disabled'):
             return await single_retrieval.decide(flow,turn,base,material,target,not local_only and not web_declined)
     elif target!='wait' and permitted and (not NO_QUERY.search(question) or local_only):
-        from persona_runtime.message_origin import spoken
+        from persona_runtime.dialogue.message_origin import spoken
         current=[target] if target in material['current'] else material['current']
         state={'target':target,'question':question,
                'question_messages':[spoken(material['catalog'][eid],role='user') for eid in current]}
@@ -268,7 +268,7 @@ def answer_receipt(db,tid):
     return prior
 
 def recover_storage(store,turn,error):
-    from persona_runtime.private_reply_entry import stop
+    from persona_runtime.dialogue.replies.private_reply_entry import stop
     from persona_runtime.providers.private_transport_recovery import park_turn
     if error=='local_knowledge_index_corrupt':
         try:
@@ -358,8 +358,8 @@ def _validate_continuation(db,turn,it,consent,context,after):
 
 
 def details(db,store,turn,context):
-    from persona_runtime import session_privacy
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.dialogue.sessions import session_privacy
+    from persona_runtime.foundation.config import ConfigStore
     from persona_runtime.retrieval.private_lookup import intent
     cfg=ConfigStore(store.paths)
     settings=cfg.load()

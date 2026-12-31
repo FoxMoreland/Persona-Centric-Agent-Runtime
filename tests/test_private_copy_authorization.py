@@ -4,9 +4,9 @@ from pathlib import Path
 import shutil
 import unittest
 
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas,guard_cloud_dispatch,provider_identity
 from persona_runtime.persistence.storage import Store
 from tests import test_pre_m8 as fixtures
@@ -76,7 +76,7 @@ class PrivateCopyAuthorizationTests(unittest.TestCase):
 
     def test_session_memory_grant_is_copy_session_account_and_revision_bound(self):
         from persona_runtime.copy_session_memory import set_consent,grant
-        from persona_runtime.sessions import select
+        from persona_runtime.dialogue.sessions.sessions import select
         copied,paths,store,cfg,private=self.copy()
         pid=copied['persona_id']
         cfg.update({'organization':{'reuse_chat':False,'model':{'api_key':'771','name':'773'}}})
@@ -102,10 +102,10 @@ class PrivateCopyAuthorizationTests(unittest.TestCase):
 
     def test_only_native_automatic_batch_uses_the_session_grant(self):
         import asyncio
-        from persona_runtime.chat import ChatEngine
+        from persona_runtime.dialogue.chat import ChatEngine
         from persona_runtime.copy_session_memory import set_consent,check_task,local_fact
         from persona_runtime.memory.organization import OrganizationEngine
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         from tests.test_desktop_recovery import Completion
         from tests.test_m8d import Model
         copied,paths,store,cfg,private=self.copy();pid=copied['persona_id']
@@ -121,7 +121,7 @@ class PrivateCopyAuthorizationTests(unittest.TestCase):
             policy=org.managed.current_policy(pid)
             org.managed.update_policy(pid,policy['data']|{'memory_automation':True},policy['id'],pid,identifier())
             await chat.submit('desktop','777',identifier(),sid,persona_id=pid);await chat.wait()
-            from persona_runtime.models import LOCAL_USER_ID,timestamp
+            from persona_runtime.foundation.models import LOCAL_USER_ID,timestamp
             with store.connection(write=True) as db:
                 eid=db.execute("SELECT id FROM events WHERE session_id=? AND text='777'",(sid,)).fetchone()[0]
                 now=timestamp()

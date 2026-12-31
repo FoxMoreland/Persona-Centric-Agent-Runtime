@@ -16,17 +16,17 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from persona_runtime.persistence.archive import encoded, fingerprint, read_exact, turn_scope
-from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
-from persona_runtime.communication_spec import CommunicativeSpec
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Source, consumer_input, require
-from persona_runtime.generation_retry import audited_complete, safe_diagnostics
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ChatEngine, ModelCompletion
+from persona_runtime.dialogue.research.communication_spec import CommunicativeSpec
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.research.dialogue_frame import DialogueEvidence, DialogueFrame, Source, consumer_input, require
+from persona_runtime.dialogue.replies.generation_retry import audited_complete, safe_diagnostics
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 from scripts import dialogue_diagnosis_runtime as base
 from scripts.dialogue_diagnosis import bind_annotations
 from scripts.dialogue_refactor import offline, NoDispatch, close

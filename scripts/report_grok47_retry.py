@@ -10,7 +10,7 @@ from scripts.grok47_r1_gate import GATE
 from scripts.expression_selection_r1 import read,sha
 from scripts.retry_expression_selection_r1 import ReceiptLedger,write_once
 from scripts.report_grok47_r1 import partial_analysis,usage
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def machine_review(out, metrics):

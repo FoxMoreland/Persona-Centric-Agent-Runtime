@@ -11,13 +11,13 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-from persona_runtime.app_runtime import AppRuntime
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.deployment import prepare, snowluma_settings, transport_token, write_component_config
+from persona_runtime.operations.app_runtime import AppRuntime
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.deployment import prepare, snowluma_settings, transport_token, write_component_config
 from persona_runtime.channels.desktop.desktop_runtime import connection_status_text
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.qq.qq_client import probe_client, require_snowluma, send_private_text
 from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message, event_type
 
@@ -37,7 +37,7 @@ class ConnectionTests(unittest.TestCase):
 
     def test_scoped_source_and_self_messages_are_local_context_without_sdk_dispatch(self):
         from persona_runtime.channels.qq.qq_context_journal import configured_journal
-        from persona_runtime.sdk_reference_guard import install_context_capture
+        from persona_runtime.foundation.sdk_reference_guard import install_context_capture
         profile = {'context_sources': {'groups': ['777'], 'private': ['789','987'],
                                       'incoming_private': ['987']}}
         atomic_json(self.paths.home/'private/qq-ingress-observation.json',profile)
@@ -210,7 +210,7 @@ class ConnectionTests(unittest.TestCase):
         original = old.read_bytes()
         default = {'provider_settings': {}, 'platform_settings': {}, 'dashboard': {}}
         with patch.dict('sys.modules', {'astrbot.core.config.default': SimpleNamespace(DEFAULT_CONFIG=default)}), \
-                patch('persona_runtime.deployment.subprocess.run'):
+                patch('persona_runtime.operations.deployment.subprocess.run'):
             write_component_config(self.paths)
         data = json.loads((self.paths.home / 'components/astrbot/bot/data/cmd_config.json').read_text())
         platform = data['platform'][0]
@@ -230,10 +230,10 @@ class ConnectionTests(unittest.TestCase):
         self.assertTrue((self.paths.home / 'components/astrbot/bot/data/plugins/astrbot_plugin_persona_runtime/main.py').exists())
 
     def test_start_sl_starts_only_our_message_connection(self):
-        with patch('persona_runtime.lifecycle.require_console', return_value={'token': 'console'}), \
+        with patch('persona_runtime.operations.lifecycle.require_console', return_value={'token': 'console'}), \
                 patch.object(self.controller, 'start') as start, \
                 patch.object(self.controller, 'health', return_value={'state': '等待外部连接'}), \
-                patch('persona_runtime.lifecycle.component_python') as python:
+                patch('persona_runtime.operations.lifecycle.component_python') as python:
             result = self.controller._start('napcat')
         self.assertEqual(result['state'], '等待外部连接')
         start.assert_called_once_with('astrbot')
@@ -289,7 +289,7 @@ class ConnectionTests(unittest.TestCase):
                  'backend_matches': True, 'account_matches': True}
         with patch.object(self.controller, 'owned', side_effect=lambda role: role == 'astrbot'), \
                 patch.object(self.controller, 'record', return_value={'host': identity}), \
-                patch('persona_runtime.lifecycle.port_open', return_value=True):
+                patch('persona_runtime.operations.lifecycle.port_open', return_value=True):
             for change, expected in (({}, '运行'), ({'at': time.time()-20}, '等待外部连接'),
                                      ({'backend': 'napcat'}, '等待外部连接')):
                 atomic_json(self.paths.home / 'runtime/astrbot-health.json', proof | change)
@@ -309,8 +309,8 @@ class ConnectionTests(unittest.TestCase):
         atomic_json(self.paths.home / 'runtime/astrbot-health.json', proof)
         with patch.object(self.controller, 'owned', return_value=True), \
                 patch.object(self.controller, 'record', return_value=record), \
-                patch('persona_runtime.lifecycle.listener', return_value=identity), \
-                patch('persona_runtime.lifecycle.port_open', return_value=True):
+                patch('persona_runtime.operations.lifecycle.listener', return_value=identity), \
+                patch('persona_runtime.operations.lifecycle.port_open', return_value=True):
             state = self.controller.health('astrbot')
             self.assertIsNone(state['login'])
             self.assertTrue(self.controller._start_ready('astrbot', state))

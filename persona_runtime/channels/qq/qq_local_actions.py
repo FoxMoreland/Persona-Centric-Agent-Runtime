@@ -4,7 +4,7 @@ from pathlib import Path
 
 import aiohttp
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.channels.qq.qq_native_reply import full_local_ready,pro_test
 
 

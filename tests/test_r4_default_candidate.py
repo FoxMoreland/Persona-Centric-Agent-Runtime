@@ -3,7 +3,7 @@ import unittest
 from scripts import r4_expression_realization as common
 from scripts import r4_default_candidate as runner
 from tests.r4_default_candidate_fixture import fixture,rubric,MATERIAL_FORMS
-from persona_runtime.dialogue_voice import VERSION,render
+from persona_runtime.dialogue.dialogue_voice import VERSION,render
 
 class Contracts(unittest.TestCase):
     def test_roles_have_identical_facts_and_six_distinct_expression_texts(self):

@@ -12,9 +12,9 @@ from persona_runtime.characters.character_context import select_context
 from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider, digest, file_hash
 from persona_runtime.characters.character_retrieval import rank_candidates, assemble, load_config
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.models import generic_persona, identifier, RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona, identifier, RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from character_evaluation import ranking_metrics, selection_check, choose_threshold, rejection_margins
 

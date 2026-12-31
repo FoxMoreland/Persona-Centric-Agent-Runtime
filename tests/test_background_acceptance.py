@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from plugins.background_acceptance import runner, materials
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import DEFAULT_HOME
 
 class BackgroundAcceptance(unittest.TestCase):
     def setUp(self):

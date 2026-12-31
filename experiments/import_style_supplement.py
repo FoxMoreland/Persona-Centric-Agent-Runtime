@@ -13,7 +13,7 @@ from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.learning.corpus_views import overlap_text
 from persona_runtime.imports.import_markdown import assign, parse, partition_rows
 from persona_runtime.imports.import_style import intent, negative, provider_for
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 ROLES = ("A", "B")
 REQUESTS_PER_ROLE = 3

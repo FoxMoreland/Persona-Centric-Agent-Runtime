@@ -1,7 +1,7 @@
 """Bind the completed public lookup to its originating turn and first main receipt."""
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase,timestamp
-from persona_runtime.prompt_assembly import PromptBlock
+from persona_runtime.foundation.models import RuntimeErrorBase,timestamp
+from persona_runtime.dialogue.prompt_assembly import PromptBlock
 
 VERSION = 'desktop-post-search-v1'
 
@@ -50,7 +50,7 @@ def repeated_notice(db, turn, body, details):
 
 def reject_echo(db, turn, attempt, usage):
     import json
-    from persona_runtime.progress import record
+    from persona_runtime.operations.progress import record
     changed=db.execute("""UPDATE turns SET status='failed',error_code='knowledge_repeated_notice',usage_json=?,updated_at=?
         WHERE id=? AND status='running' AND execution_revision=? AND cancelled_at IS NULL""",
         (json.dumps(usage),timestamp(),turn['id'],turn['execution_revision'])).rowcount

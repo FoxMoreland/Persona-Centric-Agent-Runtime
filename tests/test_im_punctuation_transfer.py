@@ -6,10 +6,10 @@ import sqlite3
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import companion_im as im,companion_selective_reply as selective
-from persona_runtime.companion import IM_VERSION,SELECTIVE_VERSION
-from persona_runtime.im_punctuation import GUIDANCE,EXPRESSION_PROFILE,delegate_blocks,delegated_for_turn
-from persona_runtime.prompt_assembly import PromptBlock
+from persona_runtime.dialogue.companion import companion_im as im, companion_selective_reply as selective
+from persona_runtime.dialogue.companion.companion import IM_VERSION,SELECTIVE_VERSION
+from persona_runtime.dialogue.replies.im_punctuation import GUIDANCE,EXPRESSION_PROFILE,delegate_blocks,delegated_for_turn
+from persona_runtime.dialogue.prompt_assembly import PromptBlock
 from persona_runtime.providers.provider_compat import build_request
 from experiments.expression_persona_draft import protocol as v1,protocol_v2 as v2
 from experiments.expression_persona_draft.study import model_for
@@ -69,7 +69,7 @@ class Transfer(unittest.TestCase):
         for mode,renderer in (('minimal_im',im),('minimal_im_selective',selective)):
             with self.subTest(mode=mode):
                 original=capture(case,builder(mode));diagnostics=[]
-                with patch('persona_runtime.im_punctuation.delegated_for_turn',return_value=True):
+                with patch('persona_runtime.dialogue.replies.im_punctuation.delegated_for_turn',return_value=True):
                     delegated=capture(case,builder(mode,diagnostics))
                 self.assertNotIn('error_code',delegated)
                 expected=json.loads(json.dumps(original['messages']))

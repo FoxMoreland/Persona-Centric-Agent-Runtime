@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.learning.expression_publication import ExpressionPublication
 from persona_runtime.retrieval.knowledge_handoff import VERSION as SEARCH_HANDOFF
 from tests import test_m9r_native_retrieval as native

@@ -5,7 +5,7 @@ import math
 import re
 
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 VERSION='jev-source-route-v3'
 ROUTES=('web','memory','none')
@@ -36,7 +36,7 @@ def trimmed(text,start,end):
 
 
 def inputs(messages):
-    from persona_runtime.message_origin import spoken
+    from persona_runtime.dialogue.message_origin import spoken
     current=[spoken(m,role='user') for m in messages]
     units=[]
     for i,message in enumerate(current,1):
@@ -110,7 +110,7 @@ def enrolled(db,tid):
 
 
 def current_messages(db,turn,target):
-    from persona_runtime.turn_input import speaking_members
+    from persona_runtime.dialogue.turn_input import speaking_members
     rows=speaking_members(db,dict(turn))
     return [row for row in rows if row['id']==target] or rows
 
@@ -177,7 +177,7 @@ def memory_scope(turn,base):
 async def prepare_memory(flow,turn,base,tasks):
     from persona_runtime.memory import memory_specialist
     from persona_runtime.retrieval import single_retrieval
-    from persona_runtime import quote_context
+    from persona_runtime.dialogue import quote_context
     from persona_runtime.memory.memory_recall import MemoryRecall
     args=memory_scope(turn,base)|{'session_id':turn['session_id']}
     tid=turn['id']
@@ -198,7 +198,7 @@ async def prepare_memory(flow,turn,base,tasks):
         if window and window['input_event_id']==event:
             refs.append({'event':event,'state':'exact_message_window','digest':quote_context.source_digest(window)})
             continue
-        from persona_runtime import source_evidence
+        from persona_runtime.dialogue import source_evidence
         with flow.store.connection() as db:
             plan=single_retrieval.saved(db,tid,'routing')
             bound=source_evidence.resolve(db,turn,base,event,plan) if plan and plan.get('source_contract') else None
@@ -223,7 +223,7 @@ async def prepare_memory(flow,turn,base,tasks):
         except (TimeoutError,OSError):
             refs.append(ref|{'state':'specialist_unavailable','reason':'transport_unsettled'})
         except RuntimeErrorBase as exc:
-            from persona_runtime.chat import ModelError
+            from persona_runtime.dialogue.chat import ModelError
             if str(exc) not in ('memory_specialist_budget','memory_specialist_unreviewed_request',
                                 'memory_specialist_dispatch_unsettled','memory_specialist_archived_selection','memory_specialist_output_invalid',
                                 'memory_specialist_item_invalid','memory_specialist_source_unknown',
@@ -254,11 +254,11 @@ def memory_material(db,config,turn,base,refs):
     evidence=[]
     for ref in refs:
         if ref['state']=='exchange_sources':
-            from persona_runtime import source_evidence
+            from persona_runtime.dialogue import source_evidence
             evidence.append(source_evidence.handoff(db,turn,base,ref,single_retrieval.saved(db,turn['id'],'routing')))
             continue
         if ref['state']=='exact_message_window':
-            from persona_runtime import quote_context
+            from persona_runtime.dialogue import quote_context
             window=quote_context.read(db,dict(turn))
             if not window or window['input_event_id']!=ref['event'] or quote_context.source_digest(window)!=ref['digest']:
                 raise RuntimeErrorBase('reference_source_changed')
@@ -277,13 +277,14 @@ def memory_material(db,config,turn,base,refs):
         if result['state']!=ref['state']:
             raise RuntimeErrorBase('memory_recall_scope_changed')
         from persona_runtime.memory.memory_recall import _exact
-        from persona_runtime.owner_window import for_receipt
+        from persona_runtime.dialogue.sessions.owner_window import for_receipt
         window=for_receipt(db,binding)
         originals={item['message_id']:(window.prior(item['message_id'],digest=item['digest']) if window else
                    _exact(db,key,sid,item['message_id'],expected_digest=item['digest'])) for item in result['items']}
         other_sessions={r['session_id'] for r in originals.values()}-{sid}
         if other_sessions:
-            from persona_runtime import session_privacy, main_reply
+            from persona_runtime.dialogue.sessions import session_privacy
+            from persona_runtime import main_reply
             row=db.execute('SELECT data FROM chatlog.recall_calls WHERE slot=?',(MemoryRecall.selection_key(binding),)).fetchone()
             selection=json.loads(row[0]) if row else {}
             cfg=config.load()
@@ -328,7 +329,7 @@ def requested(providers,base):
 
 def authorize(config,base,state):
     from persona_runtime.retrieval.knowledge_routing import configured_model
-    from persona_runtime.session_privacy import destination
+    from persona_runtime.dialogue.sessions.session_privacy import destination
     path=registration_path(config,base)
     if not path.is_file():
         raise RuntimeErrorBase('jev_route_review_required')

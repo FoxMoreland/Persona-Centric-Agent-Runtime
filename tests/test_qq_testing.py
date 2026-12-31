@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock,patch
 
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona,identifier,RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.qq_testing import QQTesting
-from persona_runtime.quotas import QuotaService
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.quotas import QuotaService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -154,7 +154,7 @@ class QQIsolationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_snowluma_bridge_token_cannot_change_the_bound_persona(self):
         from aiohttp.test_utils import TestClient, TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
 
         other = self.service.create_persona(generic_persona())['id']
         self.cfg.update({'qq_backend': 'snowluma'})
@@ -178,7 +178,7 @@ class QQIsolationTests(unittest.IsolatedAsyncioTestCase):
         self.fake.complete.assert_not_called()
 
     async def test_session_privacy_respects_the_bound_snowluma_peer(self):
-        from persona_runtime import session_privacy, sessions
+        from persona_runtime.dialogue.sessions import session_privacy, sessions
 
         self.cfg.update({'qq_backend': 'snowluma'})
         cfg = self.cfg.load()

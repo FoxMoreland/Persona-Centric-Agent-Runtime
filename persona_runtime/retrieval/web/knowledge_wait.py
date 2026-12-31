@@ -6,8 +6,8 @@ cancelling one consumer never cancels work used by another request.
 
 import json
 
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.progress import record
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.operations.progress import record
 
 
 def is_waiting(store, turn):

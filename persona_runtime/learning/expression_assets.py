@@ -5,8 +5,8 @@ import re
 from copy import deepcopy
 
 from persona_runtime.persistence.archive import fingerprint, scope as make_scope, find_turn, turn_scope
-from persona_runtime.chat import terms
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.dialogue.chat import terms
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.characters.persona_management import active
 from persona_runtime.vendor.maibot_expression_style import normalize_expression_style_for_learning, is_prompt_example_expression_style
 
@@ -114,7 +114,7 @@ def source(db, pid, selected, source_id, revision=None, permission='use'):
         body, current = _event(db, pid, selected, ref['event_id'])
         if body != version['body'] or current != ref['canonical_hash']:
             raise ExpressionAssetError('expression_canonical_source_changed')
-        from persona_runtime.message_origin import event_origins
+        from persona_runtime.dialogue.message_origin import event_origins
         version['message_origin']=event_origins(db,[ref['event_id']])[ref['event_id']]
     return version | {'persona_id': pid, 'scope_key': key, 'scope': selected}
 

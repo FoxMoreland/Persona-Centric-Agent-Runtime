@@ -3,8 +3,8 @@ import asyncio
 import os
 import time
 
-from persona_runtime.audit import record
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.audit import record
+from persona_runtime.foundation.config import atomic_json
 
 
 async def heartbeat_loop(paths, config, platforms, *, publish=atomic_json, sleep=asyncio.sleep,

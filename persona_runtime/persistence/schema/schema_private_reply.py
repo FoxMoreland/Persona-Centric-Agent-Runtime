@@ -41,7 +41,7 @@ CREATE UNIQUE INDEX private_reply_single_repair ON private_reply_attempts(turn_i
 
 
 def migrate(db):
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     existing = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if existing.intersection(TABLES):
         if not set(TABLES).issubset(existing):

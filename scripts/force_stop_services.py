@@ -4,9 +4,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from persona_runtime.config import atomic_json
-from persona_runtime.emergency import force_stop_related, is_administrator
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.emergency import force_stop_related, is_administrator
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 def main():

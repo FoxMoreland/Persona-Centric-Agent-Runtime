@@ -3,7 +3,7 @@ import json
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 STATES = {'queued': '排队', 'waiting_quota': '等待额度', 'running': '处理中', 'completed': '完成',
           'blocked_unknown': '调用结果未知，禁止重发', 'blocked_authorization': '授权或模型待核对',

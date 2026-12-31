@@ -12,7 +12,7 @@ from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure
 from persona_runtime.imports.import_admission_v2 import InvalidObservation, admit_extraction, admit_merge
 from persona_runtime.imports.import_analysis_v2 import ImportAnalysisV2, VERSION
 from persona_runtime.imports.import_library import ImportLibrary, encode
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 def record(ident="1", role="A", text="123", start=0, group="1", kind="core"):

@@ -1,12 +1,12 @@
 """Local-only PCAR workbench for the WineFox development instance."""
 
 from persona_runtime.channels.local import local_relay as relay
-from persona_runtime import owner_dialogue, owner_timeline, session_privacy
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.sessions import owner_dialogue, owner_timeline, session_privacy
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

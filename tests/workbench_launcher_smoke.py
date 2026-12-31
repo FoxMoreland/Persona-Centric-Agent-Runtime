@@ -10,12 +10,12 @@ import time
 import tomllib
 from unittest.mock import patch
 
-from persona_runtime import installation
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.lifecycle import ServiceController,read_console,require_console
-from persona_runtime.models import PersonaSpec,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.operations import installation
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.operations.lifecycle import ServiceController,read_console,require_console
+from persona_runtime.foundation.models import PersonaSpec,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

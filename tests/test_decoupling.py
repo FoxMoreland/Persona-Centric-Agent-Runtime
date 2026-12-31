@@ -13,12 +13,12 @@ import unittest
 from unittest.mock import AsyncMock,patch
 import zipfile
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.installation import resolve_home,runtime_python,validate_home,atomic_json,child_environment,register_existing
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.operations.installation import resolve_home,runtime_python,validate_home,atomic_json,child_environment,register_existing
 from persona_runtime.persistence.migration import export_instance,import_instance,activate_instance,rollback_instance,migration_pending,background_allowed
-from persona_runtime.models import RuntimeErrorBase,generic_persona
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import RuntimeErrorBase,generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -71,10 +71,10 @@ class InstallationTests(unittest.TestCase):
             (Path(env['UV_PROJECT_ENVIRONMENT'])/'Lib/site-packages').mkdir(parents=True)
             return True
         with patch.dict(os.environ,{'PCAR_PYTHON':str(python)}), \
-             patch('persona_runtime.installation._frontend_probe',side_effect=probe), \
-             patch('persona_runtime.installation._run_install_step', side_effect=sync_packages) as run, \
-             patch('persona_runtime.installation.provisioning_environment', return_value={}) as env, \
-             patch('persona_runtime.installation.shutil.which', return_value='uv'):
+             patch('persona_runtime.operations.installation._frontend_probe',side_effect=probe), \
+             patch('persona_runtime.operations.installation._run_install_step', side_effect=sync_packages) as run, \
+             patch('persona_runtime.operations.installation.provisioning_environment', return_value={}) as env, \
+             patch('persona_runtime.operations.installation.shutil.which', return_value='uv'):
             register_existing(self.paths, source_root=self.source, frontend='webview')
             register_existing(self.paths, source_root=self.source, frontend='webview')
         env.assert_not_called()
@@ -90,7 +90,7 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(cfg.file.read_bytes(), before)
 
     def test_unavailable_renderer_restores_pointer_on_publish_and_reopen(self):
-        from persona_runtime import installation
+        from persona_runtime.operations import installation
         cfg=ConfigStore(self.paths);cfg.initialize()
         python=self.paths.home/'.venv/Scripts/python.exe'
         python.parent.mkdir(parents=True);python.touch()
@@ -128,15 +128,15 @@ class InstallationTests(unittest.TestCase):
         python.touch()
         shutil.copyfile(Path(__file__).resolve().parents[1] / 'uv.lock', self.source / 'uv.lock')
         with patch.dict(os.environ, {'PCAR_PYTHON': str(python)}), \
-             patch('persona_runtime.installation.subprocess.run', return_value=subprocess.CompletedProcess([], 1)), \
-             patch('persona_runtime.installation.provisioning_environment') as env:
+             patch('persona_runtime.operations.installation.subprocess.run', return_value=subprocess.CompletedProcess([], 1)), \
+             patch('persona_runtime.operations.installation.provisioning_environment') as env:
             with self.assertRaisesRegex(ValueError, 'PCAR_PYTHON'):
                 register_existing(self.paths, source_root=self.source, frontend='webview')
         env.assert_not_called()
         self.assertFalse((self.source / '.pcar-local.json').exists())
 
     def test_prepare_download_has_no_direct_fallback(self):
-        from persona_runtime.installation import provisioning_environment
+        from persona_runtime.operations.installation import provisioning_environment
         with patch('persona_runtime.providers.network_proxy.configured_proxy',return_value=None),self.assertRaisesRegex(ValueError,'不会回退直连'):
             provisioning_environment(self.paths)
 
@@ -185,7 +185,7 @@ class MigrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeErrorBase,'migration_target_not_empty'):import_instance(self.paths,self.package(),apply=True)
 
     def test_active_desktop_lock_prevents_export(self):
-        from persona_runtime.instance import InstanceLock
+        from persona_runtime.operations.instance import InstanceLock
         lock=InstanceLock(self.paths.home/'runtime/desktop.lock')
         try:
             with self.assertRaisesRegex(RuntimeErrorBase,'already running'):export_instance(self.paths)
@@ -197,7 +197,7 @@ class MigrationTests(unittest.TestCase):
         with Store(self.target).connection() as db:self.assertEqual(db.execute('SELECT rowid FROM events WHERE id=?',(self.event['id'],)).fetchone()[0],101)
 
     def test_pending_work_and_embedded_model_snapshots(self):
-        from persona_runtime.models import timestamp,LOCAL_USER_ID
+        from persona_runtime.foundation.models import timestamp,LOCAL_USER_ID
         now=timestamp();model=json.dumps({'encrypted_key':'old-dpapi-in-snapshot','name':'fixture'})
         with self.store.connection(write=True) as db:
             for state in ('queued','running','completed','failed'):
@@ -243,7 +243,7 @@ class MigrationTests(unittest.TestCase):
 
     def test_dispatch_cannot_use_process_home_or_pending_migration(self):
         import_instance(self.target,self.package(),apply=True)
-        from persona_runtime.generation_retry import _one
+        from persona_runtime.dialogue.replies.generation_retry import _one
         client=type('Client',(),{'complete':AsyncMock(return_value=('reply',None))})()
         with self.assertRaisesRegex(RuntimeErrorBase,'migration_configuration_required'):
             asyncio.run(_one(client,{'timeout':2},[],'provider_timeout',paths=self.target))
@@ -251,7 +251,7 @@ class MigrationTests(unittest.TestCase):
 
     def test_pending_service_can_read_but_never_dispatch(self):
         from aiohttp.test_utils import TestClient,TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         import_instance(self.target,self.package(),apply=True)
         provider=type('Client',(),{'complete':AsyncMock()})()
         async def check():
@@ -272,7 +272,7 @@ class PrivateMigrationTests(unittest.TestCase):
 
     def test_jev_keeps_its_address_but_needs_new_key_and_grant(self):
         from io import StringIO
-        from persona_runtime.installation import configure_model
+        from persona_runtime.operations.installation import configure_model
         from persona_runtime.private_personas import PrivatePersonas,guard_cloud_dispatch
         from persona_runtime.retrieval.knowledge_routing import configured_model
         record=self.private.import_original(self.store,self.rec['id']);pid=record['persona_id'];self.service.use_persona(pid)

@@ -24,14 +24,14 @@ if str(ROOT) not in sys.path:
 
 from experiments.companion_private_reference import split_minimal_request
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.dialogue.companion.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME
 from persona_runtime.private_personas import safe
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import expression_snapshot, prompt_contract
-from persona_runtime.turn_input import render_input
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot, prompt_contract
+from persona_runtime.dialogue.turn_input import render_input
 
 VERSION = 'companion-block-order-v1'
 EVIDENCE_PARENT = DEFAULT_HOME / 'exports/acceptance/PCAR-companion-rebuild/stage-3-block-order'
@@ -44,8 +44,8 @@ REQUIRED_REQUEST_FIELDS = frozenset(('messages', 'model', 'wire', 'messages_hash
 REQUEST_FIELDS = REQUIRED_REQUEST_FIELDS | {'transport', 'kind', 'model_hash'}
 INTERNAL_MODEL_FIELDS = frozenset(('_companion_profile', '_generation_profile', '_reply_mode',
                                    '_expression_snapshot', '_dialogue_profile'))
-SOURCE_FILES = (Path(__file__), ROOT / 'persona_runtime/companion.py',
-                ROOT / 'persona_runtime/providers/provider_compat.py', ROOT / 'persona_runtime/reply_batch.py',
+SOURCE_FILES = (Path(__file__), ROOT / 'persona_runtime/dialogue/companion/companion.py',
+                ROOT / 'persona_runtime/providers/provider_compat.py', ROOT / 'persona_runtime/dialogue/replies/reply_batch.py',
                 ROOT / 'experiments/companion_private_reference.py')
 
 

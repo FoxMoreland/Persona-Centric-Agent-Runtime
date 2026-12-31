@@ -6,10 +6,10 @@ import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.ordinary_providers import registered
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.memory.portable_memory import import_export
 from persona_runtime.persistence.storage import SCHEMA_VERSION, Store
 
@@ -73,7 +73,7 @@ class RuntimeEpoch(unittest.TestCase):
                 check(SimpleNamespace(audience=audience),'qq')
 
     def test_old_route_cannot_bind_or_resume(self):
-        from persona_runtime.private_reply_entry import bind,selected
+        from persona_runtime.dialogue.replies.private_reply_entry import bind,selected
         self.config.initialize()
         self.store.initialize()
         with self.store.connection(write=True) as db:

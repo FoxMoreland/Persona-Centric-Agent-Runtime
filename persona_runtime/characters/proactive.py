@@ -3,7 +3,7 @@ from datetime import datetime,timedelta,timezone
 import json
 import time
 
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
 from persona_runtime.memory.organization import encoded,digest
 from persona_runtime.private_personas import provider_identity,guard_cloud_dispatch
 
@@ -102,8 +102,8 @@ class ProactiveService:
 
     def context(self,db,pid,content,*,guard_only=False):
         from persona_runtime.characters.profile import snapshot,source_blocked
-        from persona_runtime.service import RuntimeService
-        from persona_runtime.companion_im import INSTRUCTION
+        from persona_runtime.dialogue.service import RuntimeService
+        from persona_runtime.dialogue.companion.companion_im import INSTRUCTION
         profiles=snapshot(db,pid)
         visible={k:v for k,v in profiles.items() if k in ('core','relationship') and not source_blocked(db,v['source_ids'])}
         spec=RuntimeService._persona(db,pid)['spec']
@@ -147,7 +147,7 @@ class ProactiveService:
 
     def tick(self,now=None):
         now=time.time() if now is None else now
-        from persona_runtime.lifecycle import read_console
+        from persona_runtime.operations.lifecycle import read_console
         lease=read_console(self.store.paths)
         if not lease or lease['state']!='active' or self.engine.draining or self.engine.chat.draining:return
         opened=datetime.fromisoformat(lease['at']).timestamp()
@@ -191,7 +191,7 @@ class ProactiveService:
     def enqueue(db,occurrence_id,text):
         occurrence=db.execute('SELECT * FROM proactive_occurrences WHERE id=?',(occurrence_id,)).fetchone()
         if db.execute('SELECT 1 FROM reply_batches WHERE outbound_id=?',(occurrence_id,)).fetchone():return
-        from persona_runtime.delivery import DeliveryService
+        from persona_runtime.dialogue.replies.delivery import DeliveryService
         scope=json.loads(occurrence['scope_json']);batch=identifier();pid=occurrence['persona_id']
         db.execute('INSERT INTO reply_batches (id,turn_id,attempt_id,persona_id,user_id,schema_version,mode,raw_fingerprint,segment_count,total_chars,created_at,outbound_id) VALUES(?,NULL,NULL,?,?,1,\'context_full\',?,1,?,?,?)',
             (batch,pid,LOCAL_USER_ID,digest(text),len(text),timestamp(),occurrence_id))
@@ -217,7 +217,7 @@ class ProactiveService:
         rule=db.execute('SELECT * FROM proactive_rules WHERE rule_id=? ORDER BY revision DESC LIMIT 1',(row['rule_id'],)).fetchone()
         if rule['id']!=row['rule_version'] or not json.loads(rule['data_json'])['enabled']:raise RuntimeErrorBase('proactive_rule_changed')
         if store is not None:
-            from persona_runtime.config import ConfigStore
+            from persona_runtime.foundation.config import ConfigStore
             cfg=ConfigStore(store.paths).load();scope=json.loads(row['scope_json'])
             if cfg['runtime']['qq_persona_id']!=row['persona_id']:raise RuntimeErrorBase('proactive_qq_persona_binding_mismatch')
             if (cfg['bot_qq'],cfg['owner_qq'])!=(scope['bot'],scope['peer']):raise RuntimeErrorBase('proactive_scope_or_model_changed')

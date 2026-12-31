@@ -2,7 +2,7 @@
 from hashlib import sha256
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 ROLE='search_notice_context'
 SYSTEM_SHA256='cc52d91c0e22a0196a50643e1253fcb90c8f93e94248dbb05e7e7c99c2de164c'
@@ -11,9 +11,9 @@ MAX_TOKENS=96
 
 def packet(db, turn, base, constraints):
     from persona_runtime.channels.desktop.desktop_messages import MAX_POSITION,POSITION_STRIDE,is_desktop_session,recent
-    from persona_runtime.ordinary_materials import history_access
-    from persona_runtime.turn_input import speaking_members
-    from persona_runtime.message_origin import attach,spoken
+    from persona_runtime.dialogue.replies.ordinary_materials import history_access
+    from persona_runtime.dialogue.turn_input import speaking_members
+    from persona_runtime.dialogue.message_origin import attach,spoken
     pid,sid=turn['persona_id'],turn['session_id']
     if not base['consent']['enabled'] or turn['channel']!='desktop' or not is_desktop_session(db,pid,sid):
         raise RuntimeErrorBase('private_cloud_provider_not_authorized')

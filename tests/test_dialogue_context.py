@@ -8,15 +8,15 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.dialogue_context import (SharedEvidence,EVIDENCE_VERSION,route,parse_joint,projection,decision_input,FIELDS)
-from persona_runtime.dialogue_pipeline import DialoguePipeline,collect,FROZEN,VERSION
-from persona_runtime.config import ConfigStore,DEFAULTS,atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.dialogue_context import (SharedEvidence,EVIDENCE_VERSION,route,parse_joint,projection,decision_input,FIELDS)
+from persona_runtime.dialogue.research.dialogue_pipeline import DialoguePipeline,collect,FROZEN,VERSION
+from persona_runtime.foundation.config import ConfigStore,DEFAULTS,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.service import RuntimeService
-from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona,identifier,RuntimeErrorBase
 from persona_runtime.characters.character import CharacterService,empty_character
-from persona_runtime.chat import ChatEngine
+from persona_runtime.dialogue.chat import ChatEngine
 from scripts import dialogue_context as tool
 from scripts.dialogue_refactor import close,NoDispatch,offline
 from tests.dialogue_context_fixture import materials,evaluation
@@ -107,7 +107,7 @@ def _test_root():
 
 class Runtime(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.enterContext(patch('persona_runtime.dialogue_pipeline.HOME', _test_root().parent))
+        self.enterContext(patch('persona_runtime.dialogue.research.dialogue_pipeline.HOME', _test_root().parent))
         asyncio.get_running_loop().slow_callback_duration=100
         self.tmp=tempfile.TemporaryDirectory(dir=_test_root(),prefix='cr2-test-');self.root=Path(self.tmp.name)
         self.engine=None
@@ -185,14 +185,14 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         def fault(kind,n,messages):
             if kind=='main' and n==1:raise RuntimeErrorBase('provider_timeout')
         e,a,p,c,l=await self.make(fault=fault)
-        with patch('persona_runtime.generation_retry.retry_delay',new=instant):await e._run(a['turn_id'])
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',new=instant):await e._run(a['turn_id'])
         self.assertEqual(e.get(a['turn_id'])['status'],'completed',e.get(a['turn_id']).get('error_code'))
         self.assertEqual(c.counts,{'joint':1,'main':2});self.assertEqual([r['status'] for r in l.rows],['completed','failed','completed'])
 
     async def test_aux_three_retries_then_abort(self):
         def fault(*_):raise RuntimeErrorBase('provider_timeout')
         e,a,p,c,l=await self.make(fault=fault)
-        with patch('persona_runtime.generation_retry.retry_delay',new=instant):await e._run(a['turn_id'])
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',new=instant):await e._run(a['turn_id'])
         self.assertEqual(c.counts,{'joint':4});self.assertEqual(e.get(a['turn_id'])['status'],'failed')
         self.assertTrue(all(r['status']=='failed' for r in l.rows))
 
@@ -206,7 +206,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         def fault(kind,n,messages):
             if kind=='joint':
                 with e.store.connection(write=True) as db:
-                    from persona_runtime.models import LOCAL_USER_ID
+                    from persona_runtime.foundation.models import LOCAL_USER_ID
                     db.execute("INSERT INTO source_exclusions VALUES(?,?,?,?,?)",('cr2-S11-process-h0-e1',a['persona_id'],LOCAL_USER_ID,'test','2026-11-02T00:00:00+00:00'))
         c.fault=fault
         await e._run(a['turn_id']);self.assertEqual(c.counts,{'joint':1});self.assertEqual(e.get(a['turn_id'])['status'],'failed')
@@ -214,7 +214,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_reference_never_dispatches(self):
         e,a,p,c,l=await self.make('S14')
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         with e.store.connection(write=True) as db:
             db.execute("INSERT INTO source_exclusions VALUES(?,?,?,?,?)",
                        ('cr2-S14-process-h0-e1',a['persona_id'],LOCAL_USER_ID,'test','2026-11-02T00:00:00+00:00'))
@@ -267,7 +267,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         with e.store.connection(write=True) as db:
             append_version(db,a['persona_id'],'state',{'text':'临时专注中','expires_at':'2099-01-01T00:00:00+00:00'})
         gathered=collect(e,a['turn_id'],a)
-        with patch('persona_runtime.cognitive.active_state',return_value=False),e.store.connection() as db:
+        with patch('persona_runtime.dialogue.cognitive.active_state',return_value=False),e.store.connection() as db:
             turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(a['turn_id'],)).fetchone())
             with self.assertRaisesRegex(RuntimeErrorBase,'source_changed'):p.recheck(e,db,turn,gathered)
 
@@ -289,7 +289,7 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         prepared=await p.prepare(e,a['turn_id'])
         self.assertIn('当前交流情境',prepared['messages'][0]['content'])
         # Build from the same frozen sources without the projection, not by text replacement.
-        from persona_runtime.context_m4 import build_context
+        from persona_runtime.dialogue.context_m4 import build_context
         collected=prepared['_shared_collected']
         with e.store.connection() as db:
             turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(a['turn_id'],)).fetchone())
@@ -327,7 +327,7 @@ class Offline(unittest.TestCase):
         with offline() as record:
             with socket.socket() as sock,self.assertRaises(RuntimeError):sock.connect(('203.0.113.1',443))
             async def call():
-                from persona_runtime.chat import ChatCompletionsClient
+                from persona_runtime.dialogue.chat import ChatCompletionsClient
                 with self.assertRaises(RuntimeError):await ChatCompletionsClient(allow_loopback_fixture=True, ).complete({},[])
             asyncio.run(call())
         self.assertEqual(record['external_attempts'],1);self.assertEqual(record['http_attempts'],1)

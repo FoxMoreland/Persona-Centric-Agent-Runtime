@@ -19,12 +19,12 @@ import time
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 import aiohttp
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import model_tls_context
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import model_tls_context
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import endpoint,usage_fields
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.security import unprotect
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.foundation.security import unprotect
 from scripts.expression_selection_r1 import OUT,HOME,read,sha,timestamp
 from scripts.retry_expression_selection_r1 import write_once,ReceiptLedger,StopRun,SUPPLEMENT
 from scripts.verify_prompt_assembly_r0 import formal_hashes
@@ -207,7 +207,7 @@ async def run():
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('action',choices=('prepare','run'));a=p.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'r1-execution.lock')
     try:
         if a.action=='prepare':prepare();print('diagnosis_prepared_zero_calls')

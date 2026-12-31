@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import random
 
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from . import repair, repair_continue
 from .repair_protocol import PROTOCOLS
 from .review import markdown_text, view

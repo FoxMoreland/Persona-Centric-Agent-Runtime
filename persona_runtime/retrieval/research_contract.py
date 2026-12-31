@@ -4,7 +4,7 @@ import re
 import unicodedata
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.retrieval.web.public_lookup import freeze, key, saved
 
 VERSION = 'research-contract-v1'
@@ -48,7 +48,7 @@ def build_request(turn,base,material,target,query,resolution,j4,*,eligibility_qu
 
 
 def assessment_wire(need,turn,material,passages):
-    from persona_runtime.message_origin import spoken
+    from persona_runtime.dialogue.message_origin import spoken
     sources=[{k:fact[k] for k in ('id','title','text','date','source_kind','kind',
                                    'qualification','qualifications','valid_from','valid_until')
               if k in fact} for fact in passages]
@@ -143,7 +143,7 @@ def selected_facts(record,passages):
 
 def validate_request(db,turn,base,target):
     from persona_runtime.retrieval import lookup_target
-    from persona_runtime.turn_input import load_turn_input
+    from persona_runtime.dialogue.turn_input import load_turn_input
     need=request(db,turn['id'])
     if not need:
         return

@@ -10,9 +10,9 @@ import sqlite3
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.en5_display import read_receipts
+from persona_runtime.dialogue.research.en5_display import read_receipts
 from persona_runtime.retrieval.references import prepare as prepare_references
-from persona_runtime.turn_input import load_turn_input, render_input
+from persona_runtime.dialogue.turn_input import load_turn_input, render_input
 
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once

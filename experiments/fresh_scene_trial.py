@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 from statistics import median
 
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
-from persona_runtime.instance import InstanceLock
+from persona_runtime.operations.instance import InstanceLock
 from .body_repair_display import project_display
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import estimated_peak, save_text_once
@@ -195,8 +195,8 @@ async def run(root, approval_path, *, client=None, load_credentials=None):
     with closing(InstanceLock(root/'run.lock')):
         journal=Journal(root,manifest_hash,client=client,guard=guard)
         if load_credentials is None:
-            from persona_runtime.config import ConfigStore
-            from persona_runtime.paths import RuntimePaths
+            from persona_runtime.foundation.config import ConfigStore
+            from persona_runtime.foundation.paths import RuntimePaths
             credentials=ConfigStore(RuntimePaths(Path(plan['source_home']))).load()['model']
         else:
             credentials=load_credentials()

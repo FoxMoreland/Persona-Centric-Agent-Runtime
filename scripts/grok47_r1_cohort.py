@@ -20,10 +20,10 @@ from scripts.expression_selection_r1 import (HOME,OUT,ARMS,FROZEN,read,sha,safe_
 from scripts.retry_expression_selection_r1 import ReceiptLedger,StopRun,write_once
 from scripts.grok47_r1_gate import EVIDENCE,GATE,source_hashes
 from scripts.verify_prompt_assembly_r0 import formal_hashes
-from persona_runtime.config import atomic_json
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 from persona_runtime.characters.character_selector_protocol import parse_output
-from persona_runtime.reply_protocol import response_format
+from persona_runtime.dialogue.replies.reply_protocol import response_format
 
 
 def gate_guard():
@@ -56,7 +56,7 @@ async def prepare(root):
             identity_guard(store,cfg,item['persona_id'],root,people)
             with store.connection() as db:sid=db.execute('SELECT id FROM sessions WHERE persona_id=? ORDER BY rowid DESC',(item['persona_id'],)).fetchone()[0]
             ids=iter(uuid5(NAMESPACE_URL,'pcar-r1/'+item['pair']+'/'+str(n)) for n in range(200))
-            with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+            with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                 ingress=new_policy(engine,item['persona_id'],ARMS[item['arm']]);receipts=[]
                 for n,text in enumerate(case['members']):
                     payload={'persona_id':item['persona_id'],'session_id':sid,'text':text,'request_id':'r1-'+item['pair']+'-'+str(n)}
@@ -153,7 +153,7 @@ async def run(root,real):
 def main():
     p=argparse.ArgumentParser();p.add_argument('action',choices=('simulate','prepare','run'));args=p.parse_args()
     root=EVIDENCE/('cohort-simulation' if args.action=='simulate' else 'cohort')
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'r1-execution.lock')
     try:
         if args.action in ('simulate','prepare'):asyncio.run(prepare(root))

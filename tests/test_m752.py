@@ -11,7 +11,7 @@ from persona_runtime.characters.character_context import select_context, render_
 from persona_runtime.characters.character_embedding import SemanticFailure, digest, file_hash
 from persona_runtime.characters.character_retrieval import (CharacterCandidateRetriever, rank_candidates,
     assemble, literal_match, dependency_group, config_checked, ALGORITHM)
-from persona_runtime.models import RuntimeErrorBase, generic_persona
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona
 
 
 def config():

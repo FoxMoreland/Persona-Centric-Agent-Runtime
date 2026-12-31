@@ -7,9 +7,9 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from .audit import record
-from .models import CATEGORIES, ROLES, PersonaSpec, RuntimeErrorBase, generic_persona
-from .paths import RuntimePaths
+from persona_runtime.foundation.audit import record
+from persona_runtime.foundation.models import CATEGORIES, ROLES, PersonaSpec, RuntimeErrorBase, generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 def parser() -> argparse.ArgumentParser:
@@ -91,23 +91,23 @@ def parser() -> argparse.ArgumentParser:
 
 def dispatch(args, paths: RuntimePaths):
     if args.group == "force-stop":
-        from .emergency import force_stop_related
+        from persona_runtime.operations.emergency import force_stop_related
         report = force_stop_related(paths)
         if not report["success"]:
             raise RuntimeErrorBase("相关进程未完全停止，报告：" + report["report_file"])
         return report
     if args.group == "serve":
-        from .lifecycle import ServiceController
+        from persona_runtime.operations.lifecycle import ServiceController
         return ServiceController(paths).start('service')
     if args.group == 'prepare':
-        from .installation import register_existing,prepare_desktop
+        from persona_runtime.operations.installation import register_existing,prepare_desktop
         if args.register_existing:return register_existing(paths,frontend=args.frontend,wake_existing=args.wake_existing)
         return prepare_desktop(paths,base_python=args.base_python,local_model_source=args.local_model_source,diagnostics=args.diagnostics,register=not args.no_register,frontend=args.frontend)
     if args.group=='prepare-model':
-        from .installation import prepare_model
+        from persona_runtime.operations.installation import prepare_model
         return prepare_model(paths,local_source=args.local_source)
     if args.group=='configure-model':
-        from .installation import configure_model
+        from persona_runtime.operations.installation import configure_model
         return configure_model(paths,args.role,base_url=args.base_url,name=args.model,key_stdin=args.key_stdin)
     if args.group == "gui":
         if args.frontend == "webview":
@@ -127,24 +127,24 @@ def dispatch(args, paths: RuntimePaths):
         if args.action=='migration-rollback':return rollback_instance(paths,apply=args.apply and not args.dry_run)
         return activate_instance(paths,apply=args.apply and not args.dry_run,authorize_visible=args.authorize_visible,resume_background=args.resume_background)
     if args.group=="data" and args.action in ("backup-list","restore-backup"):
-        from .automatic_backup import Backups
+        from persona_runtime.operations.automatic_backup import Backups
         backups=Backups(paths)
         return backups.status() if args.action=="backup-list" else backups.restore(args.destination,args.name)
     from persona_runtime.persistence.storage import Store
-    from .service import RuntimeService
+    from persona_runtime.dialogue.service import RuntimeService
     store = Store(paths)
     service = RuntimeService(store)
     group, action = args.group, args.action
     if group == 'selector':
-        from .config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.channels.desktop.desktop_client import LocalClient
         client=LocalClient(ConfigStore(paths))
         if action=='status':return client.manage('character.selector-status')
         with store.connection() as conn:pid=store.current(conn)
         return client.manage('character.selector-records',persona_id=pid)
     if group=='quota':
-        from .config import ConfigStore
-        from .quotas import QuotaService
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.foundation.quotas import QuotaService
         return QuotaService(store,ConfigStore(paths)).current()
     if group == "db":
         if action == "init":
@@ -181,7 +181,7 @@ def dispatch(args, paths: RuntimePaths):
         return service.retract_memory(args.id)
     if group=='data' and action=='import':
         from persona_runtime.memory.portable_memory import import_export
-        from .models import identifier
+        from persona_runtime.foundation.models import identifier
         return import_export(store,json.loads(args.file.read_text(encoding='utf-8-sig')),service.show_persona()['id'],identifier())
     return service.export_persona(args.name) if action == "export" else service.backup(args.name)
 
@@ -202,7 +202,7 @@ def main(argv=None) -> int:
     error_type = None
     result = None
     try:
-        from .installation import resolve_home,activated,doctor
+        from persona_runtime.operations.installation import resolve_home,activated,doctor
         if args.group=='doctor':
             result=doctor(resolve_home(args.home,required=False),network=args.network)
         else:

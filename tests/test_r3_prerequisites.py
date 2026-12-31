@@ -15,9 +15,9 @@ from tests.r3_prerequisite_responses import response_plan
 from scripts.r3_prerequisite_analysis import validate_labels,material_row,statistics
 from scripts.r3_selector_prerequisites import offline,StopRun,main,new_policy
 from persona_runtime.characters.character_selector_protocol import prompt_for,messages,parse_output,PROMPT_VERSION,PREREQUISITE_RULE
-from persona_runtime.prompt_assembly import AUXILIARY_ROLES,material_selection
-from persona_runtime.models import RuntimeErrorBase,identifier
-from persona_runtime.chat import ChatCompletionsClient
+from persona_runtime.dialogue.prompt_assembly import AUXILIARY_ROLES,material_selection
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier
+from persona_runtime.dialogue.chat import ChatCompletionsClient
 from tests import test_m754r2 as prior
 
 

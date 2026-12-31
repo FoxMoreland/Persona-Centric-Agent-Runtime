@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments import companion_order_comparison as runner
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.foundation.paths import DEFAULT_HOME
 
 EXPERIMENT_KIND = 'contract_language'
 VERSION = runner.CONTRACT_VERSION

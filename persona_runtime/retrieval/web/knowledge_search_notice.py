@@ -2,7 +2,7 @@
 import json
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
 
 VERSION = 'persona-search-notice-v4'
 SUPPORTED_VERSIONS = ('persona-search-notice-v1', 'persona-search-notice-v2', 'persona-search-notice-v3', VERSION)
@@ -66,7 +66,7 @@ class SearchNotice:
         messages, details = cognitive.dialogue.render(db, turn, evidence, character)
         manifest = cognitive._manifest(db, turn, messages, details)
         from persona_runtime.providers.provider_compat import describe_request
-        from persona_runtime.reply_protocol import descriptor
+        from persona_runtime.dialogue.replies.reply_protocol import descriptor
         manifest.update(provider_request_contract=describe_request(model),
             model_snapshot_hash=fingerprint({key: value for key, value in model.items() if key != 'encrypted_key'}),
             reply_output_contract=descriptor('legacy_full'))
@@ -77,7 +77,7 @@ class SearchNotice:
         from persona_runtime.learning.expression_runtime import accepted
         from persona_runtime.learning.expression_persona_draft import PROFILE
         policy=accepted(db,root['id'])['data']
-        from persona_runtime.dialogue_generation import enabled as direct_enabled
+        from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
         if direct_enabled(db,root['id']):
             return {'messages':messages,'manifest':manifest,'turn':dict(root),'direct_details':details}
         if runtime.outlet.available(db) and policy.get('enabled') and policy.get('protocol')==PROFILE:
@@ -96,10 +96,10 @@ class SearchNotice:
         return manifest,meta
 
     def display_body(self, db, turn, raw):
-        from persona_runtime.reply_batch import validate_reply
-        from persona_runtime.scene_policy import frozen
+        from persona_runtime.dialogue.replies.reply_batch import validate_reply
+        from persona_runtime.dialogue.replies.scene_policy import frozen
         if frozen(turn):
-            from persona_runtime.scene_style import without_directions
+            from persona_runtime.dialogue.replies.scene_style import without_directions
             self.processor.engine.chat.scene.selected(db,turn)
             raw=without_directions(raw)
         return validate_reply(raw,'legacy_full').text
@@ -114,7 +114,7 @@ class SearchNotice:
         manifest,meta=self.validated_recall(db,root,task['id'])
         key = 'knowledge.search_notice.turn.' + root['id']
         old = db.execute('SELECT value FROM knowledge_control WHERE key=?', (key,)).fetchone()
-        from persona_runtime.dialogue_generation import enabled as direct_enabled
+        from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
         if direct_enabled(db,root['id']) and (not old or not json.loads(old[0])['data'].get('fully_presented')):
             raise RuntimeErrorBase('speech_notice_not_fully_presented')
         if old:
@@ -123,7 +123,7 @@ class SearchNotice:
                 raise RuntimeErrorBase('search_notice_receipt_conflict')
             return {'event_id': value['event_id'], 'published': True}
         if root['channel'] == 'desktop' and presented is None:
-            from persona_runtime.bubble_limits import DETAIL_REQUIRED, MAX_BUBBLE_CHARS
+            from persona_runtime.dialogue.replies.bubble_limits import DETAIL_REQUIRED, MAX_BUBBLE_CHARS
             if len(text) > MAX_BUBBLE_CHARS:
                 raise RuntimeErrorBase(DETAIL_REQUIRED)
         from persona_runtime.channels.desktop import tk_notice
@@ -137,7 +137,7 @@ class SearchNotice:
         if presented:value.update(notice_id=presented,fully_presented=True)
         db.execute('INSERT INTO knowledge_control VALUES(?,?)',
             (key, json.dumps({'revision': 0, 'data': value}, ensure_ascii=False)))
-        from persona_runtime.progress import record
+        from persona_runtime.operations.progress import record
         record(db, root['id'], 'search_notice_published')
         if manifest:queue_feedback(db,root,manifest['organization_attempt_id'],'notice',meta)
         return {'event_id': event_id, 'published': True}

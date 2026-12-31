@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.learning.expression_runtime import enabled as expression_enabled
 from persona_runtime.retrieval.knowledge_routing import binding as provider_binding, configured_model

@@ -13,7 +13,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.retrieval.knowledge_package import BLOCK_SIZE, file_digest, utc_now
 
 

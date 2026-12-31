@@ -19,11 +19,11 @@ from scripts.example_calibration_r2 import (HOME,OUT as R2,offline,configure as 
 from scripts.grok47_r1_retry import RetryReceipts
 from scripts.verify_prompt_assembly_r0 import formal_hashes
 from scripts.report_expression_selection_r1 import body_without_character
-from persona_runtime.chat import ChatCompletionsClient,ModelCompletion,ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelCompletion,ModelError
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.characters.character_selector_protocol import parse_output
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.config import atomic_json
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.foundation.config import atomic_json
 
 OUT=HOME/'exports/acceptance/M7.6.3-R2.1-frozen-real-comparison'
 PARENT=R2/'batch-001'
@@ -101,7 +101,7 @@ async def prepare(root,real):
             identity_guard(store,cfg,item['persona_id'],root,[p['persona_id'] for p in old['people'].values()])
             with store.connection() as db:sid=db.execute('SELECT id FROM sessions WHERE persona_id=? ORDER BY rowid DESC',(item['persona_id'],)).fetchone()[0]
             ids=iter(uuid5(NAMESPACE_URL,'pcar-r2/'+item['pair']+'/'+str(n)) for n in range(300))
-            with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+            with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                 ingress=new_policy(engine,item['persona_id'],ARMS[item['arm']]);receipts=[]
                 for n,text in enumerate(case['members']):
                     payload={'persona_id':item['persona_id'],'session_id':sid,'text':text,'request_id':'r2-'+item['pair']+'-'+str(n)}
@@ -265,7 +265,7 @@ async def execute(root,real):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('prepare','simulate','run','report','verify'));args=parser.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'execution.lock');action=args.action
     try:
         if action in ('prepare','simulate','run') and (OUT/'blocked.json').exists():raise StopRun('batch_blocked')

@@ -11,13 +11,13 @@ import time
 import threading
 import hashlib
 
-from .config import ConfigStore, atomic_json
-from .deployment import NO_WINDOW, child_environment, write_component_config, validate_onebot_config
-from .instance import InstanceLock, ProcessIdentityHandle, bind_host_job
-from .lifecycle import listener, process_info, same_process, read_console, require_console
-from .logging_safe import setup, secure_astrbot_logging
-from .models import RuntimeErrorBase
-from .paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.deployment import NO_WINDOW, child_environment, write_component_config, validate_onebot_config
+from persona_runtime.operations.instance import InstanceLock, ProcessIdentityHandle, bind_host_job
+from persona_runtime.operations.lifecycle import listener, process_info, same_process, read_console, require_console
+from persona_runtime.foundation.logging_safe import setup, secure_astrbot_logging
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 def start_console_watchdog(paths, token, *, exit_process=None, interval=.5):
@@ -52,7 +52,7 @@ async def run_astrbot(paths, stop):
     os.environ.update(ASTRBOT_ROOT=str(bot), ASTRBOT_CLI="1")
     from persona_runtime.channels.qq.qq_context_journal import configured_journal
     from persona_runtime.channels.qq.qq_core_sync import http_worker
-    from .sdk_reference_guard import install,install_context_capture,observe_ingress
+    from persona_runtime.foundation.sdk_reference_guard import install,install_context_capture,observe_ingress
     cfg = ConfigStore(paths).load()
     install(admit_event=observe_ingress(paths,cfg))
     journal = configured_journal(paths,cfg)
@@ -152,8 +152,8 @@ def run_napcat(paths, cfg, record, stop):
     if before:
         raise RuntimeErrorBase("NapCat port already occupied")
     env = qq_data_environment(paths,child_environment(paths))
-    from .models import identifier
-    from .deployment import REPO
+    from persona_runtime.foundation.models import identifier
+    from persona_runtime.operations.deployment import REPO
     session_token = identifier()
     session_root = paths.home / 'runtime/qq-session' / session_token
     from persona_runtime.characters.character_embedding import private_directory
@@ -238,7 +238,7 @@ def main():
         finished, watchdog = start_console_watchdog(paths, args.console_token)
         setup(paths, args.role)
         if args.role == "service":
-            from .server import serve
+            from persona_runtime.dialogue.server import serve
             asyncio.run(serve(paths))
         elif args.role == "astrbot":
             asyncio.run(run_astrbot(paths, stop))

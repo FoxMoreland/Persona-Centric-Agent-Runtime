@@ -3,7 +3,7 @@ from persona_runtime.persistence.archive import encoded, fingerprint, project_tu
 from persona_runtime.persistence.archive_query import MAX_DOCUMENTS, MAX_SOURCE_CHARS, SearchFailure
 from persona_runtime.imports.import_history import group as imported_group
 from persona_runtime.imports.import_memory_scope import imported
-from persona_runtime.models import LOCAL_USER_ID, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, timestamp
 
 
 def chunks(rows, size=400):
@@ -22,7 +22,7 @@ def capture_connection(conn,spec,budget,*,before_order=None,prefer_session=None,
     if not conn.execute('SELECT 1 FROM personas WHERE id=?', (selected['persona_id'],)).fetchone():
         raise SearchFailure('unavailable')
     args = [selected['persona_id'], selected['channel'], selected['bot'], selected['peer']]
-    from persona_runtime.output_history import source_sql
+    from persona_runtime.dialogue.replies.output_history import source_sql
     sql = f"""SELECT t.rowid AS creation_order,t.id,t.input_batch_id,t.persona_id,t.session_id,
         t.channel,t.user_event_id,t.reply_event_id,t.status,t.created_at,t.origin_json,t.source_key FROM turns t
         LEFT JOIN input_batches b ON b.id=t.input_batch_id
@@ -62,7 +62,7 @@ def capture_connection(conn,spec,budget,*,before_order=None,prefer_session=None,
     for batch in chunks(turns):
         budget.check()
         turn_ids = [t['id'] for t in batch]
-        from persona_runtime.output_history import archive_replies,admitted_outputs
+        from persona_runtime.dialogue.replies.output_history import archive_replies,admitted_outputs
         outputs=admitted_outputs(conn,turn_ids)
         marks = ','.join('?' for _ in turn_ids)
         member_rows = list(conn.execute(f'''SELECT t.id AS tid,m.member_order,e.id,e.role,e.text,e.created_at

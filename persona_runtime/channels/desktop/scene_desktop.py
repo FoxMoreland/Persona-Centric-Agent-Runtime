@@ -1,7 +1,7 @@
 """Render and acknowledge scene bubbles one at a time in the ordinary Workbench."""
 from datetime import datetime, timezone
 
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 class SceneBubbles:

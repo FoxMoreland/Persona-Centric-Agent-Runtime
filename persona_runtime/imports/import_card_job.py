@@ -1,5 +1,5 @@
 """Durable, one-request composition of two private role-card drafts."""
-from persona_runtime.call_limits import resume_on_limit, workflow
+from persona_runtime.foundation.call_limits import resume_on_limit, workflow
 import asyncio
 import json
 from contextlib import nullcontext
@@ -15,7 +15,7 @@ from persona_runtime.imports.import_card_fields import (WORKFLOW_POLICY, admit_c
 from persona_runtime.imports.import_library import encode, require
 from persona_runtime.imports.import_prompts import contract_source, has_contract, has_release_permission, release_model
 from persona_runtime.imports.import_profile_workspace import projected_claims
-from persona_runtime.models import PERSONA_REQUIRED_FIELDS, timestamp
+from persona_runtime.foundation.models import PERSONA_REQUIRED_FIELDS, timestamp
 from persona_runtime.providers.provider_compat import build_request, usage_fields
 from persona_runtime.providers.provider_policy import require_generation_provider
 
@@ -181,7 +181,7 @@ class CardJobs:
                 "分析计划与存档不一致。")
         _checked_drafts(db, src, drafts)
         from persona_runtime.imports.import_library import document_mode
-        from persona_runtime.models import ROLEPLAY
+        from persona_runtime.foundation.models import ROLEPLAY
         mode = document_mode(db, ident)
         contract,checksum,release = self._contract(mode)
         require(contract is not None, "请配置本实例的角色卡合成模板。")
@@ -211,7 +211,7 @@ class CardJobs:
             return self._freeze(conn,ident,revision,plan_id)[0]
 
     def _checked_model(self, packet):
-        from persona_runtime.models import PRIVATE_CHAT
+        from persona_runtime.foundation.models import PRIVATE_CHAT
         mode = packet.get("chat_mode", PRIVATE_CHAT)
         contract,checksum,release = self._contract(mode)
         require(contract and checksum == packet["contract_sha256"] and release == packet.get("prompt_release"),
@@ -330,7 +330,7 @@ class CardJobs:
             require(self._approved(packet,sending=True), "本次成卡请求尚未批准。")
             require(_source_hash(src,json.loads(src["draft"]),frozen["stats"]) == packet["source_sha256"],
                     "两份画像草稿发生变化。")
-            from persona_runtime.call_limits import external_gate
+            from persona_runtime.foundation.call_limits import external_gate
             external_gate(self,'import','card/'+call_id)
             changed = db.execute("UPDATE calls SET state='sending' WHERE id=? AND state='reserved' AND raw IS NULL",
                                  (job["call_id"],)).rowcount

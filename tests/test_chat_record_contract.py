@@ -6,9 +6,9 @@ from contextlib import closing
 from unittest.mock import patch
 
 from persona_runtime.persistence import chat_record_backup, chat_record_store
-from persona_runtime import message_time
+from persona_runtime.dialogue import message_time
 from persona_runtime.persistence.archive import scope
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.persistence.transcript import TranscriptService
 from tests import test_desktop_quote_branch as desktop_quote
 from tests import test_history_continuation as history

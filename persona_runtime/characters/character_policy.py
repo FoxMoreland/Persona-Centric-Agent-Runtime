@@ -2,7 +2,7 @@
 from copy import deepcopy
 from persona_runtime.characters.character_embedding import digest
 from persona_runtime.characters.character_retrieval import config_checked, load_config
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def checked(value):

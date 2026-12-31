@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext
 
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 KINDS={'核心设定':'core','表达习惯':'expression','关系说明':'relationship','临时状态':'state'}
 

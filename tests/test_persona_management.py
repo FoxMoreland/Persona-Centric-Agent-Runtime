@@ -10,12 +10,12 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 from persona_runtime.persistence import storage
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
-from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona,identifier,RuntimeErrorBase
 from persona_runtime.characters.persona_management import PersonaManagement
 from persona_runtime.characters.character import CharacterService,empty_character
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.private_personas import PrivatePersonas,guard_cloud_dispatch
 from tests import test_desktop as desktop_base
 
@@ -75,7 +75,7 @@ class ManagementTests(unittest.TestCase):
 
     def test_current_and_pending_work_rejected(self):
         with self.assertRaisesRegex(RuntimeErrorBase,'switch_persona_before_delete'):self.m.trash(self.a,0,self.a,identifier())
-        from persona_runtime.chat import ChatEngine
+        from persona_runtime.dialogue.chat import ChatEngine
         engine=ChatEngine(self.store,self.cfg)
         try:
             with patch.object(engine,'_schedule'):asyncio.run(engine.submit('desktop','人工未决输入',identifier()))
@@ -91,8 +91,8 @@ class ManagementTests(unittest.TestCase):
         with self.store.connection() as db:self.assertEqual(db.execute('SELECT count(*) FROM persona_operations').fetchone()[0],0)
 
     def test_disposed_legacy_delivery_does_not_block_trash(self):
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.models import LOCAL_USER_ID,timestamp
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.foundation.models import LOCAL_USER_ID,timestamp
         engine=ChatEngine(self.store,self.cfg)
         try:
             with patch.object(engine,'_schedule'):turn=asyncio.run(engine.submit('desktop','人工历史回合',identifier()))
@@ -191,7 +191,7 @@ class ManagementAPITests(unittest.IsolatedAsyncioTestCase):
         ManagementTests.setUp(self)
         from aiohttp import ClientSession
         from aiohttp.test_utils import TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         self.server=TestServer(create_app(self.paths));await self.server.start_server();self.addAsyncCleanup(self.server.close)
         self.client=ClientSession();self.addAsyncCleanup(self.client.close)
 

@@ -2,10 +2,10 @@ import json
 import unittest
 from types import SimpleNamespace
 
-from persona_runtime import reply_presentation as presentation
+from persona_runtime.dialogue.replies import reply_presentation as presentation
 from persona_runtime.characters import role_authority
 from persona_runtime import main_reply
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
 
 

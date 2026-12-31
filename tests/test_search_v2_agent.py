@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime.chat import ModelError
+from persona_runtime.dialogue.chat import ModelError
 from persona_runtime.retrieval.web.search_v2_agent import JevReceipt, PublicTask, S3_OUTPUT_TOKENS, retrieve
 from persona_runtime.retrieval.web.search_v2_protocol import SearchV2Error
 from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
@@ -101,7 +101,7 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(actual,['flash','search','flash','fetch','flash'])
 
     async def test_planner_failure_and_quota_have_distinct_outcomes(self):
-        from persona_runtime.call_limits import CallLimitPending
+        from persona_runtime.foundation.call_limits import CallLimitPending
         task=PublicTask('701',context='{}')
         with patch('persona_runtime.retrieval.web.search_v2.official_json_post',return_value=envelope(completion())) as post:
             result=await self.run_web(self.ledger(),task=task,planner_system='702')

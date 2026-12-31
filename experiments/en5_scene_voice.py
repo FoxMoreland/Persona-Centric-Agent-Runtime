@@ -4,8 +4,8 @@ import math
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.web.knowledge_translation import SEARCH_NOTICE
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.prompt_assembly import PromptBlock, assemble
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.prompt_assembly import PromptBlock, assemble
 
 VERSION = 'en5-jev-scene-v1'
 SCENES = ('daily', 'relationship', 'help', 'closing', 'fallback')

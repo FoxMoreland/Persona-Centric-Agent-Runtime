@@ -15,19 +15,19 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from persona_runtime.persistence.archive import encoded, fingerprint, read_exact, turn_scope
-from persona_runtime.chat import ChatEngine
-from persona_runtime.communication_spec import CommunicativeSpec
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.dialogue_frame import DialogueEvidence, DialogueFrame, Source, Statement, consumer_input, require
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.dialogue.research.communication_spec import CommunicativeSpec
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.research.dialogue_frame import DialogueEvidence, DialogueFrame, Source, Statement, consumer_input, require
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 from tests.dialogue_refactor_fixture import fixture
 from tests.dialogue_refactor_responses import answer
 
@@ -77,7 +77,7 @@ def offline():
             patch('socket.gethostbyname', deny), patch('socket.gethostbyname_ex', deny), \
             patch('socket.socket.sendto', deny), \
             patch('aiohttp.ClientSession._request', no_http), \
-            patch('persona_runtime.chat.ChatCompletionsClient.complete', no_http):
+            patch('persona_runtime.dialogue.chat.ChatCompletionsClient.complete', no_http):
         yield audit
 
 
@@ -102,7 +102,7 @@ async def create_case(folder, case, role):
     cfg.initialize()
     cfg.update({'model': {'base_url': 'https://example.invalid/v1', 'name': 'grok-4.7',
                           'max_tokens': 8192, 'max_input_chars': 48000, 'timeout': 180}})
-    from persona_runtime.dialogue_voice import freeze
+    from persona_runtime.dialogue.dialogue_voice import freeze
     settings = cfg.load()
     settings['model']['_dialogue_profile'] = freeze('cr0-' + case['id'], case['members'], version='natural-dialogue-v2')
     settings['organization']['daily_enabled'] = False
@@ -111,7 +111,7 @@ async def create_case(folder, case, role):
     spec = generic_persona().to_dict()
     spec['name'] = '岚舟'
     spec['expression_style'] = fixture()['roles'][role]['style']
-    from persona_runtime.models import PersonaSpec
+    from persona_runtime.foundation.models import PersonaSpec
     pid = service.create_persona(PersonaSpec(**spec))['id']
     service.use_persona(pid)
     sid = service.create_session()['id']
@@ -207,7 +207,7 @@ def collect(engine, tid):
         evidence = DialogueEvidence(tid, turn['execution_revision'], encoded(turn_scope(db, turn)), encoded(accepted),
                                     current, tuple(history), references, tuple(states), tuple(memories),
                                     encoded(prepared['manifest']['truncation_info']))
-        from persona_runtime.situation_observation import sources_for
+        from persona_runtime.dialogue.situation_observation import sources_for
         legacy_observer = sources_for(db, turn)
         legacy_selector = {'dispatched': False, 'effective_mode': 'lexical',
                            'available_members': [s.text for s in current], 'reference_block': block,
@@ -481,7 +481,7 @@ def main():
     parser.add_argument('action', choices=('prepare', 'simulate', 'report', 'verify'))
     args = parser.parse_args()
     os.environ['TEMP'] = os.environ['TMP'] = str(HOME / 'tmp')
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock = InstanceLock(OUT / 'execution.lock')
     try:
         with offline() as network:

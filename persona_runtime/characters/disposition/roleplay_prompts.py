@@ -3,7 +3,7 @@ import json
 
 from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.learning.corpus_files import digest
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 VERSION = "pcar-roleplay-prompts-06"
 PURPOSES = ("profile_extract", "profile_merge", "card_compose", "reply", "memory_extract")

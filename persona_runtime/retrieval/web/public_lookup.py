@@ -2,12 +2,12 @@
 import json
 
 from persona_runtime.retrieval import lookup_target
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.persistence.archive import encoded, find_turn, fingerprint
 from persona_runtime.retrieval.knowledge_service import read
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.scene_policy import read as saved
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.scene_policy import read as saved
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 VERSION = 'public-lookup-v1'
 PREFIX = 'private.public.lookup.'
@@ -193,7 +193,7 @@ def context_authority(db, config, turn, base, proof, requested):
         # The separately granted scope includes a resolver-selected attribute in an actually displayed reply.
         # Its public subject must be bound first. Keep the exact range and presentation witness.
         if index and available and pins[0]['ref'].startswith('r/') and row['role']=='persona' and value!=row['text'].strip():
-            from persona_runtime.ordinary_materials import _confirmed
+            from persona_runtime.dialogue.replies.ordinary_materials import _confirmed
             owner=find_turn(db,'event',ref)
             if owner and _confirmed(db,owner['id'],{'id':ref,'text':row['text']}):
                 witnesses.append({'event':ref,'turn':owner['id'],'span':[pin['start'],pin['end']],
@@ -303,7 +303,7 @@ def result(db, tid):
 
 def details(db, store, turn):
     from persona_runtime.retrieval import local_lookup_route
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     from persona_runtime.retrieval.private_lookup import enabled, intent
     from persona_runtime.retrieval.web.knowledge_native_memory import eligible
     tid,pid,sid=turn['id'],turn['persona_id'],turn['session_id']

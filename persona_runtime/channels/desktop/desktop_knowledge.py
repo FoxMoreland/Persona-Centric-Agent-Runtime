@@ -40,7 +40,7 @@ class KnowledgeUI:
         if not self.knowledge_ready():return
         grant=self.knowledge_data.get('native_authorization',{})
         if grant.get('error_code')!='private_cloud_provider_not_authorized' or not grant.get('expected_provider'):return
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         key=self.knowledge_key()
         args={'persona_id':key[0],'expected_provider':grant['expected_provider'],'operation_id':identifier()}
         self.run_task('授权公开检索',{'knowledge-write'},
@@ -49,7 +49,7 @@ class KnowledgeUI:
 
     def save_knowledge_reader(self):
         if not self.knowledge_ready():return
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         data=self.knowledge_data;key=self.knowledge_key()
         args={'persona_id':self.persona_id,'enabled':self.knowledge_read.get(),'expected_reader_revision':data['policy']['revision'],
             'expected_processing_revision':data['processing_policy']['revision'],'expected_web_revision':data['web_policy']['revision'],'operation_id':identifier()}

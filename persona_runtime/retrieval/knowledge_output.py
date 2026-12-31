@@ -1,6 +1,6 @@
 """Historical data date codec only. The retired extraction/verdict prompts are gone."""
 from datetime import datetime,timezone
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 VERSION='retired-public-knowledge-codec'
 MAIN_VERSION=VERSION
 RELATIVE_TIME=r'今天|明天|昨天'

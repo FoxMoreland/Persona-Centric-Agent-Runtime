@@ -12,9 +12,9 @@ from persona_runtime.characters.character_selector_protocol import candidates,pa
 from persona_runtime.characters.character_semantic_index import sources
 from persona_runtime.characters.character_retrieval import load_config
 from persona_runtime.characters.character_runtime import validate_snapshot
-from persona_runtime.chat import ModelError
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 
 GROUPS={
  'F01':['duplicate'],'F02':['cross_kind'],'F03':['outside'],'F04':['hidden_disabled'],
@@ -114,7 +114,7 @@ async def exercise(root,mutation):
             return result
         engine.client.complete=complete;engine.selector.client=engine.observer.client=engine.client
         with patch.object(engine.cognitive.characters,'local_pool',return_value=pool),patch.object(engine.cognitive,'prepare',side_effect=prepare),\
-             patch('persona_runtime.characters.character_selector.validate_snapshot',side_effect=source_check),patch('persona_runtime.generation_retry.retry_delay',no_wait):
+             patch('persona_runtime.characters.character_selector.validate_snapshot',side_effect=source_check),patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',no_wait):
             try:await engine._run(tid)
             except asyncio.CancelledError:
                 if mutation!='cancel':raise

@@ -191,7 +191,7 @@ class CardFieldCases(unittest.TestCase):
         self.assertIsNone(a["character"]["age"]["fixed_age"])
 
     def test_ordinary_preview_uses_current_native_instruction_and_core_order(self):
-        from persona_runtime.companion_im import INSTRUCTION
+        from persona_runtime.dialogue.companion.companion_im import INSTRUCTION
         spec = drafts()["B"]["spec"]
         shown = ordinary_preview(spec)
         self.assertTrue(shown.startswith(INSTRUCTION))

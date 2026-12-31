@@ -4,11 +4,11 @@ from pathlib import Path
 from . import m9r_comparison as comparison
 from .recall_preparation import MEMORIES,CONVERSATION
 from persona_runtime.persistence.archive import scope,fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.models import identifier
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import identifier
 from persona_runtime.memory.recall_runtime import RecallRuntime
 from persona_runtime.memory.recall_support import RecallSupport
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 
 SMOKE=[{'text':'今晚想喝点不甜的，你还记得我平时喜欢什么茶吗？'},
  {'text':'先换个话题，我今天一整天都犯困，想把晚上放慢点。'},

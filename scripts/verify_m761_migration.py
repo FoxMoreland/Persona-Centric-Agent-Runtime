@@ -9,9 +9,9 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 
 
 def snapshot(conn,columns=None):

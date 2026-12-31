@@ -16,17 +16,17 @@ from experiments.companion_trial import copy_weights, configure_policy
 from experiments.companion_workbench_check import configure_local
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.chat import ChatEngine, ChatCompletionsClient
-from persona_runtime.companion import choose
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine, ChatCompletionsClient
+from persona_runtime.dialogue.companion.companion import choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.characters.profile import ProfileService, snapshot
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 VERSION = 'companion-stage5-v1'
 ROOT = Path(__file__).resolve().parents[1]

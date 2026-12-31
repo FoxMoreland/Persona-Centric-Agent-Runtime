@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 from experiments.en5_scene_continuous import ContinuousEngine, reviewed, run
 from experiments.en5_scene_continuous_review import report
 from experiments.en5_decision_packet import file_hash
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 class SceneBoundary(unittest.TestCase):

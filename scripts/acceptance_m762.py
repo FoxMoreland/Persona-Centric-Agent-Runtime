@@ -13,16 +13,16 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine,ChatCompletionsClient
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.dialogue.chat import ChatEngine,ChatCompletionsClient
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
 from persona_runtime.characters.disposition.disposition import DispositionService
 from persona_runtime.characters.disposition.disposition_compile import parse_output
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.quotas import QuotaService
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.quotas import QuotaService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 CASES=(
@@ -40,7 +40,7 @@ AUTHOR='与明确倾诉者先表达支持；收到成功消息先祝贺；讨论
 
 class MockClient:
     async def complete(self,model,messages):
-        from persona_runtime.chat import ModelCompletion
+        from persona_runtime.dialogue.chat import ModelCompletion
         return ModelCompletion(json.dumps({'schema_version':3,'behavior_intent':'respond','messages':[
             {'content':'收到这条人工测试消息','content_kind':'chat','cancel_if_new_input':False}]}),
             {'total_tokens':1},{'finish_reason':'stop'})
@@ -138,7 +138,7 @@ async def run(formal,output,real=False,recheck=None,reason=None):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--formal-home',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--real',action='store_true');p.add_argument('--recheck');p.add_argument('--reason');a=p.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(a.output.resolve()/'acceptance.lock')
     try:asyncio.run(run(a.formal_home,a.output,a.real,a.recheck,a.reason))
     finally:lock.close()

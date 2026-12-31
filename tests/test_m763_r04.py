@@ -12,7 +12,7 @@ from scripts.m763_r04 import (model_identity,validate_check,claim_registry,run,
                              persist_preflight,reconcile,recover_audit,long_failure)
 from scripts.inspect_m763_repair_evidence import inspect_real
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from tests import test_m763_repair as fixtures
 
 
@@ -132,7 +132,7 @@ class Audit(unittest.IsolatedAsyncioTestCase):
 
     async def test_recovery_finds_committed_observation_without_statefile_id(self):
         self.observe_setup()
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         op=identifier()
         with patch.object(self.engine,'_schedule'):
             receipt=self.ingress.accept({'text':'给我建议','request_id':op,'persona_id':self.pid})

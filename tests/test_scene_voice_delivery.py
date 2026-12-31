@@ -5,14 +5,14 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import scene_policy
+from persona_runtime.dialogue.replies import scene_policy
 from persona_runtime.channels.desktop import tk_notice
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelCompletion
-from persona_runtime.config import atomic_json
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.scene_voice import SCENES, VERSION
+from persona_runtime.dialogue.chat import ModelCompletion
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.dialogue.replies.scene_voice import SCENES, VERSION
 from tests import test_m9r_native_retrieval as native
 
 
@@ -377,7 +377,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
             return await complete(*args,**(kwargs|{'on_dispatch':lambda _:None}))
         self.choice.complete = late
         try:
-            with patch('persona_runtime.scene_runtime.WAIT_SECONDS',.04):
+            with patch('persona_runtime.dialogue.replies.scene_runtime.WAIT_SECONDS',.04):
                 turn = self.send()
                 await self.wait_for(turn,lambda v:v.get('scene_speech'))
                 self.assertIn(self.cards['fallback'],self.main.calls[0][0]['content'])
@@ -416,7 +416,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.main.calls)
 
     async def test_unknown_main_never_runs_again(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         self.enable()
         self.main.failure = ModelError('provider_timeout',diagnostics={'effect_unknown':True})
         turn = self.send()
@@ -430,7 +430,7 @@ class Delivery(unittest.IsolatedAsyncioTestCase):
     async def test_normal_workbench_renders_each_bubble_once(self):
         from aiohttp.test_utils import TestServer
         from persona_runtime.channels.desktop.desktop import Workbench
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         self.enable()
         self.worker.cancel()
         await asyncio.gather(self.worker,return_exceptions=True)

@@ -5,12 +5,13 @@ from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import main_reply, session_privacy
-from persona_runtime.chat import ChatCompletionsClient, ModelError
+from persona_runtime import main_reply
+from persona_runtime.dialogue.sessions import session_privacy
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelError
 from persona_runtime.providers.chat_stream import ChatStream
 from persona_runtime.providers.provider_compat import build_request, endpoint
 from persona_runtime.providers.provider_policy import require_generation_provider
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from tests import test_private_reply_stage2 as ordinary
 
 
@@ -172,8 +173,8 @@ class NonStreaming(unittest.IsolatedAsyncioTestCase):
         self_checked=self
         data={'model':main_reply.MODEL,'provider':'701','choices':[{'finish_reason':'stop',
               'message':{'content':'702','reasoning':'991','reasoning_details':[{'text':'992'}]}}]}
-        with (patch('persona_runtime.chat.aiohttp.ClientSession',Session),
-              patch('persona_runtime.chat.unprotect',return_value='703'),
+        with (patch('persona_runtime.dialogue.chat.aiohttp.ClientSession',Session),
+              patch('persona_runtime.dialogue.chat.unprotect',return_value='703'),
               patch('persona_runtime.providers.network_proxy.outbound_proxy',return_value='http://127.0.0.1:702')):
             completion=await client.complete(model,[{'role':'user','content':'701'}])
             self.assertEqual(completion[0],'702')

@@ -1,7 +1,7 @@
 """Retrieval provenance owned by the transcript. Only verified original addresses are stored here."""
 import json
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 SCHEMA="""
 CREATE TABLE chatlog.recall_bindings(receipt TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES sessions(session_id) ON DELETE CASCADE,
@@ -124,7 +124,7 @@ def link_new_output(db,row):
             if r[1]==row['session_id']:
                 db.execute("INSERT OR IGNORE INTO chatlog.message_links VALUES(?,?,?,?)",edge)
             else:
-                from persona_runtime.owner_window import linked_parent
+                from persona_runtime.dialogue.sessions.owner_window import linked_parent
                 if not linked_parent(db,frame,row,parent):
                     raise RuntimeErrorBase('memory_recall_source_unavailable')
                 db.execute("""INSERT OR IGNORE INTO chatlog.owner_dialogue_links

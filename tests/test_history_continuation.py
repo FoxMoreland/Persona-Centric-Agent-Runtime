@@ -6,13 +6,13 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from persona_runtime.persistence.archive import read_exact, scope
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.imports.import_personas import PersonaImports
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.channels.desktop.tk_notice import CONTRACT
 
@@ -87,7 +87,7 @@ class DesktopHistory(unittest.IsolatedAsyncioTestCase):
         return [(m["role"],m["content"]) for m in self.client.calls[-1][1:]]
 
     async def test_native_time_contract_binds_received_members_and_current_position(self):
-        from persona_runtime import message_time
+        from persona_runtime.dialogue import message_time
         pid = self.new_role()
         sid = self.engine.session("desktop")["session_id"]
         await self.exchange(pid,sid,101)
@@ -116,7 +116,7 @@ class DesktopHistory(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(proof[-1]['receipt_id'])
 
     async def test_reference_time_matches_receipt_and_preserves_accepted_binding(self):
-        from persona_runtime import message_time
+        from persona_runtime.dialogue import message_time
         from persona_runtime.persistence.archive import ArchiveService, binding
         from persona_runtime.retrieval.references import prepare
         pid = self.new_role()
@@ -143,7 +143,7 @@ class DesktopHistory(unittest.IsolatedAsyncioTestCase):
         self.assertIn(at, self.client.calls[-1][0]['content'])
 
     async def test_timed_import_trimming_and_unknown_source_precision(self):
-        from persona_runtime import message_time
+        from persona_runtime.dialogue import message_time
         pid = self.new_role()
         sid = self.restore(pid,b"## X [2017-03-04 19:11]\n"+b"5"*7800+
                            b"\n## Y [2017-03-04 19:12]\n88821\n## Y\n88822")
@@ -227,7 +227,7 @@ class DesktopHistory(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(wire[-1]["content"],"903")
 
     async def test_same_speaker_bursts_match_reviewed_native_history_format(self):
-        from persona_runtime.turn_input import render_input
+        from persona_runtime.dialogue.turn_input import render_input
         pid = self.new_role()
         sid = self.restore(pid,b"## X [2018-02-01 01:02]\n701\n## X [2018-02-01 01:03]\n702\n"
                                b"## Y [2018-02-01 01:04]\n801\n## Y [2018-02-01 01:05]\n802")

@@ -6,12 +6,12 @@ import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, simpledialog, ttk
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.deployment import prepare
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.deployment import prepare
 from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.channels.desktop.workbench_instance import acquire_or_wake, next_wakeup, wait_for_previous_components
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import identifier
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import identifier
 from persona_runtime.reused.logs import LogTail
 from persona_runtime.reused.tasks import TaskHub
 from persona_runtime.channels.desktop.desktop_organization import OrganizationUI
@@ -114,7 +114,7 @@ def cancelled_companion_generation(turn):
     snapshot=turn.get('context_policy_snapshot') or {}
     try:
         if isinstance(snapshot,str):snapshot=json.loads(snapshot)
-        from persona_runtime.companion import checked
+        from persona_runtime.dialogue.companion.companion import checked
         checked(snapshot.get('companion'))
         return True
     except (ValueError,TypeError,AttributeError):return False
@@ -243,7 +243,7 @@ class Workbench(KnowledgeUI, RuntimeUI, SelectorUI, SessionUI, ContextUI, Archiv
         self.geometry(f"{min(1120, self.winfo_screenwidth()-50)}x{min(780, self.winfo_screenheight()-100)}")
         self.minsize(780, 560)
         self.build_shell()
-        from persona_runtime.en5_display import DesktopDisplayCapture
+        from persona_runtime.dialogue.research.en5_display import DesktopDisplayCapture
         self.en5_display=DesktopDisplayCapture.attach(self)
         from persona_runtime.channels.desktop.scene_desktop import SceneBubbles
         self.scene_bubbles=SceneBubbles(self)
@@ -257,7 +257,7 @@ class Workbench(KnowledgeUI, RuntimeUI, SelectorUI, SessionUI, ContextUI, Archiv
         self.after(1200,self.poll_batches)
         self.after(1500,self.poll_deliveries)
         if self.managed_lifecycle:
-            from persona_runtime.app_runtime import AppRuntime
+            from persona_runtime.operations.app_runtime import AppRuntime
             self.runtime = AppRuntime(self.controller)
             self.runtime.start()
             from persona_runtime.persistence.migration import migration_pending
@@ -640,7 +640,7 @@ class Workbench(KnowledgeUI, RuntimeUI, SelectorUI, SessionUI, ContextUI, Archiv
         self.run_task("保存连接", {"config", "lifecycle"}, action, lambda _: self.notice.set("连接设置已保存。"))
 
     def show_snowluma_settings(self):
-        from persona_runtime.deployment import snowluma_settings
+        from persona_runtime.operations.deployment import snowluma_settings
         self.run_task('读取SL连接参数', {'config', 'lifecycle'}, lambda _: snowluma_settings(self.paths),
                       lambda value: self.show_json('SnowLuma反向WebSocket连接参数', value))
 
@@ -1076,7 +1076,7 @@ class Workbench(KnowledgeUI, RuntimeUI, SelectorUI, SessionUI, ContextUI, Archiv
         if not persona_id:
             self.notice.set("请先选中人格并恢复或新建会话。")
             return
-        from persona_runtime.presentation import chat_target_matches
+        from persona_runtime.dialogue.replies.presentation import chat_target_matches
         if not chat_target_matches(persona_id,self.personas,self.chat_persona.current()):
             self.notice.set('人格选择与会话不同步，草稿已保留。请先点击恢复当前会话或重新选择人格。')
             return
@@ -1411,7 +1411,7 @@ class Workbench(KnowledgeUI, RuntimeUI, SelectorUI, SessionUI, ContextUI, Archiv
         self.run_task("选择来源", {"sources"}, lambda _: self.client.manage("session.list"), done)
 
     def add_memory(self):
-        from persona_runtime.models import CATEGORIES
+        from persona_runtime.foundation.models import CATEGORIES
         def source_selected(event_id):
             self.text_dialog("显式录入记忆", "",
                 lambda text, category: self.client.manage("memory.add", category=category, text=text, source_event_id=event_id),

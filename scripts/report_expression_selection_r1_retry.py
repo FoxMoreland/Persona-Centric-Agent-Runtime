@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.retry_expression_selection_r1 import ORIGINAL,SUPPLEMENT,ReceiptLedger,check_original,read,sha
 from scripts.expression_selection_r1 import ARMS,fingerprint
 from scripts.report_expression_selection_r1 import body_without_character
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def report():

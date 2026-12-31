@@ -2,13 +2,13 @@
 import sqlite3
 from threading import RLock
 
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import read_supplied
 from persona_runtime.channels.desktop.desktop_client import LocalClient
 from persona_runtime.persistence.storage import Store
 from persona_runtime.imports.import_library import ImportLibrary, require
 from persona_runtime.channels.desktop.tk_notice import CONTRACT
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase
 
 
 class WorkbenchData:
@@ -54,7 +54,7 @@ class WorkbenchData:
         return self._library.add(raw)
 
     def _stage_import(self, source):
-        from persona_runtime.models import PRIVATE_CHAT, identifier
+        from persona_runtime.foundation.models import PRIVATE_CHAT, identifier
         with self._selection_lock:
             token = identifier()
             self._import_selection = (token, source)
@@ -209,7 +209,7 @@ class WorkbenchData:
 
     def live_health(self):
         from persona_runtime.channels.local.local_repair import read,public,ACTIVE
-        from persona_runtime.maintenance import storage_fault_pending
+        from persona_runtime.operations.maintenance import storage_fault_pending
         repair=self._repair_status() if self._repair_status else public(read(self._config.paths))
         if repair and repair['phase'] in ACTIVE:return {'state':'repairing','repair':repair}
         if storage_fault_pending(self._config.paths):
@@ -235,21 +235,21 @@ class WorkbenchData:
         return self._client.manage('quota.configure',**settings)
 
     def export_support_logs(self, service_state=None, key_state=None):
-        from persona_runtime.diagnostic_export import export_logs
+        from persona_runtime.operations.diagnostic_export import export_logs
 
         path = export_logs(self._config.paths, service_state, key_state)
         return {"name": path.name, "path": str(path)}
 
     def live_backups(self):
-        from persona_runtime.automatic_backup import Backups
+        from persona_runtime.operations.automatic_backup import Backups
         self._require_open()
         return Backups(self._config.paths).status()
 
     def restore_backup_copy(self,name=None):
         from pathlib import Path
         from webview import FileDialog
-        from persona_runtime.automatic_backup import Backups
-        from persona_runtime.models import identifier
+        from persona_runtime.operations.automatic_backup import Backups
+        from persona_runtime.foundation.models import identifier
         self._require_open()
         selection=self._window().create_file_dialog(FileDialog.FOLDER,allow_multiple=False)
         if not selection:return None
@@ -431,7 +431,7 @@ class WorkbenchData:
     def live_submit(self,pid,sid,text,request_id,reference=None,draft_revision=None,public_search=False,input_policy=None,long_requested=False):
         self._require_open()
         if public_search is not False:
-            from persona_runtime.private_reply_entry import selected,RESEARCH
+            from persona_runtime.dialogue.replies.private_reply_entry import selected,RESEARCH
             from persona_runtime.retrieval.web.knowledge_native import public_task
             chosen=text if public_search is True else public_search
             with Store(self._config.paths).connection() as db:
@@ -501,7 +501,7 @@ class WorkbenchData:
         return self._presentation.reconcile()
 
     def template_spec(self):
-        from persona_runtime.models import generic_persona
+        from persona_runtime.foundation.models import generic_persona
         return generic_persona().to_dict()
 
     def live_memory(self,pid,enabled=None,expected=None,expected_provider=None):
@@ -512,7 +512,7 @@ class WorkbenchData:
         model = config["model"] if org["reuse_chat"] else org["model"]
         if enabled is not None:
             from persona_runtime.private_personas import provider_identity
-            from persona_runtime.models import identifier
+            from persona_runtime.foundation.models import identifier
             require(type(enabled) is bool and expected==policy["id"],"记忆政策版本已变化。")
             if expected_provider is not None:
                 require(expected_provider == {"name":model["name"],"base_url":model["base_url"]}, "接收记忆资料的模型已变化。")
@@ -613,7 +613,7 @@ class WorkbenchData:
     def _stage_package_export(self, pid, selection):
         from pathlib import Path
         from persona_runtime.characters.character_pack import stage_path
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         if selection is None:
             return Path(self._client.manage('character.export', persona_id=pid, name=identifier() + '.json')['path'])
         require(isinstance(selection, dict) and set(selection) == {'session_ids', 'main_session', 'expected'}

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock,patch
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from experiments.en5_d3_live import replay_plans
 from experiments.en5_scene_desktop import SceneEngine
 from experiments.en5_scene_d4 import materials,run

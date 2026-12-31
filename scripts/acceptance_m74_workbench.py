@@ -6,11 +6,11 @@ from pathlib import Path
 import threading
 from unittest.mock import patch
 from aiohttp import web
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.channels.desktop.desktop import Workbench
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_fixture
 
@@ -33,7 +33,7 @@ def main():
     cfg=ConfigStore(paths);cfg.initialize();cfg.update({'model':{'name':'artificial','base_url':'http://127.0.0.1:1/v1'},'bot_qq':'123456','owner_qq':'654321'})
     model=ArtificialModel();engine=ChatEngine(store,cfg,model)
     async def seed():
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         ingress=IngressService(engine);policy=ingress.current_policy(pid,'qq')
         ingress.update_policy(pid,'qq',policy['mode'],policy['id'],'gui-policy',reply_mode='natural_structured')
         r=ingress.accept({'channel':'qq','text':'人工协议样例','request_id':'gui-seed','bot':'123456','sender':'654321','platform_message_id':'synthetic-only'})

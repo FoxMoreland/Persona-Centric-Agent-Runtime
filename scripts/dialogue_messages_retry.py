@@ -10,12 +10,12 @@ import re
 import time
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ModelCompletion
-from persona_runtime.generation_retry import (
+from persona_runtime.dialogue.chat import ModelCompletion
+from persona_runtime.dialogue.replies.generation_retry import (
     MAX_RETRIES, GenerationRetriesExhausted, aggregate, retry_delay, retryable,
     safe_diagnostics,
 )
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.providers.provider_compat import usage_fields
 
 VERSION = 'generation-retry-messages-unlimited-v1'

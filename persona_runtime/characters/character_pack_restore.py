@@ -5,14 +5,14 @@ import json
 from persona_runtime.characters import character_pack_format as fmt
 from persona_runtime.persistence.archive import binding, encoded, fingerprint, scope
 from persona_runtime.imports.import_history import META, PREFIX, group
-from persona_runtime.models import LOCAL_USER_ID, PRIVATE_CHAT, PersonaSpec, identifier, timestamp
-from persona_runtime.scene_policy import save
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import LOCAL_USER_ID, PRIVATE_CHAT, PersonaSpec, identifier, timestamp
+from persona_runtime.dialogue.replies.scene_policy import save
+from persona_runtime.dialogue.service import RuntimeService
 
 
 def restore(db, rows, main):
     from persona_runtime.characters import character, profile
-    from persona_runtime import sessions
+    from persona_runtime.dialogue.sessions import sessions
     from persona_runtime.memory.recall_runtime import enqueue_imported_session
     from persona_runtime.channels.desktop.workbench_timeline import save_session_title
 

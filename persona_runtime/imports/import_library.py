@@ -7,7 +7,7 @@ import sqlite3
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_markdown import DEEPSEEK_FORMAT, assign, parse, learning_rows, valid_message_date
-from persona_runtime.models import PRIVATE_CHAT, ROLEPLAY, RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import PRIVATE_CHAT, ROLEPLAY, RuntimeErrorBase, timestamp
 
 FIELDS = ("introduction", "core_traits", "expression_style", "values_and_boundaries", "initial_background")
 CONTRACT = "pcar-dyadic-import-v1"

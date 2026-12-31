@@ -6,9 +6,9 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from experiments.en5_d3_live_review import report
-from persona_runtime.continuous_decision_use import check, current
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.continuous_decision_use import check, current
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import provider_identity, sha
 
 

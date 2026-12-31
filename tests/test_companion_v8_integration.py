@@ -4,8 +4,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.companion import choose, read, RESTORE_KEY
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.dialogue.companion.companion import choose, read, RESTORE_KEY
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from tests import test_companion_policy_restore as restore_fixture
 from tests import test_companion_workbench_desktop as desktop_fixture
 from tests.test_companion_workbench_desktop import policy

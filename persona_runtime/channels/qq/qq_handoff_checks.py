@@ -2,15 +2,17 @@
 
 from dataclasses import dataclass
 
-from persona_runtime import main_reply, owner_dialogue, private_reply_entry
+from persona_runtime import main_reply
+from persona_runtime.dialogue.sessions import owner_dialogue
+from persona_runtime.dialogue.replies import private_reply_entry
 from persona_runtime.characters import profile
 from persona_runtime.channels.qq import qq_native_reply
 from persona_runtime.characters import role_authority
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.persistence.archive import encoded, fingerprint, scope
 from persona_runtime.persistence.chat_record_links import id_of
-from persona_runtime.models import PRIVATE_CHAT, RuntimeErrorBase, persona_chat_mode
-from persona_runtime.owner_timeline import read_pair
+from persona_runtime.foundation.models import PRIVATE_CHAT, RuntimeErrorBase, persona_chat_mode
+from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 
 
 def require(ok, code="qq_handoff_binding_changed"):
@@ -108,7 +110,7 @@ class Endpoint:
 
     def blockers(self):
         """Count unresolved work, including native proof and journals outside the runtime DB."""
-        from persona_runtime.output_history import delivery_state
+        from persona_runtime.dialogue.replies.output_history import delivery_state
 
         bridge = self.bridge
         runtime = self.store.paths.home / "runtime"

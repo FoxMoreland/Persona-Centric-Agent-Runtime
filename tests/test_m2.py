@@ -13,14 +13,14 @@ from unittest.mock import patch
 from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.chat import ChatCompletionsClient, ChatEngine, ModelError, recall
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import RuntimeErrorBase, generic_persona
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ChatEngine, ModelError, recall
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.qq.qq_bridge import QQBridge, allowed_message
-from persona_runtime.security import protect, unprotect
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.security import protect, unprotect
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import SCHEMA, M1_TABLES, Store, execute_schema
 
 
@@ -57,7 +57,7 @@ class M2Tests(unittest.IsolatedAsyncioTestCase):
         self.service.use_persona(self.persona["id"])
         self.model = FakeModel()
         self.engine = ChatEngine(self.store, self.cfg, self.model)
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         policies=IngressService(self.engine)
         for channel in ('desktop','qq'):
             p=policies.current_policy(self.persona['id'],channel)
@@ -119,8 +119,8 @@ class M2Tests(unittest.IsolatedAsyncioTestCase):
 
     async def test_old_qq_session_cannot_be_reused_by_desktop(self):
         turn = await self.chat(channel="qq", request_id="old-qq-thread")
-        from persona_runtime.delivery import DeliveryService
-        from persona_runtime.models import identifier
+        from persona_runtime.dialogue.replies.delivery import DeliveryService
+        from persona_runtime.foundation.models import identifier
         delivery=DeliveryService(self.store)
         stream=delivery.by_batch(turn['reply_batch']['id'])
         for part in stream['parts']:
@@ -336,7 +336,7 @@ class M2Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(list((paths.home/"backups").glob("*.sqlite3")),[])
 
     def configure_peer(self):
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         cfg=self.cfg.load()
         with self.store.connection() as db:
             cfg['runtime']['qq_persona_id']=self.store.current(db)

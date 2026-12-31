@@ -7,10 +7,10 @@ import struct
 import subprocess
 import sys
 
-from persona_runtime.config import atomic_json, ConfigStore
+from persona_runtime.foundation.config import atomic_json, ConfigStore
 from persona_runtime.imports.deepseek_intake import DeepSeekInbox, JOB
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.desktop.workbench_instance import wake_active
 
 

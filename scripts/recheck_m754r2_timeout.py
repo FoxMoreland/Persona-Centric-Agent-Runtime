@@ -3,15 +3,15 @@ import asyncio,json,sys,time
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.dialogue.chat import ChatEngine
 from persona_runtime.characters.character import CharacterService,read_fact
 from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider,digest,file_hash
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.characters.character_retrieval import load_config
-from persona_runtime.quotas import QuotaService
+from persona_runtime.foundation.quotas import QuotaService
 from character_evaluation import selection_check
 from evaluate_m754r2 import summarize
 

@@ -108,7 +108,7 @@ for table in ('session_packages', 'session_events', 'session_operations', 'topic
 
 
 def initialize(conn):
-    from persona_runtime.sessions import infer_scope, register
+    from persona_runtime.dialogue.sessions.sessions import infer_scope, register
     for row in conn.execute('SELECT * FROM sessions').fetchall():
         selected = infer_scope(conn, dict(row))
         active = selected and conn.execute('SELECT 1 FROM channel_sessions WHERE session_id=? AND channel=?',

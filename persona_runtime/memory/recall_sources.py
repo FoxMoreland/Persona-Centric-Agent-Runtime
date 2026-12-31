@@ -2,7 +2,7 @@
 from datetime import datetime,timezone
 import json
 from persona_runtime.persistence.archive import fingerprint,scope as make_scope,turn_scope,find_turn,read_exact
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase
 
 CHUNK_CHARS=4096
 
@@ -55,7 +55,7 @@ def unavailable_reason(db,kind,ref,now):
             return 'source_withdrawn'
         turn=db.execute('SELECT user_event_id FROM turns WHERE id=?',(record.get('root_turn_id'),)).fetchone()
         ids=[turn[0]] if turn else []
-    from persona_runtime.turn_input import load_turn_sources
+    from persona_runtime.dialogue.turn_input import load_turn_sources
     expanded=set(ids)
     for ident in ids:
         turn=find_turn(db,'event',ident)
@@ -76,7 +76,7 @@ def material(db,kind,ref,*,now):
         if not event:return None
         original=find_turn(db,'event',event['id'])
         selected=turn_scope(db,original) if original else make_scope(memory['persona_id'],'desktop')
-        from persona_runtime.context_builders import memory_usable
+        from persona_runtime.dialogue.context_builders import memory_usable
         from persona_runtime.memory.automatic_memory import usable_fact
         if not memory_usable(db,_scope_turn(selected,event['session_id']),memory,for_review=True):return None
         if not usable_fact(db,memory,datetime.fromtimestamp(now,timezone.utc)):return None
@@ -99,7 +99,7 @@ def material(db,kind,ref,*,now):
             if projection['status']!='found':return None
             if event['role']=='persona' and turn['channel']=='qq':return None  # semantic output is not a sent receipt
         else:
-            from persona_runtime.ingress import unconfirmed_event
+            from persona_runtime.dialogue.ingress import unconfirmed_event
             if unconfirmed_event(db,event['id']):return None
             if event['id'].startswith('imported.'):
                 return None

@@ -11,13 +11,13 @@ import subprocess
 import sys
 from unittest.mock import patch
 
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.expression_contract import text_hash
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.private_reply_output import ADVISORY_VERSION
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.private_reply_output import ADVISORY_VERSION
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 from tests.workbench_daily_cycle import wait
 from tests.workbench_import_v2_smoke import Screen
 from tests.workbench_private_daily_cycle import setup
@@ -58,7 +58,7 @@ def archive(path, tid):
 
 
 def service(module):
-    from persona_runtime import server
+    from persona_runtime.dialogue import server
     from persona_runtime.retrieval.private_lookup import visible_notice
     def loopback(event,args):
         if event=='socket.connect' and isinstance(args[1],tuple):
@@ -109,8 +109,8 @@ def service(module):
 
 def desktop(paths, phase):
     from persona_runtime.channels.desktop import workbench_webview as gui
-    from persona_runtime.app_processes import AppProcesses
-    from persona_runtime.lifecycle import ServiceController, port_open
+    from persona_runtime.operations.app_processes import AppProcesses
+    from persona_runtime.operations.lifecycle import ServiceController, port_open
     data=json.loads((paths.home/'replay.private.json').read_bytes())
     sid=json.loads((paths.home/'cycle.json').read_bytes())['session']
     errors=[]

@@ -162,7 +162,7 @@ async def run_approved(root, approval_path, credentials, client=None):
             client.preflight(live, packet['request'])
             if len(index['reserved_positions']) >= 16 or n in index['reserved_positions']:
                 raise CorpusError('semantic_selector_budget_or_identity_conflict')
-            from persona_runtime.config import atomic_json
+            from persona_runtime.foundation.config import atomic_json
             atomic_json(index_path, {'version': 1, 'reserved_positions': [*index['reserved_positions'], n]})
             folder.mkdir()
             save_once(attempt_path, {'position': n, 'attempt_id': str(uuid4()), 'request_hash': packet['request_hash'],
@@ -226,9 +226,9 @@ def main(argv=None):
         result = {'packets': len(manifest['packets']), 'pending_author_review': True, 'new_driver_llm_calls': 0}
     else:
         if not args.approval or not args.credential_home:parser.error('new_explicit_approval_and_credential_home_required')
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.instance import InstanceLock
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.operations.instance import InstanceLock
         lock = InstanceLock(args.root / 'selector-runner.lock')
         try:
             approved_manifest(args.root, args.approval)

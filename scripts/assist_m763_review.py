@@ -12,10 +12,10 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from persona_runtime.chat import ChatCompletionsClient
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatCompletionsClient
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.evaluation.evaluation_assistant import EvaluationAssistantStore, generate_one, official_main_model
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 async def generate(args):
@@ -57,7 +57,7 @@ def main():
     if args.limit is not None and args.limit<1:parser.error('--limit must be positive')
     if args.action=='status':result=store.status(args.package_id)
     else:
-        from persona_runtime.instance import InstanceLock
+        from persona_runtime.operations.instance import InstanceLock
         lock=InstanceLock(store.path(args.package_id).with_suffix('.lock'))
         try:result=asyncio.run(generate(args))
         finally:lock.close()

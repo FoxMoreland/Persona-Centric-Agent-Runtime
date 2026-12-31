@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import LOCAL_USER_ID, generic_persona
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import LOCAL_USER_ID, generic_persona
+from persona_runtime.dialogue.service import RuntimeService
 
 FIXTURE = Path(__file__).parent/'fixtures/m71/corpus.json'
 
@@ -48,7 +48,7 @@ def seed_turn(db,pid,sid,key,texts,*,day='2026-10-20T04:00:00+00:00',channel='de
 
 
 def seed_fixture(store):
-    from persona_runtime.paths import RuntimePaths
+    from persona_runtime.foundation.paths import RuntimePaths
     if store.paths.home.resolve()==RuntimePaths.from_environment().home.resolve():
         raise ValueError('Synthetic fixtures must not be loaded into the user runtime')
     service=RuntimeService(store)

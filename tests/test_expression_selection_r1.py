@@ -13,9 +13,9 @@ from tests.m71_fixtures import seed_turn
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_selector_protocol import candidates, parse_output, prompt_for, PROMPT_VERSION
 from persona_runtime.characters.character_retrieval import load_config
-from persona_runtime.models import identifier
-from persona_runtime.chat import ModelError
-from persona_runtime.prompt_assembly import material_selection, bounded, byte_size, fit_manifest
+from persona_runtime.foundation.models import identifier
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.dialogue.prompt_assembly import material_selection, bounded, byte_size, fit_manifest
 from scripts.expression_selection_r1 import new_policy, Ledger, StopRun, confined, OUT, HOME
 
 
@@ -147,7 +147,7 @@ class Scenarios(prior.SelectorTests):
                 if mutation=='reference_revoked':
                     with self.store.connection(write=True) as db:db.execute('INSERT INTO source_exclusions VALUES (?,?,?,?,?)',('r1-ref-e1',self.pid,'00000000-0000-4000-8000-000000000001','artificial withdrawal','2026-11-01'))
                 return json.dumps(answer),{'total_tokens':1}
-            from persona_runtime.reply_protocol import response_format
+            from persona_runtime.dialogue.replies.reply_protocol import response_format
             version=response_format(model['_reply_mode'],model['_expression_snapshot'])['json_schema']['schema']['properties']['schema_version']['enum'][0]
             return json.dumps({'schema_version':version,'behavior_intent':'respond','messages':[{'content':'人工回复','content_kind':'chat','cancel_if_new_input':False}]}),{'total_tokens':1}
         original=self.engine.cognitive.prepare

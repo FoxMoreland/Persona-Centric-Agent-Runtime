@@ -3,10 +3,10 @@ import json
 import math
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import terms
+from persona_runtime.dialogue.chat import terms
 from persona_runtime.learning.expression_assets import ExpressionAssetError, asset, authority, normalized_scope, policy, persona
 from persona_runtime.learning.expression_contract import ScopedText, text_hash
-from persona_runtime.models import identifier, timestamp
+from persona_runtime.foundation.models import identifier, timestamp
 from persona_runtime.characters.character_retrieval import literal_match
 
 

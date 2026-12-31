@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timezone, timedelta
 import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 class SessionUI:

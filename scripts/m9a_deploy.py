@@ -4,13 +4,13 @@ import hashlib,json,shutil,sqlite3,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.instance import InstanceLock,process_identity_alive
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.operations.instance import InstanceLock,process_identity_alive
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
 from persona_runtime.private_personas import PrivatePersonas,provider_identity,safe,guard_cloud_dispatch
 from persona_runtime.retrieval.knowledge_routing import configured_model
 from persona_runtime.persistence.storage import Store,SCHEMA_VERSION
-from persona_runtime.models import RuntimeErrorBase,timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase,timestamp
 from scripts.stage7_deploy import idle
 from scripts.verify_m761_migration import snapshot
 
@@ -82,7 +82,7 @@ def migrate(home,out):
     return result
 
 def activate(home,out):
-    from persona_runtime.chat import ChatEngine
+    from persona_runtime.dialogue.chat import ChatEngine
     from persona_runtime.memory.organization import OrganizationEngine
     from persona_runtime.retrieval.knowledge_service import POLICY,read as control
     paths=RuntimePaths(Path(home).resolve());out=safe(Path(out).resolve(),paths.home/'exports/acceptance');plan=read(out/'plan.json');pid=plan['persona_id']

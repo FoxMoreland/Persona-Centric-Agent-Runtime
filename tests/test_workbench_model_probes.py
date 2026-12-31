@@ -4,7 +4,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import Mock,AsyncMock,patch
 
-from persona_runtime.models import RuntimeErrorBase,identifier
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier
 from persona_runtime.characters.character_selector import probe_material
 from persona_runtime.channels.desktop.desktop_organization import OrganizationUI
 from scripts.m763_provider_gate import DirectoryGate

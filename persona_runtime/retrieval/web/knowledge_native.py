@@ -4,7 +4,7 @@ import json,re
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.providers.deepseek_native_contract import VERSION, OUTPUT_TOKENS, supplement, tool_accounting
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 STAGE = 'conversation_native'
 RETRIEVAL_PROFILE = 'native-deep-thinking-search-v2'
@@ -335,7 +335,7 @@ class NativeRetrieval:
         from datetime import datetime, timezone, timedelta
         from persona_runtime.retrieval.knowledge_general import PROFILE
         from persona_runtime.retrieval.knowledge_service import read, POLICY as READER
-        from persona_runtime.turn_input import input_text,speaking_members
+        from persona_runtime.dialogue.turn_input import input_text,speaking_members
         with self.store.connection() as db:
             reader = read(db, 'policy.' + turn['persona_id'], READER)['data']
             web = read(db, 'web.policy.' + turn['persona_id'], {'enabled': False})['data']
@@ -376,7 +376,7 @@ class NativeRetrieval:
             source_hints,notes_hint=decision_materials(sources,organized)
             explicit=public_query_span(question) is not None or bool(projection and not NO_QUERY.search(question)
                 and (projection.get('request_search') or projection['intent']=='read_link' and projection['url'] in question))
-            from persona_runtime.message_origin import spoken
+            from persona_runtime.dialogue.message_origin import spoken
             decision = call('conversation_web_decision', {'question': question,
                 'question_messages':[spoken(m,role='user') for m in members], 'recent_context': [], 'today': today,
                 'decision_profile':NATIVE_DECISION_PROFILE,'explicit_public_query_requested':explicit,
@@ -398,7 +398,7 @@ class NativeRetrieval:
                     prior_notices=[row[0] for row in db.execute("SELECT id FROM organization_tasks WHERE json_extract(payload_json,'$.knowledge_processing.root_turn_id')=? AND json_extract(payload_json,'$.knowledge_processing.stage')='conversation_search_notice'",(turn['id'],))]
                 if not dispatched:
                     call(NOTICE_STAGE, {'public_task': projection, 'native_policy': policy, 'notice_profile': NOTICE_VERSION})
-                    from persona_runtime.dialogue_generation import enabled as direct_enabled
+                    from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
                     with self.store.connection() as db:
                         if direct_enabled(db,turn['id']):
                             confirmed=db.execute("SELECT json_extract(value,'$.data.fully_presented') FROM knowledge_control WHERE key=?",

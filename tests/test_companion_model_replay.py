@@ -6,9 +6,9 @@ from unittest.mock import patch
 from experiments import companion_c2_chat as trial
 from experiments import companion_model_replay as replay
 from experiments import companion_workbench_trial as workbench
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from tests.test_companion_native_chat import NativeChat
 from tests.test_companion_c2_chat import FixtureClient, NetworkFence
 

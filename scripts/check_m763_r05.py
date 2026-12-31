@@ -33,7 +33,7 @@ def run(out):
     collect(unittest.defaultTestLoader.loadTestsFromNames(names))
     before=hashes();started=time.monotonic()
     with (out/'tests.log').open('x',encoding='utf-8') as log:
-        with patch('persona_runtime.chat.ChatCompletionsClient.complete',side_effect=AssertionError('External dispatch forbidden in R05')):
+        with patch('persona_runtime.dialogue.chat.ChatCompletionsClient.complete',side_effect=AssertionError('External dispatch forbidden in R05')):
             result=unittest.TextTestRunner(stream=log,verbosity=2).run(unittest.TestSuite(tests))
     report={'phase':'R05','tests':result.testsRun,'seconds':round(time.monotonic()-started,3),'passed':result.wasSuccessful(),
         'failures':len(result.failures),'errors':len(result.errors),'source_before':before,'source_after':hashes(),

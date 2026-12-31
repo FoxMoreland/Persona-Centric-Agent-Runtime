@@ -6,14 +6,14 @@ import json
 from pathlib import Path
 
 from persona_runtime.persistence.archive import scope
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
 from persona_runtime.learning.expression_candidates import ExpressionCandidates
 from persona_runtime.learning.expression_learning import ExpressionLearning
-from persona_runtime.models import PersonaSpec, generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import PersonaSpec, generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_policy import require_generation_provider
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from experiments.expression_e1.current import build_messages
 from experiments.expression_e1.runner import sha

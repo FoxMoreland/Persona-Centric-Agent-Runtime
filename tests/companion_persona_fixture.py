@@ -5,7 +5,7 @@ import json
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import generic_persona
+from persona_runtime.foundation.models import generic_persona
 from persona_runtime.providers.provider_compat import build_request
 from tests.test_companion_chat_contract import Runtime
 
@@ -40,7 +40,7 @@ async def legacy_requests(modes=('minimal', 'minimal_structural', 'minimal_chat'
             for query in ('今天风很舒服', '你多大了', '你喜欢什么，书店怎么样'):
                 turn = await case.turn(query)
                 with patch.object(case.rt, '_hybrid', side_effect=case.hybrid), \
-                        patch('persona_runtime.context_m4.model_persona_data', side_effect=lambda data: data):
+                        patch('persona_runtime.dialogue.context_m4.model_persona_data', side_effect=lambda data: data):
                     prepared = case.engine.cognitive.prepare(turn['id'])
                 model = json.loads(case.raw(turn['id'])['model_snapshot'])
                 messages = prepared['messages']

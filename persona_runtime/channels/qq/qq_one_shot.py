@@ -13,12 +13,12 @@ import warnings
 
 import aiohttp
 
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.qq.qq_client import send_private_text
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 SEND_TIMEOUT = 30

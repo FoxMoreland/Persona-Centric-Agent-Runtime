@@ -5,7 +5,7 @@ import json
 from persona_runtime.channels.desktop import desktop_messages
 from persona_runtime.persistence import chat_record_store
 from persona_runtime.persistence.archive import fingerprint, scope
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 
 
 def _instant(value):
@@ -28,7 +28,7 @@ def message_position(row):
 def intake_boundary(db, turn, event_ids):
     """Use the first accepted member of this input batch as its historical read boundary."""
     from persona_runtime.persistence.archive import encoded, turn_scope
-    from persona_runtime.owner_window import for_turn
+    from persona_runtime.dialogue.sessions.owner_window import for_turn
     window=for_turn(db,turn)
     if window:
         if [r['event_id'] for r in window.current]!=list(event_ids):
@@ -163,7 +163,7 @@ class TranscriptService:
 
     def around(self,persona_id,session_id,target,channel='desktop',bot='',peer='',*,before=2,after=2):
         from persona_runtime.persistence.archive import target_spec
-        from persona_runtime.message_window import window
+        from persona_runtime.dialogue.message_window import window
         key=scope(persona_id,channel,bot,peer)
         with self.store.connection() as db:
             return window(db,key,session_id,target_spec(target,channel),before=before,after=after)

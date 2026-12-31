@@ -3,8 +3,8 @@ import json
 import sqlite3
 import unittest
 from unittest.mock import patch
-from persona_runtime.context_policy import compatibility_defaults
-from persona_runtime.models import generic_persona
+from persona_runtime.dialogue.context_policy import compatibility_defaults
+from persona_runtime.foundation.models import generic_persona
 from tests import test_feature_defaults as fixture
 from scripts.stage7_deploy import switch,idle
 
@@ -13,7 +13,7 @@ class DeploymentTests(unittest.TestCase):
     setUp=fixture.FeatureDefaultsTests.setUp
 
     def legacy_target(self):
-        with patch('persona_runtime.context_policy.new_persona_defaults',side_effect=compatibility_defaults):
+        with patch('persona_runtime.dialogue.context_policy.new_persona_defaults',side_effect=compatibility_defaults):
             pid=self.service.create_persona(generic_persona())['id']
         self.service.use_persona(pid)
         return pid,{c:self.ingress.current_policy(pid,c) for c in ('desktop','qq')}

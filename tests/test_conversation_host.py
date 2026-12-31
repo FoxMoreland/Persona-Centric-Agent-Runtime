@@ -5,8 +5,8 @@ from persona_runtime.persistence.conversation_backup import backup, restore
 from persona_runtime.channels.desktop.conversation_host import Desktop
 from persona_runtime.retrieval.conversation_search import ConversationIndex
 from persona_runtime.channels.desktop.local_workbench import Workbench, create
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from tests.test_unified_conversation import UnifiedCase
 
 

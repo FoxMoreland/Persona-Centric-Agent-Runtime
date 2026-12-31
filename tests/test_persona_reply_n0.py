@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from experiments.persona_reply_n0 import bundle as n0
 from experiments.persona_reply_n0 import review
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class RejectedCandidate(unittest.TestCase):

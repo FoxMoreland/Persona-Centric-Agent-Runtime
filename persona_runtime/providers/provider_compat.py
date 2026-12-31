@@ -10,7 +10,7 @@ import re
 from urllib.parse import urlsplit
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.reply_protocol import response_format
+from persona_runtime.dialogue.replies.reply_protocol import response_format
 
 VERSION='provider-wire-v1'
 STREAM_UNLIMITED_VERSION='chat-stream-unlimited-v1'
@@ -60,7 +60,7 @@ def request_timeout(model):
 def grok_interactive(model):
     profile = model.get('_companion_profile')
     if is_grok47(model) and isinstance(profile, dict):
-        from persona_runtime.companion import NATIVE_VERSIONS, checked
+        from persona_runtime.dialogue.companion.companion import NATIVE_VERSIONS, checked
         if profile.get('version') in NATIVE_VERSIONS:
             checked(profile)
             if model.get('_reply_mode') != 'context_full':
@@ -162,7 +162,7 @@ def build_request(model,messages):
     if contract['thinking'] in ('disabled','enabled'):payload['thinking']={'type':contract['thinking']}
     if contract.get('reasoning_effort') in ('low','high'):payload['reasoning_effort']=contract['reasoning_effort']
     if model.get('_dialogue_profile') is not None:
-        from persona_runtime.dialogue_voice import read
+        from persona_runtime.dialogue.dialogue_voice import read
         profile=read({'model_snapshot':model})
         payload['temperature']=profile['temperature']
     return payload,contract

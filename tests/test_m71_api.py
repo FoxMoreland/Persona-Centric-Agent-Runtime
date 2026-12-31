@@ -8,9 +8,9 @@ from unittest.mock import patch
 
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.server import create_app
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.persistence.archive_corpus import capture
 from tests.m71_fixtures import seed_fixture
 

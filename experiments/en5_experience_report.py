@@ -13,13 +13,13 @@ import sqlite3
 import tempfile
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.providers.deepseek_native_contract import PRICE_VERSION, tool_accounting
 from persona_runtime.retrieval.web.knowledge_native_store import load_receipt
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_policy import require_generation_provider
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 
 TARGET = 15
@@ -231,7 +231,7 @@ def read_turn(db, turn, paints, prior_sources, *, displayed_body=None):
                     and c.get('task_id')==notice.get('task_id') and c['response_sha256']==digest(pre_text) for c in extra)
     ordered_search,usable_web,reuse=web_provenance(db,turn,retrieval if same else {},prior_sources,web,extra,
                                                   pre_at if notice_call and notice.get('fully_presented') is True else None)
-    from persona_runtime.dialogue_generation import enabled as direct_enabled
+    from persona_runtime.dialogue.dialogue_generation import enabled as direct_enabled
     from persona_runtime.learning.expression_runtime import enabled as rewrite_enabled
     stages=db.execute("""SELECT 1 FROM dialogue_generation_stages s JOIN dialogue_generation_units u
                          ON u.id=s.unit_id WHERE u.turn_id=? LIMIT 1""",(tid,)).fetchone()
@@ -297,7 +297,7 @@ def summarize(turns):
 
 
 def collect(home):
-    from persona_runtime.en5_display import read_scope,read_receipts
+    from persona_runtime.dialogue.research.en5_display import read_scope,read_receipts
     from persona_runtime.private_personas import safe
     paths=RuntimePaths(Path(home))
     scope=read_scope(paths)

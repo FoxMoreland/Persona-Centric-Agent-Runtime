@@ -10,8 +10,8 @@ if str(ROOT) not in sys.path:
 
 from plugins.background_acceptance.runner import OUT, read, sha, verify, snapshot
 from plugins.background_acceptance.materials import PROBES, evaluate
-from persona_runtime.config import atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 
 def audit(out):

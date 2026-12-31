@@ -7,7 +7,7 @@ from persona_runtime.persistence.archive import encoded, find_turn, fingerprint
 from persona_runtime.retrieval.web.knowledge_native import NO_QUERY, SENSITIVE_QUERY
 from persona_runtime.retrieval.web.knowledge_native_memory import eligible
 from persona_runtime.retrieval.knowledge_service import read, public_turn_usable as turn_usable
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 VERSION = 'lookup-target-v1'
 SHORT_REFS_VERSION = 'lookup-target-v2'
@@ -159,8 +159,8 @@ def packet(db, turn, material, target, consent, *, compact=False, recent_window=
     history = material['catalog']
     recent = material['recent'][-8:]
     if recent_window and consent['enabled']:
-        from persona_runtime.ordinary_materials import _dialogue, history_access
-        from persona_runtime.message_time import annotate_events, enabled, event_times
+        from persona_runtime.dialogue.replies.ordinary_materials import _dialogue, history_access
+        from persona_runtime.dialogue.message_time import annotate_events, enabled, event_times
         previous = db.execute("""SELECT id FROM turns WHERE session_id=? AND persona_id=? AND channel='desktop'
             AND status='completed' AND cancelled_at IS NULL AND rowid<(SELECT rowid FROM turns WHERE id=?)
             ORDER BY rowid DESC LIMIT ?""", (turn['session_id'],turn['persona_id'],turn['id'],RECENT_TURNS)).fetchall()
@@ -336,7 +336,7 @@ def quoted_selection(response, catalogue, aliases, current_ids):
 def direct_task(db, turn, target, full):
     """Use a bound selection or link; a button applied to the entire input still needs a subject."""
     from persona_runtime.retrieval.private_lookup import projection
-    from persona_runtime.turn_input import load_turn_input
+    from persona_runtime.dialogue.turn_input import load_turn_input
     members = load_turn_input(db, turn)
     ids = [m['id'] for m in members if m['id']==target] or [m['id'] for m in members]
     task, origin = projection(db,turn,ids,full,grounded=True)
@@ -381,7 +381,7 @@ def focused_acquisition(db, turn, catalogue):
             and previous['error_code']=='private_reply_review_rejected' and not previous['reply_event_id']
             and not public_lookup.saved(db,public_lookup.key(previous['id'],'order'))
             and not db.execute("SELECT 1 FROM private_lookup_calls WHERE turn_id=?",(previous['id'],)).fetchone()):
-        from persona_runtime.turn_input import load_turn_input
+        from persona_runtime.dialogue.turn_input import load_turn_input
         if [m['text'] for m in load_turn_input(db,dict(previous))]==[m['text'] for m in load_turn_input(db,dict(turn))]:
             previous=earlier[1]
     if previous['status']!='completed' or previous['cancelled_at'] or previous['id'] not in origins:
@@ -407,7 +407,7 @@ async def resolve(flow, turn, base, material, target, catalogue):
     focus=None
     if version==QUOTED_TARGET_VERSION and proof['status'] in ('resolved','ambiguous','invalid'):
         from persona_runtime.retrieval.web import public_lookup
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         with flow.store.connection() as db:
             scope=session_privacy.public_scope(db,flow.entry.config,base['instance'],turn['persona_id'],turn['session_id'],consent)
             requested=public_lookup.request(db,turn)
@@ -635,7 +635,7 @@ def validate(db, turn, consent, proof):
             if (origin and not origin['cancelled_at'] and origin['session_id']==turn['session_id'] and origin['persona_id']==turn['persona_id']
                     and (origin['id']==turn['id'] or eligible(db,origin['id']) and turn_usable(db,origin['id']))):
                 if origin['source_key'].startswith('imported.'):
-                    from persona_runtime.ordinary_materials import history_access
+                    from persona_runtime.dialogue.replies.ordinary_materials import history_access
                     from persona_runtime.imports.import_history import history_allowed
                     with history_access(db,turn['session_id'],consent['enabled']):
                         if not history_allowed(db,turn['session_id'],'dialogue'):
@@ -655,7 +655,7 @@ def validate(db, turn, consent, proof):
         if precision!=proof['precision']:
             raise RuntimeErrorBase('private_reply_source_changed')
     if proof.get('quoted'):
-        from persona_runtime.turn_input import load_turn_input
+        from persona_runtime.dialogue.turn_input import load_turn_input
         current=[m['id'] for m in load_turn_input(db,dict(turn))]
         fields=[_omit_subject(dict(f,text=f['text'][:catalogue['lengths'][f['ref']]]),catalogue.get('omission'))
                 for f in fields]

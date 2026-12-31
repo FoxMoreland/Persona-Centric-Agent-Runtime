@@ -7,7 +7,7 @@ from persona_runtime.persistence.archive_corpus import capture, window_manifest
 from persona_runtime.persistence.archive_index import ArchiveIndex
 from persona_runtime.persistence.archive_query import (Budget, SearchFailure, validate, normal, lexical, matches,
                             epoch, source_epoch, MAX_CANDIDATES, MAX_RESULT_CHARS)
-from persona_runtime.models import identifier, RuntimeErrorBase
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
 
 
 PARTITION_FIELDS={'persona_id','channel','bot','peer','session_id','window'}

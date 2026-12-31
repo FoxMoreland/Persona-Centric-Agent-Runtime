@@ -6,11 +6,11 @@ from unittest.mock import AsyncMock, patch
 
 from persona_runtime.characters import persona_world
 from persona_runtime.retrieval import private_lookup, semantic_knowledge
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.retrieval.web import temporary_search
-from persona_runtime.chat import ModelError
+from persona_runtime.dialogue.chat import ModelError
 from persona_runtime.retrieval.knowledge_service import KnowledgeService
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.retrieval.web.search_v2_knowledge import CandidateRun, handoff, read_brief
 from persona_runtime.retrieval.web.search_v2_receipts import ReceiptLedger
 from tests import test_private_reply_stage2 as qq_fixture
@@ -103,7 +103,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_history_window_and_turn_boundaries(self):
         from persona_runtime.retrieval import single_retrieval as retrieval
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         self.providers.route='none'
         texts=[]
         shown=[]
@@ -132,8 +132,8 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.requests[-1][1]['history'],[])
 
     async def test_batched_explicit_quote_uses_same_packet(self):
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.models import identifier
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.foundation.models import identifier
         self.providers.route='none'
         prior=await self.submit('741')
         shown=self.show(prior,'main')
@@ -167,7 +167,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
     async def test_translation_failure_continues_without_resending_translation(self):
         from persona_runtime.persistence.archive import encoded
         from persona_runtime.retrieval import single_retrieval as retrieval
-        from persona_runtime.ordinary_reply import unconfirmed_dispatch
+        from persona_runtime.dialogue.replies.ordinary_reply import unconfirmed_dispatch
         self.providers.external_search_candidate=None
         self.providers.search_v2_enabled=True
         failures=[{'status':'clarify','queries':[],'refs':[1]}, {'queries':[]}, TimeoutError()]
@@ -325,7 +325,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
     async def test_direct_material_reaches_writer_without_review_models(self):
         self.providers.no_message_review = True
 
-        from persona_runtime import reply_provenance
+        from persona_runtime.dialogue.replies import reply_provenance
         from persona_runtime.retrieval import retrieval_egress, single_retrieval
         self.assertFalse(hasattr(reply_provenance,'check'))
         self.assertFalse(hasattr(retrieval_egress,'review'))
@@ -450,7 +450,7 @@ class KnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_qq_does_not_project_temporary_search_pages(self):
         from persona_runtime.persistence.archive import encoded
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
 
         with patch("persona_runtime.retrieval.web.search_v2.official_json_post", side_effect=self.wire):
             source_turn = await self.completed()

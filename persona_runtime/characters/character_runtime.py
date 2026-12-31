@@ -15,8 +15,8 @@ from persona_runtime.characters.character_embedding import CharacterEmbeddingPro
 from persona_runtime.characters.character_policy import read, choose
 from persona_runtime.characters.character_retrieval import CharacterCandidateRetriever, FALLBACK_CODES
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex, TEMPLATE_VERSION, sources
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.turn_input import speaking_members, input_text
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import speaking_members, input_text
 
 
 def validate_snapshot(conn, turn):
@@ -193,7 +193,7 @@ class CharacterRuntime:
         if channel not in ('desktop','qq'):raise RuntimeErrorBase('unsupported_channel')
         with self.store.connection() as conn:
             version=CharacterService(self.store)._version(conn,persona_id,version_id)
-            from persona_runtime.context_policy import current
+            from persona_runtime.dialogue.context_policy import current
             policy=read(current(conn,persona_id,channel))
         return version,policy
 
@@ -271,7 +271,7 @@ class CharacterRuntime:
         return result
 
     def prepare(self,turn,selected=None,*,behavior_cues=True):
-        from persona_runtime.context_builders import policy_for
+        from persona_runtime.dialogue.context_builders import policy_for
         frozen_policy=policy_for(turn);policy=read(frozen_policy)
         if turn['channel']=='test':return None
         with self.store.connection() as conn:
@@ -294,7 +294,7 @@ class CharacterRuntime:
         return result
 
     def recheck(self,conn,turn,result,*,behavior_cues=True):
-        from persona_runtime.context_builders import policy_for
+        from persona_runtime.dialogue.context_builders import policy_for
         frozen_policy=policy_for(turn);policy=read(frozen_policy)
         if turn['channel']=='test':return None
         version=validate_snapshot(conn,turn)

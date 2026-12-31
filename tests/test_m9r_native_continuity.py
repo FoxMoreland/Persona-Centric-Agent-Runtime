@@ -6,9 +6,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.chat import ChatEngine, ModelError
+from persona_runtime.dialogue.chat import ChatEngine, ModelError
 from persona_runtime.retrieval.web.knowledge_native_memory import previous, snapshot, validate_snapshot
-from persona_runtime.models import identifier, RuntimeErrorBase
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
 from persona_runtime.memory.organization import OrganizationEngine
 from tests import test_general_retrieval as general_fixture
 from tests import test_m9r_native_retrieval as native_fixture
@@ -167,7 +167,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
         text = json.dumps(exported)
         self.assertNotIn('signature', text); self.assertNotIn('reasoning_content', text)
         self.assertNotIn('account_binding', text); self.assertNotIn('native_attempt', text)
-        from persona_runtime.models import generic_persona
+        from persona_runtime.foundation.models import generic_persona
         owner = self.service.create_persona(generic_persona())['id']
         from persona_runtime.retrieval.web.knowledge_native_memory import merge_snapshot
         with self.store.connection(write=True) as db:
@@ -232,7 +232,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(turn['status'], 'completed', turn['error_code'])
         await self.stop_worker()
         from persona_runtime.persistence.migration import export_instance, import_instance
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
         exported = export_instance(self.paths, 'm9r-artificial-business.zip')
         with local_temp() as folder:
@@ -256,7 +256,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
 
     async def test_v2_buffered_public_projection_never_collects_other_private_messages(self):
         self.enable()
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         ingress = IngressService(self.chat)
         first = ingress.accept({'channel': 'desktop', 'text': '不用于检索的私聊片段', 'request_id': identifier()})
         second = ingress.accept({'channel': 'desktop', 'text': '再查公开主题', 'request_id': identifier(),
@@ -280,7 +280,7 @@ class Continuity(unittest.IsolatedAsyncioTestCase):
 
     async def test_private_copy_requires_explicit_projection_instead_of_automatic_current_message(self):
         self.enable()
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         atomic_json(self.paths.home / 'runtime/private-copy-policy.json', {'persona_id': self.persona['id'], 'approved_models': {}})
         policy = self.org.processing.native.policy(self.persona['id'])
         with self.assertRaisesRegex(RuntimeErrorBase, 'private_projection_required'):

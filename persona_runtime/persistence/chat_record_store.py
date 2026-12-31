@@ -6,7 +6,7 @@ import sqlite3
 from uuid import uuid4
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 
 VERSION = 7
 RUNTIME_VERSION = 42
@@ -259,7 +259,7 @@ def integrity(db):
     if (db.execute('PRAGMA chatlog.integrity_check').fetchone()[0]!='ok'
             or db.execute('PRAGMA chatlog.foreign_key_check').fetchone()):
         raise RuntimeErrorBase('chat_record_integrity_failed')
-    from persona_runtime.message_origin import valid
+    from persona_runtime.dialogue.message_origin import valid
     for row in db.execute("""SELECT m.body,m.digest,m.origin_json,m.role,p.sender,p.role,s.persona_id,s.user_id,s.channel,s.bot,s.peer,
                              m.persona_id,m.user_id,m.channel,m.bot,m.peer FROM chatlog.messages m
         LEFT JOIN chatlog.participants p ON p.sender=json_extract(m.origin_json,'$.sender')

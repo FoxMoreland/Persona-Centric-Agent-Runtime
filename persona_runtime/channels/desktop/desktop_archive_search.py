@@ -3,7 +3,7 @@ import json
 import tkinter as tk
 from tkinter import ttk, scrolledtext
 
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from persona_runtime.channels.desktop.desktop_client import TransportUnknown
 
 LABELS={'ok':'已完成','no_matches':'所选范围无命中','invalid_query':'查询条件不正确',

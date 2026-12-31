@@ -15,20 +15,20 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.chat import ChatEngine,ModelCompletion
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine,ModelCompletion
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.service import RuntimeService
-from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
-from persona_runtime.ingress import IngressService
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona,identifier,RuntimeErrorBase
+from persona_runtime.dialogue.ingress import IngressService
 from persona_runtime.characters.character import CharacterService,empty_character
 from persona_runtime.characters.character_policy import choose
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.dialogue_voice import freeze as freeze_voice
-from persona_runtime.dialogue_context import (SharedEvidence,route,ROUTING_RULES,SYSTEM,UNDERSTANDING_VERSION,require)
-from persona_runtime.dialogue_pipeline import (DialoguePipeline,VERSION,FROZEN,HOME,OUT,collect)
+from persona_runtime.dialogue.dialogue_voice import freeze as freeze_voice
+from persona_runtime.dialogue.dialogue_context import (SharedEvidence,route,ROUTING_RULES,SYSTEM,UNDERSTANDING_VERSION,require)
+from persona_runtime.dialogue.research.dialogue_pipeline import (DialoguePipeline,VERSION,FROZEN,HOME,OUT,collect)
 from persona_runtime.private_personas import safe
 from scripts.dialogue_refactor import offline,close,NoDispatch
 from scripts.example_calibration_r2 import IsolatedEmbeddingProvider,offline as offline_guard

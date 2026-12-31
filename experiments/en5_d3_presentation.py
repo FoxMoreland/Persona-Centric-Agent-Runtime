@@ -9,7 +9,7 @@ import sqlite3
 import time
 
 from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
-from persona_runtime.chat_display import protected_ranges
+from persona_runtime.dialogue.chat_display import protected_ranges
 from persona_runtime.channels.desktop.desktop import Workbench
 from persona_runtime.learning.expression_contract import ProtectedSpan
 from persona_runtime.learning.expression_protocol import bubble_plan

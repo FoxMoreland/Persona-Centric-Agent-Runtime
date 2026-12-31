@@ -12,15 +12,15 @@ if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
 
 from aiohttp import web
 from experiments import companion_expression_adoption as adoption
-from persona_runtime.companion import choose
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.context_policy import values
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.companion.companion import choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.context_policy import values
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, provider_identity
-from persona_runtime.reply_batch import expression_version
-from persona_runtime.server import create_app
+from persona_runtime.dialogue.replies.reply_batch import expression_version
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.persistence.storage import Store
 
 TITLE = 'PCAR · 正常工作台短聊（私人副本）'

@@ -8,7 +8,7 @@ from pathlib import Path
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.dialogue_assembly import load_bundle, load_offline_bundle
+from persona_runtime.dialogue.dialogue_assembly import load_bundle, load_offline_bundle
 from persona_runtime.learning.expression_corpus_sources import document, register_bundle
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once
@@ -29,7 +29,7 @@ def sources():
     repo = Path(__file__).resolve().parents[1]
     paths = ['experiments/en3_repair_packet.py','experiments/en3_repair_trial.py',
              'experiments/en3_expanded_material.py','experiments/en3_holdout_trial.py',
-             'persona_runtime/dialogue_portable.py']
+             'persona_runtime/dialogue/dialogue_portable.py']
     return baseline_sources() | {p:digest((repo/p).read_bytes().replace(b'\r\n',b'\n')) for p in paths}
 
 
@@ -90,7 +90,7 @@ class ComparisonAssembly(ReplayAssembly):
             raise
 
     def guard(self):
-        from persona_runtime.dialogue_portable import adapt_bundle
+        from persona_runtime.dialogue.dialogue_portable import adapt_bundle
         self.original.guard()
         loader = load_bundle if self.runtime_bound else load_offline_bundle
         with self.store.connection() as db:
@@ -124,7 +124,7 @@ class ComparisonAssembly(ReplayAssembly):
     def applied(self, branch, choice, material, thought):
         if branch=='R':
             return self.repaired.selection_audit(choice,material)
-        from persona_runtime.dialogue_repair import repair_messages
+        from persona_runtime.dialogue.dialogue_repair import repair_messages
         requested = self.direct.parse_selection(choice,material)
         items = [self.original.assets[i] for i in requested]
         _, applied, omitted = repair_messages(material['messages'],{'variables':self.bundle['variables']},

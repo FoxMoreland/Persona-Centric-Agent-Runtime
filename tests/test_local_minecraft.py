@@ -4,9 +4,9 @@ import asyncio
 from itertools import permutations
 from concurrent.futures import ThreadPoolExecutor
 
-from persona_runtime import owner_dialogue
+from persona_runtime.dialogue.sessions import owner_dialogue
 from persona_runtime.channels.local.local_service import Loopback
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from persona_runtime.channels.minecraft.world_link import WorldLink
 from tests.test_local_relay import RelayCase
 

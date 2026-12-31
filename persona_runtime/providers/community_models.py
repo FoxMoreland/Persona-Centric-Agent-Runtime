@@ -3,12 +3,12 @@
 import json
 from urllib.parse import urlsplit
 
-from persona_runtime import owner_dialogue, session_privacy
+from persona_runtime.dialogue.sessions import owner_dialogue, session_privacy
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.channels.local.local_relay import MARKER, MODE, authority, require
-from persona_runtime.models import identifier
-from persona_runtime.security import protect, unprotect
+from persona_runtime.foundation.models import identifier
+from persona_runtime.foundation.security import protect, unprotect
 from persona_runtime.providers.winefox_models import (
     DS_NAME,
     DS_URL,

@@ -10,10 +10,10 @@ from tkinter import scrolledtext
 import time
 import unittest
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.en5_display import DesktopDisplayCapture, read_receipts, read_scope
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.research.en5_display import DesktopDisplayCapture, read_receipts, read_scope
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class DisplayReceipts(unittest.TestCase):

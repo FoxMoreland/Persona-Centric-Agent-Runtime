@@ -12,7 +12,7 @@ import random
 import statistics
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path('D:/Persona-Centric Agent Runtime/exports/acceptance/PCAR-dialogue-refactor/CR2.1-real-diagnosis')

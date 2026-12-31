@@ -1,8 +1,8 @@
 """Canonical exact archive reads. No search, network, or model calls."""
 import hashlib
 import json
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
-from persona_runtime.turn_input import load_turn_input, load_turn_sources
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import load_turn_input, load_turn_sources
 
 
 def encoded(value):
@@ -69,7 +69,7 @@ def find_turn(conn, kind, ident):
         row=conn.execute("""SELECT t.* FROM expression_speech_publications p JOIN expression_speech_units u ON u.id=p.utterance_id
             JOIN turns t ON t.id=u.turn_id WHERE p.canonical_event_id=? AND u.phase='search_recall'""",(ident,)).fetchone()
     if not row and kind=='event' and ident.startswith('model.output.'):
-        from persona_runtime.output_history import source_sql
+        from persona_runtime.dialogue.replies.output_history import source_sql
         row=conn.execute('SELECT t.* FROM '+source_sql(conn)+' o JOIN turns t ON t.id=o.turn_id WHERE o.event_id=?',(ident,)).fetchone()
     return dict(row) if row else None
 
@@ -109,7 +109,7 @@ def read_exact(conn, selected_scope, target, audit=False):
         turn=find_turn(conn,'turn',ident)
     if not turn:return {'status':'not_found'}
     if turn_scope(conn, turn) != selected_scope: return {'status': 'not_found'}
-    from persona_runtime.output_history import archive_replies,admitted_outputs
+    from persona_runtime.dialogue.replies.output_history import archive_replies,admitted_outputs
     if turn['source_key'].startswith('imported.'):
         from persona_runtime.imports.import_history import group
         imported=group(conn,turn,selected_scope,target,audit)
@@ -172,7 +172,7 @@ def reference_group(result):
 
 
 def bind_reference_origins(db,group):
-    from persona_runtime.message_origin import attach
+    from persona_runtime.dialogue.message_origin import attach
     for slot,role in (('members','user'),('replies','assistant')):
         rows=[r if 'role' in r else dict(r,role=role) for r in group[slot]]
         group[slot]=attach(db,rows)
@@ -200,7 +200,7 @@ class ArchiveService:
             if 'members' in result:
                 bind_reference_origins(conn,result)
             if channel == 'desktop' and result.get('usable'):
-                from persona_runtime.message_time import event_times
+                from persona_runtime.dialogue.message_time import event_times
                 events = result.get('members', []) + result.get('replies', [])
                 result['message_time_bindings'] = event_times(conn, [event['id'] for event in events],
                                                             result.get('turn_id'))
@@ -216,8 +216,8 @@ class ArchiveService:
             selection=reference_selection('00000000-0000-0000-0000-000000000000',result)
             group = reference_group(result)
             if args.get('channel') == 'desktop' and result.get('message_time_bindings'):
-                from persona_runtime import message_time
-                from persona_runtime.context_policy import current
+                from persona_runtime.dialogue import message_time
+                from persona_runtime.dialogue.context_policy import current
                 with self.store.connection() as db:
                     policy = current(db, args['persona_id'], 'desktop')
                 if policy.get(message_time.KEY) == message_time.VERSION:

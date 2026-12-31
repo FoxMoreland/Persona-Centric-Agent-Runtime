@@ -7,9 +7,9 @@ import sqlite3
 import subprocess
 
 from .runtime import ROOT,EVIDENCE,read
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.foundation.security import unprotect
 
 BLOCKS={
     'docs/STATUS.md':'M8E_STATUS','docs/HANDOFF.md':'M8E_HANDOFF',

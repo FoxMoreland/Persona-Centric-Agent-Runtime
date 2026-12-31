@@ -12,14 +12,14 @@ from unittest.mock import patch
 from experiments import companion_comparison as comparison
 from experiments import companion_private_reference as reference
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import generic_persona
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.companion.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import generic_persona
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import expression_snapshot, prompt_contract
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot, prompt_contract
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -218,7 +218,7 @@ sys.path.insert(0,REPO)
 from experiments.companion_reference import run_reference
 from experiments.companion_private_reference import split_minimal_request,review_display,FakeClient
 from tests.test_companion_private_reference import artificial_request
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 request=artificial_request(); common=split_minimal_request(request)
 async def complete(messages):
     if messages[1:]!=request['messages'][1:]: raise RuntimeError('history_changed_before_dispatch')

@@ -4,8 +4,8 @@ import json
 import unittest
 
 from persona_runtime.channels.desktop import tk_notice
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from tests import test_m9r_native_retrieval as fixture
 
 
@@ -64,7 +64,7 @@ class DisplayGate(unittest.IsolatedAsyncioTestCase):
         with self.store.connection() as db:
             saved=db.execute("SELECT value FROM knowledge_control WHERE key=?",("desktop.wait."+turn["id"],)).fetchone()
             self.assertEqual(json.loads(saved[0])["kind"],"notice")
-        from persona_runtime.models import PersonaSpec
+        from persona_runtime.foundation.models import PersonaSpec
         other=self.chat.service.create_persona(PersonaSpec(1,"201","201",["201"],"201",["201"],"201"))
         self.chat.service.use_persona(other["id"])
         await asyncio.sleep(.4)
@@ -103,7 +103,7 @@ class DisplayGate(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((len(self.main.notice_calls),len(self.provider.calls)),(1,1))
 
     async def test_service_reopen_uses_parked_preface_without_another_notice(self):
-        from persona_runtime.chat import ChatEngine
+        from persona_runtime.dialogue.chat import ChatEngine
         from persona_runtime.memory.organization import OrganizationEngine
         turn,args=await self.start()
         async with asyncio.timeout(6):
@@ -147,7 +147,7 @@ class DisplayGate(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.provider.calls)
 
     async def test_withdrawn_source_cannot_be_previewed_or_publish_on_late_ack(self):
-        from persona_runtime.models import LOCAL_USER_ID, timestamp
+        from persona_runtime.foundation.models import LOCAL_USER_ID, timestamp
         turn,args=await self.start()
         self.assertTrue(tk_notice.display(self.org.processing.search_notice,**args)['text'])
         with self.store.connection(write=True) as db:

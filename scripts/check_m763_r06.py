@@ -10,9 +10,9 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from scripts.m763_r06 import PACKAGE,TABLES
 from scripts.m763_r04 import model_identity
 from scripts.m763_retries import effective_case

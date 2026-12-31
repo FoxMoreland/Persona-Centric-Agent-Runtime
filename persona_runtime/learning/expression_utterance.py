@@ -1,5 +1,5 @@
 """通用人物出口：源稿与口吻冻结，主回复兼容31，查前发言独立记账。"""
-from persona_runtime.call_limits import resume_on_limit, gate, turn_scope as quota_turn, CallLimitPending
+from persona_runtime.foundation.call_limits import resume_on_limit, gate, turn_scope as quota_turn, CallLimitPending
 from persona_runtime.channels.local.local_repair import RepairInProgress
 import asyncio
 import hashlib
@@ -12,7 +12,7 @@ from persona_runtime.learning.expression_contract import text_hash
 from persona_runtime.learning.expression_persona_draft import PROFILE,build_messages,decode_output
 from persona_runtime.learning.expression_persona_draft import STRING_SEGMENTS
 from persona_runtime.learning.expression_protocol import ExpressionPayloadError
-from persona_runtime.models import identifier,timestamp,RuntimeErrorBase
+from persona_runtime.foundation.models import identifier,timestamp,RuntimeErrorBase
 
 
 def encoded(value):return json.dumps(value,ensure_ascii=False,separators=(',',':'))
@@ -22,7 +22,7 @@ def require_supported_channel(db,persona_id,channel):
     """未来人物输出须先具备载体适配；当前候选只开放桌面单元。"""
     row=db.execute('SELECT data_json FROM expression_runtime_policies WHERE persona_id=?',(persona_id,)).fetchone()
     policy=json.loads(row[0]) if row else {}
-    from persona_runtime.dialogue_generation import available
+    from persona_runtime.dialogue.dialogue_generation import available
     direct=db.execute("SELECT json_extract(data_json,'$.enabled') FROM dialogue_generation_policies WHERE persona_id=?",(persona_id,)).fetchone() if available(db) else None
     if channel!='desktop' and ((policy.get('enabled') and policy.get('protocol')==PROFILE) or (direct and direct[0])):
         raise ExpressionAssetError('character_outlet_channel_not_enabled')
@@ -123,7 +123,7 @@ class CharacterOutlet:
             if not owner or owner[0]!=task_id:raise ExpressionAssetError('speech_source_receipt_scope')
             audit=json.loads(source['diagnostic_json'])
             if audit.get('provider',{}).get('finish_reason') in ('length','content_filter'):raise ExpressionAssetError('speech_source_incomplete')
-            from persona_runtime.reply_batch import validate_reply
+            from persona_runtime.dialogue.replies.reply_batch import validate_reply
             body=validate_reply(source['response_text'],'legacy_full').text
             return self._register(db,root,'search_notice','organization_receipt',attempt_id,fingerprint(source['response_text']),body,
                json.loads(context['policy_json']),json.loads(context['voice_json']),json.loads(context['context_json']),task_id)

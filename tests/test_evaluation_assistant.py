@@ -9,8 +9,8 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore
 from persona_runtime.learning.evaluation.evaluation_assistant import (
     EvaluationAssistantStore, messages, official_main_model, parse_suggestion)
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 SUGGESTION={'left_task':'pass','right_task':'pass','left_action':'support','right_action':'ask',

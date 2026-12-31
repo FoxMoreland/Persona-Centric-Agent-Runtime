@@ -10,8 +10,8 @@ from persona_runtime.community_launch import (
     open_work,
 )
 from persona_runtime.channels.desktop.conversation_host import Desktop
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class Recording:

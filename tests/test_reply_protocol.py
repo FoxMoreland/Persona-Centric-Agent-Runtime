@@ -7,13 +7,13 @@ from unittest.mock import patch
 
 from aiohttp import web,ClientSession
 from aiohttp.test_utils import TestServer
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona,identifier,RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.reply_protocol import descriptor,response_format,validation_failure
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona,identifier,RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.reply_protocol import descriptor,response_format,validation_failure
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -68,12 +68,12 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.provider=TestServer(app);await self.provider.start_server();self.addAsyncCleanup(self.provider.close)
         self.config.update({'model':{'base_url':str(self.provider.make_url('/v1')),'name':'mock'}})
         self.service=RuntimeService(self.store);self.pid=self.service.create_persona(generic_persona())['id'];self.service.use_persona(self.pid)
-        from persona_runtime.chat import ChatCompletionsClient
+        from persona_runtime.dialogue.chat import ChatCompletionsClient
         self.engine=ChatEngine(self.store,self.config,ChatCompletionsClient(allow_loopback_fixture=True));self.ingress=IngressService(self.engine)
         policy=self.ingress.current_policy(self.pid,'desktop')
         self.ingress.update_policy(self.pid,'desktop',policy['mode'],policy['id'],identifier(),companion_mode='disabled')
         # This suite verifies the frozen pre-bubble wire contract.
-        from persona_runtime.reply_batch import expression_snapshot
+        from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
         with self.store.connection(write=True) as conn:
             for r in conn.execute('SELECT id,reply_mode,data_json FROM interaction_policies').fetchall():
                 data=json.loads(r['data_json']);data['expression']=expression_snapshot(r['reply_mode'],r['id'],version=1)
@@ -150,7 +150,7 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
         with self.store.connection() as db:self.assertFalse(db.execute('SELECT 1 FROM attempts').fetchone())
 
     async def test_connection_diagnostics_persist_without_reply(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         diagnostic={'phase':'connecting','request_headers_sent':False,
                     'response_headers_received':False,'timeout_seconds':60,'elapsed_ms':60001}
         with patch.object(self.engine.client,'complete',side_effect=ModelError('provider_connection_timeout',diagnostics=diagnostic)) as call:
@@ -174,7 +174,7 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
             await self.engine.submit('test','Reply with OK.',rid,test=True,test_reply_mode='context_structured')
 
     async def test_admin_probe_http_is_idempotent_and_bridge_is_denied(self):
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         app=create_app(self.paths,client=self.engine.client)
         async with TestServer(app) as server,ClientSession() as client:
             endpoint=server.make_url('/v1/model-test')

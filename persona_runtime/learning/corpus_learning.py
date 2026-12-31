@@ -1,5 +1,5 @@
 """Approved private-corpus learning: durable single attempts and pending proposals."""
-from persona_runtime.call_limits import resume_on_limit, external_gate, workflow
+from persona_runtime.foundation.call_limits import resume_on_limit, external_gate, workflow
 import asyncio
 from contextlib import contextmanager
 import json

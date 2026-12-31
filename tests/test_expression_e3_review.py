@@ -7,12 +7,12 @@ import unittest
 
 from experiments.expression_e3_review import common,runner
 from experiments.expression_e3_review.report import report,billing
-from persona_runtime.chat import ModelCompletion
+from persona_runtime.dialogue.chat import ModelCompletion
 from persona_runtime.providers.deepseek_native_response import NativeResponse
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.instance import InstanceLock
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.persistence.storage import Store
-from persona_runtime.security import protect
+from persona_runtime.foundation.security import protect
 from tests.test_m9r0_native_contract import response
 
 
@@ -37,7 +37,7 @@ class Budget(unittest.TestCase):
         self.assertEqual(len(list((self.root/'positions').glob('*/calls/*.dispatch.json'))),1)
 
     def test_report_can_load_frozen_plan_but_run_stops_when_source_binding_changes(self):
-        plan=common.prepare(self.root);plan['source_hashes']['persona_runtime/chat.py']='changed'
+        plan=common.prepare(self.root);plan['source_hashes']['persona_runtime/dialogue/chat.py']='changed'
         path=self.root/'plan.json';path.write_text(json.dumps(plan),encoding='utf-8')
         (self.root/'plan-hash.json').write_text(json.dumps({'sha256':common.sha(path.read_bytes())}),encoding='utf-8')
         with self.assertRaisesRegex(ValueError,'frozen_source_changed'):common.load(self.root)

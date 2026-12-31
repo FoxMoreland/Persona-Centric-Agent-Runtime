@@ -5,16 +5,16 @@ import logging
 import sqlite3
 import time
 
-from persona_runtime import unified
+from persona_runtime.dialogue import unified
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.persistence.chat_record_ingest import MESSAGE_FIELDS
 from persona_runtime.persistence.chat_record_metadata import decorate
-from persona_runtime.conversation_context import message
+from persona_runtime.dialogue.conversation_context import message
 from persona_runtime.channels.local.local_relay import require
 from persona_runtime.channels.minecraft.maid_catalog import job_view
-from persona_runtime.message_origin import binding
-from persona_runtime.models import timestamp
-from persona_runtime.owner_timeline import read_pair
+from persona_runtime.dialogue.message_origin import binding
+from persona_runtime.foundation.models import timestamp
+from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 
 log = logging.getLogger(__name__)
 PREFIX = "maid."
@@ -177,8 +177,8 @@ class Outreach:
             await asyncio.gather(self.task, return_exceptions=True)
 
     async def run(self, w):
-        from persona_runtime.companion_identity import idle
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.dialogue.companion.companion_identity import idle
+        from persona_runtime.foundation.models import RuntimeErrorBase
 
         work = self.host.work
         if not self.eligible(w):

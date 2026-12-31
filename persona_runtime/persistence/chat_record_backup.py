@@ -4,7 +4,7 @@ from pathlib import Path
 import sqlite3
 
 from persona_runtime.persistence import chat_record_store as archive
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def validate_pair(primary,transcript=None):

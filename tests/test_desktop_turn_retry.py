@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.channels.desktop import desktop_turn_retry as retry
-from persona_runtime.chat import ModelError
-from persona_runtime.models import identifier
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.models import identifier
 from persona_runtime.channels.desktop.workbench_timeline import page
 from tests import test_private_reply_stage2 as ordinary
 from tests import test_single_retrieval as retrieval
@@ -156,8 +156,8 @@ class RetryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(retried,2)
 
     async def test_unsent_deadline_restart_and_safe_retry(self):
-        from persona_runtime.ingress import IngressService
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.dialogue.ingress import IngressService
+        from persona_runtime.foundation.models import RuntimeErrorBase
         with patch.object(self.providers,'choose',side_effect=ModelError('provider_network_error',
                           diagnostics={'request_headers_sent':False})):
             tid=await self.submit()
@@ -178,7 +178,7 @@ class RetryTests(unittest.IsolatedAsyncioTestCase):
         self.plan(tid)
 
     async def test_withdrawn_consent_rejects_retry_without_dispatch(self):
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.foundation.models import RuntimeErrorBase
         ordinary.OrdinaryTests.consent(self,True)
         with patch.object(self.providers,'reply',return_value=('',{})):
             tid=await self.submit()
@@ -191,7 +191,7 @@ class RetryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_workbench_service_action_dispatches_original_turn(self):
         from aiohttp.test_utils import TestClient, TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         with patch.object(self.providers,'reply',return_value=('',{})):
             tid=await self.submit()
         version=self.card(tid)['stage_retry']['version']
@@ -209,7 +209,7 @@ class RetryTests(unittest.IsolatedAsyncioTestCase):
             self.plan(tid)
 
     async def test_batch_retry_preserves_members_and_later_buffer(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         ingress=IngressService(self.chat)
         policy=ingress.current_policy(self.pid,'desktop')
         ingress.update_policy(self.pid,'desktop','natural_batch',policy['id'],identifier(),manual_confirmation=True)

@@ -12,17 +12,17 @@ from tempfile import TemporaryDirectory
 from aiohttp import web
 from persona_runtime.persistence.archive import scope
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
-from persona_runtime.instance import InstanceLock
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.retrieval.web.knowledge_native_route import flash_model
 from persona_runtime.retrieval.knowledge_routing import configured_model
-from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, guard_cloud_dispatch, provider_identity, safe
-from persona_runtime.service import RuntimeService
-from persona_runtime.sessions import SessionService, register, select
+from persona_runtime.dialogue.service import RuntimeService
+from persona_runtime.dialogue.sessions.sessions import SessionService, register, select
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 
@@ -65,7 +65,7 @@ def select_part(paths, binding, part):
         completed=db.execute("SELECT count(*) FROM turns WHERE session_id=? AND status='completed' AND reply_event_id IS NOT NULL",(first,)).fetchone()[0]
     if part==2:
         require(completed>=15,'first_part_incomplete')
-        from persona_runtime.en5_display import read_receipts
+        from persona_runtime.dialogue.research.en5_display import read_receipts
         receipts=read_receipts(paths,binding['study_id'],pid,first)
         require(sum('main' in phases for phases in receipts.values())>=15,'first_part_display_incomplete')
         manager=SessionService(store)
@@ -296,7 +296,7 @@ def activate(root,approval_path=None):
         require(record.get('en5_approval_sha256') in (None,grant_hash),'previous_approval_changed')
         private.save_record(record | {'en5_approval_sha256':grant_hash,'en5_slots_sha256':slots_hash})
         check_grants()
-        from persona_runtime.chat import ChatEngine
+        from persona_runtime.dialogue.chat import ChatEngine
         from persona_runtime.memory.organization import OrganizationEngine
         chat=ChatEngine(store,cfg)
         org=OrganizationEngine(store,cfg,chat.client,chat,foreground_only=True)
@@ -314,7 +314,7 @@ def activate(root,approval_path=None):
 async def run_desktop(root,part=None,driver=None,*,material_sha256=None):
     """Driver receives the mapped normal Tk Workbench and its real local application."""
     from persona_runtime.channels.desktop.desktop import Workbench
-    from persona_runtime.server import create_app
+    from persona_runtime.dialogue.server import create_app
     root=outside_repository(root); paths,binding=binding_at(root)
     if binding['mode']=='author_material_replay':
         require(driver is not None and material_sha256 is not None,'reviewed_replay_driver_required')

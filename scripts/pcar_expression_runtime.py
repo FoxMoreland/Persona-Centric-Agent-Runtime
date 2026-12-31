@@ -5,7 +5,7 @@ from pathlib import Path
 
 from persona_runtime.learning.expression_runtime import ExpressionRuntime
 from persona_runtime.learning.expression_publication import ExpressionPublication
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from persona_runtime.memory.recall_rollback import prepare_snapshot
 

@@ -12,13 +12,13 @@ from pathlib import Path
 import sqlite3
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.retrieval.knowledge_routing import configured_model
-from persona_runtime.models import identifier,timestamp
+from persona_runtime.foundation.models import identifier,timestamp
 from persona_runtime.memory.organization import OrganizationEngine
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .m9r_comparison import root_path,protected,cleanup_credentials
 from .m9r_comparison_materials import SPEC

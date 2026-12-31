@@ -1,9 +1,9 @@
 from copy import deepcopy
 import unittest
 from scripts import r4_expression_realization as common
-from persona_runtime.dialogue_voice import freeze,render,read,placement,VERSION,PARTICIPATION_VERSION
+from persona_runtime.dialogue.dialogue_voice import freeze,render,read,placement,VERSION,PARTICIPATION_VERSION
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from tests.r4_participation_fixture import fixture,rubric
 from tests import test_dialogue_voice as voice_fixture
 
@@ -18,7 +18,7 @@ class Contracts(unittest.TestCase):
     def test_only_participation_instruction_changes_same_placement_sampling_hard_rules(self):
         a=freeze('same',['人工'],version='natural-dialogue-v4');b=a|{'version':PARTICIPATION_VERSION}
         self.assertEqual(render(a,ablated=True)[0],render(b,ablated=True)[0])
-        from persona_runtime.dialogue_voice import PARTICIPATION
+        from persona_runtime.dialogue.dialogue_voice import PARTICIPATION
         self.assertEqual(render(a)[0].replace('表达样例让你体会人物怎么关注事情；',PARTICIPATION+'表达样例让你体会人物怎么关注事情；',1),render(b)[0])
         self.assertEqual(placement(a),placement(b))
         model={'name':'grok-4.7','base_url':'https://example.invalid','max_tokens':8192}

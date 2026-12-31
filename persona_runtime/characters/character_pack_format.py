@@ -12,7 +12,7 @@ from zlib import error as CompressionError
 
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.characters.character import validate_character
-from persona_runtime.models import CATEGORIES, PersonaSpec, RuntimeErrorBase
+from persona_runtime.foundation.models import CATEGORIES, PersonaSpec, RuntimeErrorBase
 
 
 FORMAT = 'pcar_character_sessions_06'

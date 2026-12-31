@@ -6,7 +6,7 @@ import time
 import unicodedata
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 SCHEMA = """
 CREATE TABLE answer_knowledge_jobs (
@@ -127,7 +127,7 @@ def rows(db, config, owner, *, as_of=None, ids=None):
     seen=set()
     denied=set()
     readable={}
-    from persona_runtime.output_history import source_sql
+    from persona_runtime.dialogue.replies.output_history import source_sql
     from persona_runtime.persistence.chat_record_store import ready
     ready(db)
     for row in db.execute(f"""SELECT r.*, w.job,w.start,w.end,w.prior,j.owner,j.event,j.sources,o.body AS text
@@ -165,7 +165,7 @@ def rows(db, config, owner, *, as_of=None, ids=None):
                         'url':None,'source_ids':[],'index_labels':[identity[1],identity[2]],
                         '_observed':row['created'],'_age':(anchor,.65)})
     visible=[r for r in results if r['id'] not in denied]
-    from persona_runtime.message_origin import event_origins
+    from persona_runtime.dialogue.message_origin import event_origins
     origins=event_origins(db,(r['answer_event'] for r in visible))
     for item in visible:
         item['message_origin']=origins[item['answer_event']]
@@ -255,7 +255,7 @@ def recent_sources(db, config, owner, query, home):
     from persona_runtime.retrieval.web.temporary_search import candidate_turns
     from persona_runtime.retrieval.private_lookup import evidence
     from persona_runtime.retrieval.web.search_v2_knowledge import handoff
-    from persona_runtime.chat import terms
+    from persona_runtime.dialogue.chat import terms
     from persona_runtime.retrieval.knowledge_filing import query_cutoff
     from persona_runtime.retrieval.retrieval_freshness import order
     cutoff=query_cutoff(query)
@@ -339,7 +339,7 @@ def apply(db, job, body, raw, candidates, now):
 
 def asset(config, role):
     from persona_runtime.providers.provider_policy import is_official_deepseek
-    from persona_runtime.session_privacy import recipients
+    from persona_runtime.dialogue.sessions.session_privacy import recipients
     from persona_runtime.characters.character_embedding import safe_path
     home=config.paths.home
     path=safe_path(home,home/'private/answer-knowledge'/f'{role}.json')
@@ -408,8 +408,8 @@ async def _manual_cleanup(store):
 
 
 async def tick(engine):
-    from persona_runtime.call_limits import CallLimitPending, take
-    from persona_runtime.instance import current_process_identity, process_identity_alive
+    from persona_runtime.foundation.call_limits import CallLimitPending, take
+    from persona_runtime.operations.instance import current_process_identity, process_identity_alive
     from persona_runtime.retrieval.knowledge_filing import manual_state, search_in_progress
     from persona_runtime.providers.provider_compat import build_request
     from persona_runtime.retrieval.web.temporary_search import attachment,store_attachment
@@ -448,11 +448,11 @@ async def tick(engine):
             return
         system,model=signed
         model=model|{'_json_output':True}
-        from persona_runtime.chat import terms
+        from persona_runtime.dialogue.chat import terms
         topic_units=terms(job['topic'])
         candidates=rows(db,engine.config,owner)
         previous=sorted(candidates,key=lambda row:-len(terms(row['topic']) & topic_units))[:8]
-        from persona_runtime.message_origin import event_origins
+        from persona_runtime.dialogue.message_origin import event_origins
         packet={'body':job['text'],'body_origin':event_origins(db,[job['event']])[job['event']],
                 'topic':job['topic'],'sources':json.loads(job['sources']),
                 'previous':[{k:row[k] for k in ('id','text','topic','message_origin')} for row in previous],
@@ -531,7 +531,7 @@ def _save_progress(db,run):
 
 
 def _start_progress(db, *, restart=False, notify=False):
-    from persona_runtime.models import identifier
+    from persona_runtime.foundation.models import identifier
     counts=_state_counts(db)
     active=progress(db,counts)
     if active and active['state']=='running' and not restart:
@@ -575,7 +575,7 @@ def progress(db,counts):
 def status(store, db):
     from persona_runtime.retrieval.knowledge_filing import manual_state,search_in_progress
     from persona_runtime.retrieval.web.temporary_search import statistics
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     state=dict(db.execute('SELECT * FROM web_filing_settings').fetchone())
     counts=_state_counts(db)
     manual,_=manual_state(db)

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from scripts.acceptance_m64 import Comparison, MODES, SCENARIOS, automatic_checks, schedule, shadow
 from scripts.summarize_m64 import AXES, summarize
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class FakeClient:

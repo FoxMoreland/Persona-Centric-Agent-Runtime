@@ -8,11 +8,11 @@ import sys
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.config import atomic_json
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
 from persona_runtime.private_personas import safe
 from persona_runtime.persistence.storage import Store
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from scripts.verify_m761_migration import snapshot
 
 

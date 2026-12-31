@@ -11,9 +11,9 @@ from time import time
 
 from persona_runtime.characters import character_pack_format as fmt
 from persona_runtime.persistence.archive import encoded, find_turn, fingerprint, scope
-from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier
 from persona_runtime.private_personas import PrivatePersonas, safe
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 
 
 HANDLE = re.compile(r'[0-9a-f-]{36}')
@@ -138,8 +138,8 @@ class Projection:
     def history(self, destination):
         from persona_runtime.channels.desktop.desktop_messages import POSITION_STRIDE, segments
         from persona_runtime.imports.import_history import META
-        from persona_runtime.scene_policy import read
-        from persona_runtime.sessions import blockers
+        from persona_runtime.dialogue.replies.scene_policy import read
+        from persona_runtime.dialogue.sessions.sessions import blockers
         prior = None
         for section in segments(self.db, self.pid, destination, include_own=False) + [
                 {'session_id': destination, 'end': 2**53 - 1}]:
@@ -466,7 +466,7 @@ class CharacterPacks:
                 if previous:
                     return previous
                 result = restore(db, rows, manifest['main_session'])
-                from persona_runtime.models import timestamp
+                from persona_runtime.foundation.models import timestamp
                 db.execute('INSERT INTO memory_operations VALUES (?,?,?,?,?,?)',
                            (operation, result['id'], LOCAL_USER_ID, request, encoded(result), timestamp()))
         callback = getattr(self.store, 'character_committed', None)

@@ -8,8 +8,8 @@ from datetime import datetime
 import json
 from pathlib import Path
 import time
-from persona_runtime.chat import ModelError
-from persona_runtime.instance import InstanceLock
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.operations.instance import InstanceLock
 
 
 def records(root):

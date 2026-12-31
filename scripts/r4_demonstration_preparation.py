@@ -28,7 +28,7 @@ async def prepare():
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('prepare','simulate','report','verify'));args=parser.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(common.OUT/'execution.lock')
     try:
         with common.offline() as network:

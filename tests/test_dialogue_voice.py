@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.dialogue_voice import freeze,read,render,bubble_contract,VERSION
+from persona_runtime.dialogue.dialogue_voice import freeze,read,render,bubble_contract,VERSION
 from persona_runtime.characters.disposition.decision_capsule import capsule
 from persona_runtime.providers.provider_compat import build_request
 from tests import test_m762 as fixture
@@ -38,7 +38,7 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
     async def test_frozen_v2_context_has_soft_voice_and_exact_manifest(self):
         self.publish();self.admit();self.mode('assist')
         cfg=self.config.load();cfg['model']['_dialogue_profile']=freeze('artificial-test',['我想找人倾诉'])
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         atomic_json(self.config.file,cfg)
         tid=await self.queued()
         prepared=self.engine.cognitive.prepare(tid)
@@ -56,7 +56,7 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
     async def test_withdrawal_rebuild_removes_voice_capsule(self):
         head=self.publish();self.admit();self.mode('assist')
         cfg=self.config.load();cfg['model']['_dialogue_profile']=freeze('withdrawal',['我想找人倾诉'])
-        from persona_runtime.config import atomic_json
+        from persona_runtime.foundation.config import atomic_json
         atomic_json(self.config.file,cfg);tid=await self.queued();prepared=self.engine.cognitive.prepare(tid)
         self.dispositions.withdraw(self.pid,head['active_id'],head['revision'],'withdraw-v2')
         with self.store.connection(write=True) as db:
@@ -68,14 +68,14 @@ class Integrated(unittest.IsolatedAsyncioTestCase):
     async def test_explicit_comparison_keeps_authorities_and_freezes_treatment(self):
         from contextlib import closing
         import sqlite3
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.config import ConfigStore,atomic_json
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.foundation.config import ConfigStore,atomic_json
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
         from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.learning.evaluation.evaluation_material import EvaluationSession
-        from persona_runtime.models import identifier
+        from persona_runtime.foundation.models import identifier
         self.publish();engines={};turns={}
         try:
             for arm in 'ABC':

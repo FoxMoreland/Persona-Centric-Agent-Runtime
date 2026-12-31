@@ -10,10 +10,10 @@ from experiments.en5_scene_desktop import SceneDisplayLedger, SceneEngine, Scene
 from experiments.en5_scene_route import SceneRouter, SceneSet
 from experiments.en5_scene_voice import SCENES, VERSION, context, decision
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier
 from persona_runtime.memory.memory_policy import exclude_sources
-from persona_runtime.server import create_app
+from persona_runtime.dialogue.server import create_app
 from tests import test_en4_workbench_loopback as workbench
 from tests import test_en5_d3_desktop as desktop
 

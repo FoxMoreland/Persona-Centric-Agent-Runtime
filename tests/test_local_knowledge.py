@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.retrieval import local_knowledge as library, private_lookup
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.private_reply_output import SEMANTIC_REVIEW_VERSION
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.replies.private_reply_output import SEMANTIC_REVIEW_VERSION
 from tests import test_private_reply_stage3 as fixture
 
 
@@ -147,7 +147,7 @@ class LocalKnowledge(unittest.IsolatedAsyncioTestCase):
 
     def test_scope_conflict_and_atomic_intake(self):
         self.consent(True)
-        from persona_runtime.session_privacy import status
+        from persona_runtime.dialogue.sessions.session_privacy import status
         rev=status(self.store,self.config,self.pid,self.sid)['revision']
         with self.store.connection(write=True) as db:
             self.add(db,scope='instance')
@@ -227,7 +227,7 @@ class LocalKnowledge(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.get(tid)['error_code'],'desktop_storage_wait')
         self.assertFalse(self.providers.lookups)
         self.assertFalse(self.providers.bodies)
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         self.reopen();self.chat.recover()
         ingress=IngressService(self.chat)
         ingress.network_wake();ingress.schedule_committed()

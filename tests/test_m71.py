@@ -10,10 +10,10 @@ from persona_runtime.persistence.archive import ArchiveService
 from persona_runtime.persistence.archive_corpus import capture
 from persona_runtime.persistence.archive_query import Budget, validate, source_epoch, normal
 from persona_runtime.persistence.archive_search import ArchiveSearchService
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from tests.m71_fixtures import seed_fixture,seed_turn,insert
 from scripts.evaluate_m71 import evaluate
 
@@ -109,7 +109,7 @@ class SearchTests(unittest.TestCase):
 
     @staticmethod
     def args_user():
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         return LOCAL_USER_ID
 
     def test_race_between_snapshots_including_zero_hit_is_stale(self):
@@ -258,7 +258,7 @@ class SearchTests(unittest.TestCase):
             self.assertEqual(self.search()['status'],'query_budget_exceeded')
 
     def test_qq_actual_parts_time_and_old_reference_snapshot(self):
-        from persona_runtime.delivery import DeliveryService
+        from persona_runtime.dialogue.replies.delivery import DeliveryService
         from persona_runtime.persistence.archive import scope
         from persona_runtime.retrieval.references import capture as bind_reference,prepare
         day='2026-10-20T04:00:00+00:00'

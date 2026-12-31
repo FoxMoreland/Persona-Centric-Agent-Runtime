@@ -7,7 +7,7 @@ from persona_runtime.memory import memory_specialist as specialist
 from persona_runtime.persistence.archive import fingerprint,scope
 from persona_runtime.memory.memory_evidence import source_link
 from persona_runtime.memory.memory_recall import MemoryRecall
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests import test_transcript as fixture
 
 
@@ -41,8 +41,8 @@ class MemoryEvidenceTests(unittest.TestCase):
         self.assertEqual(_paired_exchanges(rows,paired),paired)
 
     def test_shared_store_keeps_qq_peer_receipts_and_candidates_separate(self):
-        from persona_runtime.models import timestamp
-        from persona_runtime.sessions import select
+        from persona_runtime.foundation.models import timestamp
+        from persona_runtime.dialogue.sessions.sessions import select
         from tests.m71_fixtures import seed_turn
         peers=('701','702')
         with self.store.connection(write=True) as db:
@@ -181,9 +181,9 @@ class MemoryEvidenceTests(unittest.TestCase):
     def test_physical_selector_is_scoped_and_recovers_only_received_response(self):
         import asyncio
         from unittest.mock import AsyncMock
-        from persona_runtime import session_privacy
-        from persona_runtime.config import ConfigStore,atomic_json
-        from persona_runtime.models import identifier
+        from persona_runtime.dialogue.sessions import session_privacy
+        from persona_runtime.foundation.config import ConfigStore,atomic_json
+        from persona_runtime.foundation.models import identifier
         from persona_runtime.providers.provider_compat import build_request
 
         self.add(self.sid,'a')

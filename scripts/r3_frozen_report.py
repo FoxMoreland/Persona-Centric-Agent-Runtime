@@ -5,7 +5,7 @@ from scripts.r3_frozen_comparison import (OUT,ROOT,Ledger,read,sha,protected,ver
     reconcile,ARMS,fingerprint,encoded,StopRun,VERSION)
 from scripts.r3_prerequisite_analysis import material_row,statistics
 from scripts.report_expression_selection_r1 import body_without_character
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 
 
 def boundary_statistics(rows,evaluation):

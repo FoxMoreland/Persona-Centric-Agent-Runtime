@@ -12,8 +12,8 @@ import random
 import statistics
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.dialogue_frame import require
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.research.dialogue_frame import require
 
 
 def read(path): return json.loads(Path(path).read_text(encoding='utf-8'))

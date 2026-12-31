@@ -2,9 +2,9 @@
 import unittest
 from tests.test_persona_management import ManagementTests
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import identifier
-from persona_runtime.chat import ChatEngine
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import identifier
+from persona_runtime.dialogue.chat import ChatEngine
 
 
 class BubbleIdentityDefaultsTests(unittest.TestCase):

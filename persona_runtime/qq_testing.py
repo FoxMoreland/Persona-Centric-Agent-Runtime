@@ -9,10 +9,10 @@ import json
 from contextlib import ExitStack
 from pathlib import Path
 
-from .config import ConfigStore, atomic_json
-from .instance import InstanceLock
-from .models import RuntimeErrorBase
-from .paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class QQTesting:
@@ -59,7 +59,7 @@ class QQTesting:
 
     def designate_bots(self, daily_bot, test_bot, sender):
         """Explicit stopped-instance assignment; never start or switch a live route."""
-        from .models import identifier
+        from persona_runtime.foundation.models import identifier
         from .private_personas import safe
         value={'version':2,'state':'inactive','daily_peer':sender,'test_peer':sender,
                'daily_bot':daily_bot,'test_bot':test_bot}
@@ -104,7 +104,7 @@ class QQTesting:
         if value['state']!='inactive' or acceptance:self.require_ready(peer)
 
     def _stopped(self, stack):
-        from .lifecycle import ServiceController
+        from persona_runtime.operations.lifecycle import ServiceController
         for name in ('desktop','console','service'):
             lock=InstanceLock(self.paths.home/'runtime'/f'{name}.lock');stack.callback(lock.close)
         controller=ServiceController(self.paths)
@@ -122,7 +122,7 @@ class QQTesting:
 
     def enter(self, persona_id):
         from .private_personas import PrivatePersonas
-        from .service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         from persona_runtime.persistence.storage import Store
         with ExitStack() as stack:
             self._stopped(stack);store=Store(self.paths);self._idle(store)
@@ -154,9 +154,9 @@ class QQTesting:
             return {'active':True,'services_started':False}
 
     def restore(self):
-        from .service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         from persona_runtime.persistence.storage import Store
-        from .quotas import QuotaService
+        from persona_runtime.foundation.quotas import QuotaService
         with ExitStack() as stack:
             self._stopped(stack);store=Store(self.paths);self._idle(store)
             value=self.load(True)

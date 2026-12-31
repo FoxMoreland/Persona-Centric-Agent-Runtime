@@ -20,10 +20,10 @@ if str(ROOT) not in sys.path:
 from experiments import companion_trial as trial
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService, head as character_head
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import safe
 from persona_runtime.characters.profile import ProfileService, head as profile_head
 from persona_runtime.persistence.storage import Store
@@ -37,7 +37,7 @@ RUNTIME_DIRECTORY = 'runtime/companion-expression-candidate'
 
 @contextmanager
 def _offline_preparation():
-    from persona_runtime.chat import ChatCompletionsClient
+    from persona_runtime.dialogue.chat import ChatCompletionsClient
     with patch('socket.socket.connect', side_effect=RuntimeErrorBase('expression_prepare_network_blocked')), \
             patch('socket.create_connection', side_effect=RuntimeErrorBase('expression_prepare_network_blocked')), \
             patch('asyncio.BaseEventLoop.create_connection', side_effect=RuntimeErrorBase('expression_prepare_network_blocked')), \

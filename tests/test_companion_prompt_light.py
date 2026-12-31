@@ -5,13 +5,13 @@ from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from persona_runtime import companion_prompt_light as light
+from persona_runtime.dialogue.companion import companion_prompt_light as light
 from persona_runtime.persistence.archive import fingerprint, serialize_reference_block
-from persona_runtime.companion import MINIMAL_INSTRUCTION, checked, choose, read
-from persona_runtime.companion_chat_contract import chat_contract
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.prompt_assembly import PromptBlock
-from persona_runtime.reply_batch import expression_snapshot, validate_reply
+from persona_runtime.dialogue.companion.companion import MINIMAL_INSTRUCTION, checked, choose, read
+from persona_runtime.dialogue.companion.companion_chat_contract import chat_contract
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.dialogue.prompt_assembly import PromptBlock
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot, validate_reply
 from experiments import companion_c2 as replay
 from experiments import companion_prompt_light as run
 from tests import test_companion_chat_contract as runtime_fixture
@@ -22,8 +22,8 @@ from tests.companion_persona_fixture import legacy_requests, without_retracted_i
 class Templates(unittest.TestCase):
     def test_bound_reference_and_summary_keep_bodies_and_invalid_reference_still_fails(self):
         from tests.prompt_baseline_fixture import capture
-        from persona_runtime.context_m4 import build_context
-        from persona_runtime.companion import freeze_model
+        from persona_runtime.dialogue.context_m4 import build_context
+        from persona_runtime.dialogue.companion.companion import freeze_model
         def builder(mode):
             def render(engine,db,turn,**kwargs):
                 row=deepcopy(turn)

@@ -4,8 +4,8 @@ from ctypes import wintypes
 from pathlib import Path
 import traceback
 
-from persona_runtime.config import atomic_json
-from persona_runtime.models import identifier, timestamp
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import identifier, timestamp
 
 
 def show_error(message):

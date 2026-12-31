@@ -1,13 +1,13 @@
 """按授权来源学习表达提案；一个任务一次派发，发布与人物演化分开。"""
-from persona_runtime.call_limits import resume_on_limit, gate, CallLimitPending, granted, flow, workflow
+from persona_runtime.foundation.call_limits import resume_on_limit, gate, CallLimitPending, granted, flow, workflow
 import asyncio
 import json
 import time
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError, authority, normalized_scope, policy, source, persona
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
 from persona_runtime.providers.provider_compat import build_request, usage_fields
 from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.vendor.maibot_expression_learning_prompt import PROMPT
@@ -31,7 +31,7 @@ def learning_messages(sources):
 
 def filter_candidates(raw, sources, banned_names=()):
     """适配MaiBot _filter_expressions：来源编号、SELF、黑名单及示例污染。"""
-    from persona_runtime.reply_batch import _unique_object
+    from persona_runtime.dialogue.replies.reply_batch import _unique_object
     try:value = json.loads(raw, object_pairs_hook=_unique_object)
     except (ValueError, TypeError):raise ExpressionAssetError('expression_learning_invalid_json') from None
     if not isinstance(value, dict) or set(value) != {'candidates'} or not isinstance(value['candidates'], list) or len(value['candidates']) > 30:
@@ -206,7 +206,7 @@ class ExpressionLearning:
                            (str(error), json.dumps({'status': 'source_or_policy_changed', 'proposals': []}), job_id))
                 return {'id': job_id, 'state': 'stale', 'new_call': False}
             configured = policy(db, row['persona_id'])['data']
-            from persona_runtime.config import ConfigStore
+            from persona_runtime.foundation.config import ConfigStore
             settings=ConfigStore(self.store.paths).load()
             limit_settings=settings['call_limits']
             unchecked=('saved_automatic' in limit_settings and not limit_settings['enabled']
@@ -285,7 +285,7 @@ class ExpressionLearning:
             if not limits['learning_enabled']:return None
             sessions = list(limits['learning_sessions'])
         from persona_runtime.persistence.archive import scope as make_scope, find_turn
-        from persona_runtime.ingress import manual_pending
+        from persona_runtime.dialogue.ingress import manual_pending
         selected = make_scope(persona_id, 'desktop')
         for sid in sessions:
             with self.store.connection() as db:

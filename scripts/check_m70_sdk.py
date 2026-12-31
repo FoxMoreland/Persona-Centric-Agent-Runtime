@@ -12,7 +12,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 
 async def check():
-    from persona_runtime.sdk_reference_guard import install
+    from persona_runtime.foundation.sdk_reference_guard import install
     from persona_runtime.channels.qq.qq_bridge import allowed_message
     from aiocqhttp import Event
     from astrbot.core.platform.sources.aiocqhttp.aiocqhttp_platform_adapter import AiocqhttpAdapter
@@ -40,7 +40,7 @@ async def check():
 
 
 if __name__=='__main__':
-    from persona_runtime.paths import RuntimePaths
+    from persona_runtime.foundation.paths import RuntimePaths
     paths=RuntimePaths.from_environment();tmp=paths.home/'tmp';tmp.mkdir(parents=True,exist_ok=True)
     original=Path.cwd()
     with tempfile.TemporaryDirectory(prefix='m70-sdk-',dir=tmp) as directory:

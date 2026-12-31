@@ -1,6 +1,6 @@
 import json,unittest
 from persona_runtime.memory.recall_runtime import RecallRuntime
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from tests import test_m9r_native_retrieval as fixture
 
 class NativeBridge(unittest.IsolatedAsyncioTestCase):

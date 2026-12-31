@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import CorpusError
 from persona_runtime.channels.desktop.deepseek_browser_bridge import ORIGIN, deliver, serve
 from persona_runtime.imports.deepseek_export import inspect
@@ -18,8 +18,8 @@ from persona_runtime.imports.deepseek_intake import DeepSeekInbox
 from persona_runtime.channels.desktop.desktop_activation import DesktopActivation
 from persona_runtime.imports.import_library import ImportLibrary
 from persona_runtime.imports.import_markdown import parse
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
 
 
 def write_export(path, head=3, hazardous=False):

@@ -3,7 +3,7 @@ import json
 
 from persona_runtime.persistence.archive import encoded, scope
 from persona_runtime.memory.memory_policy import exclude_sources
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 from persona_runtime.channels.qq.qq_native_reply import assert_bound, configured
 
 

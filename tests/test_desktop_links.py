@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.channels.desktop.desktop_links import normal_user_environment,open_browser
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 class BrowserEnvironmentTests(unittest.TestCase):

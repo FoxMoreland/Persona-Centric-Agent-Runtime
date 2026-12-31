@@ -5,10 +5,10 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.characters.character_policy import choose as character_choice
-from persona_runtime.companion import RESTORE_KEY, RESTORE_VERSION, choose, read, restore_available
-from persona_runtime.ingress import PARAMS, encoded
-from persona_runtime.models import identifier, RuntimeErrorBase
-from persona_runtime.reply_batch import expression_snapshot
+from persona_runtime.dialogue.companion.companion import RESTORE_KEY, RESTORE_VERSION, choose, read, restore_available
+from persona_runtime.dialogue.ingress import PARAMS, encoded
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
 from tests import test_m753 as fixture
 
 
@@ -21,7 +21,7 @@ class CompanionPolicyRestore(unittest.IsolatedAsyncioTestCase):
         fixture.IntegrationTests.setUp(self)
         for target in ('socket.socket.connect', 'socket.create_connection',
                        'asyncio.BaseEventLoop.create_connection',
-                       'persona_runtime.chat.ChatCompletionsClient.complete'):
+                       'persona_runtime.dialogue.chat.ChatCompletionsClient.complete'):
             blocker = patch(target, side_effect=AssertionError('offline-only test'))
             blocker.start(); self.addCleanup(blocker.stop)
         self.model.complete = AsyncMock(side_effect=AssertionError('no generation expected'))

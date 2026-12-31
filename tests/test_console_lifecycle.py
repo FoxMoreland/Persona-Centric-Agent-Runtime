@@ -6,11 +6,11 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.instance import current_process_identity, process_identity_alive
-from persona_runtime.lifecycle import ServiceController, require_console
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.instance import current_process_identity, process_identity_alive
+from persona_runtime.operations.lifecycle import ServiceController, require_console
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class ConsoleLifecycleTests(unittest.TestCase):
@@ -37,21 +37,21 @@ class ConsoleLifecycleTests(unittest.TestCase):
         self.assertFalse(process_identity_alive(identity | {"created": identity["created"] + 1}))
 
     def test_start_rejects_missing_closed_or_wrong_identity_lease_before_spawning(self):
-        with patch("persona_runtime.lifecycle.subprocess.Popen") as spawn:
+        with patch("persona_runtime.operations.lifecycle.subprocess.Popen") as spawn:
             with self.assertRaisesRegex(RuntimeErrorBase, "控制窗口"):
                 self.ctl.start("service")
             self.write_lease(self.lease(state="closed"))
             with self.assertRaisesRegex(RuntimeErrorBase, "控制窗口"):
                 self.ctl.start("service")
             self.write_lease(self.lease())
-            with patch("persona_runtime.lifecycle.process_identity_alive", return_value=False):
+            with patch("persona_runtime.operations.lifecycle.process_identity_alive", return_value=False):
                 with self.assertRaisesRegex(RuntimeErrorBase, "控制窗口"):
                     self.ctl.start("service")
             spawn.assert_not_called()
 
     def test_console_end_invalidates_lease_and_releases_lock_for_next_console(self):
-        with patch("persona_runtime.lifecycle.current_process_identity", return_value={"pid": 100, "created": 1234}), \
-                patch("persona_runtime.lifecycle.process_identity_alive", return_value=True):
+        with patch("persona_runtime.operations.lifecycle.current_process_identity", return_value={"pid": 100, "created": 1234}), \
+                patch("persona_runtime.operations.lifecycle.process_identity_alive", return_value=True):
             first = self.ctl.start_console()
             self.assertEqual(require_console(self.paths)["token"], first["token"])
             self.ctl.end_console();self.ctl.end_console()
@@ -63,15 +63,15 @@ class ConsoleLifecycleTests(unittest.TestCase):
 
     def test_stale_console_record_is_replaced_without_trusting_recycled_pid(self):
         self.write_lease(self.lease())
-        with patch("persona_runtime.lifecycle.current_process_identity", return_value={"pid": 100, "created": 5678}), \
-                patch("persona_runtime.lifecycle.process_identity_alive", return_value=False):
+        with patch("persona_runtime.operations.lifecycle.current_process_identity", return_value={"pid": 100, "created": 5678}), \
+                patch("persona_runtime.operations.lifecycle.process_identity_alive", return_value=False):
             fresh = self.ctl.start_console()
         self.assertTrue(fresh["previous_stale"])
         self.assertEqual(fresh["process"]["created"], 5678)
 
     def test_second_console_rejected_and_old_end_cannot_close_replacement(self):
-        with patch("persona_runtime.lifecycle.current_process_identity", return_value={"pid": 100, "created": 1234}), \
-                patch("persona_runtime.lifecycle.process_identity_alive", return_value=True):
+        with patch("persona_runtime.operations.lifecycle.current_process_identity", return_value={"pid": 100, "created": 1234}), \
+                patch("persona_runtime.operations.lifecycle.process_identity_alive", return_value=True):
             self.ctl.start_console()
             other = ServiceController(self.paths)
             with self.assertRaises(RuntimeErrorBase):
@@ -85,11 +85,11 @@ class ConsoleLifecycleTests(unittest.TestCase):
         lease = self.lease()
         self.ctl.console_lease=lease
         self.ctl.app_processes=Mock()
-        with patch("persona_runtime.lifecycle.require_console", return_value=lease) as require, \
+        with patch("persona_runtime.operations.lifecycle.require_console", return_value=lease) as require, \
                 patch.object(self.ctl, "health", side_effect=[{"state": "已停止", "owned": False, "port": 1}, {"state": "运行"}]), \
-                patch("persona_runtime.lifecycle.port_open", return_value=False), \
-                patch("persona_runtime.lifecycle.component_python", return_value=Path('C:/fixture/python.exe')), \
-                patch("persona_runtime.lifecycle.time.sleep"), \
+                patch("persona_runtime.operations.lifecycle.port_open", return_value=False), \
+                patch("persona_runtime.operations.lifecycle.component_python", return_value=Path('C:/fixture/python.exe')), \
+                patch("persona_runtime.operations.lifecycle.time.sleep"), \
                 patch.object(self.ctl.app_processes,'start') as spawn:
             self.ctl.start("service")
         command = spawn.call_args.args[1]
@@ -100,10 +100,10 @@ class ConsoleLifecycleTests(unittest.TestCase):
     def test_dead_host_live_qq_record_is_detected_for_startup_cleanup(self):
         record = {"instance_id": self.cfg["instance_id"], "host": {"ProcessId": 1}, "qq_listener": {"ProcessId": 2}}
         with patch.object(self.ctl, "record", side_effect=lambda role: record if role == "napcat" else None), \
-                patch("persona_runtime.lifecycle.same_process", side_effect=lambda saved: bool(saved and saved["ProcessId"] == 2)):
+                patch("persona_runtime.operations.lifecycle.same_process", side_effect=lambda saved: bool(saved and saved["ProcessId"] == 2)):
             self.assertTrue(self.ctl.has_resident_processes())
         record["instance_id"] = "different-project"
-        with patch.object(self.ctl, "record", return_value=record), patch("persona_runtime.lifecycle.same_process") as same:
+        with patch.object(self.ctl, "record", return_value=record), patch("persona_runtime.operations.lifecycle.same_process") as same:
             self.assertFalse(self.ctl.has_resident_processes());same.assert_not_called()
 
     def test_watchdog_exits_on_closed_replaced_or_dead_console(self):

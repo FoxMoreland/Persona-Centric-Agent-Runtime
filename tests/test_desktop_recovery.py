@@ -9,13 +9,13 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.channels.desktop import desktop_recovery as recovery
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.channels.desktop.desktop_client import LocalClient, TransportUnknown
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.channels.desktop.workbench_submissions import WorkbenchSubmissions
 
@@ -113,7 +113,7 @@ class DesktopRecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(recovery.claim(db,turn,self.config.load(),"909"))
             self.assertFalse(recovery.claim(db,turn,self.config.load(),"910"))
         self.reopen()
-        with patch("persona_runtime.instance.process_identity_alive",return_value=False):
+        with patch("persona_runtime.operations.instance.process_identity_alive",return_value=False):
             self.chat.recover()
         self.ingress.tick()
         self.ingress.tick()
@@ -125,11 +125,11 @@ class DesktopRecoveryTests(unittest.IsolatedAsyncioTestCase):
 import asyncio, os, sys
 from pathlib import Path
 from unittest.mock import patch
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.persistence.storage import Store
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.ingress import IngressService
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.dialogue.ingress import IngressService
 
 paths = RuntimePaths(Path(sys.argv[1]))
 phase, pid, sid = sys.argv[2:]
@@ -189,7 +189,7 @@ asyncio.run(main())
         self.assertEqual(self.chat.get(tid)["status"],"running")
         for _ in range(2):
             self.reopen()
-            with patch("persona_runtime.instance.process_identity_alive",return_value=False):
+            with patch("persona_runtime.operations.instance.process_identity_alive",return_value=False):
                 self.chat.recover()
         self.assertEqual((self.chat.get(tid)["reply"],self.model.calls),("902",1))
 
@@ -232,20 +232,20 @@ asyncio.run(main())
                            (attempt,tid,self.now,json.dumps({"generation_retry":{"attempts":entries}}),stored["model_snapshot"]))
                 db.execute("UPDATE turns SET status='running' WHERE id=?",(tid,))
             self.reopen()
-            with patch("persona_runtime.instance.process_identity_alive",return_value=False):
+            with patch("persona_runtime.operations.instance.process_identity_alive",return_value=False):
                 self.chat.recover()
             self.ingress.tick()
             self.assertEqual((self.chat.get(tid)["status"],self.model.calls),("interrupted",0))
 
     async def test_before_first_transport_reuses_logical_attempt(self):
         tid = await self.queued_v1()
-        with patch("persona_runtime.generation_retry.audited_complete",side_effect=RuntimeErrorBase("933")):
+        with patch("persona_runtime.dialogue.replies.generation_retry.audited_complete",side_effect=RuntimeErrorBase("933")):
             await self.chat._run(tid)
         with self.store.connection(write=True) as db:
             db.execute("UPDATE turns SET status='running',error_code=NULL WHERE id=?",(tid,))
             attempt=db.execute("SELECT id FROM attempts WHERE turn_id=?",(tid,)).fetchone()[0]
         self.reopen()
-        with patch("persona_runtime.instance.process_identity_alive",return_value=False):
+        with patch("persona_runtime.operations.instance.process_identity_alive",return_value=False):
             self.chat.recover()
         self.ingress.tick()
         await self.chat.wait()

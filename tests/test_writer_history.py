@@ -4,14 +4,14 @@ import sqlite3
 import unittest
 from copy import deepcopy
 
-from persona_runtime import reply_presentation
+from persona_runtime.dialogue.replies import reply_presentation
 from persona_runtime.characters import role_authority
-from persona_runtime import writer_history
+from persona_runtime.dialogue.replies import writer_history
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.message_origin import binding
-from persona_runtime.models import RuntimeErrorBase,identifier,timestamp
-from persona_runtime.sessions import select
-from persona_runtime.turn_input import speaking_members
+from persona_runtime.dialogue.message_origin import binding
+from persona_runtime.foundation.models import RuntimeErrorBase,identifier,timestamp
+from persona_runtime.dialogue.sessions.sessions import select
+from persona_runtime.dialogue.turn_input import speaking_members
 from tests import test_transcript as fixtures
 from tests.m71_fixtures import seed_turn
 
@@ -20,7 +20,7 @@ class WriterHistoryTests(unittest.TestCase):
     setUp=fixtures.TranscriptTests.setUp
 
     def test_packet_rebuilds_messages_and_clocks_without_historical_decision_records(self):
-        from persona_runtime import quote_context
+        from persona_runtime.dialogue import quote_context
         with self.store.connection(write=True) as db:
             origin={'bot':'81','sender':'93'}
             sid=select(db,self.pid,'qq',origin=origin)

@@ -7,9 +7,9 @@ from persona_runtime.persistence.archive import encoded
 from persona_runtime.characters.disposition.disposition import DispositionService,accepted_snapshot
 from persona_runtime.characters.disposition.disposition_compile import parse_output
 from persona_runtime.characters.disposition.disposition_shadow import ShadowService
-from persona_runtime.models import generic_persona,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_turn
 

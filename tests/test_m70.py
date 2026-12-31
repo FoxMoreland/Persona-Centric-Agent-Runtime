@@ -6,14 +6,14 @@ import unittest
 from unittest.mock import patch
 from tests import test_m61 as m61
 from persona_runtime.persistence.archive import ArchiveService, scope, resolve, target_spec
-from persona_runtime.delivery import DeliveryService
-from persona_runtime.models import identifier, RuntimeErrorBase, generic_persona
+from persona_runtime.dialogue.replies.delivery import DeliveryService
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase, generic_persona
 from persona_runtime.memory.memory_policy import exclude_sources
-from persona_runtime.sdk_reference_guard import install
+from persona_runtime.foundation.sdk_reference_guard import install
 from persona_runtime.learning.evaluation.submissions import SubmissionJournal
 from aiohttp.test_utils import TestServer
 from aiohttp import ClientSession
-from persona_runtime.server import create_app
+from persona_runtime.dialogue.server import create_app
 
 
 class M70Tests(unittest.IsolatedAsyncioTestCase):
@@ -298,7 +298,7 @@ class M70Tests(unittest.IsolatedAsyncioTestCase):
 
     async def test_legacy_standalone_event_audit_reports_unknown_scope_without_fabrication(self):
         session={'id':identifier()};eid=identifier()
-        from persona_runtime.models import LOCAL_USER_ID,timestamp
+        from persona_runtime.foundation.models import LOCAL_USER_ID,timestamp
         with self.store.connection(write=True) as conn:
             conn.execute('INSERT INTO sessions VALUES(?,?,?,?,?)',(session['id'],self.pid,LOCAL_USER_ID,'private',timestamp()))
             conn.execute('INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at) VALUES (?,?,?,?,?,?,?)',(eid,session['id'],self.pid,LOCAL_USER_ID,'user','旧规范化原文',timestamp()))

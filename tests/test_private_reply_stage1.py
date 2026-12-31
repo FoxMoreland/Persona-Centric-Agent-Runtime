@@ -10,13 +10,13 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from persona_runtime import session_privacy
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.sessions import session_privacy
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -121,7 +121,7 @@ class StageOne(unittest.IsolatedAsyncioTestCase):
     async def test_expired_decision_can_be_renewed_without_replaying(self):
         tid=await self.submit()
         old=self.decide(tid)
-        with patch('persona_runtime.private_reply_entry.time.time',return_value=time.time()+120):
+        with patch('persona_runtime.dialogue.replies.private_reply_entry.time.time',return_value=time.time()+120):
             await self.engine.retry(tid)
             self.assertFalse(self.calls)
             fresh=self.decide(tid)

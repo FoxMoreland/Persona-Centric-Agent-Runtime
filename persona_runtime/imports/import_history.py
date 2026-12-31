@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 
 from persona_runtime.persistence.archive import encoded
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import LOCAL_USER_ID, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.scene_policy import read, save
-from persona_runtime.sessions import select
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import LOCAL_USER_ID, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.scene_policy import read, save
+from persona_runtime.dialogue.sessions.sessions import select
 
 PREFIX = "imported."
 META = "persona.import_history."
@@ -63,10 +63,10 @@ def history_allowed(db, session_id, purpose, providers=None):
             or {meta.get("self_role"), meta.get("role")} != {"A","B"}
             or not isinstance(meta.get("providers"),dict)):
         return False
-    from persona_runtime.models import ROLEPLAY
+    from persona_runtime.foundation.models import ROLEPLAY
     if meta.get("chat_mode") == ROLEPLAY and purpose == "jev":
         return False
-    from persona_runtime.ordinary_materials import session_access
+    from persona_runtime.dialogue.replies.ordinary_materials import session_access
     if session_access(db,session_id) and purpose in ("dialogue","jev","memory","evidence"):
         return True
     if meta.get("migration_requires_review"):
@@ -188,7 +188,7 @@ def group(db, turn, selected, target, audit=False, *, purpose="dialogue", provid
     blocked = not permitted or not rows or any(r["excluded"] for r in rows)
     if blocked and not audit:
         return {"status":"unavailable"}
-    from persona_runtime.message_time import event_times
+    from persona_runtime.dialogue.message_time import event_times
     times=event_times(db,[r['id'] for r in rows])
     for r in rows:
         r.pop('excluded')
@@ -263,7 +263,7 @@ def page(store,persona_id,session_id,before=None,limit=80,query=None,after=None)
             event["text"] = source.get("original",event["text"])
             event["role"] = source.get("role",event["role"])
             event["created_at"] = source.get("time",None if event["created_at"]==meta["imported_at"] else event["created_at"])
-            from persona_runtime.message_time import stamp
+            from persona_runtime.dialogue.message_time import stamp
             event["timestamp"] = stamp(event["created_at"], "imported", raw=source.get("raw_time"))
             if not query or query.casefold() in event["text"].casefold():
                 out.append(event)

@@ -2,7 +2,7 @@
 import json
 
 from persona_runtime.persistence.archive import encoded, read_exact, turn_scope
-from persona_runtime.models import ROLEPLAY, RuntimeErrorBase
+from persona_runtime.foundation.models import ROLEPLAY, RuntimeErrorBase
 from persona_runtime.characters.disposition.roleplay_prompts import require_approved
 
 TURN_MODE = {"chat_mode": ROLEPLAY}
@@ -21,7 +21,7 @@ def admit(paths, channel, model, *, public_lookup=False):
 
 
 def _quoted_material(db, turn):
-    from persona_runtime.quote_context import manifest, projection, read
+    from persona_runtime.dialogue.quote_context import manifest, projection, read
     window = read(db, turn)
     if not window:
         return {}, {}, []
@@ -57,14 +57,14 @@ def _history(db, turn, remaining, omit):
 
 
 def prepare(engine, db, turn):
-    from persona_runtime.context_builders import memory_usable, summary_usable
-    from persona_runtime.context_memory import rank_memories
-    from persona_runtime.history_context import capture, validate
+    from persona_runtime.dialogue.context_builders import memory_usable, summary_usable
+    from persona_runtime.dialogue.context_memory import rank_memories
+    from persona_runtime.dialogue.history_context import capture, validate
     from persona_runtime.memory.organization import latest_summary
     from persona_runtime.characters.profile import persona_prompt_fields, source_blocked
     from persona_runtime.imports.import_card_publish import uses_sparse_card
-    from persona_runtime.quote_context import branch_prefix, projection
-    from persona_runtime.turn_input import load_turn_input
+    from persona_runtime.dialogue.quote_context import branch_prefix, projection
+    from persona_runtime.dialogue.turn_input import load_turn_input
 
     model = json.loads(turn["model_snapshot"])
     checksum, prompts = require_approved(engine.store.paths, model, "reply")

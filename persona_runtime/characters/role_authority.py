@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 
 from persona_runtime.persistence.archive import encoded,fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.channels.qq.qq_native_reply import full_local_audience
 
 
@@ -105,7 +105,7 @@ def render_registration(config,base,role,actions):
     try:
         record=json.loads(path.read_bytes())
         spec=record['spec']
-        from persona_runtime.reply_presentation import LAYOUTS,ZONE
+        from persona_runtime.dialogue.replies.reply_presentation import LAYOUTS,ZONE
         keys={'version','role','actions','phase','system','text_sha256'}
         version=spec['version']
         if type(version) is not int or version not in (1,2):
@@ -126,8 +126,8 @@ def render_registration(config,base,role,actions):
 
 def attach_controls(role,registration,decision,proof):
     from dataclasses import replace
-    from persona_runtime.conversation_actions import OPTIONS,COMPILED
-    from persona_runtime.private_reply_entry import ACTIONS
+    from persona_runtime.dialogue.conversation_actions import OPTIONS,COMPILED
+    from persona_runtime.dialogue.replies.private_reply_entry import ACTIONS
     if decision['action'] not in ACTIONS|COMPILED or proof['decision_hash']!=fingerprint(decision):
         raise RuntimeErrorBase('writer_render_contract_changed')
     requests=[]
@@ -145,13 +145,13 @@ def attach_controls(role,registration,decision,proof):
     control={'reply_action':decision['action'],'requests':requests,'conversation_recall':sources,
              'external_effect_receipts':[]}
     if (stance:=proof.get('dialogue_stance')) and stance['passage'] is not None:
-        from persona_runtime.dialogue_stance import resolve_passage
+        from persona_runtime.dialogue.dialogue_stance import resolve_passage
         passage=resolve_passage(role,stance['passage'])
         if passage!=decision['stance']:
             raise RuntimeErrorBase('dialogue_stance_source_changed')
         control['applicable_role_passage']=passage
     layout=registration['spec'].get('layout','')
     if layout:
-        from persona_runtime import reply_presentation
+        from persona_runtime.dialogue.replies import reply_presentation
         control.update(reply_presentation.control(proof['presentation_input'],layout))
     return replace(role,rendering=(registration['spec']['system'],encoded(control)),layout=layout)

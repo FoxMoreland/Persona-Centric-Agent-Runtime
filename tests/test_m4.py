@@ -11,13 +11,13 @@ from unittest.mock import patch
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.chat import ChatEngine, ModelError
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import generic_persona, RuntimeErrorBase
+from persona_runtime.dialogue.chat import ChatEngine, ModelError
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import generic_persona, RuntimeErrorBase
 from persona_runtime.memory.organization import OrganizationEngine, encoded
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store, execute_schema, SCHEMA, SCHEMA2, SCHEMA3, SCHEMA4, SCHEMA_VERSION
 
 
@@ -186,7 +186,7 @@ class M4Tests(unittest.IsolatedAsyncioTestCase):
 
     async def test_long_dialogue_summary_coverage_and_input_bound(self):
         # Preserve the M4 near-ten/summary compatibility contract explicitly.
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         ingress=IngressService(self.chat);policy=ingress.current_policy(self.persona['id'],'desktop')
         ingress.update_policy(self.persona['id'],'desktop',policy['mode'],policy['id'],'m4-legacy',context_mode='legacy_recent')
         turns = await self.seed(32)

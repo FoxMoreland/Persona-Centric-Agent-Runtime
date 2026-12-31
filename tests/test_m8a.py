@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import patch
 from tests import test_m4 as fixtures
-from persona_runtime.models import identifier,RuntimeErrorBase
+from persona_runtime.foundation.models import identifier,RuntimeErrorBase
 from persona_runtime.memory.organization import OrganizationEngine,encoded
 from persona_runtime.private_personas import PrivatePersonas,provider_identity
 
@@ -68,7 +68,7 @@ class ManagedTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.model.calls),1)
 
     async def test_safe_retries_count_four_total_across_restart_and_quota(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         turn=(await self.seed())[0];t=self.org.submit(self.org.preview(turn['session_id']),'retry')
         calls=[]
         async def fail(*args):
@@ -144,7 +144,7 @@ class ManagedTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(result['attempts'][0]['usage_json']);self.assertFalse(self.org.summaries.list())
 
     async def test_foreground_queued_and_collecting_prevent_dispatch(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         turn=(await self.seed())[0];t=self.org.submit(self.org.preview(turn['session_id']),'foreground')
         ingress=IngressService(self.chat)
         receipt=ingress.accept({'channel':'desktop','persona_id':self.persona['id'],'text':'人工新输入','request_id':'collecting'})
@@ -271,10 +271,10 @@ class MigrationTests(unittest.TestCase):
     def test_21_upgrade_rollback_restore_and_export(self):
         from pathlib import Path
         import tempfile
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
-        from persona_runtime.service import RuntimeService
-        from persona_runtime.models import generic_persona
+        from persona_runtime.dialogue.service import RuntimeService
+        from persona_runtime.foundation.models import generic_persona
         from scripts.verify_m8a_migration import verify
         root=RuntimePaths.from_environment().home/'exports/acceptance'
         root.mkdir(parents=True,exist_ok=True)

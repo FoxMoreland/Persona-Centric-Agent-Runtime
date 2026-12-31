@@ -8,11 +8,11 @@ import sys
 import time
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import identifier,timestamp
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import identifier,timestamp
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.foundation.security import unprotect
 
 ROOT=Path(__file__).resolve().parents[2]
 EVIDENCE=DEFAULT_HOME/'exports/acceptance/M8.E-20261108'
@@ -43,7 +43,7 @@ def owner():
 
 
 def fixed_text(position):
-    from persona_runtime.reply_transport import render_parts
+    from persona_runtime.dialogue.replies.reply_transport import render_parts
     wanted=3 if position=='I3A' else 4
     for count in range(15,80):
         text=f'【M8.E {position} 固定传输夹具】'+''.join(f'记录{n:02d}：编号与数值3.14保持完整。' for n in range(1,count+1))
@@ -64,14 +64,14 @@ def dispatch_identity(paths,messages):
                     task=dict(db.execute('SELECT * FROM organization_tasks WHERE id=?',(row['task_id'],)).fetchone())
                     return kind,task['id'],row['id'],task['persona_id'],json.loads(task['payload_json'])
                 turn=dict(db.execute('SELECT * FROM turns WHERE id=?',(row['turn_id'],)).fetchone())
-                from persona_runtime.turn_input import load_turn_input
+                from persona_runtime.dialogue.turn_input import load_turn_input
                 return kind,turn['id'],row['id'],turn['persona_id'],{'turn':turn,'members':load_turn_input(db,turn)}
     raise RuntimeError('No frozen request manifest for SDK dispatch')
 
 
 def install_service():
     paths,out,expected=owner()
-    from persona_runtime.chat import ChatCompletionsClient,ModelError,ModelCompletion
+    from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelError,ModelCompletion
     original=ChatCompletionsClient.complete
     async def complete(client,model,messages):
         try:
@@ -103,7 +103,7 @@ def install_service():
                 if len(same)>=4 or any(c['status']!='failed_safe' for c in same):raise RuntimeError('Success or unknown replay')
                 if sum(c['kind']==kind for c in calls)>=(24 if kind=='background' else 12):
                     atomic_json(out/'budget-exhausted.json',{'kind':kind,'at':timestamp()})
-                    from persona_runtime.runtime_control import exit_application
+                    from persona_runtime.operations.runtime_control import exit_application
                     exit_application(paths,expected['instance_id'],'acceptance-budget-stop')
                     raise RuntimeError('Finite acceptance budget exhausted')
                 file=out/'calls'/(identifier()+'.json')
@@ -187,7 +187,7 @@ def install_bridge():
 
 def window():
     paths,out,expected=owner()
-    from persona_runtime.app_processes import AppProcesses
+    from persona_runtime.operations.app_processes import AppProcesses
     start=AppProcesses.start
     def spawn(processes,role,args,**kwargs):
         if role in ('service','astrbot'):

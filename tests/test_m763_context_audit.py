@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from scripts.audit_m763_context_replay import ReadOnlyStore, NoDispatch, verify_message_hash, reject_index
 
 

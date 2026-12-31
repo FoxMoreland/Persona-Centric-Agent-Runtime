@@ -14,8 +14,8 @@ from persona_runtime.imports.import_analysis_v2 import _unique_keys
 from persona_runtime.imports.import_card_fields import ROLES, ordinary_preview
 from persona_runtime.imports.import_card_job import VERSION, _receipt_cards
 from persona_runtime.imports.import_library import require
-from persona_runtime.scene_policy import JEV
-from persona_runtime.scene_voice import SCENES, jev_request
+from persona_runtime.dialogue.replies.scene_policy import JEV
+from persona_runtime.dialogue.replies.scene_voice import SCENES, jev_request
 
 LABELS = dict(zip(SCENES, ("日常交流", "情绪与关系", "明确求助", "收束", "日常兜底"), strict=True))
 

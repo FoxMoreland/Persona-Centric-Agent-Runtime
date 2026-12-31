@@ -8,15 +8,15 @@ from experiments.corpus_reply_study import read_private, save_once
 from experiments.en5_experience_replay import plan_for
 from experiments import en5_experience_setup as setup
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.ingress import IngressService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.ingress import IngressService
 from persona_runtime.retrieval.knowledge_routing import configured_model
-from persona_runtime.models import RuntimeErrorBase, generic_persona
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch
-from persona_runtime.security import protect
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.security import protect
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

@@ -1,5 +1,5 @@
 """Receipt-backed analysis of an explicitly confirmed, redacted import view."""
-from persona_runtime.call_limits import resume_on_limit, external_gate, workflow
+from persona_runtime.foundation.call_limits import resume_on_limit, external_gate, workflow
 import asyncio
 import json
 from collections import defaultdict
@@ -7,7 +7,7 @@ from collections import defaultdict
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_learning_transport import CorpusCallFailure, CorpusLearningHTTPClient
 from persona_runtime.imports.import_library import CONTRACT, FIELDS, ImportLibrary, encode, require
-from persona_runtime.models import RuntimeErrorBase, timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase, timestamp
 from persona_runtime.providers.provider_compat import build_request, usage_fields
 from persona_runtime.providers.provider_policy import require_generation_provider
 

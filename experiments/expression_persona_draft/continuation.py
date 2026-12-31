@@ -8,7 +8,7 @@ import secrets
 import shutil
 import sqlite3
 
-from persona_runtime.models import RuntimeErrorBase,timestamp
+from persona_runtime.foundation.models import RuntimeErrorBase,timestamp
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.learning.expression_persona_draft import PROFILE,TASK,REQUEST_LIMIT,voice_card,build_messages,canonical
 from . import study

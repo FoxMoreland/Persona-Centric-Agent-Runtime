@@ -23,15 +23,15 @@ if str(ROOT) not in sys.path:
 
 from experiments.companion_reference import run_reference, source_status
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatCompletionsClient, ModelCompletion
-from persona_runtime.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.generation_retry import audited_complete
-from persona_runtime.models import RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelCompletion
+from persona_runtime.dialogue.companion.companion import GENERATION_PROFILE, MINIMAL_INSTRUCTION, choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.replies.generation_retry import audited_complete
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch, safe
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import prompt_contract, validate_reply
+from persona_runtime.dialogue.replies.reply_batch import prompt_contract, validate_reply
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-private-reference-v1'
@@ -68,7 +68,7 @@ def split_minimal_request(request):
     expression = model.get('_expression_snapshot')
     protocol = prompt_contract('natural_structured', expression)
     if model.get('_dialogue_profile') is not None:
-        from persona_runtime.dialogue_voice import bubble_contract, read
+        from persona_runtime.dialogue.dialogue_voice import bubble_contract, read
         read({'model_snapshot': model})
         protocol = bubble_contract()
     text = messages[0]['content']
@@ -142,7 +142,7 @@ class FakeClient:
 
 async def run_reference_position(comparison_root, position_id, *, fake=False,
                                  reference_root=None, client=None):
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lease = InstanceLock(Path(comparison_root).resolve() / 'comparison-execution.lock')
     try:
         return await _run_reference_locked(comparison_root, position_id, fake=fake,

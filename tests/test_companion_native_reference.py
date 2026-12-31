@@ -10,13 +10,13 @@ from unittest.mock import patch
 from experiments import companion_native_reference as native
 from experiments.companion_reference import _setup
 from persona_runtime.characters.character import CharacterService, empty_character
-from persona_runtime.chat import ModelCompletion, ModelError
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ModelCompletion, ModelError
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import provider_identity
 from persona_runtime.characters.profile import ProfileService
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -151,7 +151,7 @@ class NativeFlow(unittest.IsolatedAsyncioTestCase):
                 if len(calls) == 1: raise ModelError('provider_network_error')
                 return ModelCompletion('合法但风格可能很差的人工正文', None, {'finish_reason': 'stop'})
         async def no_delay(_): pass
-        with patch('persona_runtime.generation_retry.retry_delay', no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', no_delay):
             result = await native.run_turn(self.root, '0001', fake=True, upstream=self.upstream, client=Client())
         self.assertEqual(result['status'], 'completed'); self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0], calls[1])
@@ -162,7 +162,7 @@ class NativeFlow(unittest.IsolatedAsyncioTestCase):
         class Client:
             async def complete(self, model, messages): raise ModelError('provider_network_error')
         async def no_delay(_): pass
-        with patch('persona_runtime.generation_retry.retry_delay', no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', no_delay):
             result = await native.run_turn(self.root, '0001', fake=True, upstream=self.upstream, client=Client())
         self.assertEqual(result['status'], 'failed')
         self.assertEqual(result['error_code'], 'provider_retries_exhausted')
@@ -295,7 +295,7 @@ class NativeFlow(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(Exception, 'non_source_conditions_changed'):
             await native.recover_turn(self.root, '0001', upstream=self.recovered_upstream)
         atomic_json(self.config.file, original_config)
-        self.plan['frozen']['source_hashes']['persona_runtime/chat.py'] = '0' * 64
+        self.plan['frozen']['source_hashes']['persona_runtime/dialogue/chat.py'] = '0' * 64
         atomic_json(self.root / 'trial.json', self.plan)
         with self.assertRaisesRegex(Exception, 'migration_not_allowed'):
             await native.recover_turn(self.root, '0001', upstream=self.recovered_upstream)

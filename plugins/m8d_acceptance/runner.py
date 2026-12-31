@@ -18,15 +18,15 @@ from aiohttp import web
 from plugins.background_acceptance import runner as host
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.chat import ChatCompletionsClient,ChatEngine
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ChatEngine
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import generic_persona,identifier,timestamp
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import generic_persona,identifier,timestamp
 from persona_runtime.memory.organization import OrganizationEngine
-from persona_runtime.paths import DEFAULT_HOME,RuntimePaths
+from persona_runtime.foundation.paths import DEFAULT_HOME,RuntimePaths
 from persona_runtime.private_personas import safe
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION='m8d-acceptance-v1'
@@ -143,7 +143,7 @@ def snapshot(paths):
 def worker(out,opening):
     out=Path(out);owner,plan=verify(out);paths=RuntimePaths(Path(owner['home']));folder=out/'openings'/str(opening);folder.mkdir(parents=True,exist_ok=False)
     loop=asyncio.new_event_loop();thread=threading.Thread(target=loop.run_forever,daemon=True);thread.start();state={}
-    from persona_runtime.server import create_app
+    from persona_runtime.dialogue.server import create_app
     async def start():
         app=create_app(paths,RecordedClient(out));state['app']=app;org=app['organization'];commit=org.automatic.commit
         def fault(db,batch,payload,proposals,decisions):

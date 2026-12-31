@@ -5,10 +5,10 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatCompletionsClient, ModelCompletion, ModelError
-from persona_runtime.generation_retry import audited_complete
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelCompletion, ModelError
+from persona_runtime.dialogue.replies.generation_retry import audited_complete
 from persona_runtime.providers.provider_compat import build_request, describe_request, request_timeout
-from persona_runtime.reply_batch import expression_snapshot
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
 
 
 MESSAGES = [{'role': 'system', 'content': '人工人物资料'},
@@ -100,7 +100,7 @@ class NativeTextWire(unittest.TestCase):
 class NativeTextDispatch(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_contract_never_creates_http_session(self):
         client = ChatCompletionsClient(allow_loopback_fixture=True, )
-        with patch('persona_runtime.chat.aiohttp.ClientSession',
+        with patch('persona_runtime.dialogue.chat.aiohttp.ClientSession',
                    side_effect=AssertionError('must not connect')) as session:
             model=native_model() | {'_reply_mode':'natural_structured'}
             with self.assertRaisesRegex(ModelError, '^provider_official_deepseek_required$'):

@@ -6,11 +6,11 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence import storage
-from persona_runtime.companion import choose, RESTORE_KEY
-from persona_runtime.context_policy import compatibility_defaults, initialize
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.companion.companion import choose, RESTORE_KEY
+from persona_runtime.dialogue.context_policy import compatibility_defaults, initialize
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from tests.test_feature_defaults import FeatureDefaultsTests
 
 
@@ -43,7 +43,7 @@ class ReleasePolicyTests(FeatureDefaultsTests):
         self.assertEqual(self.ingress.current_policy(self.a,'desktop')['delivery']['state'],'disabled')
 
     def test_second_channel_failure_rolls_back_entire_creation(self):
-        from persona_runtime.context_policy import new_persona_defaults
+        from persona_runtime.dialogue.context_policy import new_persona_defaults
         with self.store.connection() as db:before=[tuple(r) for r in db.execute('SELECT * FROM personas')]
         count=0
         def fail(*args,**kwargs):
@@ -51,7 +51,7 @@ class ReleasePolicyTests(FeatureDefaultsTests):
             count+=1
             if count==2:raise RuntimeError('second channel fault')
             return new_persona_defaults(*args,**kwargs)
-        with patch('persona_runtime.context_policy.new_persona_defaults',side_effect=fail):
+        with patch('persona_runtime.dialogue.context_policy.new_persona_defaults',side_effect=fail):
             with self.assertRaisesRegex(RuntimeError,'second channel fault'):self.service.create_persona(generic_persona())
         with self.store.connection() as db:self.assertEqual(before,[tuple(r) for r in db.execute('SELECT * FROM personas')])
 
@@ -62,7 +62,7 @@ class MigrationTests(unittest.TestCase):
         home=RuntimePaths.from_environment().home
         with tempfile.TemporaryDirectory(dir=home/'exports/acceptance',prefix='stage7-artificial-') as folder:
             paths=RuntimePaths(Path(folder)/'source')
-            with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',20),patch('persona_runtime.context_policy.new_persona_defaults',side_effect=compatibility_defaults):
+            with patch('persona_runtime.persistence.storage.SCHEMA_VERSION',20),patch('persona_runtime.dialogue.context_policy.new_persona_defaults',side_effect=compatibility_defaults):
                 store=storage.Store(paths);store.initialize();service=RuntimeService(store)
                 pid=service.create_persona(generic_persona())['id'];service.use_persona(pid)
                 session=service.create_session();service.append_event(session['id'],'user','人工迁移资料，不含私人内容。')

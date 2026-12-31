@@ -12,11 +12,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments.companion_trial import load_trial
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.chat import ChatEngine
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import identifier
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import identifier
 from persona_runtime.persistence.storage import Store
 
 CASES = (

@@ -9,8 +9,8 @@ import sqlite3
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
-from persona_runtime.dialogue_receipt import parse_receipt
-from persona_runtime.reply_batch import validate_reply
+from persona_runtime.dialogue.dialogue_receipt import parse_receipt
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
 from .corpus_reply_study import read_private,save_once
 from .corpus_reply_trial_report import save_text_once
 from .en3_repair_feedback import unpack,save_raw

@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import encoded, fingerprint
-from persona_runtime.instance import InstanceLock
+from persona_runtime.operations.instance import InstanceLock
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial import SCHEMA, TrialLedger
 from .semantic_body_comparison import (POSITIONS, VERSION, ReviewedSources,
@@ -130,8 +130,8 @@ async def execute(decision_path, approval_path, *, client=None, load_credentials
         if not pending:
             return status
         if load_credentials is None:
-            from persona_runtime.config import ConfigStore
-            from persona_runtime.paths import RuntimePaths
+            from persona_runtime.foundation.config import ConfigStore
+            from persona_runtime.foundation.paths import RuntimePaths
             credentials = ConfigStore(RuntimePaths(Path(sources.plan['source_home']))).load()['model']
         else:
             credentials = load_credentials()

@@ -3,7 +3,7 @@ import json
 import re
 from datetime import datetime
 from persona_runtime.persistence.archive import binding,turn_scope
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase,timestamp
 from persona_runtime.memory.organization import encoded
 from persona_runtime.imports import import_memory_scope as history_scope
 
@@ -26,12 +26,12 @@ def page(db,key,query,args,limit):
 
 def scan_sessions(db,pid,settings,model,store=None):
     from persona_runtime.imports.import_history import META, history_allowed
-    from persona_runtime.scene_policy import read
+    from persona_runtime.dialogue.replies.scene_policy import read
     from persona_runtime.characters.character_pack_format import FINISHED, UNKNOWN
     sessions=page(db,'sessions/'+pid,"SELECT rowid,id FROM sessions WHERE persona_id=? AND rowid>? ORDER BY rowid LIMIT ?",(pid,),2)
     result=[]
     for ordinal,sid in sessions:
-        from persona_runtime.ordinary_materials import full_revision
+        from persona_runtime.dialogue.replies.ordinary_materials import full_revision
         full=store and full_revision(store,db,pid,sid,model,'organization')
         history=read(db,META+sid) or {}
         picks=set();moves={'sessions/'+pid:ordinal}
@@ -69,7 +69,7 @@ def schedule(coordinator,db,pid,settings,enabled_at,pages,force=False):
     for sid,picks,moves in pages:
         groups={}
         for key,value in moves.items():advance(db,key,value)
-        from persona_runtime.ordinary_materials import full_revision,history_access
+        from persona_runtime.dialogue.replies.ordinary_materials import full_revision,history_access
         from persona_runtime.imports.import_history_service import must_prepare
         full=full_revision(coordinator.store,db,pid,sid,model,'organization')
         if not picks or limited and not full and not grant(coordinator.store,db,pid,sid,model):continue

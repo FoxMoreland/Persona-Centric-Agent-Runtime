@@ -9,16 +9,16 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.delivery import DeliveryService
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.reply_batch import validate_reply, ReplySchemaError
-from persona_runtime.reply_transport import render_parts, preview
-from persona_runtime.reply_service import ReplyService
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.replies.delivery import DeliveryService
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.reply_batch import validate_reply, ReplySchemaError
+from persona_runtime.dialogue.replies.reply_transport import render_parts, preview
+from persona_runtime.dialogue.replies.reply_service import ReplyService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 CAPS=['reply_batch_v2','reply_rhythm_v1']
@@ -277,7 +277,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cancelled_text_excluded_from_archive_and_sealing_sources(self):
         from persona_runtime.persistence.archive import read_exact,scope
-        from persona_runtime.sessions import blockers,SessionService
+        from persona_runtime.dialogue.sessions.sessions import blockers,SessionService
         t,s=await self.make();self.sent(s,0,self.claim(s))
         with self.store.connection() as c:self.assertTrue(blockers(c,t['session_id']))
         view=self.delivery.get(s['id']);self.delivery.cancel_optional(self.pid,t['reply_batch']['id'],view['revision'],identifier())
@@ -311,7 +311,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_http_capability_and_preview_permissions(self):
         from aiohttp.test_utils import TestServer
         from aiohttp import ClientSession
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         t,s=await self.make();server=TestServer(create_app(self.store.paths,self.fake));await server.start_server()
         try:
             async with ClientSession() as client:

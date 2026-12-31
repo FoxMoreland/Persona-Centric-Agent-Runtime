@@ -9,18 +9,18 @@ from unittest.mock import patch
 from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.delivery import DeliveryService
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.replies.delivery import DeliveryService
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.persistence.storage import SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6,SCHEMA7,execute_schema
 from persona_runtime.persistence.schema.v08_ingress import SCHEMA8
 from persona_runtime.persistence.schema.v09_reply_batches import SCHEMA9
 from persona_runtime.persistence.schema.v10_delivery import SCHEMA10
-from persona_runtime.server import create_app
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.channels.qq.qq_bridge import QQBridge
 
 
@@ -45,7 +45,7 @@ class M63Tests(unittest.IsolatedAsyncioTestCase):
         self.reply="A"*901+"B"*500
         self.fake=Fake(self.reply);self.engine=ChatEngine(self.store,self.config,self.fake);self.delivery=DeliveryService(self.store)
         # Historical transport fixture explicitly opts out of the released v8 default.
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         ingress=IngressService(self.engine);policy=ingress.current_policy(self.persona,'qq')
         policy=ingress.update_policy(self.persona,'qq',policy['mode'],policy['id'],identifier(),companion_mode='disabled')
         ingress.update_policy(self.persona,'qq','legacy_per_message',policy['id'],identifier(),reply_mode='legacy_full',character_retrieval_mode='lexical')
@@ -124,7 +124,7 @@ class M63Tests(unittest.IsolatedAsyncioTestCase):
 
     async def test_snowluma_failure_halts_future_delivery_after_restart(self):
         import json
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         ConfigStore(self.paths).update({'qq_backend': 'snowluma'})
         bridge = QQBridge(self.paths)
         part = self.stream['parts'][0]
@@ -164,7 +164,7 @@ class M63Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(set(sequences)),8)
 
     async def test_v1_v2_origin_serialization_shares_one_stream(self):
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         # Upgrade an already-created, unreleased schema-10 trigger in place.
         with self.store.connection(write=True) as conn:
             trigger=conn.execute("SELECT sql FROM sqlite_master WHERE name='reply_delivery_part_scope_insert'").fetchone()[0]

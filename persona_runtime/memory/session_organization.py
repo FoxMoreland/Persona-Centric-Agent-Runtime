@@ -1,8 +1,8 @@
 """Explicit package consolidation through the existing M4 queue and budgets."""
 import json
 from persona_runtime.persistence.archive import scope, encoded, fingerprint, read_exact, binding
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.sessions import owned, operation, record_operation, check_revision
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.dialogue.sessions.sessions import owned, operation, record_operation, check_revision
 from persona_runtime.memory.organization_output import OutputError
 from persona_runtime.imports import import_memory_scope as history_scope
 
@@ -140,7 +140,7 @@ class SessionOrganization:
         row=owned(conn,session_id,selected)
         model=self.engine.model()
         memory_enabled=model.get('encrypted_key') and self.engine.automatic and self.engine.automatic.is_enabled(conn,selected['persona_id'])
-        from persona_runtime.models import ROLEPLAY, persona_chat_mode
+        from persona_runtime.foundation.models import ROLEPLAY, persona_chat_mode
         if persona_chat_mode(conn, selected['persona_id']) == ROLEPLAY and not memory_enabled:
             raise RuntimeErrorBase("roleplay_story_memory_required")
         p=conn.execute('SELECT * FROM session_packages WHERE session_id=?',(session_id,)).fetchone()
@@ -182,14 +182,14 @@ class SessionOrganization:
         for t,r in groups[:10]:
             proposal=json.loads(encoded(base));proposal['rows'].append(t['order']);proposal['bindings'].append({'turn_id':t['turn_id'],'binding':t['binding']})
             from persona_runtime.imports.import_history import chronological
-            from persona_runtime.message_origin import attach
+            from persona_runtime.dialogue.message_origin import attach
             for e in attach(conn,[dict(item,role=item.get('role','assistant')) for item in chronological(r)]):
                 kind='part' if e.get('kind')=='part' else 'event';role=e.get('role','assistant')
                 ref={'kind':kind,'id':e['id'],'hash':fingerprint(e['text']), 'event_id':t['reply_event_id'] if kind=='part' else e['id']}
                 proposal['source_refs'].append(ref)
                 proposal['events'].append({'id':e['id'],'kind':kind,'role':role,'text':e['text'],'state':e.get('state','recorded'),
                                            'turn':t['order'],'message_origin':e['message_origin']})
-            from persona_runtime.chat import terms
+            from persona_runtime.dialogue.chat import terms
             query=terms(' '.join(e['text'] for e in proposal['events'] if e['role']=='user'))
             proposal['existing_memories']=[dict(m) for m in conn.execute("SELECT id,text,category,revision FROM temp.chat_memory_facts WHERE persona_id=? AND user_id=? AND status='active' ORDER BY updated_at DESC",(selected['persona_id'],LOCAL_USER_ID)) if query.intersection(terms(m['text'])) and history_scope.allowed_memory(conn,m['id'],model,memory_enabled)][:30]
             from persona_runtime.memory.organization_output import VERSION

@@ -5,8 +5,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from persona_runtime.retrieval.conversation_search import ConversationIndex
-from persona_runtime.models import identifier, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import identifier, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from tests.test_local_minecraft import GameCase
 from tests.test_winefox_live import Fake
 

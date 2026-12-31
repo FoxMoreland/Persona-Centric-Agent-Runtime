@@ -7,7 +7,7 @@ from datetime import datetime,timezone
 from contextlib import nullcontext
 import json,time,sqlite3,re
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.memory import recall_policy as policy
 from persona_runtime.memory.recall_sources import material,normalize_scope,scan,unavailable_reason
 
@@ -15,7 +15,7 @@ def encoded(value):return json.dumps(value,ensure_ascii=False,sort_keys=True,sep
 INDEX_VERSION='cjk-unigram-and-existing-terms-v1'
 
 def tokens(text,*,query=False):
-    from persona_runtime.chat import terms
+    from persona_runtime.dialogue.chat import terms
     found=terms(text)
     if query:
         if re.fullmatch(r'[\u3400-\u9fff]',text.strip()):found.add(text.strip())
@@ -233,7 +233,7 @@ class RecallSupport:
             data,error=self._live(db,unit,selected,now)
             if error:raise RuntimeErrorBase('recall_'+error)
             if kind=='user_mention':
-                from persona_runtime.turn_input import input_text
+                from persona_runtime.dialogue.turn_input import input_text
                 quote=evidence.get('mention_quote','')
                 if evidence.get('resolved_unit_id')!=unit_id or evidence.get('user_event_id')!=root['user_event_id']:
                     raise RuntimeErrorBase('recall_mention_evidence_invalid')

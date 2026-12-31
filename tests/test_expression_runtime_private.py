@@ -1,7 +1,7 @@
 """表达和学习分别取得角色用途许可；全部使用人工私有夹具。"""
 import unittest
 
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.private_personas import guard_cloud_dispatch,provider_identity
 from tests.test_private_copy_authorization import PrivateCopyAuthorizationTests
 

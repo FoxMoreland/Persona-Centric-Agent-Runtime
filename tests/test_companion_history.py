@@ -9,13 +9,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from persona_runtime.imports import companion_history as history
-from persona_runtime import unified
+from persona_runtime.dialogue import unified
 from persona_runtime.persistence.chat_record_store import integrity
 from persona_runtime.community_launch import initialize, open_work
 from persona_runtime.imports.companion_export import Export, transcribe
 from persona_runtime.retrieval.conversation_search import ConversationIndex
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from tests.test_community_200 import Recording
 
 
@@ -268,7 +268,7 @@ class History(unittest.IsolatedAsyncioTestCase):
         f = self.transport.frames[-1]
         self.assertEqual([r["text"] for r in f["recent"]], ["11001", "11002"])
         self.assertEqual([r["text"] for r in f["current"]], ["554"])
-        from persona_runtime.winefox_decisions import decision_context
+        from persona_runtime.dialogue.winefox_decisions import decision_context
 
         self.assertEqual(decision_context(f, f["current"])["recent"], [])
 

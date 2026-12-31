@@ -7,9 +7,9 @@ import unittest
 from unittest.mock import patch
 
 from experiments import companion_stage5 as run
-from persona_runtime.chat import ModelError
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 
 
 class Runner(unittest.IsolatedAsyncioTestCase):
@@ -91,7 +91,7 @@ class Runner(unittest.IsolatedAsyncioTestCase):
         async def no_delay(_):
             pass
         client = Once()
-        with patch('persona_runtime.generation_retry.retry_delay', no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', no_delay):
             result = await run.execute(self.out, simulated=True, client=client)
         self.assertEqual(result['simulated_calls'], 45)
         self.assertEqual(result['retries'], 1)
@@ -103,7 +103,7 @@ class Runner(unittest.IsolatedAsyncioTestCase):
                 raise ModelError('provider_network_error')
         async def no_delay(_):
             pass
-        with patch('persona_runtime.generation_retry.retry_delay', no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay', no_delay):
             with self.assertRaisesRegex(Exception, 'provider_retries_exhausted'):
                 await run.execute(self.out, simulated=True, client=Failed())
         folder = self.out / 'simulation/positions/V01-A/calls'

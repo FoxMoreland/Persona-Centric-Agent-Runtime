@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 from persona_runtime.characters.character_embedding import provider_for
 from persona_runtime.community_launch import SOURCE, VERSION
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 RUNTIME_DLLS = (
     "msvcp140.dll",

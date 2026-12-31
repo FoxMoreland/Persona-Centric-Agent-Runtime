@@ -5,9 +5,9 @@ import time
 import msvcrt
 from contextlib import contextmanager
 
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.security import protect, unprotect
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.security import protect, unprotect
 
 
 class SubmissionJournal:

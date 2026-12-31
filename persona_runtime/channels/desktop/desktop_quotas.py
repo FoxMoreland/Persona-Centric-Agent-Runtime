@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk,messagebox
 
-from persona_runtime.quotas import QuotaService
+from persona_runtime.foundation.quotas import QuotaService
 from persona_runtime.persistence.storage import Store
 
 LABELS = {'project_hourly': '自动模型调用总额 / 小时', 'background_hourly': '自动整理调用 / 小时', 'background_daily': '自动整理调用 / 24 小时', 'selector_hourly':'自动选择与理解共享调用 / 小时','selector_daily':'自动选择与理解共享调用 / 24 小时'}

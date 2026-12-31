@@ -9,22 +9,22 @@ import time
 from aiohttp import web
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.chat import ModelCompletion, ModelError
-from persona_runtime.config import ConfigStore
-from persona_runtime.continuous_decision_use import current
+from persona_runtime.dialogue.chat import ModelCompletion, ModelError
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.continuous_decision_use import current
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.providers.deepseek_reply_decision import BASE
-from persona_runtime.dialogue_generation import GenerationHTTPClient
-from persona_runtime.dialogue_receipt import parse_receipt
-from persona_runtime.instance import InstanceLock
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.dialogue_generation import GenerationHTTPClient
+from persona_runtime.dialogue.dialogue_receipt import parse_receipt
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, guard_cloud_dispatch, provider_identity
 from persona_runtime.characters.profile import snapshot as profile_snapshot
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.server import create_app
-from persona_runtime.sessions import SessionService
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.sessions.sessions import SessionService
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en5_decision_contract import require

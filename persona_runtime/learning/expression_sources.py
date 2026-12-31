@@ -4,9 +4,9 @@ import re
 
 from persona_runtime.persistence.archive import fingerprint, turn_scope, read_exact
 from persona_runtime.learning.expression_assets import authority, ExpressionAssetError
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 from persona_runtime.characters.profile import head, source_blocked
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 
 def capture(db, turn, details):
@@ -17,7 +17,7 @@ def capture(db, turn, details):
         value = read_exact(db, selected, {'kind': 'turn', 'id': group['turn_id']})
         if value['status'] != 'found':raise ExpressionAssetError('expression_history_unavailable')
         events.update(item['id'] for item in value['members'] + value['replies'] if item.get('kind') != 'part')
-    from persona_runtime import quote_context
+    from persona_runtime.dialogue import quote_context
     quote = quote_context.read(db, turn)
     if quote:
         events.update(item['event_id'] for item in [quote['anchor'], *quote_context.neighborhood(quote), *quote['latest']])
@@ -49,7 +49,7 @@ def capture(db, turn, details):
         row = db.execute('SELECT id,session_id,persona_id,user_id,role,text,created_at,seq FROM temp.chat_history_events WHERE id=? AND persona_id=? AND user_id=?', (ident, turn['persona_id'], LOCAL_USER_ID)).fetchone()
         if not row:raise ExpressionAssetError('expression_source_event_missing')
         hashes[ident] = fingerprint(dict(row))
-    from persona_runtime.history_context import capture as capture_history
+    from persona_runtime.dialogue.history_context import capture as capture_history
     history_proof = details.get("import_history_sources") or capture_history(db,turn,details)
     return {**({"import_history_sources":history_proof} if history_proof else {}),
             **({'quote_reference': True} if quote else {}),
@@ -60,10 +60,10 @@ def capture(db, turn, details):
 
 def validate(store, db, turn, context):
     proof, details = context['guard'], context['details']
-    from persona_runtime.history_context import validate as validate_history
+    from persona_runtime.dialogue.history_context import validate as validate_history
     validate_history(db,turn,proof.get("import_history_sources"))
     if proof.get('quote_reference'):
-        from persona_runtime.quote_context import read as accepted_quote
+        from persona_runtime.dialogue.quote_context import read as accepted_quote
         try:
             if not accepted_quote(db, turn):
                 raise ExpressionAssetError('expression_reference_unavailable')
@@ -78,7 +78,7 @@ def validate(store, db, turn, context):
         row = db.execute('SELECT id,session_id,persona_id,user_id,role,text,created_at,seq FROM temp.chat_history_events WHERE id=? AND persona_id=? AND user_id=?', (ident, turn['persona_id'], LOCAL_USER_ID)).fetchone()
         if not row or fingerprint(dict(row)) != digest or db.execute('SELECT 1 FROM source_exclusions WHERE event_id=?', (ident,)).fetchone():
             raise ExpressionAssetError('expression_source_event_changed')
-    from persona_runtime.context_builders import memory_usable, summary_usable
+    from persona_runtime.dialogue.context_builders import memory_usable, summary_usable
     for ident, digest in proof['memories'].items():
         row = db.execute('SELECT * FROM temp.chat_memory_facts WHERE id=?', (ident,)).fetchone()
         if not row or fingerprint([row['text'], row['revision'], row['status'], row['source_event_id']]) != digest or not memory_usable(db, turn, dict(row)):

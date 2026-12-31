@@ -11,13 +11,13 @@ from unittest.mock import AsyncMock,Mock,patch
 from persona_runtime import main_reply
 from persona_runtime.characters import role_authority
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatCompletionsClient,ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelError
 from persona_runtime.providers.chat_stream import ChatStream
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.ordinary_providers import ReviewedPrivateChatProviders
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.private_reply_output import limits
+from persona_runtime.dialogue.replies.private_reply_output import limits
 from persona_runtime.channels.qq.qq_native_reply import FULL_LOCAL_FILE
 from tests.test_openrouter_main_reply import event
 from tests import test_runtime_epoch_06 as epoch
@@ -105,7 +105,7 @@ class RoleTests(unittest.TestCase):
         check(provider,'desktop')
 
     def test_reviewed_qq_snapshot_requires_the_chat_record_store(self):
-        from persona_runtime.ordinary_reply import OrdinaryReply
+        from persona_runtime.dialogue.replies.ordinary_reply import OrdinaryReply
         config,base,provider,_,turn,_=self.set_scope('general')
         entry=SimpleNamespace(config=config,store=self.store,_binding=Mock(return_value=(turn,base)))
         with closing(sqlite3.connect(':memory:')) as db:
@@ -142,7 +142,7 @@ class RoleTests(unittest.TestCase):
 
     def test_qq_publication_requires_the_identity_receipt_from_generation(self):
         from persona_runtime.learning.expression_contract import text_hash
-        from persona_runtime.ordinary_reply import OrdinaryReply
+        from persona_runtime.dialogue.replies.ordinary_reply import OrdinaryReply
         config,base,provider,_,turn,_=self.set_scope('general')
         role=role_authority.project(config,base,provider,turn)
         proof={'provider_version':provider.version}
@@ -175,7 +175,7 @@ class RoleTests(unittest.TestCase):
         messages=[{'role':'system','content':'706'},{'role':'user','content':'711'}]
         for altered in (messages[1:], [messages[0]|{'content':'708'},messages[1]],
                         [*messages,{'role':'system','content':'708'}]):
-            with (patch('persona_runtime.channels.desktop.desktop_activation.admit'),patch('persona_runtime.chat.aiohttp.ClientSession') as http,
+            with (patch('persona_runtime.channels.desktop.desktop_activation.admit'),patch('persona_runtime.dialogue.chat.aiohttp.ClientSession') as http,
                   patch('persona_runtime.providers.provider_compat.build_request',return_value=({'messages':altered},{}))):
                 with self.assertRaisesRegex(RuntimeErrorBase,'private_writer_system_changed'):
                     asyncio.run(ChatCompletionsClient().complete(model,messages))
@@ -193,7 +193,7 @@ class RoleTests(unittest.TestCase):
             other.feed(event({'content':'711'},model=labeled))
         self.assertEqual(other.diagnostics()['observed_response_model'],labeled)
         self.assertEqual(other.diagnostics()['openrouter_generation_id'],'gen-701')
-        from persona_runtime.generation_retry import safe_diagnostics
+        from persona_runtime.dialogue.replies.generation_retry import safe_diagnostics
         saved=safe_diagnostics(other.diagnostics()|{'transport_profile':main_reply.CONTRACT})
         self.assertEqual(saved['observed_response_model'],labeled)
         self.assertEqual(saved['observed_model_digest'],fingerprint(labeled))
@@ -213,7 +213,7 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(fitted['evidence'],packet['evidence'])
 
     def test_capability_assessment_addresses_only_action_spans(self):
-        from persona_runtime import conversation_actions as acts
+        from persona_runtime.dialogue import conversation_actions as acts
         from persona_runtime.retrieval import three_way_route
         state=three_way_route.inputs([{'text':'811，812，813'}])
         operations=['express','act','answer']

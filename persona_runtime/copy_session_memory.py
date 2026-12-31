@@ -3,10 +3,10 @@ import hashlib
 import hmac
 import json
 
-from .config import ConfigStore
-from .models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 from .private_personas import PrivatePersonas, provider_identity
-from .security import unprotect
+from persona_runtime.foundation.security import unprotect
 
 
 def _key(pid):
@@ -94,7 +94,7 @@ def check_task(store, db, task, payload, model):
     pid,sid=task['persona_id'],task['session_id']
     full=meta.get('session_privacy_revision')
     if full:
-        from .ordinary_materials import full_revision,session_access
+        from persona_runtime.dialogue.replies.ordinary_materials import full_revision,session_access
         if full_revision(store,db,pid,sid,model,'organization')!=full or not session_access(db,sid):
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
     else:
@@ -105,7 +105,7 @@ def check_task(store, db, task, payload, model):
     stage=meta.get('stage')
     channel_ok=task['channel']=='desktop'
     if full and task['channel']=='qq':
-        from .config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.channels.qq.qq_native_reply import full_local_ready
         channel_ok=full_local_ready(store.paths,ConfigStore(store.paths).load(),pid,sid)
     if (not batch or stage not in ('extract','verify') or task['id']!=batch[stage+'_task_id']
@@ -140,20 +140,20 @@ def check_task(store, db, task, payload, model):
         if saved_sources!=comparable:
             raise RuntimeErrorBase('private_session_mismatch')
     elif any('message_origin' in e for e in payload['events']):
-        from .message_origin import attach
+        from persona_runtime.dialogue.message_origin import attach
         events=attach(db,events)
     if not events or events!=payload['events']:raise RuntimeErrorBase('private_session_mismatch')
     if stage=='verify' and payload.get('proposals')!=json.loads(batch['data_json']).get('proposals'):
         raise RuntimeErrorBase('private_session_mismatch')
     for m in [*payload['existing_memories'],*payload['outdated_claims']]:
-        from .ordinary_materials import memory_in_session
+        from persona_runtime.dialogue.replies.ordinary_materials import memory_in_session
         belongs=memory_in_session if full else local_fact
         if not belongs(db,m['id'],pid,sid):raise RuntimeErrorBase('private_session_mismatch')
 
 
 def main():
     import argparse
-    from .paths import RuntimePaths
+    from persona_runtime.foundation.paths import RuntimePaths
     from persona_runtime.persistence.storage import Store
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('authorize','revoke'))

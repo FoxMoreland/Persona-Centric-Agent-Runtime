@@ -4,9 +4,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from persona_runtime.chat import ModelCompletion
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.security import protect
+from persona_runtime.dialogue.chat import ModelCompletion
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.security import protect
 from experiments.expression_ab_conversation import study
 from experiments.expression_ab_conversation.report import report
 from experiments.expression_e3_review.common import read,write_once

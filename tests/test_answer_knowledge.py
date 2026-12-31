@@ -155,7 +155,7 @@ class AnswerKnowledgeFlow(unittest.IsolatedAsyncioTestCase):
 
 
     async def test_cross_session_page_reuse_requires_both_current_grants(self):
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         with patch('persona_runtime.retrieval.web.search_v2.official_json_post',side_effect=self.wire):
             old=await self.submit('701')
             self.show(old,'search_notice')
@@ -385,7 +385,7 @@ class ExtractionAnchors(unittest.TestCase):
 
 
     def test_terminal_period_projection_preserves_other_punctuation(self):
-        from persona_runtime.im_punctuation import terminal_period_bubbles,trim_terminal_period
+        from persona_runtime.dialogue.replies.im_punctuation import terminal_period_bubbles,trim_terminal_period
         cases=(('701。702。','701。702'),('701.  ','701  '),('701？','701？'),
                ('701！','701！'),('701……','701……'),('701...','701...'),('701～','701～'))
         for raw,expected in cases:

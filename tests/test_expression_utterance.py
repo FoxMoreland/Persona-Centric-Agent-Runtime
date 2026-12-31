@@ -6,7 +6,7 @@ import unittest
 
 from persona_runtime.learning.expression_persona_draft import PROFILE
 from persona_runtime.learning.expression_utterance_publication import SpeechPublication
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from tests import test_m9r_native_retrieval as fixture
 
 
@@ -19,7 +19,7 @@ class Gate:
         self.calls.append(messages);self.callback=save_raw;self.started.set()
         if self.block:await self.block.wait()
         if self.failure:
-            from persona_runtime.chat import ModelError
+            from persona_runtime.dialogue.chat import ModelError
             raise ModelError('provider_transport_interrupted',diagnostics={'request_headers_sent':True,'response_headers_received':False})
         save_raw(self.content or self.raw())
         return {'diagnostics':{}}
@@ -153,7 +153,7 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
         turn,uid=await self.start()
         with self.store.connection(write=True) as db:
             event=db.execute('SELECT user_event_id FROM turns WHERE id=?',(turn['id'],)).fetchone()[0]
-            from persona_runtime.models import timestamp,LOCAL_USER_ID
+            from persona_runtime.foundation.models import timestamp,LOCAL_USER_ID
             db.execute('INSERT INTO source_exclusions VALUES(?,?,?,?,?)',(event,self.pid,LOCAL_USER_ID,'author withdrawal',timestamp()))
         plan=self.pub.plan(self.pid,turn['session_id'],uid)
         result=self.pub.offer(self.pid,turn['session_id'],uid,plan['id'],plan['revision'],0,'fixture')
@@ -200,7 +200,7 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
         original=self.main.complete
         async def source(model,messages):
             if '_search_notice_profile' in model:
-                from persona_runtime.chat import ModelCompletion
+                from persona_runtime.dialogue.chat import ModelCompletion
                 return ModelCompletion('先保留这段：\n```python\nprint(1)\n```\n我去查查',{'total_tokens':3},{'finish_reason':'stop'})
             return await original(model,messages)
         self.main.complete=source
@@ -219,7 +219,7 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
     async def test_v2_management_is_admin_only_and_status_does_not_expose_source(self):
         from aiohttp import ClientSession
         from aiohttp.test_utils import TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         turn,uid=await self.start();app=create_app(self.paths,self.main);app['engine'].expression=self.runtime
         async with TestServer(app) as server,ClientSession() as client:
             args={'persona_id':self.pid,'session_id':turn['session_id'],'utterance_id':uid}
@@ -248,7 +248,7 @@ class Outlet(unittest.IsolatedAsyncioTestCase):
 
     async def test_full_migration_keeps_both_stages_receipts_and_pauses_new_units(self):
         from persona_runtime.persistence.migration import export_instance,import_instance
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
         turn,uid=await self.start();self.present(turn,uid);await asyncio.wait_for(self.chat.wait(),10)
         main=next(u for u in self.pub.list(self.pid,turn['session_id'],turn['id']) if u['phase']=='main');self.present(turn,main['id'])

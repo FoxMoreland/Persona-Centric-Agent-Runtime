@@ -4,12 +4,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from experiments import companion_c2_chat as trial
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request, request_timeout
-from persona_runtime import companion_prompt_light as light
+from persona_runtime.dialogue.companion import companion_prompt_light as light
 from tests import test_companion_c2_chat as fixture
 
 

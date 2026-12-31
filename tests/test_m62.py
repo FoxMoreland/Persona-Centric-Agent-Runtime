@@ -11,14 +11,14 @@ from aiohttp import ClientSession
 from aiohttp.test_utils import TestServer
 
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.reply_batch import ReplySchemaError, validate_reply
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.reply_batch import ReplySchemaError, validate_reply
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from persona_runtime.persistence.storage import SCHEMA,SCHEMA2,SCHEMA3,SCHEMA4,SCHEMA5,SCHEMA6,SCHEMA7,execute_schema
 from persona_runtime.persistence.schema.v08_ingress import SCHEMA8
@@ -167,7 +167,7 @@ class M62Tests(unittest.IsolatedAsyncioTestCase):
             self.ingress.update_policy(self.pid,'desktop',current['mode'],current['id'],operation,reply_mode='legacy_full')
         with self.assertRaisesRegex(RuntimeErrorBase,'version_conflict'):
             self.ingress.update_policy(self.pid,'desktop',current['mode'],current['id'],identifier(),reply_mode='legacy_full',pending_action='seal')
-        app=__import__('persona_runtime.server',fromlist=['create_app']).create_app(self.paths,self.fake)
+        app=__import__('persona_runtime.dialogue.server',fromlist=['create_app']).create_app(self.paths,self.fake)
         async with TestServer(app) as server,ClientSession() as client:
             admin={'Authorization':'Bearer '+self.config.token()};bridge={'Authorization':'Bearer '+self.config.token('bridge')}
             async with client.post(server.make_url('/v1/manage'),headers=admin,json={'action':'reply.current','args':{'persona_id':self.pid,'channel':'desktop'}}) as response:

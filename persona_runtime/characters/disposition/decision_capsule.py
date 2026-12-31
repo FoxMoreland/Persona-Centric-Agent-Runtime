@@ -4,8 +4,8 @@ from pathlib import Path
 import os
 
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import DEFAULT_HOME
 
 VERSION = 'decision-capsule-v1'
 TEMPLATES = {
@@ -141,7 +141,7 @@ def load_live_release(store,config):
 def new_identity_mode(store,persona_id):
     callback=getattr(store,'new_identity_mode',None)
     if callback:return callback(persona_id)
-    from persona_runtime.config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     grant=load_live_release(store,ConfigStore(store.paths))
     if grant is None or not grant.initialize_new:return 'baseline'
     grant.check(store,ConfigStore(store.paths),persona_id)
@@ -158,7 +158,7 @@ def capsule(prepared):
     action = record.get('chosen_action')
     if action not in TEMPLATES:
         raise RuntimeErrorBase('capsule_invalid_action')
-    from persona_runtime.dialogue_voice import SUPPORTED_VERSIONS
+    from persona_runtime.dialogue.dialogue_voice import SUPPORTED_VERSIONS
     if prepared.get('_voice_version') in SUPPORTED_VERSIONS:
         guidance = VOICE_TEMPLATES.get(action)
         return '\n这一轮更在意：'+guidance+'\n这是交流重心，不是句式或固定顺序。' if guidance else ''

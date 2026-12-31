@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from scripts import grok47_r1_cohort as cohort
-from persona_runtime.chat import ModelError
-from persona_runtime.reply_batch import expression_snapshot
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
 
 
 class CohortGuardTests(unittest.IsolatedAsyncioTestCase):

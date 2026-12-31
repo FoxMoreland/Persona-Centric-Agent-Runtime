@@ -5,12 +5,12 @@ import time
 
 from experiments import companion_c2_chat as trial
 from experiments.companion_workbench_trial import TrialRuntime
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 VERSION = 'companion-native-model-replay-v1'
 

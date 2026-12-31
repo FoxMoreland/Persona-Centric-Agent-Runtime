@@ -8,9 +8,9 @@ from unittest.mock import patch
 
 from persona_runtime.memory.automatic_memory import AutomaticMemory
 from persona_runtime.characters.character_runtime import PreparationCoordinator
-from persona_runtime.chat import ModelError
+from persona_runtime.dialogue.chat import ModelError
 from persona_runtime.imports.import_history_service import HistoryService
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 from tests import test_m8d as memory,test_import_history_memory as history,test_desktop_recovery as desktop
 
 
@@ -20,8 +20,8 @@ class NetworkRecovery(unittest.IsolatedAsyncioTestCase):
     asyncTearDown=desktop.DesktopRecoveryTests.asyncTearDown
 
     async def test_fifo_after_repeated_unsent_and_credential_change(self):
-        from persona_runtime.scene_policy import read,save
-        from persona_runtime.generation_retry import call_count
+        from persona_runtime.dialogue.replies.scene_policy import read,save
+        from persona_runtime.dialogue.replies.generation_retry import call_count
         self.config.update({'model':{'api_key':'702'}})
         async def offline(*args):
             raise ModelError('provider_network_error',diagnostics={'request_headers_sent':False,'response_headers_received':False})
@@ -61,7 +61,7 @@ class DailyMemory(unittest.IsolatedAsyncioTestCase):
 
     async def test_next_day_scanner_resumes_at_prior_page(self):
         from persona_runtime.memory.automatic_memory_schedule import scan_sessions,advance
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         self.enable()
         sid=self.chat.session(persona_id=self.persona['id'])['session_id']
         with self.store.connection(write=True) as db:
@@ -81,7 +81,7 @@ class DailyMemory(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(first[1] & following[1])
 
     async def test_paused_legacy_cycle_does_not_block_another_persona(self):
-        from persona_runtime.models import PersonaSpec
+        from persona_runtime.foundation.models import PersonaSpec
         first=self.persona['id'];other=self.service.create_persona(PersonaSpec(1,'912','912',['912'],'912',['912'],'912'))['id']
         with self.store.connection(write=True) as db:
             db.execute("UPDATE daily_updates SET persona_id=?,status='paused_model',payload_json=? WHERE id='daily'",
@@ -151,7 +151,7 @@ class DailyMemory(unittest.IsolatedAsyncioTestCase):
                 self.org.recover()
         await memory.MemoryTests.finish(self)
         self.assertEqual(len(model.calls),2)
-        from persona_runtime.generation_retry import call_count
+        from persona_runtime.dialogue.replies.generation_retry import call_count
         with self.store.connection() as db:
             self.assertEqual(call_count(db,'organization_attempts',0),2)
             self.assertEqual(db.execute("SELECT count(*) FROM organization_attempts WHERE error_code='organization_network_wait'").fetchone()[0],5)

@@ -6,7 +6,7 @@ from pathlib import Path
 from persona_runtime.characters.character import CharacterService, FIELDS, read_fact
 from persona_runtime.characters.character_context import ALIASES, render_parts, select_context
 from persona_runtime.characters.character_embedding import SemanticFailure, digest
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.characters.profile import encode
 
 ALGORITHM = 'character-hybrid-rrf60-v1'

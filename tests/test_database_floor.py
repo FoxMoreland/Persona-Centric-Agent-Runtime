@@ -9,10 +9,10 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from persona_runtime import community_launch as launch
-from persona_runtime import companion_identity as identity
+from persona_runtime.dialogue.companion import companion_identity as identity
 from persona_runtime.providers.community_models import AUTH, JOURNAL
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 def snapshot(folder):

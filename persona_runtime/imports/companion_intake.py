@@ -7,13 +7,13 @@ from pathlib import Path
 
 from aiohttp import web
 
-from persona_runtime import companion_card as card
+from persona_runtime.dialogue.companion import companion_card as card
 from persona_runtime.imports import companion_history as history
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.imports.companion_export import MAX_UPLOAD, Export
-from persona_runtime.companion_identity import revise
+from persona_runtime.dialogue.companion.companion_identity import revise
 from persona_runtime.channels.local.local_relay import require
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 
 IDLE_TTL = 30 * 60
 

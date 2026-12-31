@@ -12,14 +12,14 @@ from experiments.en5_experience_material import verify_sources
 from experiments.en5_experience_setup import binding_at, validate_use
 from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
 from persona_runtime.characters.character_context import select_context
-from persona_runtime.context_m4 import build_context
+from persona_runtime.dialogue.context_m4 import build_context
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.characters.profile import encode
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.providers.provider_policy import require_generation_provider
 from persona_runtime.learning.style_study import ARMS, FIELD, KEY, VERSION, require
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 
 STUDY = 'en5-ling-style-factors-01'
@@ -33,11 +33,11 @@ def file_hash(path):
 
 def implementation():
     repo=Path(__file__).resolve().parents[1]
-    names=('persona_runtime/learning/style_study.py','persona_runtime/context_policy.py','persona_runtime/context_m4.py',
-           'persona_runtime/context_builders.py','persona_runtime/persistence/archive.py','persona_runtime/persistence/archive_query.py',
-           'persona_runtime/chat.py','persona_runtime/characters/profile.py','persona_runtime/turn_input.py',
-           'persona_runtime/retrieval/references.py','persona_runtime/companion_im.py',
-           'persona_runtime/companion_native.py','persona_runtime/characters/character_context.py','persona_runtime/providers/provider_compat.py',
+    names=('persona_runtime/learning/style_study.py','persona_runtime/dialogue/context_policy.py','persona_runtime/dialogue/context_m4.py',
+           'persona_runtime/dialogue/context_builders.py','persona_runtime/persistence/archive.py','persona_runtime/persistence/archive_query.py',
+           'persona_runtime/dialogue/chat.py','persona_runtime/characters/profile.py','persona_runtime/dialogue/turn_input.py',
+           'persona_runtime/retrieval/references.py','persona_runtime/dialogue/companion/companion_im.py',
+           'persona_runtime/dialogue/companion/companion_native.py','persona_runtime/characters/character_context.py','persona_runtime/providers/provider_compat.py',
            'experiments/en5_style_packet.py')
     return {n:digest((repo/n).read_bytes().replace(b'\r\n',b'\n')) for n in names}
 

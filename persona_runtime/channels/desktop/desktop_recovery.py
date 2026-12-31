@@ -2,9 +2,9 @@
 import json
 
 from persona_runtime.persistence.archive import binding, fingerprint, resolve, scope
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.scene_policy import read, save
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.dialogue.replies.scene_policy import read, save
 
 
 def model_binding(config):
@@ -13,7 +13,7 @@ def model_binding(config):
 
 
 def retry_remaining(attempts):
-    from persona_runtime.generation_retry import MAX_RETRIES, retryable
+    from persona_runtime.dialogue.replies.generation_retry import MAX_RETRIES, retryable
     if not attempts:
         return True
     if attempts[-1]["index"] >= MAX_RETRIES:
@@ -55,7 +55,7 @@ def claim(db, turn, config, owner):
     if state["owner"] is not None:
         return False
     validate_turn(db, turn)
-    from persona_runtime.instance import current_process_identity
+    from persona_runtime.operations.instance import current_process_identity
     state.update(owner=owner, process=current_process_identity(), phase="claimed", generation=state["generation"] + 1)
     save(db, "desktop.recovery." + turn["id"], state)
     return True
@@ -63,7 +63,7 @@ def claim(db, turn, config, owner):
 
 def validate_turn(db, turn):
     from persona_runtime.characters.persona_management import active
-    from persona_runtime.sessions import assert_writable
+    from persona_runtime.dialogue.sessions.sessions import assert_writable
     active(db, turn["persona_id"])
     assert_writable(db, turn["session_id"])
     if db.execute("""SELECT 1 FROM source_exclusions WHERE event_id=?
@@ -160,10 +160,10 @@ def continuity(db, paths, *, initialize=False):
 
 
 def intent_binding(db, store, config, payload):
-    from persona_runtime.context_policy import current
+    from persona_runtime.dialogue.context_policy import current
     from persona_runtime.characters.profile import snapshot
     from persona_runtime.characters.character import head
-    from persona_runtime.sessions import owned, assert_writable
+    from persona_runtime.dialogue.sessions.sessions import owned, assert_writable
     from persona_runtime.characters.persona_management import active
     from persona_runtime.retrieval.knowledge_routing import configured_model
     pid, sid = payload["persona_id"], payload["session_id"]
@@ -177,9 +177,9 @@ def intent_binding(db, store, config, payload):
         router = None
     reference = None
     if payload.get("reference"):
-        from persona_runtime.ordinary_materials import full_revision,history_access
+        from persona_runtime.dialogue.replies.ordinary_materials import full_revision,history_access
         from persona_runtime.channels.desktop import desktop_messages
-        from persona_runtime import quote_context
+        from persona_runtime.dialogue import quote_context
         full=full_revision(store,db,pid,sid,config.load()['model'],'main')
         with history_access(db,sid,bool(full)):
             if quote_context.is_quote(payload['reference']):

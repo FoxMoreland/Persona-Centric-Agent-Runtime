@@ -6,13 +6,13 @@ import threading
 import time
 
 from persona_runtime.persistence.archive import fingerprint, read_exact, turn_scope
-from persona_runtime.chat import ChatEngine
-from persona_runtime.context_builders import DialogueBuilder
-from persona_runtime.generation_retry import audited_complete
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.dialogue.context_builders import DialogueBuilder
+from persona_runtime.dialogue.replies.generation_retry import audited_complete
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.characters.profile import snapshot
 from persona_runtime.retrieval.references import prepare as references
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 from .en5_decision_contract import target_list
 from .en5_d3_presentation import BubbleCapture, D3Workbench, DesktopLedger
@@ -82,7 +82,7 @@ class SceneDialogue(DialogueBuilder):
                 projected[index] = {'role':'assistant','content':spoken}
             else:
                 del projected[index]
-        from persona_runtime.prompt_assembly import PromptBlock, assemble
+        from persona_runtime.dialogue.prompt_assembly import PromptBlock, assemble
         blocks = [PromptBlock(b['name'],projected[0]['content'][b['start_character']:b['start_character']+b['characters']],
                               b['owner'],b['version']) for b in assembly['blocks'] if b['role']=='system']
         projected, assembly = assemble(blocks,projected[1:-1],projected[-1])
@@ -146,7 +146,7 @@ class SceneEngine(ChatEngine):
             parts=json.loads(plan['frames'])
             displayed=''.join(p['text'] for p in parts)
             if displayed!=reply['text']:
-                from persona_runtime.presentation import batch_view
+                from persona_runtime.dialogue.replies.presentation import batch_view
                 require(displayed==batch_view(reply['text'])[0],'history_body_changed')
             visible=[r[0] for r in display.execute('SELECT idx FROM visible WHERE turn=? ORDER BY idx',(row['id'],))]
             require(visible==list(range(len(visible))) and len(visible)<=len(parts),'history_receipts')

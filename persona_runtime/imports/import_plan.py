@@ -9,7 +9,7 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.imports.import_library import encode, require
 from persona_runtime.imports.import_markdown import FENCE, PLACEHOLDER, SYSTEM, assign, learning_view, parse, partition_rows
-from persona_runtime.models import ROLEPLAY
+from persona_runtime.foundation.models import ROLEPLAY
 
 
 VERSION = "dyadic-windows-v2"

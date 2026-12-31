@@ -8,10 +8,10 @@ import threading
 from unittest.mock import patch
 
 from aiohttp import web
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.channels.desktop.desktop import Workbench
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.server import create_app
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.server import create_app
 from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_fixture
 

@@ -1,13 +1,13 @@
 import unittest
 from datetime import datetime
 
-from persona_runtime import message_origin
+from persona_runtime.dialogue import message_origin
 from persona_runtime.retrieval import three_way_route
-from persona_runtime.history_context import origin_block
-from persona_runtime.models import RuntimeErrorBase,timestamp
-from persona_runtime.sessions import select
+from persona_runtime.dialogue.history_context import origin_block
+from persona_runtime.foundation.models import RuntimeErrorBase,timestamp
+from persona_runtime.dialogue.sessions.sessions import select
 from persona_runtime.persistence.transcript import read_messages
-from persona_runtime.turn_input import speaking_members
+from persona_runtime.dialogue.turn_input import speaking_members
 from tests import test_transcript as fixtures
 from tests.m71_fixtures import seed_turn
 

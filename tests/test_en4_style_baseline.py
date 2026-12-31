@@ -3,12 +3,12 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import generic_persona, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import generic_persona, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 

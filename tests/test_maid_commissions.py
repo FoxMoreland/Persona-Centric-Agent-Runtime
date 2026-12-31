@@ -10,11 +10,11 @@ from unittest.mock import AsyncMock, patch
 from persona_runtime.channels.minecraft import maid_catalog as mc
 from persona_runtime.channels.minecraft.maid_commissions import Commissions
 from persona_runtime.providers.winefox_models import Transport
-from persona_runtime.winefox_decisions import EmbodiedDecisions, Plans, decision_context
+from persona_runtime.dialogue.winefox_decisions import EmbodiedDecisions, Plans, decision_context
 from persona_runtime.characters.disposition.decision_sources import parse_choices
-from persona_runtime.community_action_tool import choices, wire
+from persona_runtime.dialogue.companion.community_action_tool import choices, wire
 from persona_runtime.community_launch import own_texts
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests import test_world_link as fixture
 
 
@@ -393,7 +393,7 @@ class OrderTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["state"], "incomplete")
             plans.finish(pid, result)
             with patch(
-                "persona_runtime.winefox_decisions.read_pair",
+                "persona_runtime.dialogue.winefox_decisions.read_pair",
                 side_effect=lambda _: contextlib.nullcontext(history),
             ):
                 self.assertEqual(plans.supply_missing_count("2", reply)["action"], "sheep")

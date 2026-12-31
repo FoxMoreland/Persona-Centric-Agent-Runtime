@@ -1,5 +1,5 @@
 """Audited cloud selection with at most three retries, never a canon writer."""
-from persona_runtime.call_limits import resume_on_limit, workflow
+from persona_runtime.foundation.call_limits import resume_on_limit, workflow
 import asyncio
 import json
 import sqlite3
@@ -9,10 +9,10 @@ from persona_runtime.characters.character_context import select_context
 from persona_runtime.characters.character_policy import read
 from persona_runtime.characters.character_runtime import validate_snapshot
 from persona_runtime.characters.character_selector_protocol import messages, parse_output, apply_selection, PROMPT_VERSION, encode, prompt_for
-from persona_runtime.config import SELECTOR_TIMEOUT_MAX
+from persona_runtime.foundation.config import SELECTOR_TIMEOUT_MAX
 from persona_runtime.memory.memory_policy import project_capacity_used
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.turn_input import speaking_members
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.dialogue.turn_input import speaking_members
 
 
 def probe_material(model):
@@ -60,7 +60,7 @@ class SelectorService:
             current=conn.execute('SELECT * FROM turns WHERE id=?',(turn['id'],)).fetchone()
             if not current or current['status']!='queued' or current['cancelled_at'] or current['execution_revision']!=turn['execution_revision']:
                 raise SemanticFailure('selector_request_inactive')
-            from persona_runtime.context_builders import policy_for
+            from persona_runtime.dialogue.context_builders import policy_for
             expected=read(policy_for(dict(current))).get('selector_contract',{}).get('prompt')
             if expected!=prompt_version:raise RuntimeErrorBase('selector_prompt_snapshot_mismatch')
             validate_snapshot(conn,dict(current))
@@ -70,14 +70,14 @@ class SelectorService:
             if old and not conn.execute('''SELECT 1 FROM desktop_stage_attempts WHERE turn_id=? AND stage='selector'
                 AND operation IS NOT NULL AND replacement IS NULL''',(turn['id'],)).fetchone():
                 raise SemanticFailure('selector_already_attempted')
-        from persona_runtime.call_limits import gate,granted,turn_scope as quota_turn,CallLimitPending
+        from persona_runtime.foundation.call_limits import gate,granted,turn_scope as quota_turn,CallLimitPending
         scope=quota_turn(turn) if turn else 'selector/'+str(operation_id)
         bypass=granted(conn,scope)
         if turn and not bypass and limit and project_capacity_used(conn,now-3600)+1>limit:
             raise CallLimitPending(scope,'selector_project',now+1)
         for field,period in ((('hourly_limit',3600),('daily_limit',86400)) if turn else ()):
             cap=cfg['character_selector'][field]
-            from persona_runtime.generation_retry import call_count
+            from persona_runtime.dialogue.replies.generation_retry import call_count
             count=sum(call_count(conn,t,now-period,automatic_only=True) for t in ('character_selection_attempts','disposition_compile_attempts','situation_observation_attempts'))
             if cap and not bypass and count>=cap:raise CallLimitPending(scope,'selector',now+1)
         gate(conn,self.store,'selector',scope)
@@ -104,7 +104,7 @@ class SelectorService:
         conn.execute('INSERT INTO context_manifests(id,persona_id,user_id,task_type,turn_id,selection_attempt_id,manifest_json,created_at) VALUES(?,?,?,\'character_selection\',?,?,?,?)',
                      (manifest['context_id'],persona_id,LOCAL_USER_ID,tid,aid,raw,timestamp()))
         if turn:
-            from persona_runtime.progress import record
+            from persona_runtime.operations.progress import record
             record(conn,tid,'character_selection')
             conn.execute('INSERT INTO quota_reservations VALUES(?,?,?,?,?,\'active\',?,?)',(identifier(),tid,revision,persona_id,LOCAL_USER_ID,now,now+min(SELECTOR_TIMEOUT_MAX,model['timeout'])+60))
         return aid
@@ -112,7 +112,7 @@ class SelectorService:
     @workflow
     @resume_on_limit
     async def _call(self,persona_id,turn,model,payload,pool,limit,operation_id=None,*,prompt_version=PROMPT_VERSION):
-        from persona_runtime.generation_retry import audited_complete, call_count
+        from persona_runtime.dialogue.replies.generation_retry import audited_complete, call_count
         if self.busy:raise SemanticFailure('selector_busy')
         self.busy=True;aid=None;usage=None;answer=None;error=None;pending=None
         try:
@@ -132,7 +132,7 @@ class SelectorService:
             def history(value):
                 if not prior_audit or not value or 'generation_retry' not in value:
                     return value
-                from persona_runtime.generation_retry import aggregate
+                from persona_runtime.dialogue.replies.generation_retry import aggregate
                 retry_state=value['generation_retry']
                 return aggregate(retry_state|{'attempts':[ *prior_audit, *retry_state['attempts']]})
             def save(value):
@@ -155,13 +155,13 @@ class SelectorService:
                         from persona_runtime.retrieval.references import prepare
                         refs,_=prepare(conn,current)
                         if refs:
-                            from persona_runtime.history_context import references_allowed
+                            from persona_runtime.dialogue.history_context import references_allowed
                             if not references_allowed(conn,current,model):
                                 raise SemanticFailure('selector_reference_provider_changed')
                         members=speaking_members(conn,current)
                         if messages(pool,members,refs,limit,model['max_input_chars'],prompt_version=prompt_version)!=payload:
                             raise RuntimeErrorBase('selector_retry_sources_changed')
-                    from persona_runtime.call_limits import granted,turn_scope as quota_turn,CallLimitPending
+                    from persona_runtime.foundation.call_limits import granted,turn_scope as quota_turn,CallLimitPending
                     if state['attempts'] and turn and not granted(conn,quota_turn(turn)):
                         now=time.time();cfg=self.config.load();cap=cfg['model']['hourly_limit']
                         if cap and project_capacity_used(conn,now-3600)+1>cap:raise CallLimitPending(quota_turn(turn),'selector_project',now+1)
@@ -198,7 +198,7 @@ class SelectorService:
             else:self.busy=False
 
     async def prepare(self,turn_id):
-        from persona_runtime.context_builders import policy_for
+        from persona_runtime.dialogue.context_builders import policy_for
         from persona_runtime.characters.behavior import resolve_behavior
         with self.store.connection() as conn:
             turn=dict(conn.execute('SELECT * FROM turns WHERE id=?',(turn_id,)).fetchone())
@@ -232,7 +232,7 @@ class SelectorService:
                 result=fallback|{'degrade_reason':previous['error_code'],'selection_attempt_id':previous['id'],'preparation_ms':0}
                 self.evaluation_session.capture(self.engine,turn,result)
                 return result
-        from persona_runtime.progress import record
+        from persona_runtime.operations.progress import record
         with self.store.connection(write=True) as conn:record(conn,turn_id,'character_local')
         try:
             model=json.loads(turn.get('selector_model_snapshot') or '{}')

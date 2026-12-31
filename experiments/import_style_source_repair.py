@@ -8,13 +8,13 @@ import sqlite3
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import outside_repository
 from persona_runtime.learning.corpus_views import overlap_text
 from persona_runtime.imports.import_analysis import CONTRACT, checked_result
 from persona_runtime.imports.import_style import compatible_samples, intent, negative, provider_for, rank_samples
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from .import_style_supplement import ROLES, match_map, pairs, read_study, reviewed_wires
 
 

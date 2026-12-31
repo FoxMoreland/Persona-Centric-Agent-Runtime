@@ -11,14 +11,14 @@ from uuid import UUID
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import CorpusError, digest
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
-from persona_runtime.dialogue_assembly import load_offline_bundle
+from persona_runtime.dialogue.dialogue_assembly import load_offline_bundle
 from persona_runtime.learning.expression_corpus_sources import document, register_bundle
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
-from persona_runtime.turn_input import render_input
+from persona_runtime.dialogue.turn_input import render_input
 from .corpus_reply_study import read_private, save_once
 from .corpus_reply_trial_report import save_text_once
 from .fresh_scene_assembly import Assembly
@@ -30,9 +30,9 @@ BRANCHES = {'A': '原 v8 Flash', 'B': '原 v8 Pro', 'R': '结构33新链'}
 def assembly_sources():
     repo = Path(__file__).resolve().parents[1]
     paths = ('experiments/en3_holdout_packet.py', 'experiments/fresh_scene_assembly.py',
-             'persona_runtime/dialogue_assembly.py','persona_runtime/dialogue_repair.py',
-             'persona_runtime/dialogue_display.py','persona_runtime/learning/expression_protocol.py',
-             'persona_runtime/turn_input.py','persona_runtime/providers/provider_compat.py')
+             'persona_runtime/dialogue/dialogue_assembly.py','persona_runtime/dialogue/dialogue_repair.py',
+             'persona_runtime/dialogue/dialogue_display.py','persona_runtime/learning/expression_protocol.py',
+             'persona_runtime/dialogue/turn_input.py','persona_runtime/providers/provider_compat.py')
     return {name:digest((repo/name).read_bytes().replace(b'\r\n',b'\n')) for name in paths}
 
 

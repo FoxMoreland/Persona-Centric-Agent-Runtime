@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import safe,provider_identity
 from scripts.m763_r04 import model_identity
 

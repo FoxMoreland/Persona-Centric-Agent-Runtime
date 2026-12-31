@@ -2,7 +2,7 @@
 import hashlib
 import json
 
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 
 VERSION = 'organization-conflicts-v2'
 INSTRUCTION = ('冲突字段合同v2：conflicts只能是已有记忆ID字符串数组，'

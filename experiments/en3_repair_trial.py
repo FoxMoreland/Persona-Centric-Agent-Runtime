@@ -7,17 +7,17 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from persona_runtime.config import ConfigStore
+from persona_runtime.foundation.config import ConfigStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import encoded, fingerprint, outside_repository
-from persona_runtime.dialogue_generation import GenerationHTTPClient
+from persona_runtime.dialogue.dialogue_generation import GenerationHTTPClient
 from persona_runtime.learning.expression_corpus_sources import approval_fields, register_bundle, scope_record
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.private_personas import guard_cloud_dispatch
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import read_private, save_once
 from .en3_holdout_packet import first_request

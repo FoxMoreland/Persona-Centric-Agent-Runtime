@@ -3,8 +3,8 @@
 from contextlib import contextmanager
 import sqlite3
 
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.schema.v05_memory import SCHEMA5, TABLES5
 from persona_runtime.persistence.schema.v06_profiles import SCHEMA6, TABLES6
 
@@ -266,7 +266,7 @@ class Store:
         except BaseException as error:
             conn.rollback()
             if isinstance(error,sqlite3.Error) and getattr(error,'sqlite_errorcode',0)&255 in (8,10,13):
-                from persona_runtime.maintenance import mark_write_fault
+                from persona_runtime.operations.maintenance import mark_write_fault
                 mark_write_fault(self.paths,self.path.parent)
             raise
         finally:
@@ -313,7 +313,7 @@ class Store:
                 execute_schema(conn, SCHEMA11)
             if version < 12:
                 execute_schema(conn, SCHEMA12)
-                from persona_runtime.context_policy import initialize
+                from persona_runtime.dialogue.context_policy import initialize
                 initialize(conn)
             if version < 13:
                 execute_schema(conn, SCHEMA13)
@@ -400,7 +400,7 @@ class Store:
                     id TEXT PRIMARY KEY CHECK(id='singleton'), task_id TEXT REFERENCES organization_tasks(id),
                     owner TEXT, generation INTEGER NOT NULL DEFAULT 0, lease_until REAL NOT NULL DEFAULT 0)""")
                 conn.execute("INSERT OR IGNORE INTO organization_foreground_execution(id) VALUES ('singleton')")
-                from persona_runtime.call_limits import initialize as initialize_call_limits
+                from persona_runtime.foundation.call_limits import initialize as initialize_call_limits
                 initialize_call_limits(conn)
                 conn.execute("CREATE TABLE IF NOT EXISTS memory_scan_positions(name TEXT PRIMARY KEY,position INTEGER NOT NULL)")
                 conn.execute("""CREATE INDEX IF NOT EXISTS desktop_paused_backlog ON turns(persona_id,session_id)

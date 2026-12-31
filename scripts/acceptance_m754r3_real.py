@@ -7,12 +7,12 @@ import sys
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from persona_runtime.config import ConfigStore,atomic_json
+from persona_runtime.foundation.config import ConfigStore,atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
-from persona_runtime.models import generic_persona
-from persona_runtime.quotas import QuotaService
+from persona_runtime.foundation.models import generic_persona
+from persona_runtime.foundation.quotas import QuotaService
 
 
 class Acceptance:
@@ -26,7 +26,7 @@ class Acceptance:
         if self.state:return
         if not json.loads((self.root/'independent/summary.json').read_text(encoding='utf-8'))['independent_passed']:raise RuntimeError('Quality gate')
         original=self.client.manage('persona.show')['id'];name='M7.5-R3独立验收-20261029'
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         existing=[p for p in RuntimeService(self.store).list_personas() if p['name']==name]
         if len(existing)>1:raise RuntimeError('Ambiguous test identity')
         if existing:pid=existing[0]['id']
@@ -108,7 +108,7 @@ class Acceptance:
         finally:self.client.manage('persona.use',persona_id=original)
 
     def online(self,required=True):
-        from persona_runtime.lifecycle import ServiceController
+        from persona_runtime.operations.lifecycle import ServiceController
         state=ServiceController(self.paths).health('astrbot')
         if (required and (state.get('login') is not True or state.get('onebot') is not True)) or (not state.get('owned') or state.get('login') is False or state.get('onebot') is False):
             raise RuntimeError('QQ interrupted or not verified; checkpoint retained')

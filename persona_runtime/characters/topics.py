@@ -1,8 +1,8 @@
 """Human annotations over immutable session sources; never a recall authority."""
 import json
 from persona_runtime.persistence.archive import scope, encoded, read_exact, binding
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.sessions import owned, operation, record_operation, check_revision
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.dialogue.sessions.sessions import owned, operation, record_operation, check_revision
 
 
 def annotation(title, description):

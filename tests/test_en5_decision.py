@@ -14,8 +14,8 @@ from experiments.en5_decision_packet import FORM, build, import_selection, posit
 from experiments.en5_decision_sources import COMMIT, material_text
 from experiments.corpus_reply_study import read_private, save_once
 from persona_runtime.persistence.archive import fingerprint, serialize_reference_block
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.turn_input import render_input
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import render_input
 
 
 MODEL = {'base_url': 'https://api.deepseek.com/v1', 'name': 'deepseek-v4-pro'}

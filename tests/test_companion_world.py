@@ -9,11 +9,11 @@ from unittest.mock import patch
 import aiohttp
 
 from persona_runtime.community_launch import initialize, open_work
-from persona_runtime.companion_identity import current
+from persona_runtime.dialogue.companion.companion_identity import current
 from persona_runtime.channels.minecraft.companion_world import GUARD, LINK, STAMP, Pairing
 from persona_runtime.channels.local.conversation_runtime import ConversationHost
-from persona_runtime.models import RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from tests.test_community_200 import Recording
 
 

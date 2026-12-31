@@ -6,7 +6,7 @@ import hashlib
 import json
 import math
 
-from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier, timestamp
 from persona_runtime.characters.profile import encode, snapshot as profile_snapshot
 
 FIELDS = {
@@ -306,7 +306,7 @@ class CharacterService:
             return select_context(self._version(conn,persona_id,version_id),text)
 
     def export(self, persona_id, name=None):
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         service = RuntimeService(self.store)
         with self.store.connection() as conn:
             self._check(conn,persona_id)
@@ -325,7 +325,7 @@ class CharacterService:
         return {'path':str(path),'persona_id':persona_id}
 
     def import_package(self, persona_id, package, operation_id):
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         if not isinstance(package,dict) or set(package) != {'format','persona_spec','character'} or package['format']!='pcar_character_06':
             raise RuntimeErrorBase('invalid_character_package')
         spec = PersonaSpec.from_dict(package['persona_spec']); data = validate_character(package['character'])
@@ -347,7 +347,7 @@ class CharacterService:
             from persona_runtime.characters.profile import initialize_profiles
             initialize_profiles(conn,new_id,actor='create')
             version=append(conn,new_id,data,'import')
-            from persona_runtime.context_policy import initialize as initialize_context_policies
+            from persona_runtime.dialogue.context_policy import initialize as initialize_context_policies
             initialize_context_policies(conn,new_id,new_persona=True,disposition_default='baseline')
             conn.execute('INSERT INTO character_operations VALUES (?,?,?,?,?)',(operation_id,new_id,LOCAL_USER_ID,fingerprint,version['id']))
             result=RuntimeService._persona(conn,new_id)

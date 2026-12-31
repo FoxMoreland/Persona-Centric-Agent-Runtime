@@ -8,11 +8,11 @@ import time
 import unittest
 from unittest.mock import Mock,patch
 
-from persona_runtime.app_runtime import AppRuntime
-from persona_runtime.config import ConfigStore
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.operations.app_runtime import AppRuntime
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.qq.qq_session import login_status_verified
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.channels.desktop.desktop_runtime import connection_status_text
 
 
@@ -27,8 +27,8 @@ class SessionHealthTests(unittest.TestCase):
     def status(self,responses,record=None,listener=None):
         from persona_runtime.channels.qq.qq_session import _health_credentials
         _health_credentials.clear()
-        with patch('persona_runtime.lifecycle.listener',return_value=self.identity if listener is None else listener), \
-                patch('persona_runtime.lifecycle.same_process',return_value=True), \
+        with patch('persona_runtime.operations.lifecycle.listener',return_value=self.identity if listener is None else listener), \
+                patch('persona_runtime.operations.lifecycle.same_process',return_value=True), \
                 patch('persona_runtime.channels.qq.qq_session.web_call',side_effect=responses) as call:
             result=login_status_verified(self.paths,record or self.record)
             return result,call.call_count
@@ -50,8 +50,8 @@ class SessionHealthTests(unittest.TestCase):
     def test_wrong_instance_or_listener_never_receives_web_auth(self):
         for record,listener in ((self.record|{'instance_id':'other'},self.identity),
                                 (self.record,self.identity|{'ProcessId':999})):
-            with self.subTest(record=record),patch('persona_runtime.lifecycle.listener',return_value=listener), \
-                    patch('persona_runtime.lifecycle.same_process',return_value=True), \
+            with self.subTest(record=record),patch('persona_runtime.operations.lifecycle.listener',return_value=listener), \
+                    patch('persona_runtime.operations.lifecycle.same_process',return_value=True), \
                     patch('persona_runtime.channels.qq.qq_session.web_call') as call:
                 with self.assertRaises(RuntimeErrorBase):login_status_verified(self.paths,record)
                 call.assert_not_called()
@@ -78,8 +78,8 @@ class SessionHealthTests(unittest.TestCase):
     def test_status_refresh_reuses_auth_without_consuming_login_rate(self):
         from persona_runtime.channels.qq.qq_session import _health_credentials
         _health_credentials.clear()
-        with patch('persona_runtime.lifecycle.listener',return_value=self.identity), \
-                patch('persona_runtime.lifecycle.same_process',return_value=True), \
+        with patch('persona_runtime.operations.lifecycle.listener',return_value=self.identity), \
+                patch('persona_runtime.operations.lifecycle.same_process',return_value=True), \
                 patch('persona_runtime.channels.qq.qq_session.web_call',side_effect=[
                     {'Credential':'in-memory'}, {'isLogin':False}, {'isLogin':False}]) as call:
             login_status_verified(self.paths,self.record);login_status_verified(self.paths,self.record)
@@ -89,8 +89,8 @@ class SessionHealthTests(unittest.TestCase):
     def test_network_status_failure_does_not_force_another_auth(self):
         from persona_runtime.channels.qq.qq_session import _health_credentials
         _health_credentials.clear()
-        with patch('persona_runtime.lifecycle.listener',return_value=self.identity), \
-                patch('persona_runtime.lifecycle.same_process',return_value=True), \
+        with patch('persona_runtime.operations.lifecycle.listener',return_value=self.identity), \
+                patch('persona_runtime.operations.lifecycle.same_process',return_value=True), \
                 patch('persona_runtime.channels.qq.qq_session.web_call',side_effect=[
                     {'Credential':'in-memory'},TimeoutError(),{'isLogin':False}]) as call:
             with self.assertRaises(TimeoutError):login_status_verified(self.paths,self.record)

@@ -2,22 +2,22 @@
 import json
 import tkinter as tk
 from tkinter import ttk,scrolledtext,messagebox
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 def companion_candidate(policy):
-    from persona_runtime.companion import choose
+    from persona_runtime.dialogue.companion.companion import choose
     return (policy or {}).get('companion') in (choose('minimal_structural'), choose('minimal_chat'), choose('minimal_persona'), choose('minimal_context_rules_off'), choose('minimal_experience'), choose('minimal_native'), choose('minimal_im'), choose('minimal_im_selective'))
 
 
 def companion_activation_allowed(policy):
-    from persona_runtime.companion import checked, choose, restore_available
+    from persona_runtime.dialogue.companion.companion import checked, choose, restore_available
     if not policy:
         return False
     profile = policy.get('companion')
     if profile is None:
         return True
-    from persona_runtime.models import RuntimeErrorBase
+    from persona_runtime.foundation.models import RuntimeErrorBase
     try:
         checked(profile)
     except RuntimeErrorBase:
@@ -28,7 +28,7 @@ def companion_activation_allowed(policy):
 def companion_description(policy):
     profile = (policy or {}).get('companion')
     if companion_candidate(policy):
-        from persona_runtime.companion import choose
+        from persona_runtime.dialogue.companion.companion import choose
         if profile == choose('minimal_im_selective'):
             return 'v9接话取舍候选：本地选材，一次主回复，原生文本；仅隔离验证启用，不注入表达样例。'
         if profile == choose('minimal_im'):
@@ -50,9 +50,9 @@ def companion_description(policy):
 
 
 def companion_restore_summary(policy):
-    from persona_runtime.companion import RESTORE_KEY, restore_settings
-    from persona_runtime.context_policy import values
-    from persona_runtime.ingress import buffer_policy
+    from persona_runtime.dialogue.companion.companion import RESTORE_KEY, restore_settings
+    from persona_runtime.dialogue.context_policy import values
+    from persona_runtime.dialogue.ingress import buffer_policy
     saved=restore_settings(json.loads(policy['data_json'])[RESTORE_KEY])
     raw={'data_json':json.dumps(saved['data'])};context=values(raw);buffer=buffer_policy(raw)
     ingress=('逐条回复' if saved['mode']=='legacy_per_message' else
@@ -155,7 +155,7 @@ class ContextUI:
         button.configure(state='disabled' if disabled else 'normal')
 
     def _context_companion_controls(self,policy):
-        from persona_runtime.companion import choose, restore_available
+        from persona_runtime.dialogue.companion.companion import choose, restore_available
         desktop=self.ctx_channel.get()=='desktop'
         candidate=companion_candidate(policy)
         profile=(policy or {}).get('companion')
@@ -194,7 +194,7 @@ class ContextUI:
             self.update_disposition_companion_controls()
 
     def change_companion_mode(self,enable):
-        from persona_runtime.companion import restore_available
+        from persona_runtime.dialogue.companion.companion import restore_available
         p=self.ctx_policy
         if (not p or p.get('persona_id')!=self.persona_id or p.get('channel')!=self.ctx_channel.get()
                 or self.ctx_channel.get() not in ('desktop','qq')):

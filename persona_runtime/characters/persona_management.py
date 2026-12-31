@@ -1,7 +1,7 @@
 """Identity-only copy and reversible trash. Canon and historical evidence stay intact."""
 import hashlib
 import json
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,require_text,timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,require_text,timestamp
 
 SCHEMA = '''
 CREATE TABLE persona_lifecycle (
@@ -73,7 +73,7 @@ class PersonaManagement:
         from persona_runtime.private_personas import PrivatePersonas,guard_acceptance_write
         from persona_runtime.characters.profile import initialize_profiles,append_version
         from persona_runtime.characters.character import head,append
-        from persona_runtime.context_policy import initialize
+        from persona_runtime.dialogue.context_policy import initialize
         with self.store.connection(write=True) as db:
             fp,old=self._operation(db,operation_id,['clone',persona_id,expected_versions,expected_selected])
             if old:return old
@@ -121,7 +121,7 @@ class PersonaManagement:
         return self._change(persona_id,expected_revision,expected_selected,operation_id,False)
 
     def purge(self, persona_id, expected_revision, expected_selected, operation_id):
-        from persona_runtime.config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.characters.persona_cleanup import delete_rows, reclaim
         from persona_runtime.private_personas import guard_acceptance_write
         if type(expected_revision) is not int:

@@ -9,7 +9,7 @@ from persona_runtime.providers.deepseek_native_contract import official_endpoint
 from persona_runtime.providers.deepseek_native_response import NativeResponse
 from persona_runtime.providers.network_proxy import outbound_proxy
 from persona_runtime.providers.provider_compat import build_request, request_timeout
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.security import unprotect
 
 
 class DeepSeekNativeClient:
@@ -18,7 +18,7 @@ class DeepSeekNativeClient:
         self.progress = progress
 
     async def complete(self, model, messages):
-        from persona_runtime.chat import ModelError, model_tls_context
+        from persona_runtime.dialogue.chat import ModelError, model_tls_context
         from persona_runtime.channels.desktop.desktop_activation import admit, unauthorized
         admit()
         try:

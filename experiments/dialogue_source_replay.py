@@ -10,13 +10,13 @@ from tempfile import TemporaryDirectory
 from persona_runtime.learning.corpus_dataset import DatasetCorpusStore
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.learning.corpus_store import fingerprint, outside_repository
-from persona_runtime.dialogue_assembly import load_bundle, load_offline_bundle
+from persona_runtime.dialogue.dialogue_assembly import load_bundle, load_offline_bundle
 from persona_runtime.learning.expression_assets import ExpressionAssetError, asset
 from persona_runtime.persistence.archive import scope
 from persona_runtime.learning.expression_corpus_sources import VERSION, document, register_bundle, require
-from persona_runtime.models import PersonaSpec
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import PersonaSpec
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from .corpus_reply_study import save_once
 from .corpus_reply_trial import parse_receipt

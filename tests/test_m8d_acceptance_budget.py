@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from plugins.m8d_acceptance.budget import next_window,record_dispatch,records
-from persona_runtime.chat import ModelError
-from persona_runtime.paths import DEFAULT_HOME
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.paths import DEFAULT_HOME
 
 
 def call(epoch,org=True):return {'at':datetime.fromtimestamp(epoch,timezone.utc).isoformat(),'organization':org,'status':'unknown'}

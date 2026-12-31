@@ -6,8 +6,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.retrieval.web.knowledge_web_decision import request,parse,execute
 from persona_runtime.retrieval.knowledge_routing import configured_model
 
@@ -33,7 +33,7 @@ class DecisionContractTests(unittest.TestCase):
         root=RuntimePaths.from_environment().home/'tmp';root.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='jev-config-',dir=root) as folder:
             paths=SimpleNamespace(home=Path(folder));main={'timeout':60,'max_input_chars':24000,'name':'main','base_url':'https://main.invalid','encrypted_key':'main-secret'}
-            with patch('persona_runtime.config.ConfigStore') as config:
+            with patch('persona_runtime.foundation.config.ConfigStore') as config:
                 config.return_value.load.return_value={'model':main}
                 with self.assertRaisesRegex(RuntimeErrorBase,'jev_configuration_required'):configured_model(paths)
                 file=paths.home/'private/knowledge-router/config.json';file.parent.mkdir(parents=True)
@@ -43,9 +43,9 @@ class DecisionContractTests(unittest.TestCase):
 
 class NativeTransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_credential_error_is_known_before_dispatch(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         model={'name':'jev-test','base_url':'https://jev.invalid/v1','encrypted_key':'wrong-user','timeout':60,'max_input_chars':24000}
-        with patch('persona_runtime.security.unprotect',side_effect=OSError('DPAPI')), \
+        with patch('persona_runtime.foundation.security.unprotect',side_effect=OSError('DPAPI')), \
                 patch('persona_runtime.providers.network_proxy.configured_proxy',return_value='http://127.0.0.1:7890'), \
                 patch('aiohttp.ClientSession',side_effect=AssertionError('must not dispatch')):
             with self.assertRaisesRegex(ModelError,'jev_credential_unavailable') as caught:
@@ -67,7 +67,7 @@ class NativeTransportTests(unittest.IsolatedAsyncioTestCase):
             def post(self,url,**kwargs):calls.append((url,kwargs));return Response()
         model={'name':'jev-test','base_url':'https://jev.invalid/v1','encrypted_key':'protected-jev','timeout':60,'max_input_chars':24000}
         with patch('aiohttp.ClientSession',Session),patch('aiohttp.TCPConnector',return_value=None), \
-                patch('persona_runtime.security.unprotect',return_value='jev-key-fixture'), \
+                patch('persona_runtime.foundation.security.unprotect',return_value='jev-key-fixture'), \
                 patch('persona_runtime.providers.network_proxy.configured_proxy',return_value='http://127.0.0.1:7890'):
             value=await execute(model,request(model,{'question':'查一下更新'}))
         self.assertEqual(parse(value[0])['need_web'],True);self.assertEqual(value[1]['total_tokens'],3)

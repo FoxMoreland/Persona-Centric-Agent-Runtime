@@ -10,16 +10,16 @@ from plugins.background_acceptance import runner as host
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
 from persona_runtime.characters.character_embedding import private_directory
-from persona_runtime.chat import ChatCompletionsClient
-from persona_runtime.companion import choose
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.chat import ChatCompletionsClient
+from persona_runtime.dialogue.companion.companion import choose
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import generic_persona, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.characters.persona_management import PersonaManagement
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION='stage7-release-acceptance-v1'
@@ -126,7 +126,7 @@ class Observer:
         owner,plan=verify(self.out);active=read(self.out/'active.json')
         position=next(p for p in POSITIONS if p['id']==active['id'])
         require(turn['persona_id']==owner['roles'][position['role']],'wrong_persona')
-        from persona_runtime.companion import read as profile
+        from persona_runtime.dialogue.companion.companion import read as profile
         require(profile(turn)==choose('minimal_im'),'default_not_v8')
         require(engine.dialogue_pipeline is None,'experimental_pipeline')
         atomic_json(self.out/'requests'/(active['id']+'.json'),{'turn_id':turn['id'],'manifest':prepared['manifest'],'messages_hash':fingerprint(prepared['messages'])})

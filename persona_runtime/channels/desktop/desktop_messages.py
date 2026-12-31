@@ -3,7 +3,7 @@
 import json
 
 from persona_runtime.persistence.archive import find_turn, turn_scope, scope
-from persona_runtime.models import LOCAL_USER_ID, RuntimeErrorBase
+from persona_runtime.foundation.models import LOCAL_USER_ID, RuntimeErrorBase
 
 
 MESSAGE_KIND = 'desktop_message'
@@ -43,8 +43,8 @@ def segments(db, pid, sid, *, include_own=True):
 
 
 def legacy_reply(displayed, full_text, segments, presentation):
-    from persona_runtime.bubble_limits import display_bubbles
-    from persona_runtime.presentation import batch_view
+    from persona_runtime.dialogue.replies.bubble_limits import display_bubbles
+    from persona_runtime.dialogue.replies.presentation import batch_view
 
     preserve = presentation.get("version") == "roleplay-body-v1"
     visible = '\n\n'.join(displayed) if displayed else batch_view(full_text, segments, historical=True, preserve=preserve)[0]
@@ -233,7 +233,7 @@ def branch_page(db, pid, sid, *, before=None, after=None, limit=80, query=None):
             break
     if not forward:
         rows.reverse()
-    from persona_runtime.message_time import stamp
+    from persona_runtime.dialogue.message_time import stamp
     values = [{'id': r['id'], 'text': r['text'], 'seq': r['position'], 'role': 'user' if r['role'] == 'user' else 'persona',
                'created_at': r['time'], 'timestamp': stamp(r['time'], 'event_recorded'),
                'referenceable': True, 'message_target': r['target']} for r in rows]

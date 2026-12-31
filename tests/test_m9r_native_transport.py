@@ -9,10 +9,10 @@ from unittest.mock import patch
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from persona_runtime.chat import ChatCompletionsClient, ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelError
 from persona_runtime.providers.deepseek_native_response import NativeResponse
 from persona_runtime.retrieval.web.knowledge_native_store import save_receipt, load_receipt
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 from tests.test_m9r0_native_contract import model, response, sse
 
 
@@ -170,8 +170,8 @@ class Wire(unittest.IsolatedAsyncioTestCase):
 class UnknownMainGuard(unittest.IsolatedAsyncioTestCase):
     async def check_unknown(self,timeout=False):
         import asyncio
-        from persona_runtime.generation_retry import audited_complete
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.dialogue.replies.generation_retry import audited_complete
+        from persona_runtime.foundation.paths import RuntimePaths
         from tests.test_m9r0_native_contract import local_temp
         calls=[];saved=[]
         class Client:
@@ -208,7 +208,7 @@ class UnknownMainGuard(unittest.IsolatedAsyncioTestCase):
             parser.feed(('data: '+json.dumps(raw)+'\n\n').encode())
         self.assertEqual(caught.exception.usage['total_tokens'],17)
         self.assertTrue(caught.exception.diagnostics['provider_terminal_error'])
-        from persona_runtime.generation_retry import effect_unconfirmed
+        from persona_runtime.dialogue.replies.generation_retry import effect_unconfirmed
         caught.exception.diagnostics['request_headers_sent']=True
         self.assertFalse(effect_unconfirmed(caught.exception))
 

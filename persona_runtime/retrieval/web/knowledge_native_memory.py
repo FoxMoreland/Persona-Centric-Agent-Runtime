@@ -4,8 +4,8 @@ import json
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.knowledge_service import read
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.turn_input import load_turn_input
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import load_turn_input
 
 
 def source_states(db, pid):

@@ -23,13 +23,13 @@ from persona_runtime.characters.character import CharacterService, empty_charact
 from persona_runtime.characters.character_embedding import CharacterEmbeddingProvider, safe_path
 from persona_runtime.characters.character_retrieval import load_config
 from persona_runtime.characters.character_semantic_index import CharacterSemanticIndex
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.channels.desktop.desktop_client import LocalClient
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.server import create_app
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.server import create_app
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 VERSION = 'companion-workbench-check-v1'
@@ -110,7 +110,7 @@ class NetworkFence:
         self.stack.enter_context(patch('socket.socket.connect_ex', connect_ex))
         self.stack.enter_context(patch('socket.getaddrinfo', lookup))
         self.stack.enter_context(patch('asyncio.BaseEventLoop.create_connection', create_connection))
-        self.stack.enter_context(patch('persona_runtime.chat.ChatCompletionsClient.complete', paid))
+        self.stack.enter_context(patch('persona_runtime.dialogue.chat.ChatCompletionsClient.complete', paid))
         return self
 
     def __exit__(self, *args):
@@ -152,7 +152,7 @@ class ArtificialClient:
             contents = fixture or [{'content': '这是人工模拟回复，用于检查工作台接线。',
                                     'content_kind': 'chat', 'cancel_if_new_input': False}]
             if model.get('_reply_mode') == 'natural_structured':
-                from persona_runtime.reply_batch import expression_version
+                from persona_runtime.dialogue.replies.reply_batch import expression_version
                 schema = 3 if expression_version(model.get('_expression_snapshot')) == 3 else 2
                 response = json.dumps({'schema_version': schema, 'behavior_intent': 'respond',
                                        'messages': contents}, ensure_ascii=False)
@@ -225,8 +225,8 @@ def prepare(root=None):
         raise RuntimeErrorBase('embedding_unavailable')
     for child in source.rglob('*'): safe_path(source, child)
     shutil.copytree(source, target)
-    from persona_runtime.chat import ChatEngine
-    from persona_runtime.ingress import IngressService
+    from persona_runtime.dialogue.chat import ChatEngine
+    from persona_runtime.dialogue.ingress import IngressService
     client = ArtificialClient(root)
     with NetworkFence():
         engine = ChatEngine(store, config, client)
@@ -586,7 +586,7 @@ def supplementary_check(root):
             if not all(checks.values()): raise RuntimeErrorBase('offline_supplement_assertion_failed:' + ','.join(k for k,v in checks.items() if not v))
             # This is a fixed-input offline rendering equivalence check, not a
             # replay of old paid/private requests or a full historical baseline.
-            from persona_runtime.context_policy import snapshot as policy_snapshot
+            from persona_runtime.dialogue.context_policy import snapshot as policy_snapshot
             clean = deepcopy(policy); data = json.loads(clean['data_json']); data.pop('companion_restore', None)
             clean['data_json'] = json.dumps(data, ensure_ascii=False)
             with store.connection() as db:
@@ -602,10 +602,10 @@ def supplementary_check(root):
                 model = dict(json.loads(raw['model_snapshot']), _reply_mode=raw['reply_mode_snapshot'],
                              _expression_snapshot=raw['expression_snapshot'])
                 rendered.append((messages, build_request(model, messages)[0]))
-            compiler_files = ('persona_runtime/context_m4.py', 'persona_runtime/context_builders.py',
-                              'persona_runtime/prompt_assembly.py', 'persona_runtime/companion_contract.py',
+            compiler_files = ('persona_runtime/dialogue/context_m4.py', 'persona_runtime/dialogue/context_builders.py',
+                              'persona_runtime/dialogue/prompt_assembly.py', 'persona_runtime/dialogue/companion/companion_contract.py',
                               'persona_runtime/providers/provider_compat.py', 'persona_runtime/characters/character_runtime.py',
-                              'persona_runtime/cognitive.py')
+                              'persona_runtime/dialogue/cognitive.py')
             source_root = Path(__file__).resolve().parents[1]
             opening = json.loads((BASE.parent / 'opening.json').read_text(encoding='utf-8'))
             unchanged = {f: hashlib.sha256((source_root / f).read_bytes()).hexdigest() == opening['source_hashes'][f]

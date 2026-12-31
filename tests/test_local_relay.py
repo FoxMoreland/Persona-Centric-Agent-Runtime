@@ -10,14 +10,14 @@ from threading import Barrier
 from unittest.mock import patch
 
 from persona_runtime.persistence import chat_record_store
-from persona_runtime import owner_dialogue
+from persona_runtime.dialogue.sessions import owner_dialogue
 from persona_runtime.channels.desktop import workbench_timeline
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.channels.local.local_relay import OfflineDecisions, Relay, Route
 from persona_runtime.channels.local.local_service import Desktop, Loopback
 from persona_runtime.channels.desktop.local_workbench import Workbench, create
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.transcript import TranscriptService
 
 

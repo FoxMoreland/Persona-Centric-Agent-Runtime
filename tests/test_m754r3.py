@@ -7,7 +7,7 @@ from tests import test_m754r2 as prior
 from persona_runtime.characters.character_embedding import digest
 from persona_runtime.characters.character_policy import choose, checked
 from persona_runtime.characters.character_selector_protocol import messages, prompt_for, PROMPT_VERSION, SYSTEM
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 class PromptTests(unittest.TestCase):

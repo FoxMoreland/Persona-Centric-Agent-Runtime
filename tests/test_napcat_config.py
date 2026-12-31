@@ -4,11 +4,11 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.deployment import onebot_config, repair_napcat_timeout, validate_onebot_config
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.security import unprotect
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.deployment import onebot_config, repair_napcat_timeout, validate_onebot_config
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.foundation.security import unprotect
 
 
 class NapCatConfigTests(unittest.TestCase):

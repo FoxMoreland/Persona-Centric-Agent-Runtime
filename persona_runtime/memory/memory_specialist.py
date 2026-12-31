@@ -1,7 +1,7 @@
 """Offline wire contract for the separately reviewed Flash memory roles."""
 import json
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 MODEL = 'deepseek-flash'
@@ -25,7 +25,7 @@ def registered(config, pid, sid, role):
 
 
 def validate_record(config,pid,sid,role,record):
-    from persona_runtime.session_privacy import destination
+    from persona_runtime.dialogue.sessions.session_privacy import destination
     spec=record.get('spec') if isinstance(record,dict) else None
     if not isinstance(spec,dict) or set(spec)!={'version','role','scope','model','recipient','system','limits','allowed_requests'}:
         raise RuntimeErrorBase('memory_specialist_binding_changed')
@@ -61,7 +61,7 @@ def check_wire(record, model, chat):
 
 
 def model_snapshot(config, record):
-    from persona_runtime.session_privacy import destination
+    from persona_runtime.dialogue.sessions.session_privacy import destination
     limits=record['spec']['limits']
     model=dict(config.load()['organization']['model'])
     if (model.get('name')!=MODEL or model.get('base_url') not in (ENDPOINT,ENDPOINT+'/v1')

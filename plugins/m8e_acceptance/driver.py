@@ -13,10 +13,10 @@ import sys
 import zipfile
 
 from .runtime import ROOT,EVIDENCE,core_hashes,read,COMMANDS,SYNTHETIC
-from persona_runtime.config import ConfigStore,atomic_json
-from persona_runtime.paths import RuntimePaths,DEFAULT_HOME
-from persona_runtime.models import generic_persona,identifier,timestamp
-from persona_runtime.security import protect,unprotect
+from persona_runtime.foundation.config import ConfigStore,atomic_json
+from persona_runtime.foundation.paths import RuntimePaths,DEFAULT_HOME
+from persona_runtime.foundation.models import generic_persona,identifier,timestamp
+from persona_runtime.foundation.security import protect,unprotect
 from persona_runtime.characters.character_embedding import private_directory
 
 HOME=DEFAULT_HOME/'tmp/pcar-m8e-acceptance/real-1/中文 空格运行'
@@ -24,7 +24,7 @@ SDK=DEFAULT_HOME/'components/astrbot/.venv/Scripts/python.exe'
 
 
 def prepare(resume=False):
-    from persona_runtime.lifecycle import ServiceController
+    from persona_runtime.operations.lifecycle import ServiceController
     if HOME.exists():
         if not resume or (EVIDENCE/'real-1/owner.json').exists():raise RuntimeError('Acceptance root exists; never replace or replay')
         db=sqlite3.connect(HOME/'data/database/runtime.sqlite3')
@@ -43,8 +43,8 @@ def prepare(resume=False):
     cfg['runtime']['components']={'service':True,'astrbot':False,'napcat':False}
     atomic_json(config.file,cfg)
     from persona_runtime.persistence.storage import Store
-    from persona_runtime.service import RuntimeService
-    from persona_runtime.chat import ChatEngine
+    from persona_runtime.dialogue.service import RuntimeService
+    from persona_runtime.dialogue.chat import ChatEngine
     from persona_runtime.memory.organization import OrganizationEngine
     store=Store(paths);store.initialize();service=RuntimeService(store)
     spec=replace(generic_persona(),name='M8.E 人工验收角色',introduction='仅用于 M8.E 隔离验收，不代表真实用户或私人角色。')
@@ -62,7 +62,7 @@ def prepare(resume=False):
     weights=DEFAULT_HOME/'models/character-embedding'
     if weights.exists():shutil.copytree(weights,HOME/'models/character-embedding')
     os.environ['PCAR_ASTRBOT_PYTHON']=str(SDK)
-    from persona_runtime.deployment import prepare as provision
+    from persona_runtime.operations.deployment import prepare as provision
     provision(paths,install=False,source=DEFAULT_HOME/'components/napcat')
     assets=DEFAULT_HOME/'components/astrbot/bot/data/dist'
     if assets.exists():shutil.copytree(assets,HOME/'components/astrbot/bot/data/dist')
@@ -98,7 +98,7 @@ def launch(formal=False,relogin=False):
     if not formal and read(EVIDENCE/'real-1/owner.json')['core_hashes']!=core_hashes():raise RuntimeError('Freeze required')
     folder=EVIDENCE/('formal-window' if formal else 'test-window')
     (folder/'close.request').unlink(missing_ok=True)
-    from persona_runtime.deployment import child_environment
+    from persona_runtime.operations.deployment import child_environment
     env=child_environment(paths);env.update(PCAR_M8E_EVIDENCE=str(EVIDENCE),PCAR_ASTRBOT_PYTHON=str(SDK),
         PCAR_PYTHON=str(DEFAULT_HOME/'.venv/Scripts/python.exe'))
     if relogin:env['PCAR_M8E_REOPEN_LOGIN']='1'
@@ -131,7 +131,7 @@ def status():
 
 
 def components(enable):
-    from persona_runtime.runtime_control import update
+    from persona_runtime.operations.runtime_control import update
     cfg=ConfigStore(RuntimePaths(HOME)).load()
     result=update(RuntimePaths(HOME),{'astrbot':enable,'napcat':enable},cfg['runtime']['revision'],cfg['instance_id'],identifier())
     print(json.dumps({'components':result['components']}))
@@ -152,12 +152,12 @@ def read_models():return json.loads(unprotect(read(EVIDENCE/'models.dpapi.json')
 
 def observe(formal=False):
     paths=RuntimePaths(DEFAULT_HOME if formal else HOME)
-    from persona_runtime.deployment import child_environment
+    from persona_runtime.operations.deployment import child_environment
     env=child_environment(paths);env['PCAR_M8E_EVIDENCE']=str(EVIDENCE)
     log=EVIDENCE/('formal-observation' if formal else 'isolated-observation')/'observer.log'
     log.parent.mkdir(parents=True,exist_ok=True)
     launch_file=log.with_name('launch.json')
-    from persona_runtime.instance import process_identity_alive,current_process_identity,ProcessIdentityHandle
+    from persona_runtime.operations.instance import process_identity_alive,current_process_identity,ProcessIdentityHandle
     if launch_file.exists() and process_identity_alive(read(launch_file)['identity']):raise RuntimeError('Observer already active')
     with log.open('ab') as handle:
         process=subprocess.Popen([str(SDK.with_name('pythonw.exe')),'-B','-m','plugins.m8e_acceptance.observe'],

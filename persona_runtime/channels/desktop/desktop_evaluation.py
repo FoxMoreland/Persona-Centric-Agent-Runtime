@@ -1,7 +1,7 @@
 """Blind review UI with optional, separately generated AI suggestions."""
 import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 TASK_LABELS = {'pass': '通过', 'critical_error': '关键错误', 'uncertain': '无法判断'}

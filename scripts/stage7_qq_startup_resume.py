@@ -7,10 +7,10 @@ import sys
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from plugins.release_acceptance import qq
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.deployment import child_environment
-from persona_runtime.lifecycle import ServiceController
-from persona_runtime.models import timestamp
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.deployment import child_environment
+from persona_runtime.operations.lifecycle import ServiceController
+from persona_runtime.foundation.models import timestamp
 from persona_runtime.persistence.storage import Store
 
 
@@ -27,8 +27,8 @@ def run(out):
     try:
         runtime.open()
         # Same normal host, with an additional stack dump; no SDK/model replacement.
-        from persona_runtime.lifecycle import require_console
-        from persona_runtime.deployment import render_components
+        from persona_runtime.operations.lifecycle import require_console
+        from persona_runtime.operations.deployment import render_components
         render_components(paths);cfg=ConfigStore(paths).load();lease=require_console(paths)
         code='import faulthandler; faulthandler.dump_traceback_later(20, repeat=True); from persona_runtime.host import main; main()'
         child=subprocess.Popen([str(paths.home/'components/astrbot/.venv/Scripts/python.exe'),'-B','-c',code,

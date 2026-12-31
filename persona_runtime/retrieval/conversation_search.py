@@ -11,9 +11,9 @@ from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character_embedding import safe_path
 from persona_runtime.memory.conversation_vectors import SCHEMA as VECTOR_SCHEMA
 from persona_runtime.memory.conversation_vectors import VectorBank
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.owner_timeline import read_pair
-from persona_runtime.unified import original
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.dialogue.sessions.owner_timeline import read_pair
+from persona_runtime.dialogue.unified import original
 
 VERSION = 3
 SCHEMA = """

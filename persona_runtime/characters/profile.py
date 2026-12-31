@@ -3,7 +3,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 
-from persona_runtime.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier, require_text, timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID, PersonaSpec, RuntimeErrorBase, identifier, require_text, timestamp
 
 KINDS = ('core', 'expression', 'relationship', 'state')
 RELATIONSHIP_PREFIX = '\n关系说明：'

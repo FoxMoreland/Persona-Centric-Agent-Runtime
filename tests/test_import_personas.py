@@ -7,8 +7,8 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import read_exact, scope
-from persona_runtime.chat import ChatEngine, ModelCompletion
-from persona_runtime.config import ConfigStore, atomic_json
+from persona_runtime.dialogue.chat import ChatEngine, ModelCompletion
+from persona_runtime.foundation.config import ConfigStore, atomic_json
 from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.import_analysis import checked_result
 from persona_runtime.imports.import_history import chronological, page
@@ -16,9 +16,9 @@ from persona_runtime.imports.import_library import CONTRACT
 from persona_runtime.imports.import_markdown import parse,assign
 from persona_runtime.imports.import_personas import PersonaImports
 from persona_runtime.imports.import_style import attach_references, compatible_samples, rank_samples
-from persona_runtime.models import identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 
 
@@ -143,7 +143,7 @@ class ImportCases(unittest.IsolatedAsyncioTestCase):
                 sid=engine.session("desktop")["session_id"]
                 preview=self.imp.history.preview(self.ident,d["revision"],"A",d["mapping"],persona_id=pid,session_id=sid)
                 self.imp.history.commit(preview,"302",True)
-                from persona_runtime.ingress import IngressService
+                from persona_runtime.dialogue.ingress import IngressService
                 from persona_runtime.channels.desktop.tk_notice import CONTRACT as VISIBLE
                 ingress=IngressService(engine)
                 with self.store.connection() as db:

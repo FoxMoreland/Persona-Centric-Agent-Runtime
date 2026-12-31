@@ -8,7 +8,7 @@ from tests.example_calibration_fixture import fixture,labels,rubric,text_hash
 from tests.example_calibration_responses import response_plan
 from scripts.example_calibration_analysis import validate_labels,material_row,statistics,attribution
 from scripts.example_calibration_r2 import offline,StopRun
-from persona_runtime.chat import ChatCompletionsClient
+from persona_runtime.dialogue.chat import ChatCompletionsClient
 from persona_runtime.characters.character_selector_protocol import messages
 
 

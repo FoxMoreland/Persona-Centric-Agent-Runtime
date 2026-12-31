@@ -5,7 +5,7 @@ its own version row, so opening a 2.0 profile never switches to an empty convers
 """
 
 from persona_runtime.channels.local.local_relay import require
-from persona_runtime.models import timestamp
+from persona_runtime.foundation.models import timestamp
 from persona_runtime.persistence.storage import execute_schema
 
 VERSION = 1

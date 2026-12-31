@@ -8,10 +8,10 @@ import sqlite3
 from uuid import uuid4
 
 from persona_runtime.characters.character_embedding import private_directory, safe_path
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.persistence.migration import _offline, _snapshot
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from persona_runtime.persistence.schema.transcript_schema import SOURCES, install, seed_query
 

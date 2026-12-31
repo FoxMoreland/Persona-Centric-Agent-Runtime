@@ -15,7 +15,7 @@ from persona_runtime.characters.character_embedding import SemanticFailure, dige
 from persona_runtime.characters.character_policy import choose, read
 from persona_runtime.characters.character_retrieval import assemble
 from persona_runtime.characters.character_runtime import PreparationCoordinator, audit
-from persona_runtime.models import identifier, RuntimeErrorBase
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
 
 
 def lore(item='book',text='人工书店有蓝色阅读角',keywords=None):
@@ -198,7 +198,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(p['manifest']['character_retrieval']['candidates']['lore'][0]['semantic_member_index'],1)
 
     async def test_retry_uses_current_policy_preserving_old_manifest(self):
-        from persona_runtime.chat import ModelError
+        from persona_runtime.dialogue.chat import ModelError
         t=await self.turn('书店')
         async def reject(model,messages):
             self.model.calls.append(messages)
@@ -280,7 +280,7 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_admin_api_and_bridge_permissions_and_health_during_preparation(self):
         from aiohttp import ClientSession
         from aiohttp.test_utils import TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         app=create_app(self.paths,self.model);runtime=app['engine'].cognitive.characters
         entered=threading.Event();release=threading.Event()
         def build(*args):entered.set();release.wait(3)

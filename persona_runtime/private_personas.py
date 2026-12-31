@@ -10,9 +10,9 @@ import re
 import shutil
 import subprocess
 
-from .config import atomic_json
-from .instance import InstanceLock, process_identity_alive
-from .models import RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import InstanceLock, process_identity_alive
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier, timestamp
 
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -73,7 +73,7 @@ class PrivatePersonas:
 
     def register(self,package_path,archive_path,relationship):
         from persona_runtime.characters.character import validate_character
-        from .models import PersonaSpec
+        from persona_runtime.foundation.models import PersonaSpec
         raw=Path(package_path).read_bytes();archive=Path(archive_path).read_bytes()
         value=json.loads(raw.decode('utf-8-sig'))
         if set(value)!={'format','persona_spec','character'} or value['format']!='pcar_character_06':
@@ -92,7 +92,7 @@ class PrivatePersonas:
             'relationship_sha256':canonical(relationship),'cloud_permissions':{'main':'necessary_visible_only','selector':'necessary_visible_only'},
             'hidden_archive_injection':False,'acceptance_on_original':False,
             'deferred':['creator_only_canon','future_narrative','affect','reflection','director','evolution','visual_performance']}
-        from .config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         cfg=ConfigStore(self.paths).load()
         record['approved_models']={'main':provider_identity(cfg['model']),'selector':provider_identity(cfg['character_selector'])}
         self.save_record(record);return record
@@ -112,7 +112,7 @@ class PrivatePersonas:
 
     def acceptance_copy_policy(self, persona_id):
         """Bind a fresh explicit grant to this owned copy, never its ancestor."""
-        from .config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         copied = self.paths.home / 'runtime/private-copy-policy.json'
         marker_path = self.paths.home / 'private-sandbox.json'
         if not copied.exists() or not marker_path.exists():
@@ -139,7 +139,7 @@ class PrivatePersonas:
 
     def authorize_model(self,store,persona_id,kind,expected_provider,operation_id):
         """Record explicit per-persona consent, never inherited by copies or roots."""
-        from .config import ConfigStore
+        from persona_runtime.foundation.config import ConfigStore
         from persona_runtime.characters.persona_management import active
         if not operation_id:raise RuntimeErrorBase('operation_id_required')
         if kind not in ('main','organization','proactive','knowledge_router','selector','expression','expression_learning',
@@ -240,9 +240,9 @@ class PrivatePersonas:
 
     def import_original(self,store,private_id):
         from persona_runtime.characters.character import CharacterService
-        from .service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         from persona_runtime.characters.profile import ProfileService,head
-        from .context_policy import initialize
+        from persona_runtime.dialogue.context_policy import initialize
         record=self.record(private_id);package=self.package(record)
         relationship=(self.root/private_id/'initial-relationship.txt').read_text(encoding='utf-8')
         if canonical(relationship)!=record['relationship_sha256']:raise RuntimeErrorBase('private_original_changed')
@@ -267,7 +267,7 @@ class PrivatePersonas:
         return record
 
     def check(self,store,private_id,persona_id=None):
-        from .service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         from persona_runtime.characters.character import CharacterService
         from persona_runtime.characters.profile import head
         record=self.record(private_id);package=self.package(record);pid=persona_id or record.get('persona_id')
@@ -284,9 +284,9 @@ class PrivatePersonas:
         return {'private':True,'literary_unchanged':True,'original_bytes_unchanged':True,'deferred_capabilities':record['deferred']}
 
     def create_sandbox(self,private_id,*,visible_only=False):
-        from .paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
-        from .service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         from persona_runtime.characters.character import CharacterService
         from persona_runtime.characters.profile import ProfileService,head
         record=self.record(private_id);package=self.package(record)
@@ -301,7 +301,7 @@ class PrivatePersonas:
             package['character']['examples']=[r for r in package['character']['examples'] if r['enabled']]
         root=safe(self.paths.home/'tmp/private-acceptance');root.mkdir(parents=True,exist_ok=True)
         folder=safe(root/identifier(),root);paths=RuntimePaths(folder);store=Store(paths);store.initialize()
-        from .models import generic_persona
+        from persona_runtime.foundation.models import generic_persona
         service=RuntimeService(store);current=service.create_persona(generic_persona())['id'];service.use_persona(current)
         result=CharacterService(store).import_package(current,package,identifier());service.use_persona(result['id'])
         if not visible_only:
@@ -341,7 +341,7 @@ def guard_acceptance_write(store,persona_id):
 
 def _en5_grant(paths, policy, kind, model):
     """A visible-only experience grant belongs to one instance and one author use."""
-    from .config import ConfigStore
+    from persona_runtime.foundation.config import ConfigStore
     try:
         home=paths.home.resolve()
         scope_path=safe(home/'runtime/en5-experience.json',home)
@@ -376,11 +376,11 @@ def guard_cloud_dispatch(store,persona_id,kind,model,*,db=None,decision_use=None
     private=PrivatePersonas(store.paths)
     policy=private.record_for_persona(persona_id,db=db)
     if (policy and policy.get('d3_binding_sha256')) or (store.paths.home/'runtime/d3-binding.json').is_file():
-        from .continuous_decision_use import check
+        from persona_runtime.dialogue.continuous_decision_use import check
         check(store.paths,policy,kind,model)
     if kind=='dialogue_decision':
-        from .config import ConfigStore
-        from .fixed_decision_use import guard
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.dialogue.fixed_decision_use import guard
         main=ConfigStore(store.paths).load()['model']
         if (not policy or policy.get('state')!='en5_visible_copy' or not decision_use
                 or not _en5_grant(store.paths,policy,'main',main)
@@ -560,7 +560,7 @@ def install_hook(paths,repo):
 
 
 def main():
-    from .paths import RuntimePaths
+    from persona_runtime.foundation.paths import RuntimePaths
     from persona_runtime.persistence.storage import Store
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--home',type=Path)
     parser.add_argument('action',choices=('register','status','check','import','clone','cleanup','scan','install-hook'))

@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.learning.evaluation.evaluation import EvaluationStore, fail
-from persona_runtime.models import timestamp
+from persona_runtime.foundation.models import timestamp
 
 
 VERSION = 'evaluation-assistant-v1'
@@ -298,8 +298,8 @@ class EvaluationAssistantStore:
 
 
 async def generate_one(client, model, store, package_id, slot, row):
-    from persona_runtime.call_limits import acquire,owner_store,finish
-    from persona_runtime.models import identifier
+    from persona_runtime.foundation.call_limits import acquire,owner_store,finish
+    from persona_runtime.foundation.models import identifier
     runtime=owner_store(store)
     scope='job/'+identifier()
     try:await acquire(runtime,scope,'evaluation')

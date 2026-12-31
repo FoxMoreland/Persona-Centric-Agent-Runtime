@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from tests import test_m762 as prior
 from persona_runtime.characters.disposition.decision_capsule import AssistAdmission,LiveAdmission,VERSION
-from persona_runtime.models import identifier
+from persona_runtime.foundation.models import identifier
 
 
 class Live(unittest.IsolatedAsyncioTestCase):
@@ -59,8 +59,8 @@ class Live(unittest.IsolatedAsyncioTestCase):
     async def test_release_evidence_and_new_identity_defaults(self):
         from persona_runtime.learning.evaluation.evaluation import EvaluationStore
         from persona_runtime.persistence.archive import fingerprint
-        from persona_runtime.config import atomic_json
-        from persona_runtime.models import generic_persona
+        from persona_runtime.foundation.config import atomic_json
+        from persona_runtime.foundation.models import generic_persona
         import persona_runtime.characters.disposition.decision_capsule as module
         from persona_runtime.foundation.source_manifest import code_hashes
         self.admit();store=EvaluationStore(self.paths)
@@ -105,7 +105,7 @@ class Live(unittest.IsolatedAsyncioTestCase):
         imported=characters.import_package(self.pid,package,identifier())['id']
         self.service.use_persona(fresh)
         with self.store.connection() as db:
-            from persona_runtime.context_policy import current
+            from persona_runtime.dialogue.context_policy import current
             policies=[current(db,fresh,ch) for ch in ('desktop','qq')]
             for pid in (copied,imported,offline):
                 self.assertEqual(current(db,pid,'desktop')['disposition_mode'],'live')
@@ -231,10 +231,10 @@ class Arms(unittest.IsolatedAsyncioTestCase):
         from persona_runtime.characters.character_retrieval import load_config
         from persona_runtime.characters.character_selector_protocol import candidates
         from persona_runtime.persistence.storage import Store
-        from persona_runtime.paths import RuntimePaths
-        from persona_runtime.config import ConfigStore,atomic_json
-        from persona_runtime.chat import ChatEngine
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.foundation.paths import RuntimePaths
+        from persona_runtime.foundation.config import ConfigStore,atomic_json
+        from persona_runtime.dialogue.chat import ChatEngine
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.characters.disposition.decision_capsule import AssistAdmission
         from tests.test_m753 import lore
         from contextlib import closing

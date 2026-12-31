@@ -2,8 +2,8 @@
 import time
 import unittest
 from tests import test_m8d as memory
-from persona_runtime.models import identifier
-from persona_runtime.quotas import QuotaService
+from persona_runtime.foundation.models import identifier
+from persona_runtime.foundation.quotas import QuotaService
 
 
 class AutomaticQuotaPolicyTests(unittest.IsolatedAsyncioTestCase):

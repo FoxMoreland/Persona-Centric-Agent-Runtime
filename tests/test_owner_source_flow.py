@@ -6,13 +6,13 @@ from unittest.mock import patch
 
 from persona_runtime.persistence import chat_record_links
 from persona_runtime.characters.disposition import decision_sources
-from persona_runtime import owner_window, session_privacy
+from persona_runtime.dialogue.sessions import owner_window, session_privacy
 from persona_runtime.retrieval import single_retrieval, three_way_route
-from persona_runtime import writer_history
+from persona_runtime.dialogue.replies import writer_history
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
+from persona_runtime.foundation.config import atomic_json
 from persona_runtime.retrieval.knowledge_routing import configured_model
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from tests.test_owner_dialogue import PairFixture
 
 
@@ -269,7 +269,7 @@ class AdditionalCases(PairFixture):
         self.present(tid)
 
     async def test_qq_reference_and_desktop_reference_keep_physical_neighbors(self):
-        from persona_runtime.quote_context import fit_packet
+        from persona_runtime.dialogue.quote_context import fit_packet
 
         qq = self.send("qq", "10311", platform_message_id="10310")
         self.present(await self.finish(qq))
@@ -319,8 +319,8 @@ class AdditionalCases(PairFixture):
         self.present(quoted)
 
     async def test_reopening_the_actual_database_keeps_pair_and_sources(self):
-        from persona_runtime.config import ConfigStore
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.foundation.config import ConfigStore
+        from persona_runtime.dialogue.service import RuntimeService
         from persona_runtime.persistence.storage import Store
         from persona_runtime.persistence.transcript import TranscriptService
 
@@ -346,7 +346,7 @@ class AdditionalCases(PairFixture):
         self.present(dest)
 
     async def test_full_admin_route_in_process_no_http_listener(self):
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
 
         app = create_app(self.paths, foreground_only=True, private_chat_providers=self.providers)
         handler = next(r.handler for r in app.router.routes() if r.resource.canonical == "/v1/manage")

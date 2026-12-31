@@ -6,11 +6,11 @@ from dataclasses import asdict
 from unittest.mock import patch
 
 from tests import test_m61 as fixtures
-from persona_runtime.reply_batch import expression_snapshot,validate_reply,ReplySchemaError,prompt_contract
-from persona_runtime.reply_protocol import response_format,descriptor,validation_failure
-from persona_runtime.chat_display import plan
-from persona_runtime.models import identifier,RuntimeErrorBase
-from persona_runtime.delivery import DeliveryService
+from persona_runtime.dialogue.replies.reply_batch import expression_snapshot,validate_reply,ReplySchemaError,prompt_contract
+from persona_runtime.dialogue.replies.reply_protocol import response_format,descriptor,validation_failure
+from persona_runtime.dialogue.chat_display import plan
+from persona_runtime.foundation.models import identifier,RuntimeErrorBase
+from persona_runtime.dialogue.replies.delivery import DeliveryService
 
 EXPRESSION=expression_snapshot('natural_structured',version=3)
 
@@ -144,7 +144,7 @@ class BubbleIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(manifest['reply_output_contract'],descriptor('natural_structured',self.models[0]['_expression_snapshot']))
             self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],23)
             self.assertFalse(c.execute('PRAGMA foreign_key_check').fetchall())
-        from persona_runtime.reply_service import ReplyService
+        from persona_runtime.dialogue.replies.reply_service import ReplyService
         preview=ReplyService(self.store).preview(self.pid,batch_id=t['reply_batch']['id'])
         self.assertEqual([r['text'] for r in preview['display_messages']],['你好，收到了']*6)
         from pathlib import Path

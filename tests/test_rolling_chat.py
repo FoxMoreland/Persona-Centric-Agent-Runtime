@@ -5,10 +5,10 @@ import unittest
 from unittest.mock import patch
 
 from tests import test_m61 as fixtures
-from persona_runtime.chat_display import plan, split_chat, enabled
-from persona_runtime.delivery import DeliveryService
-from persona_runtime.models import identifier, RuntimeErrorBase
-from persona_runtime.reply_batch import ReplySchemaError
+from persona_runtime.dialogue.chat_display import plan, split_chat, enabled
+from persona_runtime.dialogue.replies.delivery import DeliveryService
+from persona_runtime.foundation.models import identifier, RuntimeErrorBase
+from persona_runtime.dialogue.replies.reply_batch import ReplySchemaError
 
 
 class DisplayTests(unittest.TestCase):
@@ -49,7 +49,7 @@ class DisplayTests(unittest.TestCase):
 class RollingTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         await fixtures.IngressTests.asyncSetUp(self)
-        from persona_runtime.reply_batch import expression_snapshot
+        from persona_runtime.dialogue.replies.reply_batch import expression_snapshot
         with self.store.connection(write=True) as conn:
             for r in conn.execute('SELECT id,reply_mode,data_json FROM interaction_policies').fetchall():
                 data=json.loads(r['data_json']);data['expression']=expression_snapshot(r['reply_mode'],r['id'],version=2)
@@ -64,14 +64,14 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
         return self.ingress.update_policy(self.pid,channel,'natural_batch',p['id'],identifier(),reply_mode=reply,conversation_policy_version=2)
 
     async def test_archived_upgrade_keeps_trash_and_canon(self):
-        from persona_runtime.models import LOCAL_USER_ID
+        from persona_runtime.foundation.models import LOCAL_USER_ID
         p=self.ingress.current_policy(self.pid,'desktop')
         with self.assertRaisesRegex(RuntimeErrorBase,'archived_policy_maintenance_only'):
             self.ingress.upgrade_archived_policy(self.pid,'desktop',p['id'],identifier())
         with self.store.connection(write=True) as c:
             before=dict(c.execute('SELECT * FROM personas WHERE id=?',(self.pid,)).fetchone())
             c.execute('INSERT INTO persona_lifecycle(persona_id,user_id,deleted_at) VALUES (?,?,?) ON CONFLICT(persona_id) DO UPDATE SET deleted_at=excluded.deleted_at',(self.pid,LOCAL_USER_ID,'2026-01-01'))
-            from persona_runtime.ingress import PARAMS
+            from persona_runtime.dialogue.ingress import PARAMS
             data=json.loads(p['data_json']);data.update(PARAMS);data['expression']['version']=1
             c.execute("UPDATE interaction_policies SET mode='natural_batch',data_json=? WHERE id=?",(json.dumps(data),p['id']))
         op=identifier();new=self.ingress.upgrade_archived_policy(self.pid,'desktop',p['id'],op)
@@ -132,7 +132,7 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_manual_confirmation_survives_restart_and_is_idempotent(self):
         from persona_runtime.channels.desktop.desktop_recovery import lookup_intent
-        from persona_runtime.ingress import IngressService
+        from persona_runtime.dialogue.ingress import IngressService
         from persona_runtime.memory.recall_sources import material
         from persona_runtime.channels.desktop.workbench_timeline import page
 
@@ -197,7 +197,7 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
     async def test_upgrade_same_mode_requires_resolution_and_new_version(self):
         p=self.ingress.current_policy(self.pid,'desktop')
         with self.store.connection(write=True) as conn:
-            from persona_runtime.ingress import PARAMS
+            from persona_runtime.dialogue.ingress import PARAMS
             data=json.loads(p['data_json']);data.update(PARAMS);data['expression']['version']=1
             conn.execute('UPDATE interaction_policies SET data_json=? WHERE id=?',(json.dumps(data),p['id']))
         p=self.ingress.update_policy(self.pid,'desktop','natural_batch',p['id'],identifier())
@@ -289,7 +289,7 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([p['state'] for p in d.list(self.pid)[0]['parts']],['sent','sending','pending'])
 
     async def test_display_persist_failure_no_partial_send(self):
-        with patch('persona_runtime.chat_display.persist',side_effect=OSError('disk failure')):
+        with patch('persona_runtime.dialogue.chat_display.persist',side_effect=OSError('disk failure')):
             t=await self.natural_reply('qq')
         self.assertEqual(t['status'],'failed');self.assertEqual(t['attempt_count'],1)
         with self.store.connection() as c:
@@ -297,7 +297,7 @@ class RollingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(c.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
 
     async def test_preview_no_side_effect(self):
-        from persona_runtime.reply_service import ReplyService
+        from persona_runtime.dialogue.replies.reply_service import ReplyService
         raw=json.dumps({'schema_version':2,'behavior_intent':'respond','messages':[
             {'content':'晚上好。看到了。','content_kind':'chat','cancel_if_new_input':False}]})
         with self.store.connection() as c:before=c.total_changes

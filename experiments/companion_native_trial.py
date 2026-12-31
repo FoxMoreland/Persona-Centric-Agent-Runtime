@@ -21,10 +21,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments.companion_trial import configure
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, generic_persona, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, generic_persona, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.private_personas import PrivatePersonas, provider_identity, safe
 from persona_runtime.persistence.storage import Store
 
@@ -84,7 +84,7 @@ def prepare(source_home=DEFAULT_HOME, *, private=False, approve_current_provider
         else:
             paths = RuntimePaths(root / 'artificial-home')
             store = Store(paths); store.initialize()
-            from persona_runtime.service import RuntimeService
+            from persona_runtime.dialogue.service import RuntimeService
             service = RuntimeService(store)
             pid = service.create_persona(generic_persona())['id']
             service.use_persona(pid)
@@ -282,7 +282,7 @@ class NativeTrialWorker:
 def open_window(root):
     import tkinter as tk
     from tkinter import ttk, scrolledtext
-    from persona_runtime.instance import bind_host_job
+    from persona_runtime.operations.instance import bind_host_job
     # Unexpected host exit kills children; their unfinished ledgers block replay.
     job = bind_host_job()
     events = queue.Queue()

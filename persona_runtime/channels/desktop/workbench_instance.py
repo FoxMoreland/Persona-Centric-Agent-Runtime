@@ -3,10 +3,10 @@
 import json
 import time
 
-from persona_runtime.config import atomic_json
-from persona_runtime.instance import InstanceLock
-from persona_runtime.lifecycle import require_console
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.operations.lifecycle import require_console
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 
 
 def wake_active(paths):

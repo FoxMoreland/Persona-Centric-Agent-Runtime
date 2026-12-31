@@ -13,9 +13,9 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime.channels.desktop import desktop_recovery
-from persona_runtime.chat import ModelError
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import identifier
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import identifier
 from tests import test_private_reply_stage3 as stage3
 
 
@@ -91,7 +91,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
             turn=dict(db.execute("SELECT * FROM turns WHERE id=?",(tid,)).fetchone())
             self.assertTrue(desktop_recovery.claim(db,turn,self.config.load(),'previous-service'))
         self.reopen()
-        with patch('persona_runtime.instance.process_identity_alive',return_value=False):self.chat.recover()
+        with patch('persona_runtime.operations.instance.process_identity_alive',return_value=False):self.chat.recover()
         self.show(tid,'search_notice')
         IngressService(self.chat).schedule_committed()
         await self.chat.wait()
@@ -116,7 +116,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.get(tid)['error_code'],'reply_dispatch_unknown')
 
     async def test_revoke_or_replace_recipient_while_planner_is_parked(self):
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         self.providers.route='none'
         original=self.providers.choose
         async def pause(node,*args):
@@ -141,7 +141,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
 
     async def test_retirement_preserves_completed_and_pending_inputs_after_restart(self):
         from persona_runtime.ordinary_providers import registered,retire
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         self.consent(True);self.providers.route='none'
         tid=await self.submit('914');body=self.show(tid,'main')
         before=(len(self.providers.calls),len(self.providers.bodies))
@@ -208,7 +208,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.providers.bodies),1)
 
     async def test_scoped_quota_waiver_survives_offline_restart_until_last_bubble(self):
-        from persona_runtime import call_limits
+        from persona_runtime.foundation import call_limits
         self.assertFalse(self.config.load()['call_limits']['enabled'])
         self.consent(True);tid=await self.submit('920');self.show(tid,'search_notice')
         self.config.update({'call_limits':{'enabled':True,'hourly':1,'daily':0}})
@@ -238,8 +238,8 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
             if not pending.done():pending.cancel()
 
     async def test_session_switch_and_unknown_fragment_preserve_only_visible_prefix(self):
-        from persona_runtime.models import PersonaSpec
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.foundation.models import PersonaSpec
+        from persona_runtime.dialogue.service import RuntimeService
         self.providers.route='none';self.providers.body='921。'*45
         tid=await self.submit('922')
         uid=self.out.list(self.pid,self.sid,tid)[0]['id'];plan=self.out.plan(self.pid,self.sid,uid)
@@ -258,7 +258,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.chat.get(tid)['reply'],first)
 
     async def test_cancel_parked_turn_then_start_another_session_for_same_persona(self):
-        from persona_runtime import session_privacy
+        from persona_runtime.dialogue.sessions import session_privacy
         self.providers.route='none';self.consent(True)
         original=self.providers.choose
         async def pause(node,*args):
@@ -282,7 +282,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
     async def test_native_search_and_fetch_detect_refused_local_proxy_before_send(self):
         from persona_runtime.providers.deepseek_native_transport import DeepSeekNativeClient
         from persona_runtime.retrieval.web.knowledge_web_transport import request
-        from persona_runtime.generation_retry import pause_before_send
+        from persona_runtime.dialogue.replies.generation_retry import pause_before_send
         from tests.test_m9r0_native_contract import model
         native=model();live=self.config.load()['model']
         with socket.socket() as sock:
@@ -299,7 +299,7 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
     async def test_jev_local_socket_refusal_and_lost_response(self):
         from aiohttp import web
         from aiohttp.test_utils import TestServer
-        from persona_runtime.generation_retry import pause_before_send
+        from persona_runtime.dialogue.replies.generation_retry import pause_before_send
         from persona_runtime.providers.scene_jev import JevTransport
         bodies=[]
         async def drop(request):
@@ -323,9 +323,9 @@ class CandidateRecovery(unittest.IsolatedAsyncioTestCase):
 
 class CandidateRollback(unittest.TestCase):
     def test_schema33_snapshot_runs_separately_and_preserves_post_upgrade_history(self):
-        from persona_runtime.paths import RuntimePaths
+        from persona_runtime.foundation.paths import RuntimePaths
         from persona_runtime.persistence.storage import Store
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         from tests.test_dialogue_schema_migration import DialogueMigration
         commit='d866e3dc7f8e6debae6563b0a6bd31ecf649fd82'
         with tempfile.TemporaryDirectory() as temp:
@@ -355,10 +355,10 @@ class CandidateRollback(unittest.TestCase):
 
 
 async def crash_worker(mode,home,sid):
-    from persona_runtime.config import ConfigStore
-    from persona_runtime.paths import RuntimePaths
+    from persona_runtime.foundation.config import ConfigStore
+    from persona_runtime.foundation.paths import RuntimePaths
     from persona_runtime.persistence.storage import Store
-    from persona_runtime.chat import ChatEngine
+    from persona_runtime.dialogue.chat import ChatEngine
     paths=RuntimePaths(home);store=Store(paths);cfg=ConfigStore(paths)
     provider=stage3.ResearchProviders();provider.route='none'
     if mode=='crash-writer':

@@ -6,8 +6,8 @@ from datetime import datetime
 from persona_runtime.retrieval import three_way_route
 from persona_runtime.persistence.archive import encoded,fingerprint
 from persona_runtime.memory.memory_recall import _shortlist
-from persona_runtime.message_origin import spoken
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.dialogue.message_origin import spoken
+from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.persistence.transcript import message_position as position, read_messages
 
 VERSION='conversation-source-selection-v1'
@@ -34,7 +34,7 @@ def history_index(db,paths,turn,base,messages,*,recent_ids=()):
         raise RuntimeErrorBase('private_cloud_provider_not_authorized')
     args=three_way_route.memory_scope(turn,base)
     sid=turn['session_id']
-    from persona_runtime.owner_window import for_turn
+    from persona_runtime.dialogue.sessions.owner_window import for_turn
     window=for_turn(db,turn)
     current=[]
     for message in messages:
@@ -91,7 +91,7 @@ def history_index(db,paths,turn,base,messages,*,recent_ids=()):
     if window:
         extra['owner_dialogue']=window.pin
     if recent_ids:
-        from persona_runtime.message_window import quoted_parents
+        from persona_runtime.dialogue.message_window import quoted_parents
         pins=quoted_parents(rows,recent_ids)
         if pins:extra['quoted_parents']=pins
     return {**extra,'version':VERSION,'archive_id':id_of(db),'scope':[base['instance'],turn['persona_id'],sid,turn['id']],
@@ -124,7 +124,7 @@ def reader(db,turn,base,index,idents):
         raise RuntimeErrorBase('chat_record_old_decision')
     if index['scope']!=[base['instance'],turn['persona_id'],turn['session_id'],turn['id']] or index['consent']!=fingerprint(base['consent']):
         raise RuntimeErrorBase('jev_route_binding_changed')
-    from persona_runtime.owner_window import for_turn
+    from persona_runtime.dialogue.sessions.owner_window import for_turn
     window=for_turn(db,turn)
     if window:
         if index.get('owner_dialogue')!=window.pin:

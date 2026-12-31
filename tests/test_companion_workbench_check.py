@@ -11,9 +11,9 @@ from experiments.companion_workbench_check import (
     BASE, VERSION, ArtificialClient, NetworkFence, OfflineRuntime, OwnedController,
     checked_root, supplementary_check,
 )
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 
 
 class FixtureBoundary(unittest.IsolatedAsyncioTestCase):
@@ -34,7 +34,7 @@ class FixtureBoundary(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeErrorBase, 'ownership_invalid'): checked_root(self.root)
 
     async def test_real_client_and_foreign_network_are_blocked(self):
-        from persona_runtime.chat import ChatCompletionsClient
+        from persona_runtime.dialogue.chat import ChatCompletionsClient
         with NetworkFence() as fence:
             fence.port = 12345
             for address in (('192.0.2.1', 443), ('127.0.0.1', 12346)):
@@ -111,7 +111,7 @@ class FixtureBoundary(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(runtime.thread.is_alive())
 
     def test_close_settles_scheduled_turn_before_run_has_entered(self):
-        from persona_runtime.models import generic_persona, identifier
+        from persona_runtime.foundation.models import generic_persona, identifier
         from persona_runtime.persistence.storage import Store
         paths = RuntimePaths(self.root / 'home')
         cfg = ConfigStore(paths); cfg.initialize()

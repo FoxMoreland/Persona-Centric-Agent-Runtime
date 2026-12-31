@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.m763_r04 import OnlyObservation, source_hashes, run
-from persona_runtime.instance import InstanceLock
+from persona_runtime.operations.instance import InstanceLock
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)

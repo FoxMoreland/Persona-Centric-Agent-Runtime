@@ -8,9 +8,9 @@ import subprocess
 import sys
 from unittest.mock import patch
 
-from persona_runtime.conversation_bubbles import frames
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.private_reply_output import FACT_REVIEW_VERSION
+from persona_runtime.dialogue.conversation_bubbles import frames
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.replies.private_reply_output import FACT_REVIEW_VERSION
 from persona_runtime.persistence.storage import Store
 from tests.test_private_reply_stage3 import ResearchProviders
 from tests.workbench_import_v2_smoke import Screen
@@ -18,7 +18,7 @@ from tests.workbench_private_daily_cycle import setup
 
 
 def service(module):
-    from persona_runtime import server
+    from persona_runtime.dialogue import server
     paths = RuntimePaths.from_environment()
     body = (paths.home/'body.txt').read_bytes().decode('utf-8')
     def local(event, args):
@@ -44,7 +44,7 @@ def service(module):
 
 def desktop(phase):
     from persona_runtime.channels.desktop import workbench_webview as gui
-    from persona_runtime.app_processes import AppProcesses
+    from persona_runtime.operations.app_processes import AppProcesses
     paths=RuntimePaths.from_environment()
     body=(paths.home/'body.txt').read_bytes().decode('utf-8')
     pieces=[body[f['start']:f['end']] for f in frames(body)]

@@ -4,7 +4,7 @@ import unittest
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.retrieval.knowledge_general import attach
 from persona_runtime.retrieval.knowledge_handoff import VERSION
-from persona_runtime.prompt_assembly import PromptBlock,assemble
+from persona_runtime.dialogue.prompt_assembly import PromptBlock,assemble
 
 
 class HandoffTests(unittest.TestCase):

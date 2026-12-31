@@ -92,7 +92,7 @@ def install(db, *, backfill=True):
     db.execute(INPUT_SOURCES)
     db.execute(DELIVERY_AUDIT)
     db.execute(UNRESOLVED)
-    from persona_runtime.output_history import install_view
+    from persona_runtime.dialogue.replies.output_history import install_view
     install_view(db)
     db.execute("""INSERT INTO transcript_grants SELECT session_id,0,created_at FROM session_privacy_events e
         WHERE enabled=0 AND NOT EXISTS(SELECT 1 FROM session_privacy_events n WHERE
@@ -123,7 +123,7 @@ def upgrade_message_index(db):
         db.execute(DELIVERY_AUDIT)
         db.execute(UNRESOLVED)
         db.execute("DELETE FROM transcript_entries WHERE kind!='event'")
-    from persona_runtime.output_history import install_view
+    from persona_runtime.dialogue.replies.output_history import install_view
     install_view(db)
 
 
@@ -133,5 +133,5 @@ def check(db):
     required.update(f'transcript_{kind}_{op}' for kind in SOURCES for op in ('insert','delete'))
     present = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE name GLOB 'transcript_*'")}
     if not required <= present:
-        from persona_runtime.models import RuntimeErrorBase
+        from persona_runtime.foundation.models import RuntimeErrorBase
         raise RuntimeErrorBase('transcript_schema_incomplete')

@@ -7,9 +7,9 @@ import unittest
 from unittest.mock import patch
 
 from experiments import companion_formulaic as run
-from persona_runtime.chat import ModelError
-from persona_runtime.config import ConfigStore, atomic_json
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ModelError
+from persona_runtime.foundation.config import ConfigStore, atomic_json
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.persistence.storage import Store
 
 
@@ -79,7 +79,7 @@ class FormulaicFlow(unittest.IsolatedAsyncioTestCase):
                 if len(calls)==1:raise ModelError('provider_network_error')
                 return await base.complete(model,messages)
         async def no_delay(_):pass
-        with patch('persona_runtime.generation_retry.retry_delay',no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',no_delay):
             result=await run.run_position(root,plan['order'][0],simulated=True,client=Client())
         self.assertEqual(result['status'],'completed',result.get('error_code'))
         self.assertEqual(result['simulated_calls'],2);self.assertEqual(calls[0],calls[1])
@@ -91,7 +91,7 @@ class FormulaicFlow(unittest.IsolatedAsyncioTestCase):
         class Client:
             async def complete(self,model,messages):raise ModelError('provider_network_error')
         async def no_delay(_):pass
-        with patch('persona_runtime.generation_retry.retry_delay',no_delay):
+        with patch('persona_runtime.dialogue.replies.generation_retry.retry_delay',no_delay):
             result=await run.run_position(root,plan['order'][0],simulated=True,client=Client())
         self.assertEqual(result['status'],'failed');self.assertEqual(result['simulated_calls'],4)
         self.assertEqual(result['error_code'],'provider_retries_exhausted')

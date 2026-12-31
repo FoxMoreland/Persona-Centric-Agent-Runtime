@@ -7,8 +7,8 @@ from pathlib import Path
 import sqlite3
 
 from persona_runtime.characters.character_embedding import private_directory, safe_path
-from persona_runtime.installation import validate_home
-from persona_runtime.models import timestamp
+from persona_runtime.operations.installation import validate_home
+from persona_runtime.foundation.models import timestamp
 from persona_runtime.retrieval.web import temporary_search
 from persona_runtime.retrieval.web.search_v2_protocol import SearchV2Error, wire_json
 

@@ -37,7 +37,7 @@ async def run(root,real):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','simulate','run','report','verify'));args=p.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'execution.lock');action=args.action
     root=OUT/('simulation-batch-003' if action=='simulate' else 'real-batch-003')
     try:

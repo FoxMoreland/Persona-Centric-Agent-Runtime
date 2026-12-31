@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 
-from persona_runtime.config import ConfigStore
-from persona_runtime.models import RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.foundation.models import RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.channels.qq.qq_native_reply import full_local_audience
 
 

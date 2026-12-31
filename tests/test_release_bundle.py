@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 from scripts.build_desktop_bundle import build
 
 class ReleaseBundleTests(unittest.TestCase):
@@ -107,11 +107,11 @@ class ReleaseBundleTests(unittest.TestCase):
         target = self.root / "minimal.zip"
         build(target, profile="scene-desktop", source_revision="b" * 40)
         with ZipFile(target) as kit:
-            self.assertNotIn("persona_runtime/communication_consumption.py", kit.namelist())
+            self.assertNotIn("persona_runtime/dialogue/research/communication_consumption.py", kit.namelist())
             kit.extractall(self.root / "isolated")
         check = (
             "import sys; sys.path.insert(0,sys.argv[1]);"
-            "from persona_runtime.dialogue_context import _authorities;"
+            "from persona_runtime.dialogue.dialogue_context import _authorities;"
             "assert _authorities({'kind':'current','authority':'user'},'42') == ['user']"
         )
         subprocess.run([sys.executable, "-I", "-B", "-c", check, str(self.root / "isolated")],

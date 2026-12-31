@@ -6,7 +6,7 @@ from contextlib import suppress
 
 from persona_runtime.characters.character_embedding import SemanticFailure, provider_for
 from persona_runtime.retrieval.conversation_search import ConversationIndex
-from persona_runtime.instance import InstanceLock
+from persona_runtime.operations.instance import InstanceLock
 from persona_runtime.channels.local.local_relay import require
 from persona_runtime.channels.local.local_service import Loopback
 

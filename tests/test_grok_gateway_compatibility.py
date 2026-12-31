@@ -6,13 +6,13 @@ import unittest
 
 from aiohttp import web
 from aiohttp.test_utils import TestServer
-from persona_runtime.chat import ChatCompletionsClient,ModelError
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelError
 
 
 class GrokGatewayCompatibility(unittest.IsolatedAsyncioTestCase):
     async def test_shared_tls_verifies_certificates_and_hostname(self):
         import ssl
-        from persona_runtime.chat import model_tls_context
+        from persona_runtime.dialogue.chat import model_tls_context
         context=model_tls_context()
         self.assertEqual(context.verify_mode,ssl.CERT_REQUIRED)
         self.assertTrue(context.check_hostname)

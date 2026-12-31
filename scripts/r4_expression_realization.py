@@ -17,12 +17,12 @@ from scripts.example_calibration_r2 import collect,reconcile
 from scripts.grok47_r1_retry import RetryReceipts
 from scripts.retry_expression_selection_r1 import write_once
 from scripts.verify_prompt_assembly_r0 import formal_hashes
-from persona_runtime.chat import ChatCompletionsClient,ModelCompletion,ModelError
-from persona_runtime.config import atomic_json
-from persona_runtime.dialogue_voice import freeze,render
+from persona_runtime.dialogue.chat import ChatCompletionsClient,ModelCompletion,ModelError
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.dialogue_voice import freeze,render
 from persona_runtime.providers.provider_compat import build_request
-from persona_runtime.reply_batch import validate_reply
-from persona_runtime.generation_retry import audited_complete as original_audited_complete
+from persona_runtime.dialogue.replies.reply_batch import validate_reply
+from persona_runtime.dialogue.replies.generation_retry import audited_complete as original_audited_complete
 from tests.r4_expression_fixture import fixture,rubric
 
 OUT=HOME/'exports/acceptance/M7.6.3-R4-A-expression-realization'
@@ -133,7 +133,7 @@ async def prepare(root,real,*,data=None,rules=None,versions=None,extras=(),tool_
                 try:
                     identity_guard(store,cfg,pid,root,[p['persona_id'] for p in people.values()])
                     ids=iter(uuid5(NAMESPACE_URL,'pcar-r4/'+pair+'/'+str(i)) for i in range(300))
-                    with patch('persona_runtime.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
+                    with patch('persona_runtime.foundation.models.uuid4',side_effect=lambda:next(ids)),patch.object(engine,'_schedule'):
                         ingress=admission(engine,pid);receipts=[]
                         for n,text in enumerate(case['members']):
                             payload={'persona_id':pid,'session_id':sid,'text':text,'request_id':'r4-'+pair+'-'+str(n)}
@@ -310,7 +310,7 @@ async def execute(root,real,*,gate_path=None):
         try:
             check_item(root,item,engine)
             try:
-                with patch('persona_runtime.generation_retry.audited_complete',guarded_complete):await engine._run(item['turn_id'])
+                with patch('persona_runtime.dialogue.replies.generation_retry.audited_complete',guarded_complete):await engine._run(item['turn_id'])
             finally:
                 value=collect(engine,item);value.pop('simulation',None);value['real']=real
                 write_once(root/'results'/(item['key']+'.json'),value)
@@ -328,7 +328,7 @@ async def execute(root,real,*,gate_path=None):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','simulate','run','report','verify'));args=p.parse_args()
-    from persona_runtime.instance import InstanceLock
+    from persona_runtime.operations.instance import InstanceLock
     lock=InstanceLock(OUT/'execution.lock');action=args.action
     root=OUT/('simulation-batch-001' if action=='simulate' else 'real-batch-001')
     try:

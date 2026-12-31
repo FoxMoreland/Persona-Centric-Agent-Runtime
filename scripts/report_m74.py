@@ -6,8 +6,8 @@ import re
 import statistics
 from pathlib import Path
 
-from persona_runtime.config import atomic_json
-from persona_runtime.reply_transport import render_parts
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.dialogue.replies.reply_transport import render_parts
 
 
 def code_check(text):

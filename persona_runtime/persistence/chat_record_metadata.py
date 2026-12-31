@@ -1,7 +1,7 @@
 """Window-independent senders, literal line labels, and opaque quote locators in the transcript database."""
 import json
 from persona_runtime.persistence.archive import encoded, fingerprint
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 SCHEMA="""
 CREATE TABLE chatlog.participants (
@@ -71,7 +71,7 @@ def install_clocks(db):
 
 
 def save_clock(db,row,origin):
-    from persona_runtime.message_time import stamp
+    from persona_runtime.dialogue.message_time import stamp
     kind=origin['time_source']
     value=origin['timestamp']
     raw=receipt=None

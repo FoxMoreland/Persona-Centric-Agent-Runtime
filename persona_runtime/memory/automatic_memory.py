@@ -2,7 +2,7 @@
 import json
 from datetime import datetime,timezone
 from persona_runtime.persistence.archive import binding,read_exact,turn_scope
-from persona_runtime.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
+from persona_runtime.foundation.models import LOCAL_USER_ID,RuntimeErrorBase,identifier,timestamp
 from persona_runtime.memory.organization import digest,encoded,normalized
 from persona_runtime.memory.automatic_memory_output import messages,parse,VERSION
 from persona_runtime.imports import import_memory_scope as history_scope
@@ -16,14 +16,14 @@ def available(db):
 
 def facts(db,pid,selected,model=None,*,native_session=None,ordinary=False):
     """Only same-Scope, currently supported memories may enter either model."""
-    from persona_runtime.context_builders import memory_usable
+    from persona_runtime.dialogue.context_builders import memory_usable
     rows=[]
     representative={'persona_id':pid,'channel':selected['channel'],'origin_json':encoded({'bot':selected['bot'],'sender':selected['peer']}),'input_batch_id':None}
     for r in db.execute("SELECT * FROM temp.chat_memory_facts WHERE persona_id=? AND status='active' ORDER BY rowid",(pid,)):
         m=dict(r)
         if native_session:
             from persona_runtime.copy_session_memory import local_fact
-            from persona_runtime.ordinary_materials import session_access,memory_in_session
+            from persona_runtime.dialogue.replies.ordinary_materials import session_access,memory_in_session
             belongs = memory_in_session if ordinary or session_access(db,native_session) else local_fact
             if not belongs(db,m['id'],pid,native_session):continue
         if not memory_usable(db,representative,m,for_review=True, purpose='memory' if model is not None else 'evidence', providers=model):continue
@@ -35,7 +35,7 @@ def facts(db,pid,selected,model=None,*,native_session=None,ordinary=False):
 
 
 def select_facts(rows,events,proposals=None):
-    from persona_runtime.chat import terms
+    from persona_runtime.dialogue.chat import terms
     query=terms(' '.join(e['text'] for e in events if e['role']=='user'))
     slots={(normalized(i['subject']),normalized(i['attribute'])) for i in (proposals or {}).get('candidates',[])}
     return sorted(rows,key=lambda m:(100 if (normalized(m.get('subject','')),normalized(m.get('attribute',''))) in slots else 0)+len(query & terms(m['text'])),reverse=True)[:30]
@@ -177,14 +177,14 @@ class AutomaticMemory:
         p=self.engine.managed.policy(db,pid)['data']
         if not (p['enabled'] and p.get('memory_automation',False)):
             return False
-        from persona_runtime.models import ROLEPLAY, persona_chat_mode
+        from persona_runtime.foundation.models import ROLEPLAY, persona_chat_mode
         if persona_chat_mode(db, pid) == ROLEPLAY:
             from persona_runtime.characters.disposition.roleplay_prompts import approved, official
             return bool(official(self.engine.model()) and approved(self.store.paths, "memory_extract"))
         return True
 
     def payload(self,db,pid,sid,selected,turns,purpose='extract',previous=None):
-        from persona_runtime.ordinary_materials import full_revision,history_access
+        from persona_runtime.dialogue.replies.ordinary_materials import full_revision,history_access
         from persona_runtime.channels.qq.qq_native_reply import full_local_ready
         full_route=(selected['channel']=='desktop' or selected['channel']=='qq' and
                     full_local_ready(self.store.paths,self.engine.config.load(),pid,sid))
@@ -195,8 +195,8 @@ class AutomaticMemory:
     def _session_payload(self,db,pid,sid,selected,turns,purpose,previous,full):
         model=self.engine.model()
         from persona_runtime.copy_session_memory import grant,local_fact
-        from persona_runtime.private_reply_entry import PRIVATE_ROUTES,selected as route
-        from persona_runtime.models import ROLEPLAY, persona_chat_mode
+        from persona_runtime.dialogue.replies.private_reply_entry import PRIVATE_ROUTES,selected as route
+        from persona_runtime.foundation.models import ROLEPLAY, persona_chat_mode
         roleplay = persona_chat_mode(db, pid) == ROLEPLAY
         ordinary = not roleplay and (selected['channel']=='desktop' or bool(full)) and route(db,self.engine.config.load()['instance_id']) in PRIVATE_ROUTES
         revision=None if full else grant(self.store,db,pid,sid,model)
@@ -223,7 +223,7 @@ class AutomaticMemory:
         for r in db.execute("SELECT m.id,m.text,m.previous_id,f.subject,f.attribute FROM temp.chat_memory_facts m JOIN memory_facts f ON f.memory_id=m.id WHERE m.persona_id=? AND m.status='superseded' AND f.scope_json=?",(pid,encoded(selected))):
             if revision and not local_fact(db,r['id'],pid,sid):continue
             if ordinary:
-                from persona_runtime.ordinary_materials import memory_in_session
+                from persona_runtime.dialogue.replies.ordinary_materials import memory_in_session
                 if not memory_in_session(db,r['id'],pid,sid):continue
             if not history_scope.allowed_memory(db,r['id'],model):continue
             if not any(normalized(m['text'])==normalized(r['text']) and m.get('subject')==r['subject'] and m.get('attribute')==r['attribute'] for m in p['existing_memories']):p['outdated_claims'].append(dict(r))
@@ -243,7 +243,7 @@ class AutomaticMemory:
                 candidate['automatic_memory']['specialist']['sources'].update(refs)
             else:
                 from persona_runtime.imports.import_history import chronological
-                from persona_runtime.message_origin import attach
+                from persona_runtime.dialogue.message_origin import attach
                 events=[dict(e,role=e.get('role','assistant')) for e in chronological(exact)]
                 for e in attach(db,events):
                     candidate['events'].append({'id':e['id'],'kind':'part' if e.get('kind')=='part' else 'event',
@@ -261,7 +261,7 @@ class AutomaticMemory:
 
     def begin(self,db,payload,trigger):
         db.execute('SAVEPOINT memory_admission')
-        from persona_runtime.ordinary_materials import memory_access
+        from persona_runtime.dialogue.replies.ordinary_materials import memory_access
         try:
             with memory_access(self.store,db,payload,self.engine.model()):
                 result=self._begin(db,payload,trigger)
@@ -297,7 +297,7 @@ class AutomaticMemory:
 
     def published(self,db,task,payload,output):
         """Called only inside the existing owner's publication transaction."""
-        from persona_runtime.ordinary_materials import memory_access
+        from persona_runtime.dialogue.replies.ordinary_materials import memory_access
         with memory_access(self.store,db,payload,self.engine.model()):
             return self._publish_session(db,task,payload,output)
 
@@ -592,7 +592,7 @@ class AutomaticMemory:
             task=dict(row)
             new_model=self.engine.model()
             if count==0 and history_scope.has_history(db,p):
-                from persona_runtime.config import same_credential
+                from persona_runtime.foundation.config import same_credential
                 old_model=json.loads(task['model_snapshot'])
                 if not same_credential(old_model.get('encrypted_key'),new_model.get('encrypted_key')):continue
                 task['model_snapshot']=encoded(new_model)
@@ -635,7 +635,7 @@ class AutomaticMemory:
             return [dict(r) for r in db.execute('SELECT * FROM memory_decisions WHERE persona_id=? ORDER BY rowid DESC LIMIT 200',(self.store.current(db),))]
 
     def decision(self,decision_id):
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         with self.store.connection() as db:return dict(RuntimeService._owned(db,'memory_decisions',decision_id,self.store.current(db)))
 
     def submit_range(self,db,preview,request_id,trigger):
@@ -669,7 +669,7 @@ class AutomaticMemory:
         return result
 
     def override(self,decision_id,action,expected_selected,operation_id,text=None,target_memory_id=None,expected_revision=None):
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         if action not in ('publish','revise','omit') or not isinstance(operation_id,str) or not operation_id:raise RuntimeErrorBase('invalid_memory_override')
         fp=digest([decision_id,action,expected_selected,text,target_memory_id,expected_revision])
         with self.store.connection(write=True) as db:
@@ -702,7 +702,7 @@ class AutomaticMemory:
         with self.store.connection() as db:return self._rebuild_preview(db,session_id,persona_id)
 
     def _rebuild_preview(self,db,sid,pid):
-        from persona_runtime.service import RuntimeService
+        from persona_runtime.dialogue.service import RuntimeService
         RuntimeService._owned(db,'sessions',sid,pid)
         rows=[dict(r) for r in db.execute("SELECT id,state,data_json FROM memory_fragments WHERE session_id=? AND state IN ('invalid','disabled') ORDER BY rowid",(sid,))]
         return {'persona_id':pid,'session_id':sid,'invalid_fragments':[r['id'] for r in rows],'fingerprint':digest(rows),'state':'repair_needed' if rows else 'no_action'}

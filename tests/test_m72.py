@@ -10,12 +10,12 @@ from contextlib import closing
 
 from persona_runtime.persistence import storage
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService,PARAMS
-from persona_runtime.models import LOCAL_USER_ID,generic_persona,timestamp,RuntimeErrorBase,identifier
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService,PARAMS
+from persona_runtime.foundation.models import LOCAL_USER_ID,generic_persona,timestamp,RuntimeErrorBase,identifier
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from tests.m71_fixtures import seed_turn,insert
 
 
@@ -304,7 +304,7 @@ class ContextTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('不允许其他',text)
 
     async def test_round_robin_terms_and_internal_any_do_not_change_public_all(self):
-        from persona_runtime.context_builders import query_terms
+        from persona_runtime.dialogue.context_builders import query_terms
         terms,_,info=query_terms([{'id':'first','text':' '.join('a'+str(i) for i in range(50))},
                                   {'id':'last','text':'uniquelastmember'}])
         self.assertEqual(len(terms),32);self.assertIn('uniquelastmember',terms);self.assertGreater(info['omitted_terms'],0)
@@ -371,7 +371,7 @@ class ContextTests(unittest.IsolatedAsyncioTestCase):
     async def test_admin_api_preview_inspection_permissions_and_no_business_writes(self):
         from aiohttp import ClientSession
         from aiohttp.test_utils import TestServer
-        from persona_runtime.server import create_app
+        from persona_runtime.dialogue.server import create_app
         async with TestServer(create_app(self.paths,self.model)) as server,ClientSession() as client:
             headers={'Authorization':'Bearer '+self.config.token()};url=str(server.make_url('/v1/manage'))
             async with client.get(str(server.make_url('/v1/health')),headers=headers) as r:

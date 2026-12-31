@@ -63,7 +63,7 @@ def challenges():
 def evidence_for(case):
     """Build an artificial source view, deliberately excluding labels and reasons."""
     from persona_runtime.persistence.archive import encoded, fingerprint
-    from persona_runtime.dialogue_context import SharedEvidence, EVIDENCE_VERSION
+    from persona_runtime.dialogue.dialogue_context import SharedEvidence, EVIDENCE_VERSION
     sources = []
     aliases = {}
     current = []
@@ -90,7 +90,7 @@ def evidence_for(case):
 
 def run_diagnostics():
     """Evaluate once without altering labels, making mismatches first-class results."""
-    from persona_runtime.dialogue_context import route
+    from persona_runtime.dialogue.dialogue_context import route
     rows = []
     for case in challenges():
         result = route(evidence_for(case))

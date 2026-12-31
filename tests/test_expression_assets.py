@@ -11,9 +11,9 @@ from persona_runtime.persistence.archive import scope
 from persona_runtime.learning.expression_assets import ExpressionAssets, ExpressionAssetError
 from persona_runtime.learning.expression_candidates import ExpressionCandidates
 from persona_runtime.learning.expression_learning import ExpressionLearning, filter_candidates
-from persona_runtime.models import generic_persona, identifier, LOCAL_USER_ID, timestamp, RuntimeErrorBase
-from persona_runtime.paths import RuntimePaths
-from persona_runtime.service import RuntimeService
+from persona_runtime.foundation.models import generic_persona, identifier, LOCAL_USER_ID, timestamp, RuntimeErrorBase
+from persona_runtime.foundation.paths import RuntimePaths
+from persona_runtime.dialogue.service import RuntimeService
 from persona_runtime.persistence.storage import Store
 from tests import test_m4 as fixture
 from tests import test_expression_e1 as e1_transport_fixture
@@ -265,7 +265,7 @@ class Learning(AssetFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(self.learning.get(self.job['id'])['usage_json'])['completion_tokens'], 50)
 
     async def test_budget_reservation_blocks_second_job_before_call(self):
-        from persona_runtime.call_limits import pending,decide
+        from persona_runtime.foundation.call_limits import pending,decide
         self.setup_learning(learning_hourly_limit=1,learning_daily_limit=4)
         configured=self.assets.policy(self.pid)['data']
         self.assertEqual((configured['learning_hourly_limit'],configured['learning_daily_limit']),(1,4))

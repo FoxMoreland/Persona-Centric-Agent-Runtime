@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from persona_runtime import private_personas as privacy
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.paths import RuntimePaths
 
 
 class PublishedImages(unittest.TestCase):

@@ -8,12 +8,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.chat import ChatEngine
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
+from persona_runtime.dialogue.chat import ChatEngine
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
 from persona_runtime.memory.memory_policy import exclude_sources
-from persona_runtime.models import generic_persona,timestamp
-from persona_runtime.paths import RuntimePaths
+from persona_runtime.foundation.models import generic_persona,timestamp
+from persona_runtime.foundation.paths import RuntimePaths
 from persona_runtime.persistence.storage import Store
 from tests.m71_fixtures import seed_turn
 

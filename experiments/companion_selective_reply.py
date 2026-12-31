@@ -15,14 +15,14 @@ from experiments.companion_trial import configure_policy, copy_weights
 from experiments.companion_workbench_check import configure_local
 from persona_runtime.persistence.archive import fingerprint
 from persona_runtime.characters.character import CharacterService
-from persona_runtime.chat import ChatEngine, ChatCompletionsClient
-from persona_runtime.companion import choose
-from persona_runtime.companion_im import GUIDANCE as OLD_GUIDANCE
-from persona_runtime.companion_selective_reply import GUIDANCE
-from persona_runtime.config import ConfigStore
-from persona_runtime.ingress import IngressService
-from persona_runtime.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
-from persona_runtime.paths import DEFAULT_HOME, RuntimePaths
+from persona_runtime.dialogue.chat import ChatEngine, ChatCompletionsClient
+from persona_runtime.dialogue.companion.companion import choose
+from persona_runtime.dialogue.companion.companion_im import GUIDANCE as OLD_GUIDANCE
+from persona_runtime.dialogue.companion.companion_selective_reply import GUIDANCE
+from persona_runtime.foundation.config import ConfigStore
+from persona_runtime.dialogue.ingress import IngressService
+from persona_runtime.foundation.models import PersonaSpec, RuntimeErrorBase, identifier, timestamp
+from persona_runtime.foundation.paths import DEFAULT_HOME, RuntimePaths
 from persona_runtime.characters.profile import ProfileService
 from persona_runtime.providers.provider_compat import build_request
 from persona_runtime.persistence.storage import Store
@@ -125,7 +125,7 @@ async def prepare(out=OUT, source_home=DEFAULT_HOME, *, fixture=False):
             value['character_selector'].update(enabled=False, encrypted_key='')
             value['organization'].update(daily_enabled=False, reuse_chat=False)
             value['organization']['model']['encrypted_key'] = ''
-            from persona_runtime.config import atomic_json
+            from persona_runtime.foundation.config import atomic_json
             atomic_json(cfg.file, value)
             store = Store(paths); store.initialize(); service = shared.RuntimeService(store)
             personas = {}

@@ -2,8 +2,8 @@
 from copy import deepcopy
 import json
 from persona_runtime.persistence.archive import fingerprint,turn_scope
-from persona_runtime.turn_input import load_turn_input
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.dialogue.turn_input import load_turn_input
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 class EvaluationSession:
@@ -74,7 +74,7 @@ class EvaluationSession:
                 b=dict(db.execute('SELECT * FROM turns WHERE id=?',(turns['B'],)).fetchone())
             with engines['C'].store.connection() as db:
                 c=dict(db.execute('SELECT * FROM turns WHERE id=?',(turns['C'],)).fetchone())
-            from persona_runtime.dialogue_voice import read
+            from persona_runtime.dialogue.dialogue_voice import read
             if read(b) is not None or read(c) is None:raise RuntimeErrorBase('evaluation_voice_treatment_invalid')
             for key in ('profile_versions','memories','history_rows','references'):
                 if prepared['B']['details'].get(key)!=prepared['C']['details'].get(key):
@@ -112,7 +112,7 @@ class EvaluationSession:
         # Normalize only the program-generated complete current-input block.
         # Batched input uses event_id (with JSON spacing); string replacement
         # inside arbitrary user prose could corrupt literal examples.
-        from persona_runtime.turn_input import render_input
+        from persona_runtime.dialogue.turn_input import render_input
         original=render_input(members,bool(turn.get('input_batch_id')))
         normalized=render_input([dict(m,id='member-'+str(i)) for i,m in enumerate(members)],bool(turn.get('input_batch_id')))
         for message in messages:
@@ -195,7 +195,7 @@ class EvaluationSession:
             saved={'result':deepcopy(result),'hash':fingerprint(result),'selection_attempt_id':aid,'binding':row['binding']}
             path=self.material_path(engine,row['group'])
             path.parent.mkdir(parents=True,exist_ok=True)
-            from persona_runtime.config import atomic_json
+            from persona_runtime.foundation.config import atomic_json
             atomic_json(path,saved)
             self.shared[row['group']]=saved
 

@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 
 from persona_runtime.persistence.archive import find_turn, read_exact, turn_scope
-from persona_runtime.models import RuntimeErrorBase
+from persona_runtime.foundation.models import RuntimeErrorBase
 
 
 def imported(turn):
@@ -17,7 +17,7 @@ def source_group(db, selected, turn, *, model=None, purpose="memory"):
     if turn_scope(db, turn) != selected:
         return {'status': 'not_found'}
     from persona_runtime.imports.import_history import group
-    from persona_runtime.output_history import archive_replies
+    from persona_runtime.dialogue.replies.output_history import archive_replies
     return archive_replies(group(db,turn,selected,target,purpose=purpose,providers=model),(),db)
 
 

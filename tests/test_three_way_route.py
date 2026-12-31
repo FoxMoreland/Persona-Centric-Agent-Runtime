@@ -3,11 +3,11 @@ import json
 import unittest
 from unittest.mock import patch
 
-from persona_runtime import session_privacy
+from persona_runtime.dialogue.sessions import session_privacy
 from persona_runtime.retrieval import single_retrieval, three_way_route as route
 from persona_runtime.persistence.archive import fingerprint
-from persona_runtime.config import atomic_json
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.foundation.config import atomic_json
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 from tests import test_search_v2_knowledge as fixture
 
 
@@ -164,8 +164,8 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sent or self.requests)
 
     async def test_unknown_j4_is_not_resent_on_restart(self):
-        from persona_runtime.chat import ModelError
-        from persona_runtime.ordinary_reply import unconfirmed_dispatch
+        from persona_runtime.dialogue.chat import ModelError
+        from persona_runtime.dialogue.replies.ordinary_reply import unconfirmed_dispatch
         self.routes=ModelError('jev_transport_unconfirmed',diagnostics={'request_headers_sent':True})
         tid=await self.submit('705')
         self.reopen()
@@ -276,7 +276,7 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
 
     async def test_qq_reference_uses_parent_and_neighbors_as_whole_messages(self):
         import asyncio
-        from persona_runtime import quote_context
+        from persona_runtime.dialogue import quote_context
         from persona_runtime.channels.qq.qq_native_reply import QQNativeDelivery
         from persona_runtime.persistence.transcript import TranscriptService
         sid=self.qq_window()
@@ -339,11 +339,11 @@ class RouteFlow(unittest.IsolatedAsyncioTestCase):
             group=read_exact(db,scope(self.pid,'qq','456','123'),{'kind':'turn','id':tid})
             self.assertEqual([r['text'] for r in group['replies']],[self.providers.body])
             self.assertEqual(group['delivery'],[{'id':initial[-1]['event_id'],'state':'not_confirmed'}])
-            from persona_runtime.message_time import event_times
+            from persona_runtime.dialogue.message_time import event_times
             stamp,=event_times(db,[initial[-1]['event_id']])[initial[-1]['event_id']]
             self.assertEqual(stamp['source'],'model_output')
             self.assertNotIn('fragment_id',stamp)
-        from persona_runtime.models import LOCAL_USER_ID,timestamp
+        from persona_runtime.foundation.models import LOCAL_USER_ID,timestamp
         with self.store.connection(write=True) as db:
             db.execute("""INSERT INTO events(id,session_id,persona_id,user_id,role,text,created_at)
                 VALUES(?,?,?,?,'persona',?,?)""",('unverified-710',sid,self.pid,LOCAL_USER_ID,offer['body'],timestamp()))

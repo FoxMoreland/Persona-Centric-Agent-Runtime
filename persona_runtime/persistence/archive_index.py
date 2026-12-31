@@ -7,8 +7,8 @@ import subprocess
 
 from persona_runtime.persistence.archive import encoded, fingerprint
 from persona_runtime.persistence.archive_query import TOKENIZER_VERSION, SearchFailure, normal, lexical, encoded_terms
-from persona_runtime.instance import InstanceLock
-from persona_runtime.models import RuntimeErrorBase, identifier
+from persona_runtime.operations.instance import InstanceLock
+from persona_runtime.foundation.models import RuntimeErrorBase, identifier
 
 
 def partition(spec):

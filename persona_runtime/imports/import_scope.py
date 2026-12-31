@@ -5,7 +5,7 @@ from persona_runtime.learning.corpus_files import digest
 from persona_runtime.imports.deepseek_export import markdown
 from persona_runtime.imports.import_library import require
 from persona_runtime.imports.import_markdown import scope_markdown
-from persona_runtime.models import chat_mode
+from persona_runtime.foundation.models import chat_mode
 
 LARGE_IMPORT = 5000
 
