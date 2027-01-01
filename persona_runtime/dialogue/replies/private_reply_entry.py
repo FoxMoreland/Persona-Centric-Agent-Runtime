@@ -131,10 +131,22 @@ class PrivateReplyEntry:
             raise RuntimeErrorBase('private_reply_persona_changed')
         model = json.loads(turn['model_snapshot'])
         live = cfg['model']
-        if (model['name'],model['base_url']) != (live['name'],live['base_url']) or not same_credential(model.get('encrypted_key'),live.get('encrypted_key')):
+        managed = local and (binding.get("live") or {}).get("community") and model.get("_community_tasks")
+        if not managed and ((model['name'],model['base_url']) != (live['name'],live['base_url']) or not same_credential(model.get('encrypted_key'),live.get('encrypted_key'))):
             raise RuntimeErrorBase('private_reply_model_changed')
         destinations=session_privacy.recipients(self.config,cfg)
         grant = session_privacy.current(db,self.config,cfg,pid,sid,destinations)
+        if managed:
+            local_relay.require(grant["enabled"], "owner_dialogue_consent_required")
+            plan = managed["reply"]
+            local_relay.require(plan["name"] == model["name"] and plan["base_url"] == model["base_url"])
+            # Bind the reply proof to the accepted grant. Check live permission
+            # separately even if the original request has already returned.
+            manager = self.ordinary.providers.manager
+            local_relay.require(plan["grant_version"] and
+                                manager.state["grants"].get(plan["grant"]) == plan["grant_version"],
+                                "task_permission_required")
+            grant = {"enabled": True, "recipient_hash": plan["grant"], "revision": plan["grant_version"]}
         if origin is not None and not grant['enabled']:
             raise RuntimeErrorBase('private_cloud_provider_not_authorized')
         if origin is not None and not knowledge_disabled and not session_privacy.public_scope(

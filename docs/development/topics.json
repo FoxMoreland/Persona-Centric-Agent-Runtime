@@ -3376,6 +3376,21 @@
       ]
     },
     {
+      "id": "PROVIDER-003",
+      "name": "多模型管理与任务分配",
+      "records": [],
+      "current": [
+        "persona_runtime/providers/community_models.py",
+        "persona_runtime/providers/management/__init__.py",
+        "docs/development/model-management.md",
+        "docs/user/model-management.md",
+        "tests/test_model_management.py",
+        "tests/test_model_dispatch.py",
+        "tests/test_model_progress.py",
+        "tests/test_model_game.py"
+      ]
+    },
+    {
       "id": "QQ-001",
       "name": "私聊接入与历史桥接",
       "records": [

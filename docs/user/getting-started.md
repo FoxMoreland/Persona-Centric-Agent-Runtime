@@ -1,8 +1,10 @@
 # 第一次使用 PCAR
 
-## Windows 2.2.0
+## Windows 2.3.0
 
-[下载 Windows x64 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe) · [校验和备份](minecraft.md#下载和备份) · [工作台手册](社区版.md) · [独立的 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
+> **内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。 [提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)时请注明版本、模型服务、任务类型和复现步骤，勿附密钥、私聊原文或数据库。
+
+[下载 Windows x64 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/PCAR-2.3.0-Windows-x64-Setup.exe) · [校验和备份](minecraft.md#下载和备份) · [工作台手册](社区版.md) · [独立的 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
 1. 第一次打开时，写下她的名字和你们的相处方式，填写自己的 API Key。默认用 DeepSeek。使用远程服务前，检查[本机代理、材料和费用](minecraft.md#模型和费用)。已有旧版资料请先阅读[旧记录迁移说明](minecraft.md#已有-pcar-角色)。
 2. 已经在 DeepSeek 认识她了，可以[从官方导出包挑选窗口](minecraft.md#从-deepseek-接着聊)。保存后在工作台里聊两句，确认能看到刚才的原话。每个实例陪伴一位角色。
@@ -10,6 +12,10 @@
 4. 回到工作台，点「全部消息」能看到在游戏里说过的话。关闭网页后主机留在系统托盘。想停机时从托盘完全退出。
 
 安装器未签名。**升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。Windows 2.2 暂未开放真实 QQ。[遇到问题](minecraft.md#遇到问题)
+
+## 按任务配置模型
+
+看到「模型管理中心」时，可以继续使用单 Key 简易方案，也可以[单独分配四类模型任务](model-management.md)。使用其他服务前，先核对账号、资料范围与费用。
 
 ## 旧版说明
 

@@ -31,6 +31,7 @@ python -B -X utf8 scripts/check_docs.py
 
 | 问题 | 主要入口 | 已有测试 |
 | --- | --- | --- |
+| 换方案、撤权或切换备用后用了哪个模型 | [多模型管理与任务分配](model-management.md) · [任务派发](../../persona_runtime/providers/management/dispatch.py) | [热切换和用量](../../tests/test_model_dispatch.py) · [游戏控制](../../tests/test_model_game.py) |
 | 一次失败会不会留下半条回复 | [回复写入](../../persona_runtime/dialogue/replies/persistence.py) · [投递服务](../../persona_runtime/dialogue/replies/delivery.py) | [完成状态写入失败后的回滚](../../tests/test_m2.py) |
 | 流式响应为什么重试或中止 | [模型客户端](../../persona_runtime/providers/client.py) · [流式解析](../../persona_runtime/providers/chat_stream.py) · [重试策略](../../persona_runtime/dialogue/replies/generation_retry.py) | [本机模拟服务](../../tests/test_chat_stream.py) |
 | 角色和聊天记录从哪里来 | [身份版本](../../persona_runtime/dialogue/companion/companion_identity.py) · [历史导入](../../persona_runtime/imports/companion_history.py) | [重启、撤回和恢复](../../tests/test_companion_history.py) |

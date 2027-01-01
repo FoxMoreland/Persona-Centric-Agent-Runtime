@@ -58,6 +58,8 @@ def payload(model, stage, data):
 
 
 async def call(model, stage, data):
+    if sender := model.get("_analysis_sender"):
+        return await sender(stage, data)
     address = model["base_url"].rstrip("/") + "/chat/completions"
     request = payload(model, stage, data)
     try:
@@ -147,6 +149,7 @@ class DraftJob:
 
     def __init__(self):
         self.done = {}
+        self.progress = None
         self.cancelled = False
         self.inflight = False
         self.error = None
@@ -174,10 +177,17 @@ class DraftJob:
             require(not self.cancelled, "card_cancelled")
             key = fingerprint([model["base_url"], payload(model, stage, data)])
             self.stage = stage
+            if self.progress and key not in self.done:
+                saved = self.progress.before(stage, data, self.total)
+                if saved is not None:
+                    self.done[key] = saved
             if key not in self.done:
                 output, usage = await call(model, stage, data)
                 self.usage.append(usage)
-                self.done[key] = _clean(stage, output, len(lines))
+                confirmed = _clean(stage, output, len(lines))
+                if self.progress:
+                    self.progress.after(stage, data, confirmed)
+                self.done[key] = confirmed
             require(not self.cancelled, "card_cancelled")
             return self.done[key]
 

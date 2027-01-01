@@ -19,6 +19,7 @@ WEBVIEW_FILES = (
     'persona_runtime/workbench_web/owner_timeline.js',
     'persona_runtime/workbench_web/first_run.html', 'persona_runtime/workbench_web/conversation.html',
     'persona_runtime/workbench_web/companion_panel.html','persona_runtime/workbench_web/companion_import.html',
+    'persona_runtime/workbench_web/model_manager.html','persona_runtime/workbench_web/model_manager.js',
 )
 SCENE_DOCS=('docs/user/minecraft.md','docs/user/历史聊天接续.md','docs/archive/import/IMPORT-003-外部历史接续/外部历史接续验收.md','docs/user/双人聊天生成角色卡.md','docs/archive/import/IMPORT-001-双人聊天与角色卡/双人成卡与场景启用.md','docs/archive/import/IMPORT-002-双人画像证据与建角/双人画像证据与建角验收.md','docs/archive/import/IMPORT-003-外部历史接续/工作台双人私聊导入与历史接续.md','docs/archive/expr/EXPR-006-场景发言与接话决策/场景发言接入与回退.md','docs/模型输入与提示词写作总则.md',
             'docs/第三方角色Embedding依赖与许可.md','docs/archive/know/KNOW-003-原生联网与深度检索/本机验收与候选交付.md')
@@ -115,6 +116,7 @@ def navigation_sources():
         'docs/archive/pcar-project-plan-v1.0-20261029/manifest.json',
         'docs/archive/pcar-project-plan-v1.2-20261031/manifest.json',
         'scripts/topic_index.py', 'scripts/check_docs.py', 'scripts/check_layout.py',
+        'scripts/provider_usage_summary.py',
     }
     for page in pages['topics']:
         for item in page['records']:
@@ -127,6 +129,8 @@ def navigation_sources():
         'catalog_boundary', 'chat_stream', 'companion_history', 'community_200',
         'database_floor', 'dialogue_schema_migration', 'legacy_database_boundary',
         'local_minecraft', 'local_relay', 'm2', 'maid_commissions', 'message_origin',
+        'model_management', 'model_dispatch', 'model_game', 'model_progress', 'companion_drafts',
+        'companion_world', 'maid_contact', 'provider_usage_summary', 'system_proxy',
         'release_bundle', 'runtime_layout', 'unified_conversation', 'world_link',
     ):
         paths.add('tests/test_' + name + '.py')

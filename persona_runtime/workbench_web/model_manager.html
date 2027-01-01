@@ -1,0 +1,135 @@
+<style>
+#mc,#mcConfirm{--ink:#352f29;--muted:#71685f;--rule:#e5ddd1;--rust:#973f25;--leaf:#2f6351;
+  background:#fffcf7;color:var(--ink);border:1px solid var(--rule);border-radius:17px;padding:0;
+  font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;box-shadow:0 22px 80px #36221433;
+  width:min(1010px,96vw);max-width:96vw;max-height:94dvh;margin:auto;overflow:hidden;overflow-wrap:anywhere}
+#mc[open],#mcConfirm[open]{display:flex;flex-direction:column}
+#mc{height:min(920px,93dvh)}#mcConfirm{width:min(590px,94vw)}
+#mc::backdrop,#mcConfirm::backdrop{background:#251c1966;backdrop-filter:blur(2px)}
+:is(#mc,#mcConfirm) [hidden]{display:none!important}
+:is(#mc,#mcConfirm) :is(h2,h3,h4,p){margin:0}
+:is(#mc,#mcConfirm) h2{font-size:21px;font-weight:650;letter-spacing:.015em}
+:is(#mc,#mcConfirm) h3{font-size:17px;color:var(--ink);font-weight:650}
+:is(#mc,#mcConfirm) h4{font-size:14px}
+:is(#mc,#mcConfirm) :is(button,input,select){font:inherit;max-width:100%;min-width:0;line-height:1.5}
+:is(#mc,#mcConfirm) button{width:auto;color:var(--ink);cursor:pointer;text-align:center;font-weight:550;
+  background:#f3ece2;border:1px solid transparent;border-radius:8px;padding:7px 13px;white-space:normal}
+:is(#mc,#mcConfirm) button:hover{background:#ebdfcf}
+:is(#mc,#mcConfirm) button:disabled{opacity:.5;cursor:default}
+:is(#mc,#mcConfirm) button.mcPrimary{background:var(--rust);color:white}
+:is(#mc,#mcConfirm) button.mcPrimary:hover{background:#77311d}
+:is(#mc,#mcConfirm) .mcDanger{color:#a13a23;background:transparent;border-color:#e8cdbc}
+:is(#mc,#mcConfirm) .mcPlain{background:transparent;color:var(--muted);font-weight:450}
+:is(#mc,#mcConfirm) :is(input:not([type=checkbox]),select){display:block;width:100%;margin:0;padding:8px 10px;
+  border-radius:8px;border:1px solid #d7cabc;color:var(--ink);background:#fff}
+:is(#mc,#mcConfirm) input[type=checkbox]{margin:0;accent-color:var(--rust);width:16px;height:16px;flex:none}
+:is(#mc,#mcConfirm) :focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+:is(#mc,#mcConfirm) label{display:grid;gap:5px;min-width:0;font-weight:500;font-size:13px;margin:0}
+:is(#mc,#mcConfirm) label.mcCheck{display:flex;gap:9px;align-items:flex-start;line-height:1.4}
+:is(#mc,#mcConfirm) .mcCheck input{margin-top:2px}
+:is(#mc,#mcConfirm) small{display:block;font-size:13px;color:var(--muted);line-height:1.55}
+:is(#mc,#mcConfirm) .mcBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+:is(#mc,#mcConfirm) .mcBetween{justify-content:space-between}
+:is(#mc,#mcConfirm) .mcHead{padding:18px 24px 13px;flex:none}
+#mc .mcTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mc .mcCaption{letter-spacing:.15em;font-size:11px;font-weight:700;color:var(--rust);margin-bottom:2px}
+#mc .mcTabs{border-bottom:1px solid var(--rule);display:flex;padding:0 20px;overflow:auto;gap:12px;flex:none}
+#mc .mcTabs button{white-space:nowrap;border:0;background:transparent;border-bottom:3px solid transparent;
+  padding:10px 7px;border-radius:0;color:var(--muted)}
+#mc .mcTabs button[aria-current=page]{border-color:var(--rust);color:var(--rust);font-weight:650}
+#mcBody,#mcReview{padding:20px 24px;overflow:auto;min-height:0;flex:1;scrollbar-gutter:stable}
+#mcReview{border-top:1px solid var(--rule)}
+#mc .mcLayout{display:grid;grid-template-columns:minmax(175px,26%) minmax(0,1fr);gap:22px;align-items:start}
+:is(#mc,#mcConfirm) .mcStack{display:flex;flex-direction:column;gap:14px;min-width:0}
+#mc .mcMenu{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#mc .mcMenu button{display:grid;text-align:left;background:transparent;gap:2px;width:100%;padding:11px 13px}
+#mc .mcMenu button[aria-pressed=true]{background:#f6e6d8;color:#823e24}
+#mc .mcMenu button:hover{background:#f2eae0}
+:is(#mc,#mcConfirm) .mcBox{background:white;border:1px solid var(--rule);padding:16px;border-radius:12px}
+#mc .mcGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#mc .mcGrid > *{min-width:0}
+#mc .mcCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#mc .mcCards .mcStack{gap:10px}
+#mc .mcCards .mcBox{gap:11px}
+#mc .mcCards .mcGrid{gap:10px}
+#mc .mcCards summary{font-weight:500}
+#mc .mcCards .mcTask{height:100%}
+#mc .mcCards .mcTask > small{min-height:21px}
+#mc .mcCards .mcTask > details:first-of-type{margin-top:auto}
+#mc .mcCardField{grid-column:1/-1}
+#mc .mcChip[data-state=untested]{color:#6b6053;background:#efece6}
+#mc .mcChip[data-state=unsupported],#mc .mcChip[data-state=error]{color:#893a20;background:#fee6d6}
+#mc .mcChip[data-state=pending]{color:#805215;background:#fff0d6}
+#mcActions:empty{display:none}
+#mcActions{margin-left:auto}
+#mc .mcMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#mc .mcNum{display:block;font-size:24px;line-height:1.25;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:is(#mc,#mcConfirm) .mcChip{display:inline-block;font-weight:550;color:var(--leaf);background:#e1eee6;border-radius:20px;
+  padding:4px 10px;font-size:12px}
+:is(#mc,#mcConfirm) .mcCallout{padding:12px 14px;background:#f6ede1;border-radius:9px;color:#784128}
+#mc details{padding:11px 13px;border:1px solid var(--rule);border-radius:10px;background:#fffcf9;margin:0}
+#mc summary{cursor:pointer;color:var(--ink);font-weight:600}
+#mc details[open] summary{margin-bottom:14px}
+#mc .mcList{display:grid;gap:9px;overflow:auto;max-height:220px;padding:5px}
+#mc .mcFooter,#mcConfirm .mcFooter{padding:12px 23px;border-top:1px solid var(--rule);flex:none;background:#faf6ef}
+#mcMessage{color:var(--muted);font-size:13px;flex:1;min-width:130px}
+#mcMessage[data-error=true],#mcProblem{color:#9d301c}
+#mc .mcRow{padding:12px 0;border-bottom:1px solid var(--rule)}
+#mc .mcRow:last-child{border:0}
+#mc .mcRow b{font-weight:600}
+#mc .mcRow .mcBar{gap:7px}
+#mc .mcToggle{display:flex;gap:2px;padding:3px;background:#eee6da;border-radius:10px}
+#mc .mcToggle button{background:transparent}
+#mc .mcToggle button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #37261018;color:var(--rust)}
+#mc .mcText{font-size:13px;color:var(--muted)}
+#mc .mcInline{align-items:end}
+#mc .mcInline>label{flex:1;min-width:120px}
+#mc .mcEmpty{color:var(--muted);padding:22px;text-align:center;border:1px dashed #d8c8b4;border-radius:10px}
+@media(max-width:880px){#mc .mcCards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:730px){
+ #mc .mcLayout{grid-template-columns:minmax(0,1fr);gap:14px}
+ #mc .mcMenu{display:flex;overflow:auto;padding:2px}
+ #mc .mcMenu button{min-width:145px;max-width:220px;flex:none}
+ #mc .mcMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #mc .mcTabs{gap:6px;padding:0 10px}
+ #mcBody,#mcReview{padding:13px;scrollbar-gutter:auto}
+ :is(#mc,#mcConfirm) .mcHead,:is(#mc,#mcConfirm) .mcFooter{padding:12px 14px}
+ :is(#mc,#mcConfirm) .mcBox{padding:12px}
+ #mc .mcCaption{display:none}
+ :is(#mc,#mcConfirm) h2{font-size:18px}
+}
+@media(max-width:450px){
+ #mc .mcGrid{grid-template-columns:minmax(0,1fr)}
+ #mc .mcTop{gap:4px}#mc .mcChip{font-size:11px}
+ #mcActions{justify-content:flex-end;gap:5px}
+ #mc .mcFooter{gap:6px}
+ #mc .mcFooter button{padding:6px 10px}
+ #mc .mcFooter:has(#mcActions:not(:empty)) #mcMessage{flex-basis:100%}
+}
+</style>
+<dialog id="mc" aria-labelledby="mcTitle">
+  <div class="mcHead mcBar mcBetween">
+    <div><div class="mcCaption">PCAR　/　模型服务</div>
+      <div class="mcTop"><h2 id="mcTitle">模型管理中心</h2><span id="mcActive" class="mcChip"></span></div>
+    </div>
+    <button id="mcClose" type="button">完成</button>
+  </div>
+  <div class="mcTabs" id="mcTabs" aria-label="模型设置栏目"></div>
+  <div id="mcBody"></div>
+  <div class="mcFooter mcBar">
+    <div id="mcMessage" role="status"></div>
+    <button class="mcPlain" type="button" id="mcReload">重新读取</button>
+    <div class="mcBar" id="mcActions"></div>
+  </div>
+</dialog>
+<dialog id="mcConfirm" aria-labelledby="mcPrompt">
+  <div class="mcHead"><h2 id="mcPrompt">核对变更</h2></div>
+  <div id="mcReview" class="mcStack"></div>
+  <div class="mcFooter mcBar mcBetween">
+    <small id="mcProblem" role="status"></small>
+    <div class="mcBar"><button type="button" id="mcBack">返回修改</button><button type="button" class="mcPrimary" id="mcApply">确认保存</button></div>
+  </div>
+</dialog>
+<script>
+/* model-manager */
+</script>

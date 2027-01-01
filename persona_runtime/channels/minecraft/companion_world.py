@@ -129,6 +129,17 @@ class Pairing:
             "bridge": "2.1",
             "service": "main" if self.work.pair["live"]["desktop_only"] else "jev",
         }
+        if manager := getattr(self.work, "models", None):
+            from persona_runtime.providers.management.resolution import resolve
+            plan = resolve(manager.state, "action")
+            contact = resolve(manager.state, "contact")
+            out.update(service="jev" if plan["protocol"] == "jev" else "main", decision=plan["name"],
+                       decision_service=manager.state["connections"][plan["connection"]]["label"],
+                       share_scene="scene" in resolve(manager.state, "reply")["scopes"],
+                       share_recent="recent_eighteen" in contact["scopes"],
+                       share_commands="recent_two" in plan["scopes"],
+                       contact_model=manager.state["connections"][contact["connection"]]["label"]+" / "+contact["name"],
+                       decision_epoch=manager.state["action_epoch"])
         if self.offer:
             out.update(expires=self.offer["expires"], code=self.offer["code"])
         if self.candidate:
@@ -296,7 +307,16 @@ class Pairing:
                 self.game_lock.close()
                 self.game_lock = None
 
-    def confirm(self, *, match, control):
+    def _check_control(self, decision_epoch):
+        if manager := getattr(self.work, "models", None):
+            from persona_runtime.providers.management.resolution import resolve
+            require(decision_epoch == manager.state["action_epoch"] or
+                    decision_epoch is None and manager.state["action_epoch"] == 1, "world_control_changed")
+            manager.check(resolve(manager.state, "action"), "control")
+
+    def confirm(self, *, match, control, decision_epoch=None):
+        if control:
+            self._check_control(decision_epoch)
         self.expire()
         c = self.candidate
         require(c and match == c["match"] and type(control) is bool, "pairing_expired")
@@ -382,10 +402,11 @@ class Pairing:
             guard.unlink()
         return self.status()
 
-    def control(self, *, enabled):
+    def control(self, *, enabled, decision_epoch=None):
         w = self.server.world
         require(w and type(enabled) is bool, "not_paired")
         if enabled:
+            self._check_control(decision_epoch)
             require(not self.server.desktop.paused, "uc_paused")
         with self.work.store.connection(write=True) as db:
             db.execute(

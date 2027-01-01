@@ -589,6 +589,10 @@ class IngressService:
                                        policy.get('private_reply_route'),provider)
             if token:
                 policy['context'][owner_dialogue.KEY]=token
+                manager = getattr(provider, "manager", None)
+                if manager is not None:
+                    from persona_runtime.providers.management.settings import snapshot as model_snapshot
+                    policy["community_tasks"] = model_snapshot(manager)
             frozen=snapshot(conn,pid);character=character_head(conn,pid)
             scope=digest([pid,LOCAL_USER_ID,channel,bot,peer,sid,policy,frozen['core']['id'],frozen['expression']['id'],frozen['relationship']['id'],character['id']])
             manual=channel=='desktop' and manual_buffer(policy)
@@ -712,6 +716,10 @@ class IngressService:
             accepted_context=json.loads(batch['policy_json']).get('context',{})
             conn.execute('UPDATE input_batches SET selector_model_snapshot=? WHERE id=?',(encoded(freeze_auxiliary(config['character_selector'],accepted_context)),batch['id']))
             model=freeze_model(config['model'],accepted_context)
+            if tasks := policy.get("community_tasks"):
+                selected = tasks["reply"]
+                model.update(name=selected["name"], base_url=selected["base_url"],
+                             encrypted_key="", timeout=selected["timeout"], _community_tasks=tasks)
             from persona_runtime.main_reply import MARKER
             if MARKER in policy:
                 model[MARKER] = policy[MARKER]

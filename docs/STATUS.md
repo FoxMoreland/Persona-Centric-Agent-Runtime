@@ -4,12 +4,16 @@
 
 | 范围 | 适用版本与状态 |
 | --- | --- |
-| Windows 工作台 | 2.2.0 产品线，一位主人和一个角色共用工作台与已绑定入口的对话 |
+| Windows 工作台 | 2.3.0 内测先行，未经真实调用测试，一位主人和一个角色共用工作台与已绑定入口的对话 |
 | Minecraft 附属 | 2.2.0，单人世界，动作执行以游戏回执为准。详见[委托与限制](user/maid-work.md) |
 | Windows 旧版 | 1.6.0 独立保留，数据库与 2.x 分开 |
 | Android | 1.6.0 独立发行与维护，主线的 Windows 目录调整不代表 Android 已同步 |
 | QQ | 真实接入暂停。仓库保留开发接口和历史资料，正式版不提供直接登录 |
 | 开发主线 | main。内部版本 0.7.0.dev1，配置 4、运行库 42、聊天库 7、伴侣扩展 1 |
+
+## Windows 2.3.0
+
+[PROVIDER-003 · 多模型管理与任务分配](development/model-management.md)为 Windows 社区版增加可独立保存的高级方案。[隔离测试与待验范围](development/model-management-checks.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.0)。本次提前发布供内测用户直接更新，待开发者结合反馈完成真实验收。
 
 ## 资料和版本
 

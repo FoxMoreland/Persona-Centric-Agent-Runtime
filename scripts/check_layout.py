@@ -110,6 +110,8 @@ def layout(application_only=False):
             failures.append(f"Stale packaging exclusion: {path}")
     for name in (
         "workbench_web/conversation.html",
+        "workbench_web/model_manager.html",
+        "workbench_web/model_manager.js",
         "workbench_web/world_panel.js",
         "character_retrieval_config.json",
         "community_card.json",

@@ -83,6 +83,17 @@
   </div>
   <div role="status" id="dstatus" class="dfoot"></div>
 </dialog>
+<dialog id="analysisChoice" aria-labelledby="resumeTitle" style="max-width:min(460px,94vw);border:1px solid #ded0c1;border-radius:15px;background:#fffcf7;padding:22px;color:#352f29">
+ <h2 id="resumeTitle">继续未完成的分析</h2>
+ <p id="resumeInfo" style="overflow-wrap:anywhere"></p>
+ <p id="resumeRisk"></p>
+ <div class="drow">
+  <button id="resumeParts" type="button">复用已完成结果</button>
+  <button id="resumeAgain" type="button">全部重做</button>
+  <button id="resumeWait" type="button">继续等待</button>
+  <button id="resumeDrop" type="button">放弃并清除</button>
+ </div>
+</dialog>
 <script>
 (()=>{
   const d=id=>document.getElementById(id), dialog=d('archiveDialog'),first=!!d('form');
@@ -96,7 +107,14 @@
     invalid_source_name:"请填写这份资料的来源名。",invalid_export_range:"请检查起止行和排除项，行号从 1 开始。",
     selection_too_large:"所选记录较大，请分几次选择。",select_export_branch:"请为每个窗口选择一条分支。",
     no_importable_messages:"所选范围内没有可导入的原话。",export_preview_changed:"记录已有变化，请返回重新预览。",
-    card_busy:"这份资料正在处理，请稍候。",card_call_unconfirmed:"本次调用未收到结果，服务可能已经计费。已完成的分段保留在当前窗口，继续前请核对。",
+    card_busy:"这份资料正在处理，请稍候。",card_call_unconfirmed:"本次调用未收到结果，服务可能已经计费。已完成的分段已加密保存，继续前请核对。",
+    progress_choice_required:"发现未完成的进度，请重新核对来源并选择继续方式。",
+    progress_source_changed:"原资料或人物版本已经变化，请重新核对并选择全部重做。",
+    progress_unconfirmed:"上一段调用结果未知，重新处理前请确认费用风险。",
+    task_permission_required:"分析权限已撤回，请在模型管理中心核对任务授权。",
+    credential_retired:"原 Key 已停用。已完成的进度已保留，请确认新接收方后继续。",
+    model_unconfirmed:"结果尚未确认，可能产生费用。已完成的进度可在任务进度中查看。",
+    model_not_sent:"未连接到分析服务。请核对连接或换模型后继续。",
     model_consent_required:"请核对接收方和资料范围，并勾选同意。",missing_model_key:"请先在初始设置里填入正文 API Key。",
     card_selection_large:"本次分析超出可处理范围。请缩小分析范围，剩下的记录可以稍后追加。",
     card_service_rejected:"服务未接受建卡请求。请核对密钥、模型与 JSON 输出支持。也可以自己填写人设。",
@@ -106,7 +124,7 @@
     edit_suggestion_manually:"原文没有唯一对应的位置，请改为追加，或在人物管理里手动修改。",
     card_cancelled:"已停在上一个完成的片段，可以接着处理。",invalid_provider_url:"请核对正文服务地址。"
   };
-  let dataTicket, windows=[], plan=null, sources={}, selected=new Map(), readAt=0, batch=null, comparison=null, timer, working=false;
+  let dataTicket, windows=[], plan=null, sources={}, selected=new Map(), readAt=0, batch=null, comparison=null, timer, working=false, resumeId=null;
   async function request(method,body={},file=false){
     const r=await fetch("/intake/"+method,{method:"POST",credentials:"omit",redirect:"error",cache:"no-store",
       headers:{Authorization:"Bearer "+token,"Content-Type":file?"application/zip":"application/json"},
@@ -230,7 +248,7 @@
     }
     hide("ddiff",!plan.conflicts);d("dok").checked=false;hide("dconsentBlock",!plan.ready||!plan.new);
     hide("dmanual",!first);txt("dgo",first?"生成可编辑的人设":"确认追加");
-    const v=first?providerValues():{model:sources.model,base_url:sources.base};
+    const v=first?providerValues():{model:sources.writer,base_url:sources.writer_base};
     txt("dcost",first?("分析 "+plan.characters+" 字 · "+v.model+" · "+v.base_url+"。按服务计费，长记录分段整理。"):
       ("只在本机补入新经历，当前人设保留。以后聊天使用 "+v.model+" · "+v.base_url+"。"));
     txt("dpermission", first?"同意把预览中的对话交给所选服务整理人设。":"同意在当前人物的交谈和回忆中使用新增原话。");
@@ -240,7 +258,7 @@
   d("ddiff").onclick=safe(()=>preview(Object.fromEntries([...d("dsummaryRows").querySelectorAll("select")].map(el=>[el.dataset.window,el.value]))));
   const run=async(label,fn,back)=>{
     show("working");working=true;d("archiveClose").disabled=true;txt("dworkLabel",label);txt("dparts","正在准备…");
-    timer=setInterval(async()=>{try{const s=await request("progress");txt("dparts","已完成 "+s.done+" / "+s.parts+" 段 · "+s.usage.reduce((n,a)=>n+(a.total_tokens||0),0)+" tokens")}catch{}},1100);
+    timer=setInterval(async()=>{try{const s=await request("progress");txt("dparts","已完成 "+s.done+" / "+s.parts+" 步 · "+usageText(s.usage))}catch{}},1100);
     try{return await fn()}catch(e){show(back);throw e}finally{clearInterval(timer);working=false;d("archiveClose").disabled=false}
   };
   d("dstop").onclick=safe(async()=>{await request("cancel");txt("dworkLabel","正在保存已完成的部分…")});
@@ -269,15 +287,45 @@
     hide("importBox",false);dialog.close();d("name").focus()
   }
   d("dmanual").onclick=()=>finishFirst(null);
+  function usageText(entries){
+    const known=entries.filter(a=>Number.isInteger(a.total_tokens));
+    return "已知 "+known.reduce((n,a)=>n+a.total_tokens,0)+" Token"+(known.length<entries.length?"，另有 "+(entries.length-known.length)+" 次用量未知":"");
+  }
+  async function resumeOptions(filter,next){
+    const {items}=await request("list_progress",filter);
+    if(resumeId && !items.some(item=>item.id===resumeId)){
+      error("这份资料与要恢复的任务不一致，或进度已经过期。请重新核对原文件、来源名、窗口、分支和范围。");return null;
+    }
+    if(!items.length)return {};
+    const item=items[0],choice=d("analysisChoice");
+    txt("resumeInfo","已完成 "+item.done+" / "+item.parts+" 步。原服务 "+item.service.name+" · "+item.service.base_url+"。本次交给 "+next+"。复用时会发送剩余原话及必要的已完成笔记，重做将重新发送所选原话。");
+    txt("resumeRisk",(item.changed?"原资料已变化，部分结果已清除。":"")+(item.pending?"第 "+item.pending.index+" 步结果未知，可能已经计费。":"")+"继续或重做都会产生新的调用费用。");
+    const answer=await new Promise(resolve=>{
+      choice.onclose=()=>resolve(choice.returnValue);
+      for(const [key,action] of Object.entries({resumeParts:"resume",resumeAgain:"restart",resumeWait:"wait",resumeDrop:"discard"})){
+        d(key).onclick=()=>choice.close(action);
+      }
+      choice.returnValue="wait";choice.showModal()
+    });
+    if(answer==="discard"){
+      if(confirm("清除本次临时记录？已经保存的人物与交谈会保留。"))await request("discard_progress",{id:item.id});
+      return null;
+    }
+    if(!["resume","restart"].includes(answer))return null;
+    if(item.pending&&!confirm("确认重新处理结果未知的请求？可能重复计费。"))return null;
+    return {choice:answer,confirm_unknown:!!item.pending}
+  }
   d("dgo").onclick=safe(async()=>{
     if(!d("dok").checked)throw Error("model_consent_required");
     if(first){
       const v=providerValues();
-      const r=await run("整理你们的故事",()=>request("create",{plan:plan.plan,key:v.key,base_url:v.base_url,model:v.model,consent:true}),"preview");
+      const options=await resumeOptions({source:plan.plan},v.model+" · "+v.base_url);
+      if(!options)return;
+      const r=await run("整理你们的故事",()=>request("create",{plan:plan.plan,key:v.key,base_url:v.base_url,model:v.model,profile_revision:v.profile_revision,consent:true,...options}),"preview");
       const area=d("dreview");area.replaceChildren(make("h3",r.name),make("p",r.character,"dtext"));
       if(r.sources?.length){area.append(make("small","原话依据　"+r.sources.map(n=>"#"+n).join("、")))}
       for(const question of r.questions)area.append(make("p",question,"subtle"));
-      show("result");txt("dresultText","人设草稿已生成。下一步可以编辑或改写。"+(r.report?.usage?.length?"本次请求 "+r.report.usage.length+" 次，共记录 "+r.report.usage.reduce((n,u)=>n+(u.total_tokens||0),0)+" tokens。":""));
+      show("result");txt("dresultText","人设草稿已生成。下一步可以编辑或改写。"+(r.report?.usage?.length?"本次请求 "+r.report.usage.length+" 次，"+usageText(r.report.usage)+"。":""));
       txt("ddone","带回人物页编辑");d("ddone").onclick=()=>finishFirst(r)
     }else{
       d("dgo").disabled=true;
@@ -291,8 +339,11 @@
   });
   d("dcompare").onclick=safe(async()=>{
     const m=await request("material",{batch});
-    if(!confirm("将当前人设和本次导入的 "+m.lines.length+" 条原话交给 "+sources.model+"（"+sources.base+"）整理变化建议？按服务计费。"))return;
-    const v=comparison=await run("对照近期变化",()=>request("changes",{batch,consent:true,revision:sources.revision}),d("dstart").hidden?"result":"start");
+    sources=await request("sources");
+    const target=sources.connection+" / "+sources.model+"（"+sources.base+"）";
+    if(!confirm("将当前人设和本次导入的 "+m.lines.length+" 条原话交给 "+target+" 整理变化建议？按服务计费。"))return;
+    const options=await resumeOptions({batch},target);if(!options)return;
+    const v=comparison=await run("对照近期变化",()=>request("changes",{batch,consent:true,revision:sources.revision,...options}),d("dstart").hidden?"result":"start");
     txt("dexisting",v.base.character);
     const list=d("dchangesList");list.replaceChildren();
     if(!v.suggestions.length)list.append(make("p","这次没有需要调整的地方。"));
@@ -323,6 +374,7 @@
   d("archiveClose").onclick=()=>dialog.close();
   dialog.onclose=()=>{if(!first||!window.importSelection)request("clear").catch(()=>{})};
   const open=safe(async()=>{
+    resumeId=null;
     if(first&&window.importSelection){
       if(!confirm("重新选择会清除本次导入选择，已填写的人设保留。"))return;
       d("forgetArchive").click()
@@ -332,6 +384,11 @@
     dialog.showModal();show("start");await sourceInfo();
     txt("dintro",first?"选择属于同一位伴侣的聊天记录，生成一张可以自己改的人设卡。":"把后来聊过的事带给 "+info.name+"。已导入的原话会跳过，你也可以单独看看人设有哪些变化。")
   });
+  window.pcarResume=async (id,taskId)=>{
+    await open();
+    resumeId=taskId;
+    if(!first&&id&&dialog.open){batch=id;d("dcompare").click()}
+  };
   if(first){
     d("bringArchive").onclick=open;
     d("forgetArchive").onclick=()=>{window.importSelection=null;hide("importBox",true);request("clear").catch(()=>{})}

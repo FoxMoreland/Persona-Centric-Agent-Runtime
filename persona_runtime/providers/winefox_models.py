@@ -182,6 +182,7 @@ def check_profile(config, cfg, auth):
 class Transport:
     desktop_only = False
     community = False
+    manager = None
 
     def __init__(self, config, texts, *, desktop_only=False,community=False):
         from persona_runtime.retrieval.knowledge_routing import configured_model
@@ -294,19 +295,52 @@ class Transport:
         finally:
             self.record(record | {"ms": round(1000 * (time.monotonic() - began))})
 
-    async def decide(self, tid, frame):
+    async def decide(self, tid, frame, *, selection=None, condition=None):
         questions = {k: dict(type="choice", **v) for k, v in self.texts.rules.items() if k != "writer"}
         if self.community and self.texts.maid and "maid" in frame.get("scene", {}):
             from persona_runtime.channels.minecraft.maid_catalog import options
 
             questions = options(self.texts.maid, frame)
+        if getattr(self, "manager", None) is not None:
+            from persona_runtime.providers.management.dispatch import active_selection
+            from persona_runtime.dialogue.companion.community_action_tool import wire, choices
+            from persona_runtime.characters.disposition.decision_sources import parse_choices
+
+            def prepare(plan):
+                if "recent_two" not in plan["scopes"]:
+                    state = dict(frame, recent=[])
+                else:
+                    state = frame
+                if plan["protocol"] == "jev":
+                    return {"model": plan["name"], "state": state, "questions": questions}
+                return wire(plan, state, questions)
+
+            def decode(obj, raw, payload, plan):
+                if plan["protocol"] == "jev":
+                    require(obj.get("model") == plan["name"], "winefox_provider_mismatch")
+                    return parse_choices(raw, payload)
+                return choices(parse_object(raw), self.texts.rules, payload)
+
+            return await self.manager.call(selection or active_selection(self.manager), "action", tid,
+                                           prepare, decode, condition=condition)
         if self.community and self.jev is None:
             from persona_runtime.dialogue.companion.community_action_tool import wire
 
             return await self.request("body_tool", tid, wire(self.config.load()["model"], frame, questions))
         return await self.request("decision", tid, {"model": self.jev.model["name"] if self.community else JEV, "state": frame, "questions": questions})
 
-    async def speak(self, tid, frame):
+    async def speak(self, tid, frame, *, selection=None, task="reply", condition=None):
+        if getattr(self, "manager", None) is not None:
+            from persona_runtime.providers.management.dispatch import active_selection
+            selection = selection or active_selection(self.manager)
+            allowed = selection[task]["scopes"]
+            frame = dict(frame)
+            if "scene" not in allowed:
+                frame.pop("scene", None)
+            if "memories" not in allowed:
+                frame.pop("memories", None)
+            if task == "contact" and "recent_eighteen" not in allowed:
+                frame["recent"] = []
         messages = [
             {"role": "system", "content": self.texts.rules["writer"] + "\n\n" + self.texts.character}
         ]
@@ -342,6 +376,16 @@ class Transport:
         if location:
             messages.append({"role": "system", "content": location})
         messages.extend(message(m) for m in frame["current"])
+        if getattr(self, "manager", None) is not None:
+            def decode(obj, raw, payload, plan):
+                text = obj["choices"][0]["message"]["content"]
+                require(type(text) is str and text.strip(), "private_reply_invalid_receipt")
+                return text
+
+            return await self.manager.call(
+                selection, task, tid,
+                lambda plan: {"messages": messages}, decode, condition=condition,
+            )
         if self.community:
             model=self.config.load()["model"]
             payload={"model":model["name"],"messages":messages}

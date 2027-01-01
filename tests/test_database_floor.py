@@ -25,7 +25,9 @@ def snapshot(folder):
 
 class DatabaseFloor(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.enterContext(patch.dict(os.environ))
+        # launch() edits three keys. Isolate its mapping without clearing the
+        # Windows process environment and dropping existing empty Git values.
+        self.enterContext(patch("os.environ", dict(os.environ)))
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name).resolve()

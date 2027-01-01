@@ -165,6 +165,9 @@ def restore(snapshot, paths):
         saved = verify(stage)
         if saved.get("home_fingerprint") != _destination(paths.home):
             _isolate_game(stage)
+        from persona_runtime.persistence.model_settings import require_reconnect
+        with closing(sqlite3.connect(stage / "data/database/runtime.sqlite3")) as db, db:
+            require_reconnect(db)
         (stage / "snapshot.json").unlink()
         RuntimePaths(stage).initialize()
         os.rename(stage, paths.home)

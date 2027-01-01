@@ -16,7 +16,7 @@
 | [MC · 游戏联动](mc/README.md) | 1 | 0 |
 | [MEM · 记忆与回忆](mem/README.md) | 3 | 22 |
 | [PERSONA · 人格与身份](persona/README.md) | 3 | 40 |
-| [PROVIDER · 模型通信](provider/README.md) | 2 | 20 |
+| [PROVIDER · 模型通信](provider/README.md) | 3 | 20 |
 | [QQ · QQ 历史接入](qq/README.md) | 1 | 4 |
 | [RELEASE · 交付与验收](release/README.md) | 2 | 10 |
 | [SEARCH · 检索与证据](search/README.md) | 2 | 15 |

@@ -2,6 +2,12 @@
 
 从 [当前状态](STATUS.md) 确认适用版本，按 [开发手册](development/README.md) 定位代码。这里记录跨任务的接续条件，具体提交、验收结果和待办随对应变更维护。
 
+## PROVIDER-003 · 多模型管理与任务分配
+
+从[实现说明](development/model-management.md)核对当前工作分支，查看[用户操作](user/model-management.md)和[首期验收记录](development/model-management-checks.md)。先看服务连接与模型分配，再看受理时记录的选择和每次请求的结果。不要用最后一次设置去解释较早的请求。
+
+Windows 2.3.0 提前发布供内测用户直接更新，未经真实调用测试。保留这项说明，待开发者结合内测反馈亲自验收并明确确认通过后，再更新 README 和 GitHub Release 中的状态。2.2 以前的数据库仍不自动迁移。
+
 ## 主线整理
 
 | 专题 | 交接时关注 |

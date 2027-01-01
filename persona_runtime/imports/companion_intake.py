@@ -1,6 +1,7 @@
 """The same local ZIP preview serves first use and later additions to one existing companion."""
 
 import asyncio
+from contextlib import nullcontext
 import sqlite3
 import time
 from pathlib import Path
@@ -23,12 +24,22 @@ def panel():
 
 
 class Intake:
-    def __init__(self, work=None):
+    def __init__(self, work=None, *, pending_dir=None):
+        from persona_runtime.imports.analysis_progress import Progress
         self.work = work
+        self.manager = getattr(work, "models", None)
+        self.progress = Progress(pending_dir) if pending_dir else None
         self.lock = asyncio.Lock()
         self.clear()
         if work:
             work.card_jobs = set()
+            self.progress = getattr(work, "analysis_progress", None) or Progress(
+                work.store.paths.home / "private/analysis-progress"
+            )
+            work.analysis_progress = self.progress
+        if self.progress:
+            self.progress.sweep(work)
+        self.next_sweep = time.monotonic() + 60
 
     def clear(self):
         self.ticket = self.archive = self.plan = self.windows = None
@@ -38,6 +49,9 @@ class Intake:
         self.used = time.monotonic()
 
     def expire(self):
+        if self.progress and time.monotonic() >= self.next_sweep:
+            self.next_sweep = time.monotonic() + 60
+            self.progress.sweep(self.work)
         if self.ticket and not self.lock.locked() and time.monotonic() - self.used > IDLE_TTL:
             self.clear()
 
@@ -79,27 +93,84 @@ class Intake:
                 db, w.pid, w.conversation.id, self.plan.label, self.windows, self.decisions, self.plan.key
             )
 
-    async def _analyse(self, model, rows, card_data=None):
-        key = fingerprint([model["base_url"], model["name"], rows, card_data])
-        if key != self.job_key:
+    async def _analyse(self, model, rows, card_data=None, *, ids=None, batch=None, options=None):
+        from persona_runtime.providers.management.resolution import resolve
+
+        options = options or {}
+        plan = resolve(self.manager.state, "analysis") if self.manager else None
+        if plan:
+            model = {"base_url": plan["base_url"], "name": plan["name"]}
+        card_version = card_data["version"] if card_data else None
+        source = fingerprint(["batch", batch]) if batch else self.plan.key
+        key = fingerprint([model["base_url"], model["name"], plan and plan["version"], rows, card_version])
+        if key != self.job_key or options.get("choice"):
             self.job_key = key
             self.job = card.DraftJob()
-        if self.work:
-            self.work.card_jobs.add(self.job)
-        try:
-            return await self.job.run(model, rows, card_data)
-        finally:
-            if self.work:
-                self.work.card_jobs.discard(self.job)
+        job = self.job
+        if plan:
+            self.manager.check(plan, "analysis")
+        progress = None
+        if self.progress:
+            progress = self.progress.start(
+                source=source, batch=batch, ids=ids or list(range(1, len(rows) + 1)),
+                card=card_version, service={"base_url": model["base_url"], "name": model["name"]},
+                choice=options.get("choice"), confirm_unknown=options.get("confirm_unknown"),
+            )
+            job.progress = progress
+        job_id = progress.id if progress else identifier()
+        if plan:
+            def valid():
+                if progress:
+                    progress.check()
+                if self.work and self.work.pair["identity"] != identity:
+                    raise RuntimeErrorBase("settings_changed")
 
-    async def _compare(self, batch, revision):
+            identity = self.work.pair["identity"] if self.work else None
+
+            async def send(stage, portion):
+                def decode(result, raw, payload, selected):
+                    value = card.parse_object(result["choices"][0]["message"]["content"])
+                    require(isinstance(value, dict), "card_format")
+                    return value
+                from persona_runtime.providers.management.clients import Failure
+                try:
+                    return await self.manager.call(
+                        {"analysis": plan}, "analysis", job_id,
+                        lambda selected: card.payload(model, stage, portion), decode,
+                        step=stage + "." + str(len(job.done) + 1), condition=valid,
+                    )
+                except Failure as error:
+                    if progress and error.outcome in ("unsent", "refused"):
+                        progress.unsent()
+                    raise
+            model["_analysis_sender"] = send
+        if self.work:
+            self.work.card_jobs.add(job)
+        completed = False
+        try:
+            with self.manager.running(job_id, "analysis") if plan else nullcontext():
+                result = await job.run(model, rows, card_data)
+                completed = True
+                return result
+        finally:
+            if progress:
+                progress.close(completed=completed)
+                if not completed:
+                    # Durable, still-authorized notes are the only source for resume.
+                    # Never bypass expiry or explicit discard using an old in-memory job.
+                    job.done.clear()
+                    self.job_key = None
+            if self.work:
+                self.work.card_jobs.discard(job)
+
+    async def _compare(self, batch, revision, options):
         w = self.work
         original, ids, lines = history.batch_material(w, batch)
         require(original["revision"] == revision, "settings_changed")
-        data = await self._analyse(w.config.load()["model"], lines, original)
+        data = await self._analyse(w.config.load()["model"], lines, original, ids=ids, batch=batch, options=options)
         self.comparison = {
             "batch": batch,
-            "revision": revision,
+            "version": original["version"],
             "ids": ids,
             "suggestions": data["suggestions"],
             "key": identifier(),
@@ -116,7 +187,7 @@ class Intake:
         prior = self.comparison
         require(prior and key == prior["key"] and type(selected) is list and selected, "settings_changed")
         old, ids, _ = history.batch_material(self.work, prior["batch"])
-        require(ids == prior["ids"] and old["revision"] == prior["revision"], "settings_changed")
+        require(ids == prior["ids"] and old["version"] == prior["version"], "settings_changed")
         body = old["character"]
         used = set()
         evidence = set()
@@ -153,6 +224,28 @@ class Intake:
             w.transport("desktop").check_read()
         require(type(data) is dict, "invalid_export_request")
         self.expire()
+        if not w and self.progress and method.startswith("model_"):
+            from persona_runtime.providers.management.first_run import Draft
+            if method == "model_begin":
+                if not self.manager:
+                    self.manager = Draft(self.progress.root.parent, data).manager
+                return self.manager.view()
+            require(self.manager, "missing_model_key")
+            value = self.manager.rpc(method, data)
+            return await value if asyncio.iscoroutine(value) else value
+        if method == "list_progress":
+            items = self.progress.listing(batch=data.get("batch"), source=data.get("source")) if self.progress else []
+            return {"items": items}
+        if method == "discard_progress" and self.progress:
+            self.progress.discard(data["id"])
+            self.job_key = None
+            self.comparison = self.draft = None
+            return {"discarded": True}
+        if w and method == "revoke":
+            result = history.revoke(w, window=data["window"])
+            if not self.lock.locked():
+                self.clear()
+            return result
         if method in ("progress", "cancel"):
             if method == "cancel":
                 self.job.cancelled = True
@@ -164,20 +257,20 @@ class Intake:
                 return await asyncio.to_thread(self._load, data["bytes"])
             if w:
                 if method == "sources":
+                    from persona_runtime.providers.management.resolution import resolve
+                    plan = resolve(w.models.state, "analysis")
                     return {
                         "windows": history.sources(w),
                         "batches": history.batches(w),
                         "revision": w.pair["revision"],
-                        "model": w.config.load()["model"]["name"],
-                        "base": w.config.load()["model"]["base_url"],
+                        "model": plan["name"], "base": plan["base_url"],
+                        "writer": w.config.load()["model"]["name"],
+                        "writer_base": w.config.load()["model"]["base_url"],
+                        "connection": w.models.state["connections"][plan["connection"]]["label"],
                     }
-                if method == "revoke":
-                    result = history.revoke(w, window=data["window"])
-                    self.clear()
-                    return result
                 if method == "changes":
                     require(data.get("consent") is True, "model_consent_required")
-                    return await self._compare(data["batch"], data["revision"])
+                    return await self._compare(data["batch"], data["revision"], data)
                 if method == "material":
                     c, _, lines = history.batch_material(w, data["batch"])
                     return {"card": c, "lines": lines, "parts": len(list(card.pack(lines)))}
@@ -204,12 +297,25 @@ class Intake:
                 )
                 if self.result is None:
                     self.result = await asyncio.to_thread(self._commit)
+                    self.progress.sweep(w)
                 return self.result
             if method == "create" and not w:
                 require(data.get("consent") is True, "model_consent_required")
-                model = card.setup_model(data["base_url"], data["model"], data["key"])
+                if self.manager:
+                    require(data.get("profile_revision") == self.manager.work.pair["revision"], "settings_changed")
+                model = {} if self.manager else card.setup_model(data["base_url"], data["model"], data["key"])
                 lines = [self.plan.line(i) for i in range(len(self.plan.rows))]
-                self.draft = await self._analyse(model, lines)
+                if self.progress and not self.manager:
+                    # The simple form has no saved manager yet. Meter its calls too.
+                    from persona_runtime.providers.management.first_run import Draft
+                    self.manager = Draft(self.progress.root.parent, data).manager
+                    try:
+                        self.draft = await self._analyse(model, lines, options=data)
+                    finally:
+                        await self.manager.close()
+                        self.manager = None
+                else:
+                    self.draft = await self._analyse(model, lines, options=data)
                 return self.draft | {"report": self.job.status()}
             raise RuntimeErrorBase("invalid_export_request")
 

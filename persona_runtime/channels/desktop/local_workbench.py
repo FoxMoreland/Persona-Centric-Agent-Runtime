@@ -59,6 +59,15 @@ class Workbench:
         self.ingress = IngressService(self.chat, **({"monotonic": clock} if clock else {}))
         self.out = self.chat.scene_publication.publisher
         self.conversation = None
+        self.models = None
+        if (self.pair.get("live") or {}).get("community"):
+            from persona_runtime.providers.management.dispatch import Manager
+            from persona_runtime.providers.winefox_models import Transport
+
+            self.models = Manager(self)
+            if isinstance(self.provider.client, Transport):
+                self.provider.client.manager = self.models
+            self.provider.manager = self.models
         self.chat.recover()
         self.ingress.recover()
         if self.pair.get("conversation_id"):
@@ -86,3 +95,5 @@ class Workbench:
         await self.chat.wait()
         if self.pair.get("live"):
             await self.provider.close()
+        if self.models:
+            await self.models.close()

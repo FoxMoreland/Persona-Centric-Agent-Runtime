@@ -75,7 +75,8 @@ const explainPair=(key)=>({
 }[key]||"暂时无法连接，请确认游戏版本、附属和本机工作台都已启动。");
 function drawPair(s){
  const offer=!!s.code, c=s.candidate, paired=s.paired, active=paired&&!s.problem, currentName=info?.name||"当前人物";
- if(s.code!==pairSnapshot.code||s.paired!==pairSnapshot.paired)$("pairAllow").checked=paired&&!!s.allowed;
+ if(s.code!==pairSnapshot.code||s.paired!==pairSnapshot.paired||s.decision_epoch!==pairSnapshot.decision_epoch)
+   $("pairAllow").checked=paired&&!!s.allowed;
  pairSnapshot=s;
  txt("pairTitle",paired?"Minecraft · "+currentName:"带 "+currentName+" 进入 Minecraft");
  hide("pairIntro",paired||!!c);hide("pairOffer",!offer);hide("pairSelected",!paired&&!c);
@@ -87,8 +88,11 @@ function drawPair(s){
    ?"已连接。要使用原生工作委托，请在退出游戏后将 PCAR 联动附属换成 2.2.0。":states[s.state]||"等待连接";
  txt("pairState",c?"核对游戏里的六位配对码，再确认这只女仆。":s.problem?explainPair(s.problem):pairing);
  txt("pairCode",s.code||"");txt("pairExpiry",offer?"剩余 "+Math.max(0,Math.ceil(s.expires-Date.now()/1000))+" 秒 · "+(c?"等你确认":"请在游戏里选中女仆"):"");
- txt("pairData","配对后，正文服务会收到游戏时间、你和女仆的距离、装备与背包物品、附近生物、委托进度和棋局结果。");
- txt("pairCost","开启后由"+(s.service==="jev"?" Jev":"正文服务另一次工具调用")+"判断行动。发送本轮发言、最多两条近期玩家发言和必要现场，按服务计费。"+(s.service==="main"?"自定义服务须支持工具调用。":""));
+ txt("pairData",(s.share_scene===false?"当前方案不向日常对话模型发送游戏现场。":"配对后，正文服务可收到游戏时间、距离、装备与背包物品、附近生物及委托进度。")+
+   (s.contact_model?" 主动联系由 "+s.contact_model+" 处理，可能发送人设、委托、现场"+(s.share_recent?"及近期消息":"")+"。":""));
+ txt("pairCost","开启后由 "+(s.decision?s.decision_service+" / "+s.decision:(s.service==="jev"?"Jev":"正文服务"))+
+   " 判断行动。发送本轮发言"+(s.share_commands===false?"":"、最多两条近期玩家发言")+"和必要现场，按服务计费。"+
+   (s.service==="main"?"自定义服务须支持工具调用。":""));
  txt("pairGo",unpairing?"确认解除":s.problem?"尝试重连":paired?"保存设置":c?"确认配对":offer?"等待游戏选择…":"开始配对");
  $("pairGo").disabled=pairBusy||(offer&&!c);
 }
@@ -118,8 +122,8 @@ $("pairGo").onclick=()=>{
  const s=pairSnapshot, enabled=$("pairAllow").checked;
  if(unpairing)return pairFetch("pair_detach");
  if(s.problem)return pairFetch("pair_retry");
- if(s.paired)return pairFetch("pair_control",{enabled});
- if(s.candidate)return pairFetch("pair_confirm",{match:s.candidate.match,control:enabled});
+ if(s.paired)return pairFetch("pair_control",{enabled,decision_epoch:s.decision_epoch});
+ if(s.candidate)return pairFetch("pair_confirm",{match:s.candidate.match,control:enabled,decision_epoch:s.decision_epoch});
  return pairFetch("pair_begin")
 };
 let shownCard;

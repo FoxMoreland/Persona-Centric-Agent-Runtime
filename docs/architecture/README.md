@@ -31,6 +31,12 @@ flowchart TD
 4. **写入。** 通用回复路径将结果交给 [finish_reply](../../persona_runtime/dialogue/replies/persistence.py)。校验记录可以单独保存。写原文、分段、显示计划、投递任务和完成状态共用最终事务，提交前再次检查取消和版本。查看轮次状态时只投影[允许显示的字段](../../persona_runtime/dialogue/turn_view.py)。
 5. **确认。** [投递服务](../../persona_runtime/dialogue/replies/delivery.py) 保留任务及状态。共享会话的目标端沿 `pending → take → confirm` 接续。投递结果未知时先核对已有回执，避免重复生成或重复投递。参见[完整消息与投递边界](whole-model-messages.md)。
 
+## PROVIDER-003 · 模型选择如何生效
+
+Windows 社区版在[管理中心](../development/model-management.md)保存简易与高级方案。每个新任务从当前方案解析连接、模型、参数和备用。对话在输入批次受理时确定分配，人设分析在用户确认资料时确定，主动联系在认领有效事件时确定。模型选择与凭据引用写入任务，密钥不随任务传递。
+
+外发前核对当前接收方、授权、资料、凭据版本和时限。模型完成一次调用后记一次用量，消息投递、人设采纳和游戏动作仍由对应模块完成。已发命令只按原操作编号核对回执。切换方案不能重新派发同一动作。
+
 ## 读写边界
 
 | 要修改的内容 | 主要实现位置 | 不应破坏的条件 |

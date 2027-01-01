@@ -327,9 +327,16 @@ def _continue_unanswered(db, engine, binding, token, identity, channel, seq, gid
         return
     count = 1
     first = seq
+    def assignments(group_id):
+        row = db.execute("""SELECT b.policy_json FROM input_batches b JOIN owner_dialogue_groups g
+                           ON g.batch_id=b.id WHERE g.id=?""", (group_id,)).fetchone()
+        return json.loads(row[0]).get("community_tasks") if row else None
+
+    current_tasks = assignments(gid) if (binding.get("live") or {}).get("community") else None
     for prior in candidates:
         if (
             not prior["combine"]
+            or (current_tasks is not None and assignments(prior["id"]) != current_tasks)
             or prior["authority"] != token
             or prior["identity_hash"] != identity
             or prior["session_id"] != binding[prior["channel"]]

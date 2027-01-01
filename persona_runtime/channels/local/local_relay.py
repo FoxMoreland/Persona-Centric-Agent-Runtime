@@ -164,6 +164,12 @@ def authority(db, config, cfg, record):
     require(marker == {"mode": MODE, "binding": fingerprint(record)})
     identity = [profile.snapshot(db, pid), head(db, pid)["id"]]
     require(fingerprint(identity) == record["identity"], "local_persona_changed")
+    if (record.get("live") or {}).get("community"):
+        from persona_runtime.providers.management.settings import signing_view
+        # The current pair and consent were checked above. Per-task grants are
+        # checked again at dispatch. A settings edit must not invalidate a receipt.
+        return fingerprint([signing_view(record), tuple(grant) if grant else None,
+                            transcript.TranscriptService._boundary(db, key)])
     return fingerprint(
         [
             record,

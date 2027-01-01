@@ -463,7 +463,7 @@ class EmbodiedDecisions:
             return {"intent": "progress", "steps": []}
         return {"intent": "chat", "steps": []}
 
-    async def move(self, tid, frame, ids, stamp):
+    async def move(self, tid, frame, ids, stamp, selection=None):
         from persona_runtime.foundation.models import timestamp
 
         code = "pending"
@@ -489,7 +489,15 @@ class EmbodiedDecisions:
                 if target and self.auth.get("community"):
                     # A result after this world's lease expires cannot be used by the server.
                     async with asyncio.timeout(max(0, (stamp[2] - target.w.now()) / 1000)):
-                        answer, usage = await self.client.decide(tid, context)
+                        if selection:
+                            def valid():
+                                w = target.w
+                                require(target is self.plans and w.active and w.allow_control
+                                        and stamp[:2] == (w.epoch, w.generation) and stamp[2] > w.now(),
+                                        "world_control_changed")
+                            answer, usage = await self.client.decide(tid, context, selection=selection, condition=valid)
+                        else:
+                            answer, usage = await self.client.decide(tid, context)
                 else:
                     answer, usage = await self.client.decide(tid, context)
                 if target is not self.plans:
@@ -537,11 +545,15 @@ class EmbodiedDecisions:
             logging.getLogger(__name__).warning("Body worker ended with %s", type(job.exception()).__name__)
 
     async def reply(self, attempt, packet):
+        selection = None
         with read_pair(self.work.store) as db:
             tid = db.execute(
                 "SELECT turn_id FROM private_reply_attempts WHERE id=?", (attempt,)
             ).fetchone()[0]
             frame = self.frame(db, packet["current"], packet["dialogue"])
+            if getattr(self.client, "manager", None) is not None:
+                from persona_runtime.providers.management.dispatch import admitted
+                selection, batch_id = admitted(db, tid, self.manager)
         world = self.plans.w if self.plans else None
         stamp = (world.epoch, world.generation, world.now() + 12000) if world else None
         ids = [m["id"] for m in packet["current"]]
@@ -557,7 +569,7 @@ class EmbodiedDecisions:
             if world is None:
                 frame.pop("scene", None)
         if decide:
-            job = asyncio.create_task(self.move(tid, dict(frame), ids, stamp))
+            job = asyncio.create_task(self.move(tid, dict(frame), ids, stamp, selection))
             self.jobs.add(job)
             job.add_done_callback(self._done)
         if self.work.conversation:
@@ -567,6 +579,8 @@ class EmbodiedDecisions:
             except (OSError,ValueError,sqlite3.Error,ImportError):
                 # An unavailable local index leaves the original dialogue intact.
                 pass
+        if selection:
+            return await self.client.speak(batch_id, frame, selection=selection)
         return await self.client.speak(tid, frame)
 
     async def close(self):

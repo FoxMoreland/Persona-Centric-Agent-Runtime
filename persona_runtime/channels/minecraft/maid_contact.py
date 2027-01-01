@@ -229,11 +229,23 @@ class Outreach:
             scene.update(task=snapshot, contact=True)
             channel = self.route()[0]
             frame = {"current": [], "recent": recent, "scene": scene, "contact_entry": channel}
-            text, _ = await client.speak(claim, frame)
+            managed = getattr(client, "manager", None)
+            if managed:
+                def still_valid():
+                    require(self.eligible(w), "world_control_changed")
+                    with w.db(False) as db:
+                        record = w.orders._get(db, row["job"])
+                        live = db.execute("SELECT state FROM maid_contact WHERE event=?", (event,)).fetchone()
+                        require(live and live[0] == "sending" and record
+                                and record["revision"] == row["revision"] and record["phase"] == row["phase"]
+                                and (row["kind"] != "help" or w.state() == "running"), "contact_expired")
+
+                text, _ = await client.speak(claim, frame, task="contact", condition=still_valid)
+            else:
+                text, _ = await client.speak(claim, frame)
             if (
                 not self.eligible(w)
-                or client is not work.provider.client
-                or active != work.pair["revision"]
+                or (not managed and (client is not work.provider.client or active != work.pair["revision"]))
             ):
                 status = "detached"
                 return

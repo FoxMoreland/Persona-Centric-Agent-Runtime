@@ -69,6 +69,17 @@ class ReleaseBundleTests(unittest.TestCase):
         with ZipFile(target) as kit:
             manifest = json.loads(kit.read("desktop-kit.json"))
             names = set(kit.namelist())
+            for required in (
+                "persona_runtime/workbench_web/model_manager.html",
+                "persona_runtime/workbench_web/model_manager.js",
+                "persona_runtime/providers/management/dispatch.py",
+                "persona_runtime/persistence/model_settings.py",
+                "persona_runtime/imports/analysis_progress.py",
+                "tests/test_model_management.py", "tests/test_model_dispatch.py",
+                "tests/test_model_game.py", "tests/test_model_progress.py",
+                "docs/development/model-management.md",
+            ):
+                self.assertIn(required, names)
             config = json.loads(kit.read("source-delivery.json"))
             release = config["community_build"]
             self.assertEqual(release["release"], VERSION)
@@ -125,6 +136,46 @@ class ReleaseBundleTests(unittest.TestCase):
         )
         subprocess.run([sys.executable, "-I", "-B", "-c", check, str(self.root / "isolated")],
                        cwd=self.root / "isolated", check=True)
+
+    def test_community_model_center_cold_start_from_unpacked_sources(self):
+        import os
+        import subprocess
+        import sys
+        from zipfile import ZipFile
+        archive = self.root / "models-source.zip"
+        source = self.root / "extracted"
+        home = self.root / "clean-instance"
+        build(archive, profile="scene-desktop", source_revision="c" * 40)
+        with ZipFile(archive) as kit:
+            kit.extractall(source)
+        program = """
+import asyncio
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path.cwd()))
+from persona_runtime.channels.desktop.conversation_host import document, model_panel
+from persona_runtime.community_launch import initialize, open_work
+from persona_runtime.foundation.paths import RuntimePaths
+
+async def check():
+    home = RuntimePaths(Path(sys.argv[1]))
+    initialize(home, "700", "701", "7100", True)
+    work = open_work(home, None)
+    try:
+        work.provider.attach(work)
+        settings = work.models.view()
+        assert settings["active"] == "simple"
+        assert "7100" not in str(settings)
+        assert "model_preview" in model_panel()
+        assert 'id="mcConfirm"' in document()
+        assert "<!-- model manager -->" not in document()
+    finally:
+        await work.close()
+
+asyncio.run(check())
+"""
+        subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program, str(home)],
+                       cwd=source, env={**os.environ, "PERSONA_RUNTIME_HOME": str(home)}, check=True)
 
     def test_candidate_binds_the_tree_and_includes_the_desktop_evidence_tool(self):
         import json

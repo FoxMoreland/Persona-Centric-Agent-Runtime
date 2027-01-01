@@ -2,12 +2,13 @@
 import asyncio
 from contextlib import nullcontext
 import json
+import os
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
 
 from persona_runtime.dialogue.chat import ChatCompletionsClient, ModelError
-from persona_runtime.providers.network_proxy import configured_proxy, outbound_proxy
+from persona_runtime.providers.network_proxy import outbound_proxy
 
 
 class ProxyPolicyTests(unittest.TestCase):
@@ -30,8 +31,10 @@ class ProxyPolicyTests(unittest.TestCase):
                 self.assertFalse(failure.exception.diagnostics["request_headers_sent"])
 
     def test_public_no_proxy_environment_cannot_bypass_system_proxy(self):
+        # Restoring the entire live environment with patch.dict loses existing
+        # empty variables on Windows, including Git's indexed configuration.
         with patch.dict("sys.modules", {"winreg": self.registry("127.0.0.1:7890")}), \
-                patch.dict("os.environ", {"NO_PROXY": "*", "HTTPS_PROXY": "http://wrong.invalid:9"}):
+                patch("os.environ", {**os.environ, "NO_PROXY": "*", "HTTPS_PROXY": "http://wrong.invalid:9"}):
             self.assertEqual(outbound_proxy("https://example.com"), "http://127.0.0.1:7890")
 
     def test_local_service_does_not_leave_machine(self):

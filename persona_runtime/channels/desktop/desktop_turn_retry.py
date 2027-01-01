@@ -121,8 +121,12 @@ async def observe(store, aid, call, *, handoff_on_timeout=False):
     progress = asyncio.create_task(signal.wait())
     try:
         with store.connection() as db:
-            row = db.execute('SELECT turn_id,started,stage FROM desktop_stage_attempts WHERE attempt_id=?',(aid,)).fetchone()
-        remaining = max(0, row['started'] + FIRST_REPLY_SECONDS - time.time())
+            row = db.execute("""SELECT a.turn_id,a.started,a.stage,
+                               json_extract(t.model_snapshot,'$._community_tasks.reply.timeout') AS selected_timeout
+                               FROM desktop_stage_attempts a LEFT JOIN turns t ON t.id=a.turn_id
+                               WHERE a.attempt_id=?""",(aid,)).fetchone()
+        limit = row["selected_timeout"] if row["stage"] == "writer" else None
+        remaining = max(0, row['started'] + max(limit or 0, FIRST_REPLY_SECONDS) - time.time())
         await asyncio.wait((task, progress), timeout=remaining + 0.001, return_when=asyncio.FIRST_COMPLETED)
         if signal.is_set():
             with store.connection(write=True) as db:

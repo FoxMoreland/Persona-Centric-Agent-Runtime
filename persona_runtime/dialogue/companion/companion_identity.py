@@ -128,9 +128,9 @@ def current(work, *, version=None):
         }
 
 
-def idle(work, db):
+def idle(work, db, *, allow_analysis=False):
     require(
-        not work.provider.jobs and not work.chat.tasks and not getattr(work, "card_jobs", set()),
+        not work.provider.jobs and not work.chat.tasks and (allow_analysis or not getattr(work, "card_jobs", set())),
         "models_busy",
     )
     require(

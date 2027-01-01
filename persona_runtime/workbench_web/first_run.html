@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'self';base-uri 'none';form-action 'none'">
-<title>第一次见面 · PCAR 2.2.0</title>
+<title>第一次见面 · PCAR 2.3.0</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;background:#faf7f1;color:#342c27;margin:0}
 main{max-width:920px;display:grid;grid-template-columns:1fr 1.45fr;gap:40px;margin:6vh auto;padding:28px}
@@ -16,7 +16,7 @@ h2{font-size:17px;margin:0 0 8px}#bringArchive{background:#33634e;margin:0 0 10p
 @media(max-width:720px){main{margin:1vh auto}h1{font-size:27px;margin-top:18px}section p{margin:8px 0}section small{display:block}section hr{margin:14px 0}}
 </style></head>
 <body><main>
-<section><strong>PCAR　/　2.2.0</strong><h1>你想和谁<br>一起生活？</h1><p>写下名字、你们的关系，还有你熟悉的说话习惯。以后每次打开工作台，都可以接着上次的话聊。</p>
+<section><strong>PCAR　/　2.3.0</strong><h1>你想和谁<br>一起生活？</h1><p>写下名字、你们的关系，还有你熟悉的说话习惯。以后每次打开工作台，都可以接着上次的话聊。</p>
 <small>一个实例陪伴一位角色。这份设定会和新记录一起保存在本机。</small><hr>
 <h2>你们已经认识了？</h2>
 <p>从 DeepSeek 官网导出记录，一次选中多个窗口，在这里接着聊。</p>
@@ -28,6 +28,7 @@ h2{font-size:17px;margin:0 0 8px}#bringArchive{background:#33634e;margin:0 0 10p
 <div id="importBox" hidden><div id="importInfo"></div><button id="forgetArchive" type="button">取消带入历史</button></div>
 <label>角色名<input id="name" maxlength="60" required></label>
 <label>人设与相处方式<textarea id="character" rows="6" maxlength="12000" required></textarea></label>
+<div id="firstMain">
 <label>正文 API Key（默认 DeepSeek）<input type="password" id="key" maxlength="2048" autocomplete="new-password" required></label>
 <details style="margin:12px 0"><summary style="cursor:pointer;color:#903d2b">高级设置 · 自定义模型与 Jev</summary>
 <label>正文服务 URL<input id="base_url" autocomplete="off" type="url" required value="https://api.deepseek.com"></label>
@@ -39,15 +40,21 @@ h2{font-size:17px;margin:0 0 8px}#bringArchive{background:#33634e;margin:0 0 10p
 <label>Jev 模型<input id="jev_model" maxlength="200" value="jev-1.14.0"></label>
 <label>Jev API Key<input id="jev_key" type="password" autocomplete="new-password" maxlength="2048"></label>
 <small>Jev 通过 SystemOne 判断动作。只有已配对的世界正在运行且允许行动时，才会发送本轮输入、最多两条近期玩家发言和必要的游戏现场。</small>
-</div></details>
+</div></details></div>
+<p id="mcFirstState" hidden></p>
+<button id="mcFirstOpen" type="button" style="margin:10px 0;color:#813c23;background:#f7ebdc">按任务分配模型（可选）</button>
 <small>密钥由当前 Windows 用户加密保存。按所选服务计费，远程服务需开启 Windows 系统代理。</small>
-<label class="accept"><input type="checkbox" id="consent" required> 同意将人设、当前发言、近期对话和相关回忆交给所选正文服务，并在启用 Jev 时按上述范围发送动作判断所需内容。</label>
+<label class="accept"><input type="checkbox" id="consent" required> <span id="firstConsent">同意将人设、当前发言、近期对话和相关回忆交给所选正文服务，并在启用 Jev 时按上述范围发送动作判断所需内容。</span></label>
 <button type="submit">保存并打开工作台</button><p id="result" role="status"></p>
 </form></main>
 <script>
 const token=location.hash.slice(1),$=id=>document.getElementById(id);
 history.replaceState(null,'',location.pathname);document.querySelector('details').addEventListener('invalid',e=>e.currentTarget.open=true,true);
 function providerValues(){
+ if(window.pcarFirst){
+   const v=window.pcarFirst;
+   return {key:"",base_url:v.analysis.base_url,model:v.analysis.name,profile_revision:v.revision,consent:$("consent").checked};
+ }
  return {key:$("key").value,base_url:$("base_url").value.trim(),model:$("model_name").value.trim(),
  jev_enabled:$("jev_enabled").checked,jev_url:$("jev_url").value.trim(),jev_model:$("jev_model").value.trim(),jev_key:$("jev_enabled").checked?$("jev_key").value:"",consent:$("consent").checked};
 }
@@ -71,4 +78,5 @@ $('form').onsubmit=async e=>{
 };
 </script>
 <!-- intake -->
+<!-- model manager -->
 </body></html>

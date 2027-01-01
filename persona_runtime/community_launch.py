@@ -34,7 +34,7 @@ from persona_runtime.dialogue.winefox_decisions import EmbodiedDecisions
 from persona_runtime.providers.winefox_models import DS_NAME, DS_URL, Texts
 
 SOURCE = Path(__file__).resolve().parents[1]
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 AUTH = "private/winefox-provider-pair.json"
 
 
@@ -84,16 +84,19 @@ def initialize(
     jev_model=None,
     jev_key="",
     _history=None,
+    _draft=None,
+    _setup_folder=None,
 ):
     require(
-        consent is True and all(type(v) is str and v.strip() for v in (name, character, key)),
+        consent is True and all(type(v) is str and v.strip() for v in (name, character))
+        and (_draft is not None or type(key) is str and key.strip()),
         "missing_fields",
     )
-    name, character, key = name.strip(), character.strip(), key.strip()
+    name, character, key = name.strip(), character.strip(), key.strip() if not _draft else ""
     require(
         len(name) <= 60
         and len(character) <= 12000
-        and 1 <= len(key) <= 2048
+        and (_draft is not None or 1 <= len(key) <= 2048)
         and key.isascii()
         and not any(c.isspace() for c in key),
         "invalid_fields",
@@ -107,19 +110,27 @@ def initialize(
         from persona_runtime.providers.winefox_models import JEV, JEV_URL
 
         texts = own_texts(name, character)
-        main, jev = models(
-            key=key,
-            base_url=base_url,
-            model=model,
-            jev_enabled=jev_enabled,
-            jev_url=jev_url or JEV_URL,
-            jev_model=jev_model or JEV,
-            jev_key=jev_key,
-        )
+        if _draft:
+            main, jev = _draft.summary(_draft.pair["revision"])
+        else:
+            main, jev = models(
+                key=key, base_url=base_url, model=model, jev_enabled=jev_enabled,
+                jev_url=jev_url or JEV_URL, jev_model=jev_model or JEV, jev_key=jev_key,
+            )
         auth = save_services(cfg, main, jev, texts)
         store_private(stage.home / "private/character.json", [name, character])
         store = Store(stage)
         store.initialize()
+        if _draft:
+            from persona_runtime.persistence import model_settings
+            with store.connection(write=True) as db:
+                registry = _draft.materialize(cfg, db)
+                auth["model_registry"] = model_settings.write(db, cfg.load()["instance_id"], registry)
+            atomic_json(stage.home / AUTH, auth, durable=True)
+        elif _setup_folder:
+            from persona_runtime.providers.management.first_run import transfer_usage
+            with store.connection(write=True) as db:
+                transfer_usage(_setup_folder, db)
         service = RuntimeService(store)
         pid = service.create_persona(PersonaSpec(1, name, character, [], "", [], ""))["id"]
         service.use_persona(pid)
@@ -275,9 +286,11 @@ async def setup(paths, folder, show):
     event = asyncio.Event()
     active = False
     from persona_runtime.imports.companion_intake import Intake, panel
-    intake = Intake()
+    initial = folder / "pending-setup"
+    intake = Intake(pending_dir=initial / "progress")
     page = (SOURCE / "persona_runtime/workbench_web/first_run.html").read_text("utf8")
-    page = page.replace("<!-- intake -->",panel())
+    from persona_runtime.channels.desktop.conversation_host import model_panel
+    page = page.replace("<!-- intake -->",panel()).replace("<!-- model manager -->", model_panel())
     headers = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"}
 
     async def handler(request):
@@ -302,10 +315,18 @@ async def setup(paths, folder, show):
         active = True
         try:
             data = await request.json()
-            require(isinstance(data,dict) and "_history" not in data, "invalid_export_request")
+            require(isinstance(data, dict) and not any(k.startswith("_") for k in data), "invalid_export_request")
             selection = data.pop("history",None)
             chosen = intake.setup_choice(**selection) if selection else None
-            await asyncio.to_thread(initialize, paths, _history=chosen, **data)
+            draft = intake.manager.work if intake.manager else None
+            revision = data.pop("profile_revision", None)
+            if draft:
+                draft.summary(revision)
+            await asyncio.to_thread(initialize, paths, _history=chosen, _draft=draft,
+                                    _setup_folder=initial, **data)
+            (initial / "usage.sqlite3").unlink(missing_ok=True)
+            for item in intake.progress.listing():
+                intake.progress.discard(item["id"])
             event.set()
             return web.json_response({"ok": True}, headers=headers)
         except Exception as exc:
@@ -330,6 +351,8 @@ async def setup(paths, folder, show):
         await asyncio.wait_for(event.wait(), timeout=1800)
     finally:
         state.unlink(missing_ok=True)
+        if intake.manager:
+            await intake.manager.close()
         await runner.cleanup()
 
 

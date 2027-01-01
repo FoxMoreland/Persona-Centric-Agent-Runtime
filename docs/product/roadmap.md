@@ -1,5 +1,7 @@
 # 从长期相处，走向持续生活
 
+Windows [2.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.0) 开放[多模型管理中心](../user/model-management.md)，保留单 Key 启动方式。为便于内测用户直接下载更新，本次提前发布，未经真实调用测试。后续结合用户反馈和开发者实测核对各项体验。
+
 **给你的 AI 伴侣，一个完整的一生。**
 
 PCAR 的远期目标是一个以人格为中心的运行环境：人物有持续的身份、经历和关系，也有自己的关切、日常与成长空间。聊天和长期记忆是当前基础，自主生活与经历驱动的变化是后续探索。

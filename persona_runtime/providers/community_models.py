@@ -1,4 +1,4 @@
-"""Public Windows service settings. The two destinations never share secrets."""
+"""Windows model settings and the compatibility entry point for the simple profile."""
 
 import json
 from urllib.parse import urlsplit
@@ -147,9 +147,9 @@ def recover_settings(store):
             for rel, value in data["files"].items():
                 path = home / rel
                 require(
-                    path.resolve().is_relative_to(home)
-                    and rel in (AUTH, ROUTER, MARKER, "config/workbench.json", "private/character.json")
-                    or path.resolve().parent == home / "private/session-privacy",
+                    path.resolve() == path and path.is_relative_to(home)
+                    and (rel in (AUTH, ROUTER, MARKER, "config/workbench.json", "private/character.json")
+                         or path.parent == home / "private/session-privacy"),
                     "invalid_settings_snapshot",
                 )
                 if value is None:
@@ -160,20 +160,42 @@ def recover_settings(store):
 
 
 async def change_settings(work, *, revision, consent, **options):
+    from .management.profiles import service_for
+    from .management.resolution import resolve
+
     require(consent is True and work.pair["live"].get("community"), "model_consent_required")
-    config = work.config
-    cfg = config.load()
-    home = config.paths.home
-    router = home / ROUTER
+    manager = work.models
+    state = manager.state
+    require(state["active"] == "simple", "settings_changed")
+    require(revision == work.pair["revision"], "settings_changed")
     require(
         set(options) <= set("key base_url model jev_enabled jev_url jev_model jev_key".split())
         and all(k in options for k in ("key", "base_url", "model", "jev_enabled")),
         "invalid_model_options",
     )
-    main, jev = models(
-        **options, old=cfg["model"], router=json.loads(router.read_bytes()) if router.exists() else None
-    )
-    require(not work.provider.jobs and not work.chat.tasks and not getattr(work,"card_jobs",None), "models_busy")
+    previous = resolve(state, "action")
+    require(not state["connections"][resolve(state, "reply")["connection"]].get("reconnect")
+            or options["key"], "new_key_required")
+    if options["jev_enabled"] and previous["protocol"] == "jev":
+        require(not state["connections"][previous["connection"]].get("reconnect") or options.get("jev_key"),
+                "new_key_required")
+    main, jev = models(**options, old=service_for(state, resolve(state, "reply")),
+                       router=service_for(state, previous) if previous["protocol"] == "jev" else None)
+    pending = manager.legacy(revision, main, jev)
+    await manager.apply(ticket=pending["ticket"], consent=True)
+    return describe(work)
+
+
+async def commit(work, manager, revision, state, diff, *, finish):
+    from persona_runtime.persistence import model_settings
+    from .management.settings import projection
+
+    config = work.config
+    cfg = config.load()
+    home = config.paths.home
+    router = home / ROUTER
+    main, jev = projection(state)
+    require(main["encrypted_key"] and (not jev or jev["encrypted_key"]), "new_key_required")
     witness = session_privacy._witness(config, cfg, work.sid)
     files = [config.file, router, home / AUTH, home / MARKER, witness]
     previous = {
@@ -190,13 +212,11 @@ async def change_settings(work, *, revision, consent, **options):
             pair = owner_dialogue._record(db, work.pid)
             require(pair["revision"] == revision and pair == work.pair, "settings_changed")
             authority(db, config, cfg, pair)
-            require(
-                not db.execute("""SELECT 1 FROM input_batches WHERE state IN ('collecting','sealed_waiting_capacity','interrupted_buffer')
-                UNION ALL SELECT 1 FROM turns WHERE status IN ('running','queued') AND cancelled_at IS NULL LIMIT 1""").fetchone(),
-                "models_busy",
-            )
             atomic_json(journal, {"protected": protect(encoded(previous))}, durable=True)
             auth = save_services(config, main, jev, old_client.texts)
+            auth["model_registry"] = model_settings.write(db, manager.instance, state)
+            model_settings.reconnected(db)
+            atomic_json(home / AUTH, auth, durable=True)
             cfg = config.load()
             recipients = session_privacy.recipients(config, cfg)
             permission = session_privacy.current(db, config, cfg, work.pid, work.sid, recipients)
@@ -213,8 +233,9 @@ async def change_settings(work, *, revision, consent, **options):
                 operation,
                 fingerprint([operation, permission["recipient_hash"], auth]),
             )
-            if work.provider.plans and getattr(work.provider.plans.w, "public", False):
-                # Changing the recipient of game observations needs the player's consent again.
+            if diff["stop_action"] and db.execute(
+                "SELECT 1 FROM sqlite_schema WHERE name='companion_worlds'"
+            ).fetchone():
                 db.execute("UPDATE companion_worlds SET control=0 WHERE active=1")
             pair.update(live=auth, revision=revision + 1)
             db.execute(
@@ -227,11 +248,15 @@ async def change_settings(work, *, revision, consent, **options):
     except Exception:
         recover_settings(work.store)
         raise
-    if work.provider.plans and getattr(work.provider.plans.w, "public", False):
-        work.provider.plans.w.stop("provider_changed")
+    client.manager = manager
+    manager.replaced(manager.state, state, finish)
+    if revoke := diff.get("withdraw"):
+        manager.withdraw(revoke["connection"], revoke["task"])
     work.pair = pair
     work.provider.auth = auth
     work.provider.client = client
     journal.unlink(missing_ok=True)
+    if diff["stop_action"] and work.provider.plans and getattr(work.provider.plans.w, "public", False):
+        work.provider.plans.w.stop("provider_changed")
     await old_client.close()
-    return describe(work)
+    await manager.expire()

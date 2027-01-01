@@ -8,12 +8,19 @@ from persona_runtime.foundation.models import RuntimeErrorBase, identifier, time
 from persona_runtime.dialogue.sessions.owner_timeline import read_pair
 
 
+def model_panel():
+    root = Path(__file__).resolve().parents[2] / "workbench_web"
+    return (root / "model_manager.html").read_text(encoding="utf8").replace(
+        "/* model-manager */", (root / "model_manager.js").read_text(encoding="utf8")
+    )
+
+
 def document():
     root = (Path(__file__).resolve().parents[2] / "workbench_web")
     page = (root / "conversation.html").read_text(encoding="utf8")
     from persona_runtime.imports.companion_intake import panel
     page = page.replace("<!-- companion -->", (root / "companion_panel.html").read_text(encoding="utf8"))
-    return page.replace("<!-- intake -->", panel())
+    return page.replace("<!-- intake -->", panel()).replace("<!-- model manager -->", model_panel())
 
 
 class Desktop:
@@ -180,6 +187,9 @@ class Desktop:
 
             self.client.check_read()
             return describe(self.work) if method == "models" else change_settings(self.work, **args)
+        if method.startswith("model_") and self.work.models:
+            self.client.check_read()
+            return self.work.models.rpc(method, args)
         if method == "open":
             s = self._settings()
             return self.status() | {

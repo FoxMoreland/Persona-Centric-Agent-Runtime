@@ -4,6 +4,7 @@
 
 - [PROVIDER-001 · 传输协议与服务恢复](#provider-001)
 - [PROVIDER-002 · 空响应与自动重试](#provider-002)
+- [PROVIDER-003 · 多模型管理与任务分配](#provider-003)
 
 ## PROVIDER-001
 
@@ -46,3 +47,23 @@
 | [供应商空响应排查](PROVIDER-002-空响应与自动重试/供应商空响应排查.md) | 实施记录 | M7.6.3-R1 | 2026-11-01 |
 | [新供应商240秒续验](PROVIDER-002-空响应与自动重试/新供应商240秒续验.md) | 实施记录 | M7.6.3-R3.1 | 2026-11-01 |
 | [三次重试验收手册](PROVIDER-002-空响应与自动重试/三次重试验收手册.md) | 操作与准备 | M7.6.3-R1 | — |
+
+## PROVIDER-003
+
+**多模型管理与任务分配**
+
+主线定位 · [persona_runtime/providers/community_models.py](../../../persona_runtime/providers/community_models.py)
+
+主线定位 · [persona_runtime/providers/management/__init__.py](../../../persona_runtime/providers/management/__init__.py)
+
+主线定位 · [docs/development/model-management.md](../../development/model-management.md)
+
+主线定位 · [docs/user/model-management.md](../../user/model-management.md)
+
+主线定位 · [tests/test_model_management.py](../../../tests/test_model_management.py)
+
+主线定位 · [tests/test_model_dispatch.py](../../../tests/test_model_dispatch.py)
+
+主线定位 · [tests/test_model_progress.py](../../../tests/test_model_progress.py)
+
+主线定位 · [tests/test_model_game.py](../../../tests/test_model_game.py)

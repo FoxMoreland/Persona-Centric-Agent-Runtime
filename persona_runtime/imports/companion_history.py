@@ -411,7 +411,7 @@ def revoke(work, *, window):
         work.transport("desktop").check(db)
         from persona_runtime.dialogue.companion.companion_identity import idle
 
-        idle(work, db)
+        idle(work, db, allow_analysis=True)
         item = db.execute(
             """SELECT w.* FROM chatlog.external_windows w JOIN chatlog.external_sources s
                      ON w.source_id=s.id WHERE w.id=? AND s.conversation_id=?""",
@@ -429,7 +429,12 @@ def revoke(work, *, window):
               JOIN chatlog.external_nodes n USING(event_id) WHERE n.window_id=?""",
             (window,),
         ).fetchall()
-        return {"revoked": True, "versions": [x[0] for x in affected]}
+        removed = [r[0] for r in db.execute(
+            "SELECT event_id FROM chatlog.external_nodes WHERE window_id=?", (window,)
+        )]
+    if progress := getattr(work, "analysis_progress", None):
+        progress.invalidate(removed)
+    return {"revoked": True, "versions": [x[0] for x in affected]}
 
 
 def batch_material(work, batch):

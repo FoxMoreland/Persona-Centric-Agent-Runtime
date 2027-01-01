@@ -69,7 +69,7 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 <nav id="ports" aria-label="按来源查看"></nav>
 <section><h3 class="mini"><svg class="glyph"><use href="#cube"/></svg>Minecraft</h3>
 <span id="game" class="muted">正在读取世界状态</span><span id="job" class="muted"></span><button id="gameStart" hidden><span>连接与配对</span><span>→</span></button></section>
-<footer><small id="service"></small><br><small>PCAR 2.2.0 · 本机工作台</small></footer>
+<footer><small id="mcReminder" hidden role="status"></small><small id="service"></small><br><small>PCAR 2.3.0 · 本机工作台</small></footer>
 </aside>
 <div id="panel">
 <header><div><h1 id="person">工作台</h1><small id="presence">正在连接主机</small></div>
@@ -105,28 +105,10 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 <dialog id="news">
 <div class="wrap"><h2>公告</h2><select id="category" aria-label="公告分类"><option value="">全部</option><option value="release">版本更新</option><option value="author">作者通知</option></select></div>
 <div id="entries"></div><div class="wrap"><button id="past">查看公告</button><button id="understood" class="primary">知道了</button></div>
-</dialog><dialog id="providers"><form id="providerForm" autocomplete="off">
-<div class="wrap"><h2>高级模型设置</h2><button id="providerClose" type="button" style="margin-left:auto">取消</button></div>
-<section><label>正文 API Key<input type="password" autocomplete="new-password" id="key" placeholder="留空沿用原地址的密钥" maxlength="2048"></label>
-<label>正文服务 URL<input id="base_url" autocomplete="off" type="url" required value="https://api.deepseek.com"></label>
-<label>正文模型<input id="model_name" required maxlength="200" value="deepseek-flash"></label>
-<small>支持 OpenAI 兼容的 Chat Completions 接口。可填基础地址或完整的 /chat/completions 地址。远程使用 HTTPS，回环地址可用 HTTP。</small>
-<label class="jevSwitch"><input type="checkbox" id="jev_enabled"> 启用 Jev 动作判断</label>
-<div id="jev_config" hidden>
-<label>Jev 服务 URL<input id="jev_url" autocomplete="off" type="url" value="https://api.typesafe.ai/v1"></label>
-<label>Jev 模型<input id="jev_model" maxlength="200" value="jev-1.14.0"></label>
-<label>Jev API Key<input id="jev_key" type="password" autocomplete="new-password" maxlength="2048"></label>
-<small>Jev 通过 SystemOne 判断动作。只有已配对的世界正在运行且允许行动时，才会发送本轮输入、最多两条近期玩家发言和必要的游戏现场。</small>
-</div>
-<small id="lastDecision"></small></section>
-<section><small>更换服务地址需要重新输入对应的 Key。关闭 Jev 将移除它的密钥。切换服务后保留交谈，游戏控制会暂停。请在配对窗口确认新的动作服务。</small>
-<label><input id="consent" type="checkbox" required> 同意正文服务接收人设、当前发言、近期对话、相关回忆和已配对的游戏现场。启用的 Jev 按上述范围接收判断材料。</label>
-<button class="primary" type="submit">保存模型设置</button><small id="providerStatus" role="status"></small></section>
-</form></dialog>
-<dialog id="settings">
+</dialog><dialog id="settings">
 <div class="wrap"><h2>工作台管理</h2><button id="close">完成</button></div>
 <section id="companionLinks" hidden><h3>我的伴侣</h3><div class="wrap"><button id="cardOpen">人物与版本</button><button id="pairOpen">Minecraft 配对</button></div><div id="archiveLinks" class="wrap"></div></section>
-<section><h3>常驻主机</h3><small id="model"></small><button id="providersOpen" hidden>高级模型设置</button><small>关掉页面后，主机继续运行。可从系统托盘再次打开或完全退出。</small>
+<section><h3>常驻主机</h3><small id="model"></small><button id="providersOpen" hidden>模型管理中心</button><small>关掉页面后，主机继续运行。可从系统托盘再次打开或完全退出。</small>
 <label id="startWrap"><input type="checkbox" id="startup"> 登录 Windows 后自动启动</label>
 <div class="wrap"><button id="pause">暂停接收</button><button id="segment">另起一段记录</button></div>
 <small>分段只标记记录的位置，仍能接着前面的话聊。</small></section>
@@ -327,42 +309,6 @@ for(const [key,caption] of Object.entries({pause:"暂停委托",resume:"继续�
   const b=btn(caption,()=>action("task_control",{id:info.world.commission.id,op:crypto.randomUUID(),action:key}));
   b.id=key+"Job";$("tasks").append(b)
 }
-function providerValues(){
- return {key:$("key").value,base_url:$("base_url").value.trim(),model:$("model_name").value.trim(),
- jev_enabled:$("jev_enabled").checked,jev_url:$("jev_url").value.trim(),jev_model:$("jev_model").value.trim(),jev_key:$("jev_enabled").checked?$("jev_key").value:"",consent:$("consent").checked};
-}
-function syncJev(){
- const enabled=$("jev_enabled").checked;
- $("jev_config").hidden=!enabled;
- for(const id of ["jev_url","jev_model","jev_key"]){
-   const el=$(id);el.disabled=!enabled;el.required=enabled&&(id!=="jev_key"||!el.placeholder)
- }
-}
-$("jev_enabled").onchange=syncJev;syncJev();
-let savedModel;
-$("providersOpen").onclick=async()=>{
- try{
-   const v=savedModel=await api("models");
-   $("model_name").value=v.model;$("base_url").value=v.base_url;$("jev_enabled").checked=v.jev_enabled;
-   $("jev_url").value=v.jev_url;$("jev_model").value=v.jev_model;
-   $("jev_key").placeholder=v.jev_enabled?"留空沿用原地址的密钥":"";
-   $("key").value=$("jev_key").value="";$("consent").checked=false;syncJev();
-   const last=v.last_decision;
-   txt("lastDecision",last?"最近的动作判断　"+(last.action||"暂无结果")+" · "+last.state:"");
-   txt("providerStatus","");$("providers").showModal()
- }catch(e){problem(e)}
-};
-$("providerClose").onclick=()=>$("providers").close();
-$("providers").onclose=()=>{$("key").value=$("jev_key").value=""};
-$("providerForm").onsubmit=async e=>{
- e.preventDefault();const submit=e.submitter||$("providerForm").querySelector(".primary");submit.disabled=true;
- try{
-   await api("save_models",{revision:savedModel.revision,...providerValues()});
-   $("providers").close();txt("result",info.paired?"已保存。请在 Minecraft 配对窗口核对动作服务并重新允许行动。":"模型设置已保存。下一条消息使用新配置。");update(await api("health"))
- }catch(e){
-   txt("providerStatus",({models_busy:"请等当前回复送达后再保存。",new_key_required:"地址已变更，请填写对应的新密钥。",settings_changed:"另一个窗口已修改配置，请重新打开。",invalid_provider_url:"请检查服务地址，远程接口需要 HTTPS。"})[e.message]||"请检查服务地址、模型名与密钥。")
- }finally{submit.disabled=false}
-};
 let desktopOnly=false,newsChecked=false;
 async function showNews(first){
   const data=await api("announcements");
@@ -432,4 +378,5 @@ if(!token){note("请从系统托盘打开工作台。")}else{poll();setInterval(
 </script>
 <!-- companion -->
 <!-- intake -->
+<!-- model manager -->
 </body></html>

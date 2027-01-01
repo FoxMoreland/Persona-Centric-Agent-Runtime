@@ -4,13 +4,19 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 
 **角色的身份和记忆由 PCAR 管理。** 人设、你们的关系和历次交谈都保存在你的电脑上。更换模型、切换聊天入口或重启程序后，同一个角色仍能使用这些资料。
 
-**[下载 Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) · [其他版本与源码](docs/product/release-version-index.md)
+> **内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。 [提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)时请注明版本、模型服务、任务类型和复现步骤，勿附密钥、私聊原文或数据库。
+
+**[下载 Windows 2.3.0 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/PCAR-2.3.0-Windows-x64-Setup.exe)** · [模型管理手册](docs/user/model-management.md) · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.0) · [其他版本与源码](docs/product/release-version-index.md)
 
 安装包从 1.2.0 起提供公开下载。更早版本只保留源码标签。
 
 > **升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要聊天记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。
 >
 > 早期发布的 Windows 安装器可能直接打开旧资料目录。若最后使用的是 2.0、2.1.x 或不确定版本，请先[备份并确认版本](docs/user/minecraft.md#已有-pcar-角色)，不要直接覆盖安装。
+
+> **PCAR 2.3 更新 · 四类任务可以分别选择模型**
+>
+> 可以让擅长长文本的模型整理人设，保留熟悉的聊天模型。游戏里已有的 Jev 分工可以继续使用。更换实际动作决策模型后需要重新确认游戏控制权。
 
 > **PCAR 2.2 更新 · 用自然语言指挥车万女仆**
 >
@@ -98,13 +104,15 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 <details>
 <summary>自定义模型和数据使用范围</summary>
 
-在「管理 → 高级模型设置」中填写兼容 OpenAI Chat Completions 的服务地址、密钥和模型名。更换模型后保留原人物和交谈。
+在「管理 → 模型管理中心」添加服务连接，再选择或手动输入模型 ID。兼容 OpenAI Chat Completions 的服务可使用自定义地址。更换模型后保留原人物和交谈。
+
+默认填写一把 DeepSeek Key 就可以开始。你也可以另存[高级方案](docs/user/model-management.md)，分别选择聊天、人设分析、游戏动作和主动联系的模型，调整参数、指定备用、查看用量和预估费用。
 
 中文语义检索在本机运行。生成回复时，所选服务会收到人设、当前发言、近期对话、相关回忆和已接入的游戏现场。生成或分析人设会发送选中的材料。
 
 </details>
 
-Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
+Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
 
 ## 应用场景
 
@@ -151,7 +159,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 把武器交给女仆后，在同一个聊天框里告诉她想用哪一把、要对付谁。
 
-- **拔刀剑「重锋」**　可以点名让她用阎魔刀使出次元斩，也可以只交代护卫，让她自己决定何时出招。重锋 2.2.3 已实测八种剑技。
+- **拔刀剑「重锋」**　可以点名让她用阎魔刀使出次元斩，也可以只交代护卫，让她自己决定何时出招。PCAR 2.2.0 联动测试曾覆盖重锋 2.2.3 的八种剑技。
 - **TaCZ 原版枪械**　支持默认枪包。可以按型号让她换枪、持枪护卫。缺弹时，她会等你补给，再继续原来的委托。
 - **Superb Warfare**　也可以单独安装这个模组，使用手枪或步枪护卫。
 
@@ -179,7 +187,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 | Minecraft | 女仆在世界里执行委托，私聊界面显示任务执行的进度 |
 | 电脑工作台 | 对照最初的请求、女仆的回复和实际进度，调整数量或继续同一项委托 |
 
-**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.2.0 正式版暂不支持直接接入 QQ。
+**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.3.0暂不支持直接接入 QQ。
 
 开发者可通过源码保留的[私聊接口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.2.0/persona_runtime/conversation.py#L101-L139)自行对接账号登录、消息收发和投递回执。离线补录的旧消息仅作为聊天记录保存。
 
@@ -189,9 +197,9 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 ### 车万女仆联动 · 安装与扩展
 
-工作台和联动附属请一起升级到 **2.2.0**。退出游戏，把原来的附属移到备份目录，在 `mods` 中只放一份新版 JAR。实测环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。动作判断可以使用当前模型的工具调用，也可以单独配置 Jev。
+Windows **2.3.0** 沿用 **2.2.0** 联动附属。已经安装该版本的用户只需更新工作台。首次安装或从更早的附属升级，请退出游戏，确保 `mods` 里只保留一份 PCAR 附属。配套环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。
 
-[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/pcar-tlm-2.2.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
+[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/pcar-tlm-2.2.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
 
 **后续扩展方向**　我们计划把自然语言委托和进度反馈扩展到[车万女仆的自定义工作模式](https://tlmwiki.cfpa.team/wiki/modpack/kjs-task/)，让女仆也能独立下矿、做饭。
 
@@ -216,7 +224,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 PCAR 也在招募美术与平面设计伙伴，欢迎参与界面、交互、Logo 和图标设计。
 
-[提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [开发手册](docs/development/README.md) · [贡献说明](CONTRIBUTING.md) · [从源码构建](docs/product/build-2.2.md) · [文档导航](docs/index.md) · [产品路线](docs/product/roadmap.md) · [历史发行](docs/product/release-version-index.md)
+[提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues) · [开发手册](docs/development/README.md) · [贡献说明](CONTRIBUTING.md) · [从源码构建](docs/product/build-2.3.md) · [文档导航](docs/index.md) · [产品路线](docs/product/roadmap.md) · [历史发行](docs/product/release-version-index.md)
 
 由 [FoxMoreland](https://github.com/FoxMoreland) 维护。PCAR 源码及联动附属采用 [AGPL-3.0-only](LICENSE)。大肥鱼插画为 AI 辅助二创，设定参考 [YunYueSama 的项目](https://github.com/YunYueSama/codex-deepseek-pet)，详见[形象来源与许可](assets/readme/ATTRIBUTION.md)、[代码来源](docs/REUSE.md)及[模型许可](docs/licenses/THIRD-PARTY-MODELS.md)。
 

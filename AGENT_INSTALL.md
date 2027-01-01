@@ -1,5 +1,13 @@
 # PCAR · Windows 社区版部署
 
+## Windows 2.3.0 · 多模型管理中心 · 2027-01-02
+
+> **内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。 [提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)时请注明版本、模型服务、任务类型和复现步骤，勿附密钥、私聊原文或数据库。
+
+[安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/PCAR-2.3.0-Windows-x64-Setup.exe) · [发布与校验](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.0) · [模型管理](docs/user/model-management.md) · [编译说明](docs/product/build-2.3.md)
+
+关闭工作台主机，保存并退出游戏，先备份资料和存档。使用与 2.2.0 相同的安装身份，覆盖更新 Windows 工作台。已装 2.2.0 联动附属无需替换。2.2 以前的数据库不自动迁移，重要资料请联系开发者。不要在正式资料上自动试发消息。
+
 ## Windows 2.2.0 · 车万女仆工作委托 · 2026-12-31
 
 [发行文件与校验清单](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) · [安装、配对和还原](docs/user/minecraft.md) · [工作模式和选装武器](docs/user/maid-work.md)
