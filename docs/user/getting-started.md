@@ -13,7 +13,7 @@
 
 ## 旧版说明
 
-下文保留历史步骤。使用其他版本请先在[发行索引](../product/release-version-index.md)找到对应标签。
+下文按当时的版本记录操作步骤。[发行索引](../product/release-version-index.md)列出了公开下载和源码标签。1.2.0 以前的安装包、桌面 ZIP 和校验文件已停止公开提供。
 
 ## Windows 2.0.0 · 统一交谈版 · 2026-12-30
 
@@ -57,7 +57,7 @@ Agent 会准备 Python 3.12 x64（含 Tkinter）、uv 和依赖。桌面包已�
 
 ## 桌面包和环境准备
 
-取得 `PCAR-v0.4-Windows-x64-desktop.zip` 和 `SHA256SUMS.txt` 后核对摘要，解压到新的程序目录。桌面 ZIP 内置固定版本的本地向量模型和公开人工演练包。[v0.4 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.4) · [桌面 ZIP](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/v0.4/PCAR-v0.4-Windows-x64-desktop.zip) · [SHA256SUMS.txt](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/v0.4/SHA256SUMS.txt) · [环境准备与升级命令](../../AGENT_INSTALL.md)
+以下说明仅供已留存 v0.4 桌面包的用户查阅。当时的 ZIP 内置固定版本的本地向量模型和公开人工演练包。可查阅 [v0.4 源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/v0.4)和[同版环境准备说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/v0.4/AGENT_INSTALL.md)。
 
 三种数据方式各有用途：
 
@@ -67,7 +67,7 @@ Agent 会准备 Python 3.12 x64（含 Tkinter）、uv 和依赖。桌面包已�
 
 已有工作台先正常退出。迁移时先核对原资料，再启用目标；不要用新建流程覆盖旧数据，也不要向正式实例导入包内人工演练数据。详细步骤见 [本版部署手册](../../AGENT_INSTALL.md)。
 
-已有 v0.3 数据时，先正常退出旧工作台并备份，再登记原数据目录，业务数据库沿用结构 36。v0.2 的原机数据可从结构 33 升至 36。旧版迁移包先用对应版本恢复到空目录，再升级。
+v0.4 当时沿用 v0.3 的数据库结构 36，也曾支持把 v0.2 的结构 33 升至 36。要把旧记录保留到 2.2 或后续版本，请先退出旧工作台，保留原资料和备份，再[联系开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。请勿公开上传私人资料。
 
 ## 发送第一条消息
 

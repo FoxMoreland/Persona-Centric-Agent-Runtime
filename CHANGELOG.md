@@ -64,7 +64,7 @@
 - **逐条呈现和恢复**保存查前发言与主回复的呈现回执。中断和重开接续已确认的正文，保留未知状态及版本回退入口。
 - **部署与治理**支持 v0.1 原机升级和结构 33 跨机迁移。同步更新 AGPL 许可和上游来源、社区首页、入门及远期路线。
 
-[下载安装](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.2) · [升级与回退](AGENT_INSTALL.md) · [场景发言接入](docs/archive/expr/EXPR-006-场景发言与接话决策/场景发言接入与回退.md)
+[v0.2 历史源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/v0.2) · [升级与回退](AGENT_INSTALL.md) · [场景发言接入](docs/archive/expr/EXPR-006-场景发言与接话决策/场景发言接入与回退.md)
 
 以下历史条目保留原交付时点。
 

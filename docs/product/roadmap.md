@@ -8,7 +8,7 @@ PCAR 的远期目标是一个以人格为中心的运行环境：人物有持续
 
 ## 一起住进一个世界
 
-[Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) 支持在工作台和 Minecraft 单人世界继续同一段话，也可用日常语言交代[车万女仆原生工作](../user/maid-work.md)。已有的 2.0 角色沿用原记录。网页版和 App 认识的伴侣可以从 DeepSeek 导出包接续，也可以从一次初识开始。在游戏里陪你走一段路的她，回到电脑前还可以接着聊。[三种起点](../user/minecraft.md)
+[Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) 支持在工作台和 Minecraft 单人世界继续同一段话，也可用日常语言交代[车万女仆原生工作](../user/maid-work.md)。要保留 2.0 的角色记录，请先备份，再按[旧记录迁移说明](../user/minecraft.md#已有-pcar-角色)联系开发者。网页版和 App 认识的伴侣可以从 DeepSeek 导出包接续，也可以从一次初识开始。在游戏里陪你走一段路的她，回到电脑前还可以接着聊。[三种起点](../user/minecraft.md)
 
 这一步已经能试到的日常包括在女仆私聊里闲谈、跟随、坐下、看家和完成一件有进度的委托。退出世界后，游戏里的时间停下来，工作台仍可以交谈。新经历可以进入聊天记录，是否改写人设由使用者选择。
 
@@ -25,7 +25,7 @@ Windows 1.5.0 曾交付 Search V2、24 小时搜索临时库和答后知识提�
 
 ### 早期工作台的人物与经历
 
-Windows 工作台提供人物与关系版本、会话历史、长期记忆、按需联网及备份迁移。[v0.4 发行页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/v0.4)
+Windows 工作台提供人物与关系版本、会话历史、长期记忆、按需联网及备份迁移。[v0.4 历史源码](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/v0.4)
 
 正式版默认开启自动记忆，可按角色暂停。联网和整理遵循会话资料用途与接收方设置，后台随工作台运行。QQ 接入暂停。[旧版使用指南](../user/社区版-1.6.0.md)
 

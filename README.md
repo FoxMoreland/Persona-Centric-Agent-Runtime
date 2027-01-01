@@ -4,7 +4,9 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 
 **角色的身份和记忆由 PCAR 管理。** 人设、你们的关系和历次交谈都保存在你的电脑上。更换模型、切换聊天入口或重启程序后，同一个角色仍能使用这些资料。
 
-**[下载 Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0)
+**[下载 Windows 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.2.0/PCAR-2.2.0-Windows-x64-Setup.exe)** · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) · [其他版本与源码](docs/product/release-version-index.md)
+
+安装包从 1.2.0 起提供公开下载。更早版本只保留源码标签。
 
 > **升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要聊天记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。
 >

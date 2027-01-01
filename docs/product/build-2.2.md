@@ -1,14 +1,15 @@
 # 构建 PCAR 2.2.0
 
-这份说明对应 [pcar-v2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.2.0)。安装使用见[三端指南](../user/minecraft.md)。源码中 `0.7.0.dev1` 指内部运行时，Windows 启动器与安装器使用 `2.2.0`，Minecraft 附属使用 `2.2.0`。正式安装器从干净的 Git 提交读取版本与跟踪文件。请用 Git 检出发行标签，保留 `.git`。
+[pcar-v2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.2.0) 保留原始发行时的代码。当前公开的 Windows 安装器和手工源码包使用[维护修订 9f9d1b41](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/9f9d1b419383dd994e37c06a414bb69e039f70ec)，增加了旧库识别。MC 附属仍为原发行文件。安装使用见[三端指南](../user/minecraft.md)。源码中 `0.7.0.dev1` 指内部运行时，Windows 启动器与安装器使用 `2.2.0`，Minecraft 附属使用 `2.2.0`。正式安装器从干净的 Git 提交读取版本与跟踪文件。下面的命令检出维护修订，保留 `.git` 供构建脚本读取。
 
 ## 准备工作台
 
 本次在 Windows 11 x64 使用完整安装的 CPython 3.12.10 x64、uv、Git、带 x64 C++ 工具链的 Visual Studio 和 Inno Setup 7.1.1。需要 MSVC 运行库目录和简体中文语言文件。在能运行 `cl.exe` 的 x64 开发者 PowerShell 中，从空的工作区执行下列命令。构建区和模型区都放在仓库外。示例路径请按本机情况调整。
 
 ```powershell
-git clone --branch pcar-v2.2.0 --single-branch https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime.git PCAR-2.2.0
+git clone https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime.git PCAR-2.2.0
 Set-Location PCAR-2.2.0
+git switch --detach 9f9d1b419383dd994e37c06a414bb69e039f70ec
 git status --porcelain
 $base = Join-Path (Split-Path -Parent $PWD.Path) "pcar-build"
 $env:UV_PROJECT_ENVIRONMENT = Join-Path $base "venv"

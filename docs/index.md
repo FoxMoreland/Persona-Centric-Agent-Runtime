@@ -9,7 +9,7 @@
 | 你想做的事 | 从这里开始 |
 | --- | --- |
 | 安装工作台，第一次和她说话 | [用户入门](user/getting-started.md) · [模型与费用](user/minecraft.md#模型和费用) |
-| 在 MC 见到已经养在 PCAR 里的她 | [2.0 升级](user/minecraft.md#已有-pcar-角色) · [备份与校验](user/minecraft.md#下载和备份) |
+| 在 MC 见到已经养在 PCAR 里的她 | [旧记录迁移求助](user/minecraft.md#已有-pcar-角色) · [备份与校验](user/minecraft.md#下载和备份) |
 | 接着 DeepSeek 网页或 App 的话聊 | [导出与建卡](user/minecraft.md#从-deepseek-接着聊) · [追加经历](user/minecraft.md#以后再追加) |
 | 换成大肥鱼的样子，进单人世界 | [模组与外观](user/minecraft.md#装好游戏和附属) · [配对](user/minecraft.md#配对自己的女仆) · [排障](user/minecraft.md#遇到问题) |
 | 查看源码和其他版本 | [附属构建](../integrations/minecraft/README.md) · [版本与源码](product/release-version-index.md) |
