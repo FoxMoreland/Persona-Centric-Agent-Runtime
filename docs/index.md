@@ -4,6 +4,8 @@
 
 > **升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。
 
+**2.3.1 开发协作 DLC**　[口述提示词指南](user/口述提示词指南.md) · [Prompt Polish](https://github.com/FoxMoreland/Prompt-Polish) · [下载 DLC](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.1-dlc)。适合想用 AI 参与开发的人。日常使用 PCAR 无需安装此 DLC。
+
 ## 使用 PCAR
 
 | 你想做的事 | 从这里开始 |

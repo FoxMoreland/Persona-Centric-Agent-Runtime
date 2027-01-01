@@ -5,6 +5,7 @@
 | 范围 | 适用版本与状态 |
 | --- | --- |
 | Windows 工作台 | 2.3.0 内测先行，未经真实调用测试，一位主人和一个角色共用工作台与已绑定入口的对话 |
+| 开发协作 DLC | [2.3.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.1-dlc) 提供[口述提示词指南](user/口述提示词指南.md)和独立的 [Prompt Polish](https://github.com/FoxMoreland/Prompt-Polish)，工作台与附属版本不变 |
 | Minecraft 附属 | 2.2.0，单人世界，动作执行以游戏回执为准。详见[委托与限制](user/maid-work.md) |
 | Windows 旧版 | 1.6.0 独立保留，数据库与 2.x 分开 |
 | Android | 1.6.0 独立发行与维护，主线的 Windows 目录调整不代表 Android 已同步 |

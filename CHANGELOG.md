@@ -1,3 +1,9 @@
+## PCAR 2.3.1 DLC · 开发协作 · 2027-01-02
+
+- 新增[《口述提示词指南》](docs/user/口述提示词指南.md)，介绍怎样用实际操作、改口和例外讲清一个想法。
+- [下载 DLC](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.1-dlc) 可获得指南与 [Prompt Polish v0.1.0](https://github.com/FoxMoreland/Prompt-Polish/releases/tag/v0.1.0)。在 Codex 里点名 `$prompt-polish`，审阅任务稿后再开工。
+- Windows 工作台仍为 2.3.0 内测版，MC 附属仍为 2.2.0。这次不涉及程序更新或数据迁移。
+
 ## Windows 2.3.0 · 多模型管理中心 · 2027-01-02
 
 > **内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。 [提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)时请注明版本、模型服务、任务类型和复现步骤，勿附密钥、私聊原文或数据库。

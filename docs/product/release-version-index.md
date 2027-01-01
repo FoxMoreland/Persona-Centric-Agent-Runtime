@@ -29,6 +29,7 @@ Windows 2.2.0 的维护修订版加入了旧库识别。安装器与发行页提
 | 2.1.1 | Windows x64，沿用 MC 附属 2.1.0 | [PCAR 2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.1.1) | [pcar-v2.1.1](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.1.1) | 历史 Windows 发行 |
 | 2.2.0 | Windows x64，MC 1.21.1 NeoForge 附属 2.2.0 | [PCAR 2.2.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.2.0) | [维护修订](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/9f9d1b419383dd994e37c06a414bb69e039f70ec) · [原标签](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.2.0) | 历史 Windows 发行 |
 | 2.3.0 | Windows x64，沿用 MC 附属 2.2.0 | [PCAR 2.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.0) | [pcar-v2.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v2.3.0) | GitHub Latest · 未经真实调用测试 |
+| 2.3.1 DLC | 开发协作资料与 Codex Skill | [PCAR 2.3.1 DLC](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.1-dlc) | [指南](../user/口述提示词指南.md) · [Prompt Polish v0.1.0](https://github.com/FoxMoreland/Prompt-Polish/tree/v0.1.0) | 独立下载，无需升级工作台 |
 | 1.6.0 | Android ARM64 | [pcar-v1.6.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android) | [pcar-v1.6.0-android](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/tree/pcar-v1.6.0-android) | 当前 Android 发行 |
 
 ## 当前开发与验收指针

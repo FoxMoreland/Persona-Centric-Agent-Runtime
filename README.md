@@ -24,6 +24,20 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 >
 > 女仆仍可能误解指令。我们正在持续改进她对目标、数量和装备名称的理解。[查看支持范围与用法](docs/user/maid-work.md)
 
+## PCAR 2.3.1 DLC · 给用 AI 写代码的普通人
+
+趁 2.3.0 的多模型管理中心进入内测，我也在试着改进自己和 AI 一起开发的方式。PCAR 恰好是一块很合适的试验田。
+
+比如这次做多模型管理，“我想换个模型”和“我只想换个模型来整理人设，平时陪我聊天的那个别动”，做出来的设置页可能完全不同。偏偏后半句，常常要等我一边试、一边说才想得起来。
+
+所以我做了 **Prompt Polish（提示词润色）**。想到哪儿就说到哪儿，说错了接着改口。它会结合项目现状，先把准备做的事写成一小段给你看。你可以直接批准，自己改几个字，或者再补一句。确认后才开工。
+
+我希望它能帮普通人少遇到一点“AI 写屎山”的苦恼。哪怕只是在第一行代码写出来之前，发现有个功能其实根本不用加，也值了。
+
+**[在本仓库读《口述提示词指南》](docs/user/口述提示词指南.md)** · [去 GitHub 看 Prompt Polish](https://github.com/FoxMoreland/Prompt-Polish) · [下载 2.3.1 DLC](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.1-dlc)
+
+直接读指南就能试。Prompt Polish 在 Codex 里使用，无需升级 PCAR。
+
 ![PCAR 项目插画，社区角色大肥鱼](assets/readme/superfish-vision.webp)
 
 *大肥鱼是 PCAR 的展示角色。你可以自定义角色的名字、性格和称呼。[插画来源与署名](assets/readme/ATTRIBUTION.md)*
