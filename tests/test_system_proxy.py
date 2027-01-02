@@ -1,4 +1,4 @@
-"""Offline checks: public requests use the Windows proxy and never fall back."""
+"""Proxy-only callers retain the Windows policy. Model routes have their own tests."""
 import asyncio
 from contextlib import nullcontext
 import json

@@ -26,7 +26,7 @@
     preview_expired:"预览已过期，请返回并重新预览。",model_in_use:"请先在两套方案中解除该模型的主用或备用分配。",
     model_unavailable:"请先选择一个已登记的模型。",model_task_incompatible:"所选模型不支持该项任务，请重新选择。",
     duplicate_backup:"主用和备用不能选择同一个目标。",connection_disabled:"所选服务已停用，请恢复连接或换用其他模型。",
-    system_proxy_required:"请先检查 Windows 系统代理。",missing_model_key:"请先填写正文 API Key。",
+    model_not_sent:"模型连接失败，请检查网络或服务地址。",missing_model_key:"请先填写正文 API Key。",
     task_permission_required:"请核对资料范围并授权对应任务。",card_busy:"人设分析正在运行，请先暂停或等它结束。",
     model_consent_required:"请逐项核对新增授权。",invalid_usage_filter:"请核对起止日期。",
     limit_confirmation_required:"请确认是否继续使用无法执行指定上限的模型。"
@@ -284,7 +284,7 @@
     const currency=input(c?.budget?.currency||"CNY");currency.pattern="[A-Za-z]{3}";
     const form=box(between(title(c?"连接设置":"新建服务连接"),c?badge(c.has_key?(c.enabled?"已启用":"已停用"):"需重新填入 Key"):null),
       grid(field("连接名称",label),field("服务协议",protocol)),field("服务地址",base),
-      field("API Key",key),small("Key 使用当前 Windows 账户加密。更换地址需重新填写。公网服务使用 Windows 系统代理。"),
+      field("API Key",key),small("Key 使用当前 Windows 账户加密，更换地址需重新填写。简易方案的官方 DeepSeek 先直连再试代理。其他远程模型优先系统代理，代理缺失或连接失败时可直连。"),
       panel("每月预算提醒"+(c?.budget?.monthly?" · "+c.budget.monthly+" "+c.budget.currency:" · 未开启"),
         grid(field("月度提醒值",budget),field("币种代码",currency)),small("达到提醒值时通知，不中断任务。不同币种分开统计。")),
       row(button("预览并保存连接",()=>{
@@ -332,7 +332,7 @@
     if(c.protocol==="jev")return small("Jev SystemOne · 请在模型列表手动添加型号。");
     const el=stack(), status=node("small");
     status.textContent=dir?.status==="ok"?"目录中有 "+dir.models.length+" 个型号。":
-      dir?.status==="system_proxy_required"?errors.system_proxy_required:
+      dir?.status==="catalog_connection_failed"?"目录连接失败。可手动添加型号或检查服务地址后刷新。":
       dir?"目录暂不可用，已有分配保持不变。可以手动添加或稍后重试。":"可读取服务目录，也可以手动添加型号。";
     const add=button("加入所选模型",()=>{
       const chosen=Array.from(list.querySelectorAll("input:checked")).map(z=>z.value);
@@ -439,7 +439,7 @@
           openReview("确认一次能力检测",[title(modelName(m)),small(tasks[t]+" · 将向此连接发出一次请求，可能产生费用。不会执行游戏动作或授权私人资料。")],"开始检测",async()=>{
             by("mcProblem").textContent="正在检测…";
             const answer=await rpc("model_check",{revision:state.revision,model:mid,task:t,consent:true});
-            state=answer.settings;syncSetup();review.close();await draw();message(tasks[t]+" · "+capabilities[answer.status]);
+            state=answer.settings;syncSetup();review.close();await draw();message(tasks[t]+" · "+(answer.connection_failed?errors.model_not_sent:capabilities[answer.status]),answer.connection_failed);
           });
         })));
       }
@@ -472,8 +472,8 @@
     }
     const form=stack(between(row(title("正在编辑"),toggle),
       small(editing===state.active?(setup?"当前选择 · 创建人物时正式保存":"正在生效 · 保存后影响新任务"):"未启用 · 可单独保存")),
-      small(simple?"一把正文 Key 即可使用。建卡和主动联系跟随正文，游戏可单独启用 Jev。":
-        "选择每项任务使用的模型。跟随正文只继承模型选择，仍可设置自己的参数和备用模型。"));
+      small(simple?"DeepSeek 单 Key 先直连，失败再试代理。自定义服务和独立 Jev 优先代理，无代理或连接失败时直连。":
+        "主模型和备用模型各自先试系统代理，未配置或连接失败时直连。主模型无法受理时才切换备用，结果未知不重发。"));
     const read={},cards=group("mcCards");
     form.append(cards);
     for (const t of tasksList) {
@@ -493,8 +493,8 @@
       const chip=badge(activeStatus);
       chip.dataset.state=(!active.enabled||!active.authorized)?"pending":active.check;
       const groupName=between(title(tasks[t]),chip);
-      const controls=grid(field(t==="action"&&simple?"动作判断方式":"主用模型",current),
-        backup?field("仅在确认未受理时备用",backup):null);
+      const controls=grid(field(t==="action"&&simple?"动作判断方式":"主模型",current),
+        backup?field("备用模型（可选）",backup):null);
       const saved=stack(small("已保存 · "+summary(active)+(other?"　备用 "+summary(other):"")));
       if(!backup)controls.firstElementChild.classList.add("mcCardField");
       const access={},extra=[];
@@ -575,6 +575,7 @@
   const kinds={...tasks,probe:"能力检测"};
   const outcomes={received:"已收到",unsent:"未发出",refused:"明确未受理",invalid:"格式异常",blocked:"被阻止",unknown:"结果未确认"};
   const modes={primary:"主模型",retry:"重试",backup:"备用"};
+  const networks={direct:"直连",proxy:"系统代理",loopback:"本机回环"};
   const money=(n,code)=>Number(n).toLocaleString("zh-CN",{maximumFractionDigits:10})+" "+code;
   function alertText(a){return a.label+" 已达本月提醒值 "+money(a.monthly,a.currency)+"。服务返回 "+money(a.reported||0,a.currency)+
     "，另估算 "+money(a.estimated||0,a.currency)+"，还有 "+a.unknown+" 笔费用未知。任务照常运行。";}
@@ -614,7 +615,7 @@
         ["思考",u.reasoning_tokens],["合计",u.total_tokens]].filter(([,x])=>x!==undefined).map(([k,x])=>k+" "+x);
       const fee=r.amount!==null?(r.method==="estimated"?"估算 ":"服务返回 ")+money(r.amount,r.currency):r.method==="unsent"?"未发出":"费用未知";
       results.append(group("mcRow",between(node("b",kinds[r.kind]+" · "+(state.connections[r.connection]?.label||"已移除")+" / "+r.model),node("span",fee)),
-        small([when(r.started),modes[r.mode],r.step,outcomes[r.outcome],r.duration===null?"等待回执":r.duration+" ms",r.code].filter(Boolean).join(" · ")),
+        small([when(r.started),modes[r.mode],networks[r.network],r.step,outcomes[r.outcome],r.duration===null?"等待回执":r.duration+" ms",r.code==="model_not_sent"?"连接失败":r.code].filter(Boolean).join(" · ")),
         between(lines.length?small(lines.join("　")):null,filters.job?null:button("查看同一任务",()=>{
           filters={job:r.job}; offset=0;return draw();
         },"mcPlain"))));

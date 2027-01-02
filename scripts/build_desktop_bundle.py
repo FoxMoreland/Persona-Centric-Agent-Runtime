@@ -129,7 +129,7 @@ def navigation_sources():
         'catalog_boundary', 'chat_stream', 'companion_history', 'community_200',
         'database_floor', 'dialogue_schema_migration', 'legacy_database_boundary',
         'local_minecraft', 'local_relay', 'm2', 'maid_commissions', 'message_origin',
-        'model_management', 'model_dispatch', 'model_game', 'model_progress', 'companion_drafts',
+        'model_management', 'model_routing', 'model_dispatch', 'model_game', 'model_progress', 'companion_drafts',
         'companion_world', 'maid_contact', 'provider_usage_summary', 'system_proxy',
         'release_bundle', 'runtime_layout', 'unified_conversation', 'world_link',
     ):

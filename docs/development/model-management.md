@@ -17,7 +17,7 @@ Windows 社区版以 2.2 主线 `2e3400f3` 为起点。普通用户沿用正文�
 1. 先查[用户选择](../../persona_runtime/providers/management/catalog.py)与[参数解析](../../persona_runtime/providers/management/resolution.py)。标识使用内部连接和模型 ID。相同名称的两个账号各自保存，跟随正文只解析到模型，不继承正文任务自己的参数。
 2. 查看[受理批次](../../persona_runtime/dialogue/ingress.py)中的 `community_tasks`。封批时把受理时的选择带进 `model_snapshot`，不再复制凭据。不同分配的批次不合并。人物、会话、聊天来源照常核对。
 3. [正文与动作](../../persona_runtime/dialogue/winefox_decisions.py)可以并行。两条路径的许可独立。[派发器](../../persona_runtime/providers/management/dispatch.py)在发送之前和结果返回后分别核对权限。动作决策方变化还要核对世界、许可代次与现场时限。游戏回执继续使用原操作标识。
-4. [传输层](../../persona_runtime/providers/management/clients.py)按照连接和凭据版本复用会话。高级方案只在请求明确未发出或得到支持的明确未受理证据时，重试一次原模型，再尝试一次获准备用。主用已发出、格式错误、投递未知或授权失败时不切换。下一轮重新选择主模型。
+4. [传输层](../../persona_runtime/providers/management/clients.py)按照连接和凭据版本复用会话。[连接顺序](../../persona_runtime/providers/management/routing.py)由生效方案与协议决定。简易 DeepSeek 先直连再查代理，其他公网模型先代理再直连。连接阶段确认未发出才切换网络路径。日常对话和主动联系满足改派条件后，备用模型从自己的首选路径开始。主用已发出、格式错误、投递未知或授权失败时不切换。下一轮重新选择主模型。
 5. 从[请求计量](../../persona_runtime/providers/management/usage.py)核对每次尝试。正文收到回复、通知送达和动作执行是三个不同事件。同一轮的正文和动作分开统计。调用记录不保存请求正文。
 
 ## 接口和状态
@@ -52,7 +52,7 @@ Windows 社区版以 2.2 主线 `2e3400f3` 为起点。普通用户沿用正文�
 按[本地验证说明](checks.md)准备隔离环境，设置绝对路径的 `PERSONA_RUNTIME_HOME`。这些测试使用数字标识、临时目录、本机模拟端点与游戏回执。禁止把实际聊天、私有人设、Key 或模拟服务的完整请求放入仓库。
 
 ```powershell
-& $py -B -X utf8 -m unittest tests.test_model_management tests.test_model_dispatch tests.test_model_progress tests.test_model_game
+& $py -B -X utf8 -m unittest tests.test_model_routing tests.test_model_management tests.test_model_dispatch tests.test_model_progress tests.test_model_game
 & $py -B -X utf8 -m unittest tests.test_community_200 tests.test_database_floor tests.test_companion_drafts tests.test_companion_history tests.test_companion_world tests.test_maid_contact tests.test_maid_commissions tests.test_world_link
 ```
 

@@ -1,6 +1,7 @@
 """HTTP framing for community services. Never replay an uncertain request."""
 
 import json
+import time
 from types import SimpleNamespace
 
 import aiohttp
@@ -8,9 +9,9 @@ import aiohttp
 from persona_runtime.foundation.models import RuntimeErrorBase
 from persona_runtime.foundation.security import unprotect
 from persona_runtime.providers.client import model_tls_context
-from persona_runtime.providers.network_proxy import outbound_proxy
 
 from .resolution import OFFICIAL, check
+from .routing import routes
 
 
 def target(plan):
@@ -39,24 +40,37 @@ async def directory(conn, guard):
         secret = unprotect(conn["encrypted_key"])
         trace = aiohttp.TraceConfig()
         trace.on_request_headers_sent.append(_sending)
-        async with (
-            aiohttp.ClientSession(
-                timeout=aiohttp.ClientTimeout(total=8, connect=5),
-                trust_env=False,
-                cookie_jar=aiohttp.DummyCookieJar(),
-                trace_configs=[trace],
-            ) as session,
-            session.get(
-                url,
-                ssl=model_tls_context(),
-                proxy=outbound_proxy(url),
-                allow_redirects=False,
-                trace_request_ctx=SimpleNamespace(guard=guard, sent=False),
-                headers={"Authorization": "Bearer " + secret},
-            ) as response,
-        ):
-            check(response.status == 200, "catalog_http_" + str(response.status))
-            value = json.loads(await read_bounded(response))
+        deadline = time.monotonic() + 8
+        async with aiohttp.ClientSession(
+            trust_env=False,
+            cookie_jar=aiohttp.DummyCookieJar(),
+            trace_configs=[trace],
+        ) as session:
+            for route in routes(conn):
+                guard()
+                attempt = SimpleNamespace(guard=guard, sent=False)
+                remaining = deadline - time.monotonic()
+                check(remaining > 0, "catalog_connection_failed")
+                try:
+                    async with session.get(
+                        url,
+                        ssl=model_tls_context(),
+                        proxy=route.proxy,
+                        timeout=aiohttp.ClientTimeout(
+                            total=remaining, connect=min(5, route.connect_timeout(remaining))
+                        ),
+                        allow_redirects=False,
+                        trace_request_ctx=attempt,
+                        headers={"Authorization": "Bearer " + secret},
+                    ) as response:
+                        check(response.status == 200, "catalog_http_" + str(response.status))
+                        value = json.loads(await read_bounded(response))
+                    break
+                except (aiohttp.ClientError, TimeoutError, OSError) as exc:
+                    if not connection_failed(exc, attempt):
+                        raise
+            else:
+                raise RuntimeErrorBase("catalog_connection_failed")
         check(isinstance(value, dict) and isinstance(value.get("data"), list), "invalid_catalog")
         names = set()
         for item in value["data"]:
@@ -80,6 +94,13 @@ class Failure(RuntimeErrorBase):
     def __init__(self, code, outcome):
         super().__init__(code)
         self.outcome = outcome
+
+
+def connection_failed(error, trace):
+    """A failed proxy CONNECT precedes the origin request. A lost reply does not."""
+    if trace.sent or isinstance(error, (aiohttp.ClientSSLError, aiohttp.ServerFingerprintMismatch)):
+        return False
+    return isinstance(error, (aiohttp.ClientConnectionError, aiohttp.ClientHttpProxyError, TimeoutError))
 
 
 async def _sending(_session, context, _params):
@@ -124,7 +145,7 @@ class Clients:
 
         admit()
         url = target(plan)
-        proxy = outbound_proxy(url)
+        route = plan["_route"]
         key = (plan["connection"], plan["version"])
         session = self._pool(key)
         trace = SimpleNamespace(sent=False, guard=guard)
@@ -135,11 +156,13 @@ class Clients:
             async with session.post(
                 url,
                 json=payload,
-                proxy=proxy,
+                proxy=route.proxy,
                 allow_redirects=False,
                 trace_request_ctx=trace,
                 headers={"Authorization": "Bearer " + secret},
-                timeout=aiohttp.ClientTimeout(total=timeout, connect=min(timeout, 12)),
+                timeout=aiohttp.ClientTimeout(
+                    total=timeout, connect=route.connect_timeout(timeout, plan["_has_backup"])
+                ),
             ) as response:
                 raw = await read_bounded(response)
                 code = response.status
@@ -176,13 +199,11 @@ class Clients:
             if not isinstance(result, dict):
                 raise Failure("invalid_model_response", "invalid")
             return result, body
-        except (aiohttp.ClientSSLError, aiohttp.ClientHttpProxyError, aiohttp.InvalidURL):
+        except (aiohttp.ClientSSLError, aiohttp.ServerFingerprintMismatch, aiohttp.InvalidURL):
             raise Failure("model_connection_blocked", "blocked") from None
-        except (aiohttp.ClientConnectorError, aiohttp.ConnectionTimeoutError):
-            if not trace.sent:
+        except (TimeoutError, aiohttp.ClientError, OSError) as exc:
+            if connection_failed(exc, trace):
                 raise Failure("model_not_sent", "unsent") from None
-            raise Failure("model_unconfirmed", "unknown") from None
-        except (TimeoutError, aiohttp.ClientError, OSError):
             raise Failure("model_unconfirmed", "unknown") from None
         finally:
             self.counts[key] -= 1

@@ -1,4 +1,4 @@
-"""Use the current Windows system proxy for every public outbound request."""
+"""Windows proxy lookup. Community model routing is scoped to the model manager."""
 import ipaddress
 import urllib.request
 from urllib.parse import urlsplit
@@ -31,18 +31,22 @@ def configured_proxy(scheme="https"):
     return None
 
 
-def outbound_proxy(url):
-    parsed = urlsplit(url)
-    hostname = (parsed.hostname or "").lower()
-    # Owned local service traffic stays on the local machine.
+def is_loopback(url):
+    hostname = (urlsplit(url).hostname or "").lower().rstrip(".")
     if hostname == "localhost":
-        return None
+        return True
     try:
-        if ipaddress.ip_address(hostname).is_loopback:
-            return None
+        address = ipaddress.ip_address(hostname)
+        return (getattr(address, "ipv4_mapped", None) or address).is_loopback
     except ValueError:
-        pass
-    value = configured_proxy(parsed.scheme)
+        return False
+
+
+def outbound_proxy(url):
+    """Keep the existing proxy requirement outside community model calls."""
+    if is_loopback(url):
+        return None
+    value = configured_proxy(urlsplit(url).scheme)
     if value is None:
         from persona_runtime.providers.contracts import ModelError
         raise ModelError("system_proxy_required", diagnostics={

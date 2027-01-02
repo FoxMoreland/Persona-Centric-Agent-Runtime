@@ -64,8 +64,7 @@ async def run(manager, *, revision, model, task, consent):
     check(revision == manager.work.pair["revision"], "settings_changed")
     check(task in TASKS and model in manager.state["models"])
     test = deepcopy(manager.state)
-    test["active"] = "advanced"
-    test["profiles"]["advanced"][task] = {"model": model}
+    test["profiles"][test["active"]][task] = {"model": model}
     plan = resolve(test, task)
     plan["values"] = {}
     if plan["protocol"] != "jev":
@@ -75,11 +74,13 @@ async def run(manager, *, revision, model, task, consent):
             plan["values"]["max_tokens"] = 128
     plan["timeout"] = min(plan["timeout"], 20)
     status = "passed"
+    connection_failed = False
     try:
         await manager.call(
             {task: plan}, task, identifier(), synthetic_request, verify, step=task, probe=True
         )
     except RuntimeErrorBase as exc:
+        connection_failed = str(exc) == "model_not_sent"
         status = "unsupported" if str(exc) == "model_capability_unsupported" else "error"
     check(revision == manager.work.pair["revision"], "settings_changed")
     changed = deepcopy(manager.state)
@@ -89,4 +90,4 @@ async def run(manager, *, revision, model, task, consent):
     diff = profiles.difference(manager.state, changed)
     pending = manager.stage(revision, changed, diff, "probe", model)
     await manager.apply(ticket=pending["ticket"])
-    return {"status": status, "settings": manager.view()}
+    return {"status": status, "connection_failed": connection_failed, "settings": manager.view()}

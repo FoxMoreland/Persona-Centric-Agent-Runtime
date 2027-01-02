@@ -1,5 +1,7 @@
 # 从长期相处，走向持续生活
 
+[Windows 2.3.2](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.2) 改进模型连接与备用切换。简易方案的 DeepSeek 官方请求优先直连，连接失败后才检查 Windows 系统代理。高级方案的主模型和备用模型各自先走代理，代理缺失或连接失败时尝试直连。内测先行，未经真实调用测试。
+
 Windows [2.3.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.0) 开放[多模型管理中心](../user/model-management.md)，保留单 Key 启动方式。为便于内测用户直接下载更新，本次提前发布，未经真实调用测试。后续结合用户反馈和开发者实测核对各项体验。
 
 **给你的 AI 伴侣，一个完整的一生。**

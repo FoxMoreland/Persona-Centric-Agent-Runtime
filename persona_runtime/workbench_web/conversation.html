@@ -69,7 +69,7 @@ dialog section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;g
 <nav id="ports" aria-label="按来源查看"></nav>
 <section><h3 class="mini"><svg class="glyph"><use href="#cube"/></svg>Minecraft</h3>
 <span id="game" class="muted">正在读取世界状态</span><span id="job" class="muted"></span><button id="gameStart" hidden><span>连接与配对</span><span>→</span></button></section>
-<footer><small id="mcReminder" hidden role="status"></small><small id="service"></small><br><small>PCAR 2.3.0 · 本机工作台</small></footer>
+<footer><small id="mcReminder" hidden role="status"></small><small id="service"></small><br><small>PCAR 2.3.2 · 本机工作台</small></footer>
 </aside>
 <div id="panel">
 <header><div><h1 id="person">工作台</h1><small id="presence">正在连接主机</small></div>
@@ -278,7 +278,7 @@ function update(s){
   const live=s.state==="online",w=s.world,t=w.commission,g=w.current&&!w.active?"游戏已连接 · 操作暂停":states[w.state]||"尚未连接世界";
   txt("person",s.name);document.title=s.name+" · PCAR";
   txt("service",live?"主机运行中":"已暂停接收");
-  txt("presence",!live?"已暂停接收":s.response==="collecting"?"正在听":s.response==="running"?"正在回应":s.response==="interrupted"?"回复中断，请检查网络与模型配置":desktopOnly&&!s.paired?"已连接本机主机":s.live?g:"本地演练");
+  txt("presence",!live?"已暂停接收":s.model_connection_failed?"模型连接失败，请检查网络或服务地址":s.response==="collecting"?"正在听":s.response==="running"?"正在回应":s.response==="interrupted"?"回复中断，请检查网络与模型配置":desktopOnly&&!s.paired?"已连接本机主机":s.live?g:"本地演练");
   const motion={unavailable:"这次动作判断未完成",unknown:"动作结果待核对",expired:"这次动作已过期",refused:"游戏未执行此动作",blocked:"游戏当前无法执行此动作"}[w.motion];
   txt("game",motion||g);
   if(desktopOnly){$("worldInfo").parentElement.hidden=!s.paired;hide("job",!s.paired)}

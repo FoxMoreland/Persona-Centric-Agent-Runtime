@@ -3385,6 +3385,7 @@
         "docs/development/model-management.md",
         "docs/user/model-management.md",
         "tests/test_model_management.py",
+        "tests/test_model_routing.py",
         "tests/test_model_dispatch.py",
         "tests/test_model_progress.py",
         "tests/test_model_game.py"

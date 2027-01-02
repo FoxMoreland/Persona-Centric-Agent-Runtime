@@ -123,11 +123,19 @@ class Desktop:
                 (self.uc.id,),
             ).fetchone()[0]
             batch = db.execute(
-                """SELECT b.state,t.status,t.error_code,g.turn_id FROM owner_dialogue_groups g
+                """SELECT b.state,t.status,t.error_code,g.turn_id,g.batch_id FROM owner_dialogue_groups g
                 LEFT JOIN turns t ON t.id=g.turn_id LEFT JOIN input_batches b ON b.id=g.batch_id
                 WHERE g.stream=? AND g.successor IS NULL ORDER BY g.last_seq DESC LIMIT 1""",
                 (self.uc.id,),
             ).fetchone()
+            failed_to_connect = False
+            if (batch and batch[1] in ("failed", "interrupted") and
+                    db.execute("SELECT 1 FROM sqlite_schema WHERE name='model_attempts'").fetchone()):
+                attempt = db.execute(
+                    """SELECT outcome FROM model_attempts WHERE job=? AND kind='reply'
+                       ORDER BY rowid DESC LIMIT 1""", (batch[4] or batch[3],)
+                ).fetchone()
+                failed_to_connect = bool(attempt and attempt[0] == "unsent")
             name = db.execute("SELECT name FROM personas WHERE id=?", (self.work.pid,)).fetchone()[0]
         game = self.world.summary() if self.world else {}
         index = self.uc.recall
@@ -140,6 +148,7 @@ class Desktop:
             "model": self.work.config.load()["model"]["name"],
             "live": bool(self.work.pair.get("live")),
             "response": (batch[1] or batch[0]) if batch else None,
+            "model_connection_failed": failed_to_connect,
             "world": {k: game.get(k) for k in ("state", "active", "epoch", "commission", "current", "motion")},
             "paired": bool(self.pairing and self.pairing.selected),
             "search": index.health if index else {"state": "unavailable"},

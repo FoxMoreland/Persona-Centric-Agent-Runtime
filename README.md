@@ -6,7 +6,7 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 
 > **内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。 [提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)时请注明版本、模型服务、任务类型和复现步骤，勿附密钥、私聊原文或数据库。
 
-**[下载 Windows 2.3.0 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/PCAR-2.3.0-Windows-x64-Setup.exe)** · [模型管理手册](docs/user/model-management.md) · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.0) · [其他版本与源码](docs/product/release-version-index.md)
+**[下载 Windows 2.3.2 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.2/PCAR-2.3.2-Windows-x64-Setup.exe)** · [模型管理手册](docs/user/model-management.md) · [使用手册](docs/user/社区版.md) · [发行说明](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.2) · [其他版本与源码](docs/product/release-version-index.md)
 
 安装包从 1.2.0 起提供公开下载。更早版本只保留源码标签。
 
@@ -14,7 +14,11 @@ PCAR（Persona-Centric Agent Runtime）是一款开源的 AI 伴侣软件。你�
 >
 > 早期发布的 Windows 安装器可能直接打开旧资料目录。若最后使用的是 2.0、2.1.x 或不确定版本，请先[备份并确认版本](docs/user/minecraft.md#已有-pcar-角色)，不要直接覆盖安装。
 
-> **PCAR 2.3 更新 · 四类任务可以分别选择模型**
+> **PCAR 2.3.2 更新 · 没开代理也能连接模型**
+>
+> 简易方案的 DeepSeek 官方请求优先直连，连接失败后才检查 Windows 系统代理。高级方案的主模型和备用模型各自先走代理，代理缺失或连接失败时尝试直连。已发出但结果不明的请求不会自动重发。
+>
+> **四类任务可以分别选择模型**
 >
 > 可以让擅长长文本的模型整理人设，保留熟悉的聊天模型。游戏里已有的 Jev 分工可以继续使用。更换实际动作决策模型后需要重新确认游戏控制权。
 
@@ -113,7 +117,7 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 
 ### 模型、费用和数据
 
-默认使用 DeepSeek Flash。远程服务需要配置 Windows 手动系统代理，指向本机可用的 HTTP 代理端口。**模型调用按服务商规则计费。** [配置说明](docs/user/社区版.md#模型与费用)
+默认使用 DeepSeek Flash，无需先开启系统代理。**模型调用按服务商规则计费。** [配置说明](docs/user/社区版.md#模型与费用)
 
 <details>
 <summary>自定义模型和数据使用范围</summary>
@@ -126,7 +130,7 @@ Windows 版的一份资料对应一位角色。在「管理 → 人物与版本�
 
 </details>
 
-Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
+Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.2/SHA256SUMS-Windows.txt)。[Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v1.6.0-android/PCAR-1.6.0-Android-arm64.apk) 独立发行。[Windows 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0) 保留多角色管理和联网检索，资料与 2.x 分开。
 
 ## 应用场景
 
@@ -201,7 +205,7 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 | Minecraft | 女仆在世界里执行委托，私聊界面显示任务执行的进度 |
 | 电脑工作台 | 对照最初的请求、女仆的回复和实际进度，调整数量或继续同一项委托 |
 
-**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.3.0暂不支持直接接入 QQ。
+**QQ 接入方式**　腾讯加强风控后，项目为降低账号受限的风险暂停了 QQ 接入开发。Windows 2.3.2 暂不支持直接接入 QQ。
 
 开发者可通过源码保留的[私聊接口](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/blob/pcar-v2.2.0/persona_runtime/conversation.py#L101-L139)自行对接账号登录、消息收发和投递回执。离线补录的旧消息仅作为聊天记录保存。
 
@@ -211,9 +215,9 @@ Windows 安装器未签名，下载后请[核对 SHA-256](https://github.com/Fox
 
 ### 车万女仆联动 · 安装与扩展
 
-Windows **2.3.0** 沿用 **2.2.0** 联动附属。已经安装该版本的用户只需更新工作台。首次安装或从更早的附属升级，请退出游戏，确保 `mods` 里只保留一份 PCAR 附属。配套环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。
+Windows **2.3.2** 沿用 **2.2.0** 联动附属。已经安装该版本的用户只需更新工作台。首次安装或从更早的附属升级，请退出游戏，确保 `mods` 里只保留一份 PCAR 附属。配套环境为 Minecraft Java 版 1.21.1、NeoForge 21.1.268 和车万女仆 1.5.4。
 
-[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/pcar-tlm-2.2.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
+[下载联动附属](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.2/pcar-tlm-2.2.0-mc1.21.1.jar) · [安装与配对](docs/user/minecraft.md#装好游戏和附属) · [常见问题](docs/user/minecraft.md#遇到问题)
 
 **后续扩展方向**　我们计划把自然语言委托和进度反馈扩展到[车万女仆的自定义工作模式](https://tlmwiki.cfpa.team/wiki/modpack/kjs-task/)，让女仆也能独立下矿、做饭。
 

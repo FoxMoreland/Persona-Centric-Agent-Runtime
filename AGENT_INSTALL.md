@@ -1,5 +1,13 @@
 # PCAR · Windows 社区版部署
 
+## Windows 2.3.2 · 模型连接与备用切换 · 2027-01-02
+
+**内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。
+
+[下载 Windows 工作台](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.2/PCAR-2.3.2-Windows-x64-Setup.exe) · [发布与校验](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v2.3.2) · [模型管理](docs/user/model-management.md)
+
+简易方案的 DeepSeek 官方请求优先直连，连接失败后才检查 Windows 系统代理。高级方案的主模型和备用模型各自先走代理，代理缺失或连接失败时尝试直连。只更新 Windows 工作台。保存并退出游戏，退出托盘主机，先备份资料和存档。已安装的 2.2.0 联动附属无需更换。2.2 以前的数据库仍需开发者协助。
+
 ## Windows 2.3.0 · 多模型管理中心 · 2027-01-02
 
 > **内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。 [提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)时请注明版本、模型服务、任务类型和复现步骤，勿附密钥、私聊原文或数据库。

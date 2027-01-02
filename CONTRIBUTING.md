@@ -1,6 +1,6 @@
 # 一起建设超级大肥鱼
 
-**Windows 2.3.0 内测反馈**　这次推送未经真实调用测试。请在[反馈页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)注明服务类型、模型 ID、出问题的任务、能否复现和预期结果。游戏问题请区分文字回应与实际动作。请勿上传密钥、私聊原文、数据库或存档。
+**Windows 2.3.2 内测反馈**　这次推送未经真实调用测试。请在[反馈页](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)注明服务类型、模型 ID、出问题的任务、能否复现和预期结果。游戏问题请区分文字回应与实际动作。请勿上传密钥、私聊原文、数据库或存档。
 
 首次参与请先读[开发手册](docs/development/README.md)，从最新的 `main` 建立工作分支。复现已发布产品的问题时请注明 PCAR、平台、游戏和模组版本，使用[对应发行源码](docs/product/release-version-index.md)。
 

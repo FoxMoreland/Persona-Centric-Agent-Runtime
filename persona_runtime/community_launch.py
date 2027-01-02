@@ -34,7 +34,7 @@ from persona_runtime.dialogue.winefox_decisions import EmbodiedDecisions
 from persona_runtime.providers.winefox_models import DS_NAME, DS_URL, Texts
 
 SOURCE = Path(__file__).resolve().parents[1]
-VERSION = "2.3.0"
+VERSION = "2.3.2"
 AUTH = "private/winefox-provider-pair.json"
 
 

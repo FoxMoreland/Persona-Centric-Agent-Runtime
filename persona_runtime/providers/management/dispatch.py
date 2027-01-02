@@ -10,6 +10,7 @@ from persona_runtime.foundation.models import RuntimeErrorBase
 from . import profiles, usage
 from .clients import Clients, Failure
 from .resolution import BACKUP, check, wire_parameters
+from .routing import routes
 from .settings import Settings
 
 
@@ -116,66 +117,122 @@ class Manager(Settings):
         self, selection, task, job, make_payload, decode, *, step="", condition=None, probe=False
     ):
         first = selection[task]
-        attempts = [(first, "primary")]
-        if not probe and task in BACKUP and first["profile"] == "advanced":
-            attempts.append((first, "retry"))
-            if other := selection.get(task + "_backup"):
-                attempts.append((other, "backup"))
+        can_switch = not probe and task in BACKUP and first["profile"] == "advanced"
+        backup = selection.get(task + "_backup") if can_switch else None
         deadline = time.monotonic() + first["timeout"]
         kind = "probe" if probe else task
-        with self.running(job, kind, (p for p, _ in attempts)):
-            for i, (plan, mode) in enumerate(attempts):
-                if i:
-                    await asyncio.sleep(0.15)
-                remaining = deadline - time.monotonic()
-                check(remaining > 0, "model_deadline")
-
-                def guard(plan=plan):
-                    self.check_read()
-                    if task == "action" and not probe:
-                        check(selection["epoch"] == self.state["action_epoch"], "world_control_changed")
-                    return self.check(plan, job, condition, probe=probe)
-
-                key = guard()
-                payload = wire_parameters(plan, make_payload(plan))
-                started = time.monotonic()
-                attempt = usage.begin(self.work, job, plan, step, mode, kind)
-                data, code, outcome = {}, None, "unknown"
-                try:
-                    result, body = await self.clients.request(
-                        plan, key, payload, guard, min(remaining, plan["timeout"])
-                    )
-                    data = usage.counts(result)
-                    outcome = "invalid"
+        writer_slot = kind == "reply"
+        last_error = None
+        with self.running(job, kind, (first, backup)):
+            for plan in (first, backup):
+                if plan is None:
+                    break
+                primary = plan is first
+                limit = min(deadline, time.monotonic() + plan["timeout"])
+                paths = routes(plan)
+                route = next(paths)
+                index = 0
+                while route:
+                    mode = ("primary" if not index else "retry") if primary else "backup"
                     try:
-                        value = decode(result, body, payload, plan)
-                    except RuntimeErrorBase:
-                        raise
-                    except (ValueError, TypeError, IndexError, KeyError, AttributeError, RecursionError):
-                        raise RuntimeErrorBase("invalid_model_response") from None
-                    outcome = "received"
-                    # A late response can still have billable usage. Never reissue or apply
-                    # it after a revocation, source change or lost game permission.
-                    guard()
-                    return value, data
-                except Failure as error:
-                    outcome, code = error.outcome, str(error)
-                    if outcome not in ("unsent", "refused") or i + 1 >= len(attempts):
-                        raise
-                except RuntimeErrorBase as error:
-                    code = str(error)[:80]
-                    raise
-                finally:
-                    usage.finish(
-                        self.work,
-                        attempt,
-                        outcome,
-                        data,
-                        code,
-                        round(1000 * (time.monotonic() - started)),
-                    )
-                    await self.expire()
-        raise RuntimeErrorBase("model_not_sent")
+                        return await self._attempt(
+                            plan,
+                            route,
+                            mode,
+                            job,
+                            kind,
+                            step,
+                            make_payload,
+                            decode,
+                            condition,
+                            selection.get("epoch"),
+                            limit,
+                            writer_slot,
+                            bool(primary and backup),
+                        )
+                    except Failure as error:
+                        if error.outcome not in ("unsent", "refused"):
+                            raise
+                        last_error = error
+                        if error.outcome == "refused":
+                            # A rate limit is an upstream decision, not a proxy failure.
+                            writer_slot = False
+                        if (
+                            not index
+                            and primary
+                            and can_switch
+                            and (route.name == "loopback" or error.outcome == "refused")
+                        ):
+                            await asyncio.sleep(0.15)
+                        elif error.outcome == "unsent" and not index:
+                            route = next(paths, None)
+                        else:
+                            break
+                        index += 1
+        raise last_error
+
+    async def _attempt(
+        self,
+        plan,
+        route,
+        mode,
+        job,
+        kind,
+        step,
+        make_payload,
+        decode,
+        condition,
+        action_epoch,
+        deadline,
+        writer_slot,
+        has_backup,
+    ):
+        def guard():
+            self.check_read()
+            if kind == "action":
+                check(action_epoch == self.state["action_epoch"], "world_control_changed")
+            return self.check(plan, job, condition, probe=kind == "probe")
+
+        key = guard()
+        payload = wire_parameters(plan, make_payload(plan))
+        started = time.monotonic()
+        check(started < deadline, "model_deadline")
+        attempt = usage.begin(self.work, job, plan, step, mode, kind, writer_slot=writer_slot)
+        data, code, outcome = {}, None, "unknown"
+        try:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise Failure("model_deadline", "blocked")
+            result, body = await self.clients.request(
+                plan | {"_route": route, "_has_backup": has_backup}, key, payload, guard, remaining
+            )
+            data = usage.counts(result)
+            outcome = "invalid"
+            try:
+                value = decode(result, body, payload, plan)
+            except RuntimeErrorBase:
+                raise
+            except (ValueError, TypeError, IndexError, KeyError, AttributeError, RecursionError):
+                raise RuntimeErrorBase("invalid_model_response") from None
+            outcome = "received"
+            guard()
+            return value, data
+        except Failure as error:
+            outcome, code = error.outcome, str(error)
+            raise
+        except RuntimeErrorBase as error:
+            code = str(error)[:80]
+            raise
+        finally:
+            usage.finish(
+                self.work,
+                attempt,
+                outcome,
+                data | {"_route": route.name},
+                code,
+                round(1000 * (time.monotonic() - started)),
+            )
+            await self.expire()
 
     async def expire(self):
         for key, (_, jobs) in list(self.retired.items()):

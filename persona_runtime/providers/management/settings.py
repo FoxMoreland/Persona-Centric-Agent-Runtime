@@ -218,7 +218,10 @@ class Settings:
             result["status"] = "manual"
         else:
             try:
-                result = {"status": "ok", "models": await directory(conn, guard)}
+                result = {
+                    "status": "ok",
+                    "models": await directory(conn | {"profile": self.state["active"]}, guard),
+                }
             except RuntimeErrorBase as exc:
                 result["status"] = str(exc)
         guard()

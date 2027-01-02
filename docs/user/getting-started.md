@@ -1,17 +1,17 @@
 # 第一次使用 PCAR
 
-## Windows 2.3.0
+## Windows 2.3.2
 
 > **内测先行 · 未经真实调用测试。** 本次提前发布，方便内测用户直接通过 GitHub 下载更新并反馈问题。开发者将结合反馈亲自完成全链路验收。 [提交反馈](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)时请注明版本、模型服务、任务类型和复现步骤，勿附密钥、私聊原文或数据库。
 
-[下载 Windows x64 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.0/PCAR-2.3.0-Windows-x64-Setup.exe) · [校验和备份](minecraft.md#下载和备份) · [工作台手册](社区版.md) · [独立的 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
+[下载 Windows x64 安装器](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/download/pcar-v2.3.2/PCAR-2.3.2-Windows-x64-Setup.exe) · [校验和备份](minecraft.md#下载和备份) · [工作台手册](社区版.md) · [独立的 Android 1.6.0](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/releases/tag/pcar-v1.6.0-android)
 
-1. 第一次打开时，写下她的名字和你们的相处方式，填写自己的 API Key。默认用 DeepSeek。使用远程服务前，检查[本机代理、材料和费用](minecraft.md#模型和费用)。已有旧版资料请先阅读[旧记录迁移说明](minecraft.md#已有-pcar-角色)。
+1. 第一次打开时，写下她的名字和你们的相处方式，填写自己的 API Key。默认用 DeepSeek，单 Key 会先直连，无需预先开启代理。了解[连接方式、材料和费用](minecraft.md#模型和费用)。已有旧版资料请先阅读[旧记录迁移说明](minecraft.md#已有-pcar-角色)。
 2. 已经在 DeepSeek 认识她了，可以[从官方导出包挑选窗口](minecraft.md#从-deepseek-接着聊)。保存后在工作台里聊两句，确认能看到刚才的原话。每个实例陪伴一位角色。
 3. 想带她到自己的单人世界，就[安装配套的车万女仆附属](minecraft.md#装好游戏和附属)。打开「连接与配对」，回游戏对准自己的女仆按 **J**，回到工作台确认。日后用同一个按键打开私聊。
 4. 回到工作台，点「全部消息」能看到在游戏里说过的话。关闭网页后主机留在系统托盘。想停机时从托盘完全退出。
 
-安装器未签名。**升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。Windows 2.2 暂未开放真实 QQ。[遇到问题](minecraft.md#遇到问题)
+安装器未签名。**升级前请先备份。** PCAR 2.2 以前的数据库不再支持自动升级迁移。如有重要记录需要迁移至新版本，请[联系项目开发者协助](https://github.com/FoxMoreland/Persona-Centric-Agent-Runtime/issues/new)。只需说明原版本、系统和想保留的记录类型，请勿在公开问题中上传数据库、聊天内容、密钥或配对文件。Windows 2.3.2 暂未开放真实 QQ。[遇到问题](minecraft.md#遇到问题)
 
 ## 按任务配置模型
 
@@ -47,7 +47,7 @@
 
 新版工作台默认关闭本机模型调用限额。要控制调用次数，打开「应用菜单 → 高级设置 → 模型调用限额」。达到限额时可以等待，也可以临时放行本轮消息和当前受阻的后台任务，无需重发。[限额与弹窗操作](../archive/core/CORE-004-调用额度与任务限制/前后台调度与模型调用限额.md#用户操作)
 
-## 准备什么
+## v0.4 桌面包需要准备什么
 
 | 需要准备 | 说明 |
 | --- | --- |

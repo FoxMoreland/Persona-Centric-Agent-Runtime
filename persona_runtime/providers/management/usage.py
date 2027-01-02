@@ -87,13 +87,13 @@ def install(db):
     db.execute("CREATE INDEX IF NOT EXISTS model_attempt_time ON model_attempts(started,connection)")
 
 
-def begin(work, job, plan, step, mode, kind):
+def begin(work, job, plan, step, mode, kind, *, writer_slot=False):
     aid = identifier()
     with work.store.connection(write=True) as db:
         install(db)
-        # The first writer attempt is already admitted by PrivateReplyEntry.
+        # An unsent connection did not consume the writer's reserved request.
         meter = None
-        if (kind != "reply" or mode != "primary") and not getattr(work, "first_run", False):
+        if not writer_slot and not getattr(work, "first_run", False):
             meter = call_limits.take(db, work.config, "models/" + aid, "community_" + kind)
         db.execute(
             """INSERT INTO model_attempts VALUES(?,?,?,?,?,?,?,?,?,'unknown',NULL,'{}',NULL,?)""",
@@ -178,6 +178,7 @@ def summarize(records, *, offset=0, limit=100):
     for index, row in enumerate(records):
         item = dict(row)
         data = json.loads(item.pop("detail"))
+        item["network"] = data.pop("_route", None)
         price = json.loads(item.pop("price"))
         outcome = item["outcome"]
         total["attempts"] += 1
